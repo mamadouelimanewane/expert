@@ -64,6 +64,13 @@ const ACTIONS_RAPIDES: ActionRapide[] = [
     icon: Briefcase,
   },
   {
+    label: "Assistant CFO & Stress-Test Trésorerie",
+    detail: "Scénarios chocs impayés, devises USD & Cash Runway (Agicap-style)",
+    href: "/tresorerie/cfo-stress-test",
+    categorie: "Trésorerie & Analyse",
+    icon: TrendingUp,
+  },
+  {
     label: "Calculateur Prorata TVA & Déductions",
     detail: "Directive UEMOA N° 02/98/CM - Arrondi supérieur",
     href: "/fiscalite/prorata-tva",
