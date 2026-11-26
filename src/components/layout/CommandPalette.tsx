@@ -57,6 +57,13 @@ const ACTIONS_RAPIDES: ActionRapide[] = [
     icon: QrCode,
   },
   {
+    label: "Rentabilité des Missions & Practice",
+    detail: "Temps passés, taux horaire effectif, marges brutes & alertes dérives",
+    href: "/cabinet/rentabilite-missions",
+    categorie: "Cabinet & Pilotage",
+    icon: Briefcase,
+  },
+  {
     label: "Calculateur Prorata TVA & Déductions",
     detail: "Directive UEMOA N° 02/98/CM - Arrondi supérieur",
     href: "/fiscalite/prorata-tva",
