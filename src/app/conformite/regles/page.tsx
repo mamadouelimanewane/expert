@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useSession } from "next-auth/react";
-import { AlertTriangle, CheckCircle2, FileText, RefreshCw } from "lucide-react";
+import { AlertTriangle, CheckCircle2, FileText, RefreshCw, Users } from "lucide-react";
 
 type Regle = {
     id: string;
@@ -36,6 +36,19 @@ type Regle = {
     createdBy: { id: string; firstName: string; lastName: string };
     reviewedBy: { id: string; firstName: string; lastName: string } | null;
 };
+type ImpactResult = {
+    candidate: { id: string; version: number };
+    currentVersion: { id: string; version: number } | null;
+    impact: {
+        currentCount: number;
+        proposedCount: number;
+        addedCount: number;
+        removedCount: number;
+        newlyAffected: { id: string; name: string }[];
+        noLongerAffected: { id: string; name: string }[];
+    };
+    limitation: string;
+};
 
 const dateDuJour = () => {
     const date = new Date();
@@ -59,6 +72,8 @@ export default function RegulatoryRulesPage() {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+    const [impact, setImpact] = useState<ImpactResult | null>(null);
+    const [impactLoading, setImpactLoading] = useState("");
     const { data: session } = useSession();
     const user = session?.user as { id?: string; role?: string } | undefined;
     const canReview = ["ADMIN", "EXPERT"].includes(user?.role ?? "");
@@ -108,6 +123,20 @@ export default function RegulatoryRulesPage() {
         await load();
     }
 
+    async function measureImpact(rule: Regle) {
+        setImpactLoading(rule.id); setImpact(null); setError("");
+        try {
+            const response = await fetch(`/api/conformite/regles?impactFor=${encodeURIComponent(rule.id)}`, { cache: "no-store" });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Mesure d’impact indisponible.");
+            setImpact(data as ImpactResult);
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : "Mesure d’impact indisponible.");
+        } finally {
+            setImpactLoading("");
+        }
+    }
+
     function toggleArray(key: "clientTypes" | "fiscalRegimes" | "requiredTaxProfileFlags", value: string) {
         setForm((current) => ({ ...current, [key]: current[key].includes(value) ? current[key].filter((item) => item !== value) : [...current[key], value] }));
     }
@@ -146,7 +175,7 @@ export default function RegulatoryRulesPage() {
 
         <section className="space-y-3 rounded-xl border border-border bg-card/40 p-5">
             <div className="flex items-center justify-between gap-3"><div><h2 className="font-semibold">Versions du cabinet</h2><p className="text-xs text-muted-foreground">Une version validée est indépendante de la personne qui l’a créée.</p></div><button type="button" onClick={() => void load()} disabled={loading} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs"><RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />Actualiser</button></div>
-            {loading ? <p className="text-sm text-muted-foreground">Chargement du registre…</p> : rules.length === 0 ? <p className="text-sm text-muted-foreground">Aucune règle de cabinet. Les catalogues génériques restent indicatifs.</p> : rules.map((rule) => <article key={rule.id} className="space-y-2 rounded-lg border border-border/70 bg-background/30 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-medium">{rule.country} · {rule.title} · {rule.obligationCode} v{rule.version}</h3><p className="text-xs text-muted-foreground">{rule.periodicity} · échéance jour {rule.dueDay}{rule.dueMonth ? `, mois ${rule.dueMonth}` : ""} · effet du {new Date(rule.effectiveFrom).toLocaleDateString("fr-FR")}{rule.effectiveUntil ? ` au ${new Date(rule.effectiveUntil).toLocaleDateString("fr-FR")}` : " sans fin renseignée"}</p></div><span className={`rounded-full px-2 py-1 text-xs ${rule.status === "VERIFIED" ? "bg-emerald-500/15 text-emerald-400" : rule.status === "RETIRED" ? "bg-slate-500/15 text-slate-400" : "bg-amber-500/15 text-amber-300"}`}>{labelsStatut[rule.status] || rule.status}</span></div><p className="text-sm text-muted-foreground">{rule.applicabilityNotes}</p><p className="text-xs text-muted-foreground">Clients : {rule.clientTypes.join(", ")} · Régimes : {rule.fiscalRegimes.length ? rule.fiscalRegimes.join(", ") : "tous"} · Secteurs : {rule.sectors.length ? rule.sectors.join(", ") : "tous"}{rule.requiredTaxProfileFlags.length ? ` · Profil requis : ${rule.requiredTaxProfileFlags.join(", ")}` : ""}</p><div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs"><a className="text-primary hover:underline" href={rule.sourceUrl} target="_blank" rel="noreferrer">{rule.sourceTitle}{rule.sourceArticle ? ` · ${rule.sourceArticle}` : ""}</a>{rule.sourcePublishedAt && <span className="text-muted-foreground">Publié le {new Date(rule.sourcePublishedAt).toLocaleDateString("fr-FR")}</span>}<span className="text-muted-foreground">Créée par {rule.createdBy.firstName} {rule.createdBy.lastName}</span>{rule.reviewComment && <span className="text-muted-foreground">Revue : {rule.reviewComment}</span>}</div>{canReview && rule.status === "DRAFT" && rule.createdById !== user?.id && <button type="button" onClick={() => void transition(rule, "VALIDATE")} className="flex items-center gap-2 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white"><CheckCircle2 className="h-3.5 w-3.5" />Valider après revue indépendante</button>}{canReview && rule.status === "VERIFIED" && <button type="button" onClick={() => void transition(rule, "RETIRE")} className="rounded-lg border border-rose-500/30 px-3 py-2 text-xs text-rose-300">Retirer cette version</button>}</article>)}
+            {loading ? <p className="text-sm text-muted-foreground">Chargement du registre…</p> : rules.length === 0 ? <p className="text-sm text-muted-foreground">Aucune règle de cabinet. Les catalogues génériques restent indicatifs.</p> : rules.map((rule) => <article key={rule.id} className="space-y-2 rounded-lg border border-border/70 bg-background/30 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-medium">{rule.country} · {rule.title} · {rule.obligationCode} v{rule.version}</h3><p className="text-xs text-muted-foreground">{rule.periodicity} · échéance jour {rule.dueDay}{rule.dueMonth ? `, mois ${rule.dueMonth}` : ""} · effet du {new Date(rule.effectiveFrom).toLocaleDateString("fr-FR")}{rule.effectiveUntil ? ` au ${new Date(rule.effectiveUntil).toLocaleDateString("fr-FR")}` : " sans fin renseignée"}</p></div><span className={`rounded-full px-2 py-1 text-xs ${rule.status === "VERIFIED" ? "bg-emerald-500/15 text-emerald-400" : rule.status === "RETIRED" ? "bg-slate-500/15 text-slate-400" : "bg-amber-500/15 text-amber-300"}`}>{labelsStatut[rule.status] || rule.status}</span></div><p className="text-sm text-muted-foreground">{rule.applicabilityNotes}</p><p className="text-xs text-muted-foreground">Clients : {rule.clientTypes.join(", ")} · Régimes : {rule.fiscalRegimes.length ? rule.fiscalRegimes.join(", ") : "tous"} · Secteurs : {rule.sectors.length ? rule.sectors.join(", ") : "tous"}{rule.requiredTaxProfileFlags.length ? ` · Profil requis : ${rule.requiredTaxProfileFlags.join(", ")}` : ""}</p><div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs"><a className="text-primary hover:underline" href={rule.sourceUrl} target="_blank" rel="noreferrer">{rule.sourceTitle}{rule.sourceArticle ? ` · ${rule.sourceArticle}` : ""}</a>{rule.sourcePublishedAt && <span className="text-muted-foreground">Publié le {new Date(rule.sourcePublishedAt).toLocaleDateString("fr-FR")}</span>}<span className="text-muted-foreground">Créée par {rule.createdBy.firstName} {rule.createdBy.lastName}</span>{rule.reviewComment && <span className="text-muted-foreground">Revue : {rule.reviewComment}</span>}</div>{rule.status === "DRAFT" && canReview && <><button type="button" disabled={impactLoading === rule.id} onClick={() => void measureImpact(rule)} className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/30 px-3 py-2 text-xs font-semibold text-cyan-200 disabled:opacity-50"><Users className="h-3.5 w-3.5" />{impactLoading === rule.id ? "Calcul de l’impact…" : "Mesurer l’impact avant validation"}</button>{impact?.candidate.id === rule.id && <div className="space-y-3 rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-4"><div><h4 className="text-sm font-bold text-cyan-100">Impact sur le portefeuille · v{impact.candidate.version}</h4><p className="mt-1 text-xs text-slate-300">Version active : {impact.currentVersion ? `v${impact.currentVersion.version}` : "aucune"} · {impact.impact.currentCount} client(s) concernés actuellement → {impact.impact.proposedCount} avec le brouillon.</p></div><div className="grid gap-3 sm:grid-cols-2"><div><p className="text-xs font-bold text-emerald-200">Nouveaux dossiers concernés · {impact.impact.addedCount}</p>{impact.impact.newlyAffected.length ? <ul className="mt-1 list-inside list-disc text-xs text-slate-300">{impact.impact.newlyAffected.slice(0, 10).map((client) => <li key={client.id}>{client.name}</li>)}</ul> : <p className="mt-1 text-xs text-slate-500">Aucun.</p>}</div><div><p className="text-xs font-bold text-amber-200">Dossiers qui sortiraient du périmètre · {impact.impact.removedCount}</p>{impact.impact.noLongerAffected.length ? <ul className="mt-1 list-inside list-disc text-xs text-slate-300">{impact.impact.noLongerAffected.slice(0, 10).map((client) => <li key={client.id}>{client.name}</li>)}</ul> : <p className="mt-1 text-xs text-slate-500">Aucun.</p>}</div></div><p className="text-[11px] leading-5 text-amber-200/80">{impact.limitation}</p></div>}</>}{canReview && rule.status === "DRAFT" && rule.createdById !== user?.id && <button type="button" onClick={() => void transition(rule, "VALIDATE")} className="flex items-center gap-2 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white"><CheckCircle2 className="h-3.5 w-3.5" />Valider après revue indépendante</button>}{canReview && rule.status === "VERIFIED" && <button type="button" onClick={() => void transition(rule, "RETIRE")} className="rounded-lg border border-rose-500/30 px-3 py-2 text-xs text-rose-300">Retirer cette version</button>}</article>)}
         </section>
     </main>;
 }

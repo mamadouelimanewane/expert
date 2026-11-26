@@ -114,6 +114,8 @@ export default function AuditDossierPage() {
         </div>
       </div>
 
+      {data.preconditionsBlockers?.length > 0 && <div role="status" className="shrink-0 rounded-xl border border-amber-500/30 bg-amber-500/10 px-5 py-3 text-sm text-amber-100"><p className="font-bold">Travaux d’audit suspendus : préalables à valider</p><ul className="mt-1 list-inside list-disc text-xs">{data.preconditionsBlockers.map((blocker: string) => <li key={blocker}>{blocker}</li>)}</ul><a href="/audit/missions" className="mt-2 inline-block text-xs font-semibold underline">Ouvrir l’acceptation et l’indépendance</a></div>}
+
       <div className="flex gap-6 flex-1 min-h-0">
         {/* Left Sidebar: Sections Nav */}
         <div className="w-72 flex-shrink-0 flex flex-col bg-slate-900/40 border border-white/5 rounded-[32px] p-6 backdrop-blur-xl overflow-y-auto">
@@ -156,6 +158,7 @@ export default function AuditDossierPage() {
                 <div key={item.id} className="bg-slate-950/50 border border-white/5 rounded-2xl p-5 hover:border-white/10 transition-colors group">
                   <div className="flex items-start gap-4">
                     <button
+                      disabled={data.preconditionsBlockers?.length > 0}
                       onClick={() => cycleStatus(item.id, item.status)}
                       className={cn(
                         "w-6 h-6 rounded flex items-center justify-center shrink-0 mt-0.5 transition-colors border",
@@ -176,11 +179,11 @@ export default function AuditDossierPage() {
                       <div className="flex gap-4">
                         <div className="flex-1 flex items-center gap-2 bg-slate-900 rounded-xl px-3 py-2 border border-white/5 focus-within:border-primary transition-colors">
                           <LinkIcon className="w-4 h-4 text-slate-500" />
-                          <input type="text" defaultValue={item.ref} onBlur={e => updateItemField(item.id, "ref", e.target.value)} placeholder="Ref. pièce justificative" className="bg-transparent border-none text-xs text-white focus:outline-none w-full" />
+                          <input type="text" disabled={data.preconditionsBlockers?.length > 0} defaultValue={item.ref} onBlur={e => updateItemField(item.id, "ref", e.target.value)} placeholder="Ref. pièce justificative" className="bg-transparent border-none text-xs text-white focus:outline-none w-full disabled:opacity-50" />
                         </div>
                         <div className="flex-[2] flex items-center gap-2 bg-slate-900 rounded-xl px-3 py-2 border border-white/5 focus-within:border-primary transition-colors">
                           <MessageSquare className="w-4 h-4 text-slate-500" />
-                          <input type="text" defaultValue={item.comment} onBlur={e => updateItemField(item.id, "comment", e.target.value)} placeholder="Commentaire d'audit" className="bg-transparent border-none text-xs text-white focus:outline-none w-full" />
+                          <input type="text" disabled={data.preconditionsBlockers?.length > 0} defaultValue={item.comment} onBlur={e => updateItemField(item.id, "comment", e.target.value)} placeholder="Commentaire d'audit" className="bg-transparent border-none text-xs text-white focus:outline-none w-full disabled:opacity-50" />
                         </div>
                       </div>
                     </div>
@@ -201,7 +204,7 @@ export default function AuditDossierPage() {
             <div className="flex flex-wrap gap-3">
               <div className="flex gap-2">
                 {CONCLUSIONS.map(c => (
-                  <button key={c.value} onClick={() => setConclusion(c.value)} className={cn(
+                  <button key={c.value} disabled={data.preconditionsBlockers?.length > 0} onClick={() => setConclusion(c.value)} className={cn(
                     "px-4 py-2 rounded-xl text-xs font-bold transition-all border",
                     c.value === 'SATISFAISANT' ? "hover:bg-emerald-500/10 hover:border-emerald-500/30 hover:text-emerald-400" :
                     c.value === 'RESERVE' ? "hover:bg-amber-500/10 hover:border-amber-500/30 hover:text-amber-400" :
@@ -218,20 +221,21 @@ export default function AuditDossierPage() {
               </div>
               <input
                 type="text"
+                disabled={data.preconditionsBlockers?.length > 0}
                 value={noteInput}
                 onChange={e => setNoteInput(e.target.value)}
                 placeholder="Note de synthèse globale..."
                 className="min-w-48 flex-1 bg-slate-900 border border-white/5 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-primary transition-colors"
               />
-              <button onClick={() => setConclusion(sectionInfo?.conclusion || "SATISFAISANT")} className="px-6 py-2 bg-primary hover:brightness-110 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-colors">
+              <button disabled={data.preconditionsBlockers?.length > 0} onClick={() => setConclusion(sectionInfo?.conclusion || "SATISFAISANT")} className="px-6 py-2 bg-primary hover:brightness-110 disabled:opacity-40 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-colors">
                 Enregistrer
               </button>
               {sectionInfo?.reviewStatus === "REVIEWED" ? (
                 <span className="self-center text-xs text-emerald-300">Revue validée par {sectionInfo.reviewedBy?.firstName} {sectionInfo.reviewedBy?.lastName}</span>
               ) : (data.currentRole === "EXPERT" || data.currentRole === "ADMIN") && (
                 <>
-                  <input type="text" value={reviewNoteInput} onChange={(e) => setReviewNoteInput(e.target.value)} placeholder="Note de revue hiérarchique (10 caractères min.)" className="min-w-56 flex-1 bg-slate-900 border border-white/5 rounded-xl px-4 py-2 text-sm text-white" />
-                  <button disabled={!sectionInfo?.conclusion || sectionInfo?.progress !== 100 || reviewNoteInput.trim().length < 10} onClick={async () => {
+                  <input type="text" disabled={data.preconditionsBlockers?.length > 0} value={reviewNoteInput} onChange={(e) => setReviewNoteInput(e.target.value)} placeholder="Note de revue hiérarchique (10 caractères min.)" className="min-w-56 flex-1 bg-slate-900 border border-white/5 rounded-xl px-4 py-2 text-sm text-white" />
+                  <button disabled={data.preconditionsBlockers?.length > 0 || !sectionInfo?.conclusion || sectionInfo?.progress !== 100 || reviewNoteInput.trim().length < 10} onClick={async () => {
                     const response = await fetch("/api/audit/dossier", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sectionId: activeSection, action: "REVIEW", reviewNote: reviewNoteInput }) });
                     const result = await response.json();
                     if (!response.ok) { setError(result.error ?? "Revue impossible."); return; }

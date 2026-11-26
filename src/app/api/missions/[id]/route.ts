@@ -5,6 +5,7 @@ import { AuditService } from "@/lib/audit";
 import { analyserEnum, estIntrouvable, requireStaff, requireWriteAccess } from "@/lib/api-auth";
 import { analyserMontantOptionnel, normaliserDateISO } from "@/lib/validation";
 import { canManageReviewResolution } from "@/lib/audit-review-policy";
+import { auditEngagementBlockers } from "@/lib/audit-engagement-policy";
 import { isObjectId } from "@/lib/tenant-security";
 
 type Params = { params: Promise<{ id: string }> };
@@ -69,6 +70,12 @@ export async function PATCH(request: Request, { params }: Params) {
         }
 
         const data: Record<string, unknown> = {};
+        if (body.type !== undefined) {
+            const type = analyserEnum(body.type, Object.values(MissionType), "Type de mission");
+            if (!type.ok) return NextResponse.json({ error: type.raison }, { status: 400 });
+            if (type.valeur !== actuelle.type) return NextResponse.json({ error: "Le type d’une mission ne peut pas être modifié après sa création." }, { status: 409 });
+        }
+        const effectiveType = actuelle.type;
 
         if (body.status !== undefined) {
             const statut = analyserEnum(body.status, Object.values(MissionStatus), "Statut");
@@ -79,11 +86,12 @@ export async function PATCH(request: Request, { params }: Params) {
                     { status: 409 }
                 );
             }
-            if (statut.valeur === "COMPLETED" && actuelle.type === "AUDIT") {
+            if (statut.valeur === "COMPLETED" && effectiveType === "AUDIT") {
                 if (!canManageReviewResolution(session.role)) {
                     return NextResponse.json({ error: "Seul un expert ou administrateur peut clôturer une mission d’audit." }, { status: 403 });
                 }
-                const pointsOuverts = await prisma.auditReviewComment.count({ where: { missionId: id, status: "OPEN" } });
+                const tenantOrLegacy = { OR: [{ cabinetId: session.cabinetId }, { cabinetId: null }] };
+                const pointsOuverts = await prisma.auditReviewComment.count({ where: { missionId: id, status: "OPEN", ...tenantOrLegacy } });
                 if (pointsOuverts > 0) {
                     return NextResponse.json({
                         error: "Clôture impossible : résolvez ou archivez les points de revue encore ouverts.",
@@ -91,9 +99,9 @@ export async function PATCH(request: Request, { params }: Params) {
                     }, { status: 409 });
                 }
                 const [nombreSections, sectionsNonRevues, testsNonRevus] = await Promise.all([
-                    prisma.auditSection.count({ where: { missionId: id } }),
-                    prisma.auditSection.count({ where: { missionId: id, OR: [{ conclusion: null }, { reviewStatus: { not: "REVIEWED" } }] } }),
-                    prisma.auditSample.count({ where: { missionId: id, status: "DRAFT" } }),
+                    prisma.auditSection.count({ where: { missionId: id, ...tenantOrLegacy } }),
+                    prisma.auditSection.count({ where: { missionId: id, ...tenantOrLegacy, AND: [{ OR: [{ conclusion: null }, { reviewStatus: { not: "REVIEWED" } }, { items: { some: { status: { not: "TERMINE" } } } }] }] } }),
+                    prisma.auditSample.count({ where: { missionId: id, status: "DRAFT", ...tenantOrLegacy } }),
                 ]);
                 if (nombreSections === 0 || sectionsNonRevues > 0 || testsNonRevus > 0) {
                     return NextResponse.json({
@@ -102,25 +110,25 @@ export async function PATCH(request: Request, { params }: Params) {
                         testsNonRevus,
                     }, { status: 409 });
                 }
+                const assessment = await prisma.auditEngagementAssessment.findFirst({ where: { missionId: id, ...tenantOrLegacy } });
+                const blockers = auditEngagementBlockers(assessment);
+                if (blockers.length) return NextResponse.json({ error: "Clôture impossible : les préalables d’acceptation et d’indépendance ne sont pas validés.", blockers }, { status: 409 });
             }
-            if (statut.valeur === "IN_PROGRESS" && actuelle.type === "AUDIT") {
-                const assessment = await prisma.auditEngagementAssessment.findFirst({ where: { missionId: id }, select: { acceptanceStatus: true, independenceStatus: true } });
-                if (assessment?.acceptanceStatus !== "ACCEPTED" || assessment.independenceStatus !== "CLEAR") {
+            if (statut.valeur === "IN_PROGRESS" && effectiveType === "AUDIT") {
+                const assessment = await prisma.auditEngagementAssessment.findFirst({ where: { missionId: id, OR: [{ cabinetId: session.cabinetId }, { cabinetId: null }] } });
+                const blockers = auditEngagementBlockers(assessment);
+                if (blockers.length) {
                     return NextResponse.json({
                         error: "Démarrage bloqué : faites valider l’acceptation du client et l’indépendance de l’équipe avant les travaux.",
                         acceptationValidee: assessment?.acceptanceStatus === "ACCEPTED",
                         independanceValidee: assessment?.independenceStatus === "CLEAR",
+                        blockers,
                     }, { status: 409 });
                 }
             }
             data.status = statut.valeur;
             if (statut.valeur === "COMPLETED") data.endDate = new Date();
             if (statut.valeur === "IN_PROGRESS" || statut.valeur === "DRAFT") data.endDate = null;
-        }
-        if (body.type !== undefined) {
-            const type = analyserEnum(body.type, Object.values(MissionType), "Type de mission");
-            if (!type.ok) return NextResponse.json({ error: type.raison }, { status: 400 });
-            data.type = type.valeur;
         }
         if (body.title !== undefined) {
             const titre = String(body.title).trim();

@@ -15,10 +15,6 @@ export default function BillingPage() {
     const [kpis, setKpis] = useState({ paid: 0, pending: 0, overdueCount: 0 });
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        fetchInvoices();
-    }, [filter]);
-
     const fetchInvoices = async () => {
         setLoading(true);
         try {
@@ -32,6 +28,10 @@ export default function BillingPage() {
             setLoading(false);
         }
     };
+
+    useEffect(() => {
+        fetchInvoices();
+    }, [filter]);
 
     return (
         <div className="space-y-6">

@@ -510,6 +510,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
                 "label": "Cloture Annuelle"
             },
             {
+                "href": "/comptabilite/cloture-mensuelle",
+                "label": "Cloture Mensuelle"
+            },
+            {
                 "href": "/comptabilite",
                 "label": "Comptabilité"
             },

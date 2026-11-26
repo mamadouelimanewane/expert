@@ -31,6 +31,11 @@ type Doc = { id: string; fileName: string; type: string; status: string; created
 type Letter = { id: string; reference: string; status: string; fees?: number | null; clientId: string; signedAt?: string | null };
 type PayrollPeriod = { id: string; periodName: string; status: string; ruleVersion?: string | null; bulletins: number; totalBrut: number; totalNet: number; totalImpots: number; totalCotisations: number };
 type Balance = { id: string; periode: string; fichier?: string | null; nbLignes: number; totalDebit: number; totalCredit: number; equilibree: boolean; createdAt: string };
+type AuditTrail = {
+    sources: { id: string; type: string; title: string; status: string; at: string; href: string }[];
+    events: { id: string; action: string; entity: string; entityId: string; details?: string | null; createdAt: string; user?: { firstName: string; lastName: string; role: string } | null }[];
+    limits: string[];
+};
 
 const REGIMES: Record<string, string> = { REEL_NORMAL: "Réel normal", REEL_SIMPLIFIE: "Réel simplifié", CME: "CME", MICRO_ENTREPRISE: "Micro-entreprise" };
 const STATUT_MISSION: Record<string, { label: string; cls: string }> = {
@@ -70,7 +75,10 @@ export default function ClientDetailPage() {
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [notFound, setNotFound] = useState(false);
-    const [onglet, setOnglet] = useState<"missions" | "factures" | "temps" | "documents" | "lettres" | "paie" | "comptabilite">("missions");
+    const [onglet, setOnglet] = useState<"missions" | "factures" | "temps" | "documents" | "lettres" | "paie" | "comptabilite" | "tracabilite">("missions");
+    const [auditTrail, setAuditTrail] = useState<AuditTrail | null>(null);
+    const [auditLoading, setAuditLoading] = useState(false);
+    const [auditError, setAuditError] = useState<string | null>(null);
 
     // Édition
     const [editing, setEditing] = useState(false);
@@ -119,6 +127,44 @@ export default function ClientDetailPage() {
     }, [id]);
 
     useEffect(() => { charger(); }, [charger]);
+
+    const chargerTracabilite = async () => {
+        setOnglet("tracabilite");
+        if (auditTrail || auditLoading) return;
+        setAuditLoading(true);
+        setAuditError(null);
+        try {
+            const response = await fetch(`/api/clients/${id}/audit-trail`);
+            const payload = await response.json();
+            if (!response.ok) throw new Error(payload.error || "Impossible de charger la traçabilité.");
+            setAuditTrail(payload as AuditTrail);
+        } catch (error) {
+            setAuditError(error instanceof Error ? error.message : "Impossible de charger la traçabilité.");
+        } finally {
+            setAuditLoading(false);
+        }
+    };
+
+    const exporterTracabilite = () => {
+        if (!auditTrail) return;
+        const proteger = (value: unknown) => {
+            const text = value == null ? "" : String(value);
+            const safe = /^[\t\r ]*[=+@-]/.test(text) ? `'${text}` : text;
+            return `"${safe.replace(/"/g, '""')}"`;
+        };
+        const rows: unknown[][] = [
+            ["Catégorie", "Type", "Libellé ou action", "Statut", "Date", "Utilisateur", "Détails", "Identifiant"],
+            ...auditTrail.sources.map((source) => ["Source", source.type, source.title, source.status, source.at, "", "", source.id]),
+            ...auditTrail.events.map((event) => ["Événement d’audit", event.entity, event.action, "", event.createdAt, event.user ? `${event.user.firstName} ${event.user.lastName} (${event.user.role})` : "Utilisateur inconnu", event.details ?? "", event.entityId]),
+        ];
+        const csv = `\uFEFF${rows.map((row) => row.map(proteger).join(";")).join("\r\n")}`;
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = `tracabilite-client-${id}-${new Date().toISOString().slice(0, 10)}.csv`;
+        anchor.click();
+        URL.revokeObjectURL(url);
+    };
 
     const synthese = useMemo(() => {
         const facture = invoices.reduce((s, i) => s + (i.status === "CANCELLED" ? 0 : i.total), 0);
@@ -323,7 +369,7 @@ export default function ClientDetailPage() {
                                     <code className="flex-1 min-w-0 truncate text-xs bg-muted rounded-lg px-2 py-1.5">{portal.url}</code>
                                     <button onClick={copierPortail} className="p-2 rounded-lg bg-primary/10 text-primary hover:bg-primary/20" title="Copier le lien"><Copy className="w-4 h-4" /></button>
                                 </div>
-                                <p className="text-[11px] text-muted-foreground">Ce lien vaut authentification : ne le transmettez qu'au client, par un canal sûr.</p>
+                                <p className="text-[11px] text-muted-foreground">Ce lien vaut authentification : ne le transmettez qu&apos;au client, par un canal sûr.</p>
                                 <div className="flex gap-2">
                                     <button onClick={() => actionPortail("regenerate")} disabled={portalBusy} className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg border border-border hover:border-primary"><RefreshCw className="w-3.5 h-3.5" /> Régénérer</button>
                                     <button onClick={() => actionPortail("revoke")} disabled={portalBusy} className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg border border-border text-rose-600 hover:border-rose-300"><ShieldOff className="w-3.5 h-3.5" /> Révoquer</button>
@@ -346,6 +392,7 @@ export default function ClientDetailPage() {
                                 {l} <span className={cn("ml-1 text-[11px]", onglet === k ? "opacity-80" : "opacity-60")}>{n}</span>
                             </button>
                         ))}
+                        <button onClick={() => void chargerTracabilite()} className={cn("px-3.5 py-2 rounded-lg text-sm font-bold transition-colors", onglet === "tracabilite" ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted")}>Traçabilité {auditTrail && <span className="ml-1 text-[11px] opacity-80">{auditTrail.events.length}</span>}</button>
                     </div>
                     <div className="p-4">
                         {onglet === "missions" && (missions.length === 0 ? (
@@ -425,6 +472,23 @@ export default function ClientDetailPage() {
                                 {balances.length === 0 ? <EmptyState size="compact" icon={FileText} title="Aucune balance importée" description="Les balances importées pour ce dossier apparaîtront ici." action={{ label: "Importer une balance", href: `/etats-financiers/import?clientId=${client.id}` }} /> : (
                                     <ul className="divide-y divide-border">{balances.map((b) => <li key={b.id} className="py-3 flex flex-wrap items-center justify-between gap-3"><div><p className="font-bold text-sm">Exercice {b.periode}</p><p className="text-xs text-muted-foreground">{b.nbLignes} compte(s) · {dateFr(b.createdAt)}</p></div><div className="text-right"><p className="text-xs">Débit : {fcfa(b.totalDebit)}</p><p className="text-xs">Crédit : {fcfa(b.totalCredit)}</p><p className={cn("text-[11px] font-bold", b.equilibree ? "text-emerald-600" : "text-rose-600")}>{b.equilibree ? "Équilibrée" : "Écart à examiner"}</p></div></li>)}</ul>
                                 )}
+                            </div>
+                        )}
+                        {onglet === "tracabilite" && (
+                            <div className="space-y-6">
+                                {auditLoading && <p className="text-sm text-muted-foreground">Chargement des sources et du journal d’audit…</p>}
+                                {auditError && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{auditError}<button onClick={() => { setAuditTrail(null); void chargerTracabilite(); }} className="ml-2 font-bold underline">Réessayer</button></div>}
+                                {auditTrail && <>
+                                    <section>
+                                        <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">Sources du dossier ({auditTrail.sources.length})</h3><button type="button" onClick={exporterTracabilite} className="rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-primary hover:bg-muted">Exporter la traçabilité CSV</button></div>
+                                        {auditTrail.sources.length === 0 ? <p className="text-sm text-muted-foreground">Aucune source enregistrée dans les catégories couvertes.</p> : <ul className="divide-y divide-border">{auditTrail.sources.map((source) => <li key={`${source.type}-${source.id}`} className="flex items-center justify-between gap-3 py-2.5 text-sm"><div className="min-w-0"><p className="truncate font-medium">{source.title}</p><p className="text-xs text-muted-foreground">{source.type} · {dateFr(source.at)} · {source.status}</p></div><Link href={source.href} className="shrink-0 font-bold text-primary hover:underline">Ouvrir</Link></li>)}</ul>}
+                                    </section>
+                                    <section>
+                                        <h3 className="mb-2 font-bold">Événements d’audit ({auditTrail.events.length})</h3>
+                                        {auditTrail.events.length === 0 ? <p className="text-sm text-muted-foreground">Aucun événement trouvé dans le journal pour les sources couvertes.</p> : <ul className="divide-y divide-border">{auditTrail.events.map((event) => <li key={event.id} className="py-2.5 text-sm"><p className="font-medium">{event.action} · {event.entity}</p><p className="text-xs text-muted-foreground">{new Date(event.createdAt).toLocaleString("fr-FR")} · {event.user ? `${event.user.firstName} ${event.user.lastName} (${event.user.role})` : "Utilisateur inconnu"}</p>{event.details && <pre className="mt-1 max-h-24 overflow-auto whitespace-pre-wrap break-words rounded bg-muted/50 p-2 text-[11px]">{event.details}</pre>}</li>)}</ul>}
+                                    </section>
+                                    <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">{auditTrail.limits.map((limit) => <li key={limit}>{limit}</li>)}</ul>
+                                </>}
                             </div>
                         )}
                     </div>

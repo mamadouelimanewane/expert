@@ -6,6 +6,7 @@ import {
     AlertCircle,
     ArrowDownRight,
     ArrowUpRight,
+    CalendarClock,
     LayoutDashboard,
     Target,
     Users,
@@ -53,6 +54,7 @@ type SyntheseBoniMali = {
     boniMaliTotal: number;
     nbEvaluees: number;
 };
+type QueueItem = { id: string; category: string; status: string; title: string; detail: string; href: string; dueAt: string | null; priority: number };
 
 const fcfa = (n: number) => Math.round(n).toLocaleString("fr-FR");
 
@@ -60,6 +62,10 @@ export default function PracticeManagementPage() {
     const [executive, setExecutive] = useState<Executive | null>(null);
     const [missions, setMissions] = useState<MissionBoniMali[]>([]);
     const [synthese, setSynthese] = useState<SyntheseBoniMali | null>(null);
+    const [queue, setQueue] = useState<QueueItem[] | null>(null);
+    const [queueError, setQueueError] = useState<string | null>(null);
+    const [queueTruncated, setQueueTruncated] = useState(false);
+    const [queueAsOf, setQueueAsOf] = useState<string | null>(null);
     const [chargement, setChargement] = useState(true);
     const [erreur, setErreur] = useState<string | null>(null);
 
@@ -67,9 +73,10 @@ export default function PracticeManagementPage() {
         setChargement(true);
         setErreur(null);
         try {
-            const [rExec, rBoni] = await Promise.all([
+            const [rExec, rBoni, rQueue] = await Promise.all([
                 fetch("/api/dashboard/executive"),
                 fetch("/api/missions/boni-mali"),
+                fetch("/api/management/practice/queue"),
             ]);
             if (!rExec.ok || !rBoni.ok) throw new Error(`Réponses ${rExec.status} / ${rBoni.status}`);
 
@@ -77,6 +84,16 @@ export default function PracticeManagementPage() {
             setExecutive(dExec);
             setMissions((dBoni.missions ?? []).slice(0, 6));
             setSynthese(dBoni.synthese ?? null);
+            if (rQueue.ok) {
+                const dQueue = await rQueue.json();
+                setQueueError(null);
+                setQueue(dQueue.items ?? []);
+                setQueueTruncated(Boolean(dQueue.truncated));
+                setQueueAsOf(dQueue.asOf ?? null);
+            } else {
+                setQueue([]);
+                setQueueError("La file des priorités est momentanément indisponible.");
+            }
         } catch (e) {
             console.error("Chargement du pilotage cabinet :", e);
             setErreur("Impossible de charger les indicateurs du cabinet.");
@@ -280,6 +297,23 @@ export default function PracticeManagementPage() {
                     )}
                 </div>
             </div>
+
+            <section className="apix-card space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h3 className="flex items-center gap-2 text-xl font-bold text-white"><CalendarClock className="h-5 w-5 text-amber-400" />Priorités de production</h3>
+                        <p className="mt-1 text-xs text-slate-400">Tâches, obligations à échéance proche, demandes clients, écritures, revues et clôtures ouverts selon les droits de votre profil.</p>
+                    </div>
+                    <div className="flex items-center gap-3">{queueAsOf && <span className="text-[11px] text-slate-500">Mis à jour {new Date(queueAsOf).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span>}<Link href="/inbox" className="text-xs font-bold text-primary hover:underline">Boîte de réception →</Link></div>
+                </div>
+                {queueError ? <p role="alert" className="py-4 text-sm text-rose-300">{queueError}</p> : queue === null ? <p className="py-4 text-sm text-slate-400">Chargement des priorités…</p> : queue.length === 0 ? <p className="py-4 text-sm text-slate-400">Aucune priorité ouverte dans les catégories actuellement suivies.</p> : <ul className="divide-y divide-white/5">
+                    {queue.slice(0, 20).map((item) => <li key={`${item.category}-${item.id}`} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                        <div className="min-w-0"><p className="text-[10px] font-black uppercase tracking-wider text-amber-300">{item.category} · {item.status}</p><p className="mt-1 truncate text-sm font-semibold text-white">{item.title}</p><p className="mt-0.5 truncate text-xs text-slate-400">{item.detail}</p></div>
+                        <div className="flex shrink-0 items-center gap-3">{item.dueAt && <span className={`text-xs ${new Date(item.dueAt) < new Date() ? "font-bold text-rose-300" : "text-slate-400"}`}>{new Date(item.dueAt).toLocaleDateString("fr-FR")}</span>}<Link href={item.href} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-bold text-primary hover:bg-white/5">Ouvrir →</Link></div>
+                    </li>)}
+                </ul>}
+                {queueTruncated && <p className="text-[11px] text-slate-500">Affichage des 20 premières priorités. Ouvrez la boîte de réception pour consulter les autres éléments.</p>}
+            </section>
         </div>
     );
 }

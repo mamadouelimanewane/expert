@@ -5,6 +5,7 @@ import { isObjectId } from "@/lib/tenant-security";
 import { normaliserPeriode } from "@/lib/validation";
 import { canManageReviewResolution, validReviewCommentText } from "@/lib/audit-review-policy";
 import { AuditService } from "@/lib/audit";
+import { evaluateYearEndCloseReadiness } from "@/lib/year-end-close-readiness";
 
 const CHECKLIST = [
   ["SCOPE", "Confirmer le périmètre et les dates de l’exercice"],
@@ -44,6 +45,7 @@ async function lireEtatExercice(clientId: string, fiscalYear: number, cabinetId:
 export async function GET(request: Request) {
   const { session, denied } = await requireStaff();
   if (denied) return denied;
+  if (!session.cabinetId) return NextResponse.json({ error: "Aucun cabinet actif dans cette session." }, { status: 403 });
   const identity = lireIdentité(new URL(request.url).searchParams);
   if (!identity) return NextResponse.json({ error: "clientId et exercice (2000–2100) requis." }, { status: 400 });
   const client = await prisma.client.findFirst({ where: { id: identity.clientId, cabinetId: session.cabinetId }, select: { id: true, companyName: true, firstName: true, lastName: true } });
@@ -52,12 +54,20 @@ export async function GET(request: Request) {
     prisma.yearEndClose.findFirst({ where: { clientId: identity.clientId, cabinetId: session.cabinetId, fiscalYear: identity.fiscalYear }, include: { items: { orderBy: { createdAt: "asc" }, include: { assignedTo: { select: { id: true, firstName: true, lastName: true } }, completedBy: { select: { firstName: true, lastName: true } } } }, createdBy: { select: { firstName: true, lastName: true } }, closedBy: { select: { firstName: true, lastName: true } } } }),
     lireEtatExercice(identity.clientId, identity.fiscalYear, session.cabinetId!),
   ]);
-  return NextResponse.json({ client, fiscalYear: identity.fiscalYear, close, currentRole: session.role, ...state });
+  const readiness = close
+    ? evaluateYearEndCloseReadiness({
+        items: close.items,
+        lockedPeriods: state.periods.filter((period) => period.verrouillee).length,
+        pendingEntries: state.pendingEntries,
+      })
+    : null;
+  return NextResponse.json({ client, fiscalYear: identity.fiscalYear, close, readiness, currentRole: session.role, ...state });
 }
 
 export async function POST(request: Request) {
   const { session, denied } = await requireWriteAccess();
   if (denied) return denied;
+  if (!session.cabinetId) return NextResponse.json({ error: "Aucun cabinet actif dans cette session." }, { status: 403 });
   const body: unknown = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Corps JSON invalide." }, { status: 400 });
   const input = body as Record<string, unknown>;
@@ -86,9 +96,14 @@ export async function POST(request: Request) {
   if (action === "CLOSE") {
     if (close.status !== "OPEN") return NextResponse.json({ error: "Cet exercice est déjà clôturé." }, { status: 409 });
     const state = await lireEtatExercice(identity.clientId, identity.fiscalYear, session.cabinetId!);
+    const readiness = evaluateYearEndCloseReadiness({
+      items: close.items,
+      lockedPeriods: state.periods.filter((period) => period.verrouillee).length,
+      pendingEntries: state.pendingEntries,
+    });
     const missingItems = close.items.filter((item) => item.status !== "DONE").length;
     const unlockedPeriods = state.periods.filter((period) => !period.verrouillee).map((period) => period.periode);
-    if (missingItems || unlockedPeriods.length || state.pendingEntries) return NextResponse.json({ error: "La clôture annuelle ne peut pas être validée tant que les contrôles ne sont pas terminés, que les douze périodes ne sont pas verrouillées et que des écritures restent en attente.", missingItems, unlockedPeriods, pendingEntries: state.pendingEntries }, { status: 409 });
+    if (!readiness.canClose) return NextResponse.json({ error: "La clôture annuelle ne peut pas être validée tant que les contrôles, les douze périodes et les écritures ne sont pas prêts.", readiness, missingItems, unlockedPeriods, pendingEntries: state.pendingEntries }, { status: 409 });
     const transition = await prisma.yearEndClose.updateMany({ where: { id: close.id, cabinetId: session.cabinetId, status: "OPEN" }, data: { status: "CLOSED", closedAt: new Date(), closedById: session.id, reopenReason: null } });
     if (transition.count !== 1) return NextResponse.json({ error: "La clôture a déjà changé d’état. Actualisez la page." }, { status: 409 });
     const updated = await prisma.yearEndClose.findFirst({ where: { id: close.id, cabinetId: session.cabinetId } });
@@ -110,6 +125,7 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   const { session, denied } = await requireWriteAccess();
   if (denied) return denied;
+  if (!session.cabinetId) return NextResponse.json({ error: "Aucun cabinet actif dans cette session." }, { status: 403 });
   const body: unknown = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Corps JSON invalide." }, { status: 400 });
   const input = body as Record<string, unknown>;

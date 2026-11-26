@@ -5,6 +5,7 @@ import { requireStaff, requireWriteAccess } from "@/lib/api-auth";
 import { canManageReviewResolution } from "@/lib/audit-review-policy";
 import { AuditService } from "@/lib/audit";
 import { isObjectId } from "@/lib/tenant-security";
+import { compareRegulatoryRuleImpact, type RegulatoryRuleScope } from "@/lib/regulatory-rule-impact";
 
 const PERIODICITES = ["MENSUELLE", "TRIMESTRIELLE", "ANNUELLE"] as const;
 const CATEGORIES = ["TVA", "IS", "SOCIAL", "RAS", "BIC", "AUTRE"] as const;
@@ -32,8 +33,45 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const country = params.get("country")?.trim().toUpperCase();
   const obligationCode = params.get("obligationCode")?.trim();
+  const impactFor = params.get("impactFor")?.trim();
   if (country && !CODE_PAYS.test(country)) return NextResponse.json({ error: "Code pays invalide." }, { status: 400 });
   try {
+    if (impactFor) {
+      if (!isObjectId(impactFor)) return NextResponse.json({ error: "Identifiant de règle invalide." }, { status: 400 });
+      const candidate = await prisma.regulatoryObligationRule.findFirst({ where: { id: impactFor, cabinetId: session.cabinetId } });
+      if (!candidate) return NextResponse.json({ error: "Version de règle introuvable dans ce cabinet." }, { status: 404 });
+      if (candidate.status !== "DRAFT") return NextResponse.json({ error: "La mesure d’impact est réservée aux brouillons avant validation." }, { status: 409 });
+
+      const [activation, clients] = await Promise.all([
+        prisma.regulatoryObligationActivation.findFirst({
+          where: { cabinetId: session.cabinetId, country: candidate.country, obligationCode: candidate.obligationCode },
+          include: { rule: true },
+        }),
+        prisma.client.findMany({
+          where: { cabinetId: session.cabinetId, country: candidate.country, isActive: true },
+          select: { id: true, companyName: true, firstName: true, lastName: true, country: true, type: true, fiscalRegime: true, sector: true, subjectToTva: true, taxProfile: true },
+        }),
+      ]);
+      const toScope = (rule: {
+        country: string; obligationCode: string; category: string; clientTypes: string[];
+        fiscalRegimes: string[]; sectors: string[]; requiredTaxProfileFlags: string[];
+      }): RegulatoryRuleScope => rule;
+      const impact = compareRegulatoryRuleImpact(
+        activation?.rule ? toScope(activation.rule) : null,
+        toScope(candidate),
+        clients.map((client) => ({
+          ...client,
+          name: client.companyName || [client.firstName, client.lastName].filter(Boolean).join(" ") || "Client sans nom",
+        })),
+      );
+      return NextResponse.json({
+        candidate: { id: candidate.id, country: candidate.country, obligationCode: candidate.obligationCode, version: candidate.version, status: candidate.status },
+        currentVersion: activation?.rule ? { id: activation.rule.id, version: activation.rule.version } : null,
+        impact,
+        limitation: "La comparaison utilise uniquement les critères structurés du profil client. Les seuils ou exceptions décrits en texte libre doivent être examinés séparément par le réviseur.",
+      });
+    }
+
     const rules = await prisma.regulatoryObligationRule.findMany({
       where: { cabinetId: session.cabinetId, ...(country ? { country } : {}), ...(obligationCode ? { obligationCode } : {}) },
       include: {

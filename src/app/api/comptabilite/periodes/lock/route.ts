@@ -20,6 +20,7 @@ async function lireParametres(request: Request) {
 export async function GET(request: Request) {
   const { session, denied } = await requireStaff();
   if (denied) return denied;
+  if (!session.cabinetId) return NextResponse.json({ error: "Aucun cabinet actif dans cette session." }, { status: 403 });
   const { searchParams } = new URL(request.url);
   const clientId = searchParams.get("clientId") ?? "";
   const periode = normaliserPeriode(searchParams.get("periode"));
@@ -38,6 +39,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const { session, denied } = await requireAdmin();
   if (denied) return denied;
+  if (!session.cabinetId) return NextResponse.json({ error: "Aucun cabinet actif dans cette session." }, { status: 403 });
   const params = await lireParametres(request);
   if (!params || params.reason.length < 10 || params.reason.length > 500) {
     return NextResponse.json({ error: "clientId, période et motif de clôture (10 à 500 caractères) requis." }, { status: 400 });
@@ -86,6 +88,7 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   const { session, denied } = await requireAdmin();
   if (denied) return denied;
+  if (!session.cabinetId) return NextResponse.json({ error: "Aucun cabinet actif dans cette session." }, { status: 403 });
   const params = await lireParametres(request);
   if (!params || params.reason.length < 10 || params.reason.length > 500) {
     return NextResponse.json({ error: "clientId, période et motif de réouverture (10 à 500 caractères) requis." }, { status: 400 });
@@ -97,6 +100,15 @@ export async function DELETE(request: Request) {
     select: { id: true, reason: true },
   });
   if (!lock) return NextResponse.json({ error: "Cette période n'est pas verrouillée." }, { status: 404 });
+  const [monthlyClose, annualClose] = await Promise.all([
+    prisma.workPaper.findFirst({ where: { clientId: params.clientId, cabinetId: session.cabinetId, type: `MONTHLY_CLOSE_${params.periode}` }, select: { data: true } }),
+    prisma.yearEndClose.findFirst({ where: { clientId: params.clientId, cabinetId: session.cabinetId, fiscalYear: Number(params.periode.slice(0, 4)), status: "CLOSED" }, select: { id: true } }),
+  ]);
+  const monthlyData = monthlyClose?.data;
+  if (monthlyData && typeof monthlyData === "object" && !Array.isArray(monthlyData) && "status" in monthlyData && monthlyData.status === "CLOSED") {
+    return NextResponse.json({ error: "Cette période appartient à une clôture mensuelle approuvée. Rouvrez d’abord le dossier de clôture avec un motif documenté." }, { status: 409 });
+  }
+  if (annualClose) return NextResponse.json({ error: "Cette période appartient à un exercice annuel clôturé. Rouvrez d’abord la clôture annuelle avec un motif documenté." }, { status: 409 });
   await prisma.accountingPeriodLock.delete({ where: { id: lock.id } });
   await AuditService.log({
     action: "UNLOCK",

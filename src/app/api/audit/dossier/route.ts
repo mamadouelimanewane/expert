@@ -5,6 +5,7 @@ import { AuditConclusion, AuditItemStatus, type MissionType } from "@prisma/clie
 import { requireStaff } from "@/lib/api-auth";
 import { canManageReviewResolution, canReviewAuditSection, validReviewCommentText } from "@/lib/audit-review-policy";
 import { AuditService } from "@/lib/audit";
+import { auditEngagementBlockers } from "@/lib/audit-engagement-policy";
 const DEFAULT_SECTIONS = [
   "Trésorerie",
   "Immobilisations",
@@ -45,7 +46,7 @@ export async function GET(request: NextRequest) {
     }
 
     let sections = await prisma.auditSection.findMany({
-      where: { missionId: mission.id },
+      where: { missionId: mission.id, OR: [{ cabinetId: session.cabinetId }, { cabinetId: null }] },
       orderBy: { order: "asc" },
       include: { items: true, reviewedBy: { select: { firstName: true, lastName: true } } },
     });
@@ -57,11 +58,16 @@ export async function GET(request: NextRequest) {
         data: DEFAULT_SECTIONS.map((name, i) => ({ name, order: i, missionId: mission.id, cabinetId: session.cabinetId })),
       });
       sections = await prisma.auditSection.findMany({
-        where: { missionId: mission.id },
+        where: { missionId: mission.id, OR: [{ cabinetId: session.cabinetId }, { cabinetId: null }] },
         orderBy: { order: "asc" },
         include: { items: true, reviewedBy: { select: { firstName: true, lastName: true } } },
       });
     }
+
+    const engagementAssessment = mission.type === "AUDIT"
+      ? await prisma.auditEngagementAssessment.findFirst({ where: { missionId: mission.id, OR: [{ cabinetId: session.cabinetId }, { cabinetId: null }] } })
+      : null;
+    const preconditionsBlockers = mission.type === "AUDIT" ? auditEngagementBlockers(engagementAssessment) : [];
 
     const sectionsOut = sections.map((s) => {
       const total = s.items.length;
@@ -87,8 +93,8 @@ export async function GET(request: NextRequest) {
     }
     const [openReviewPoints, unreviewedSamples] = mission.type === "AUDIT"
       ? await Promise.all([
-          prisma.auditReviewComment.count({ where: { missionId: mission.id, status: "OPEN" } }),
-          prisma.auditSample.count({ where: { missionId: mission.id, status: "DRAFT" } }),
+          prisma.auditReviewComment.count({ where: { missionId: mission.id, status: "OPEN", OR: [{ cabinetId: session.cabinetId }, { cabinetId: null }] } }),
+          prisma.auditSample.count({ where: { missionId: mission.id, status: "DRAFT", OR: [{ cabinetId: session.cabinetId }, { cabinetId: null }] } }),
         ])
       : [0, 0];
 
@@ -105,6 +111,7 @@ export async function GET(request: NextRequest) {
       sections: sectionsOut,
       checklists,
       currentRole: session.role,
+      preconditionsBlockers,
       openReviewPoints,
       unreviewedSamples,
     });
@@ -128,9 +135,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "sectionId requis" }, { status: 400 });
     }
 
-    const actuelle = await prisma.auditSection.findFirst({ where: { id: String(sectionId) }, include: { items: true, mission: { select: { type: true, cabinetId: true } } } });
+    const actuelle = await prisma.auditSection.findFirst({ where: { id: String(sectionId), cabinetId: session.cabinetId }, include: { items: true, mission: { select: { type: true, cabinetId: true } } } });
     if (!actuelle) return NextResponse.json({ error: "Section introuvable." }, { status: 404 });
     if (actuelle.mission.cabinetId !== session.cabinetId) return NextResponse.json({ error: "Section introuvable dans ce cabinet." }, { status: 404 });
+    if (actuelle.mission.type === "AUDIT") {
+      const assessment = await prisma.auditEngagementAssessment.findFirst({ where: { missionId: actuelle.missionId, OR: [{ cabinetId: session.cabinetId }, { cabinetId: null }] } });
+      const blockers = auditEngagementBlockers(assessment);
+      if (blockers.length) return NextResponse.json({ error: "Validez l’acceptation de la mission et l’indépendance avant d’enregistrer ou de revoir les travaux d’audit.", blockers }, { status: 409 });
+    }
     if (action === "REVIEW") {
       if (!canManageReviewResolution(session.role)) return NextResponse.json({ error: "La revue de section est réservée à un expert ou administrateur." }, { status: 403 });
       if (actuelle.mission.type !== "AUDIT") return NextResponse.json({ error: "La revue hiérarchique de section est réservée aux missions d’audit." }, { status: 400 });
@@ -168,9 +180,14 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "itemId requis" }, { status: 400 });
     }
 
-    const actuelle = await prisma.auditChecklistItem.findFirst({ where: { id: String(itemId) }, include: { section: { select: { id: true, name: true, missionId: true, mission: { select: { cabinetId: true } } } } } });
+    const actuelle = await prisma.auditChecklistItem.findFirst({ where: { id: String(itemId), cabinetId: session.cabinetId }, include: { section: { select: { id: true, name: true, missionId: true, mission: { select: { type: true, cabinetId: true } } } } } });
     if (!actuelle) return NextResponse.json({ error: "Diligence introuvable." }, { status: 404 });
     if (actuelle.section.mission.cabinetId !== session.cabinetId) return NextResponse.json({ error: "Diligence introuvable dans ce cabinet." }, { status: 404 });
+    if (actuelle.section.mission.type === "AUDIT") {
+      const assessment = await prisma.auditEngagementAssessment.findFirst({ where: { missionId: actuelle.section.missionId, OR: [{ cabinetId: session.cabinetId }, { cabinetId: null }] } });
+      const blockers = auditEngagementBlockers(assessment);
+      if (blockers.length) return NextResponse.json({ error: "Validez l’acceptation de la mission et l’indépendance avant d’enregistrer des diligences d’audit.", blockers }, { status: 409 });
+    }
     if (status !== undefined && !(Object.values(AuditItemStatus) as unknown[]).includes(status)) return NextResponse.json({ error: "Statut de diligence invalide." }, { status: 400 });
     if (ref !== undefined && ref !== null && (typeof ref !== "string" || ref.length > 500)) return NextResponse.json({ error: "Référence de pièce invalide." }, { status: 400 });
     if (comment !== undefined && comment !== null && (typeof comment !== "string" || comment.length > 5000)) return NextResponse.json({ error: "Commentaire trop long." }, { status: 400 });

@@ -1,6 +1,15 @@
 export const AUDIT_SAMPLE_METHODS = ["RANDOM", "SYSTEMATIC", "TARGETED"] as const;
 export const AUDIT_SAMPLE_CONCLUSIONS = ["NO_EXCEPTION", "EXCEPTION", "INCONCLUSIVE", "PENDING"] as const;
 
+/** Les préparateurs ne valident pas leurs propres travaux; une revue exige une conclusion. */
+export function canReviewAuditSample(input: {
+  status: string;
+  conclusion: string;
+  createdById: string;
+}, reviewerId: string): boolean {
+  return input.status === "DRAFT" && input.conclusion !== "PENDING" && input.createdById !== reviewerId;
+}
+
 export function validateAuditSample(input: Record<string, unknown>) {
   const populationSize = Number(input.populationSize);
   const sampleSize = Number(input.sampleSize);

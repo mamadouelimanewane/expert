@@ -143,13 +143,13 @@ export function genererRapportGestion(input: InputRapportGestion): RapportGestio
     soldesNMoins1.resultatNet_XOF
   );
 
-  let commentaireActivite = `Le chiffre d'affaires de l'exercice clos le 31 décembre ${entite.exercice} s'établit à ${soldesN.chiffreAffaires_XOF.toLocaleString(
+  const commentaireActivite = `Le chiffre d'affaires de l'exercice clos le 31 décembre ${entite.exercice} s'établit à ${soldesN.chiffreAffaires_XOF.toLocaleString(
     "fr-FR"
   )} XOF, contre ${soldesNMoins1.chiffreAffaires_XOF.toLocaleString(
     "fr-FR"
   )} XOF lors de l'exercice précédent, soit une variation de ${croissanceCA > 0 ? "+" : ""}${croissanceCA}%.`;
 
-  let commentaireRentabilite = `L'Excédent Brut d'Exploitation (EBE) ressort à ${soldesN.ebe_XOF.toLocaleString(
+  const commentaireRentabilite = `L'Excédent Brut d'Exploitation (EBE) ressort à ${soldesN.ebe_XOF.toLocaleString(
     "fr-FR"
   )} XOF, traduisant un taux de marge brute d'exploitation de ${margeEBE}%. Le résultat net de l'exercice s'élève à ${soldesN.resultatNet_XOF.toLocaleString(
     "fr-FR"

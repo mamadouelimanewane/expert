@@ -27,10 +27,6 @@ export default function ClientsPage() {
     const [loading, setLoading] = useState(true);
 
 
-    useEffect(() => {
-        fetchClients();
-    }, []);
-
     const fetchClients = async () => {
         setLoading(true);
         try {
@@ -45,6 +41,10 @@ export default function ClientsPage() {
             setLoading(false);
         }
     };
+
+    useEffect(() => {
+        fetchClients();
+    }, []);
 
     const filteredClients = clients.filter(client => {
         const name = (client.companyName || `${client.firstName} ${client.lastName}` || "").toLowerCase();

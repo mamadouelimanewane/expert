@@ -115,6 +115,7 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
     ],
     "/comptabilite": [
         { label: "Production & révision", href: "/comptabilite/production" },
+        { label: "Clôture mensuelle", href: "/comptabilite/cloture-mensuelle" },
         { label: "Révision", href: "/comptabilite/revision" },
         { label: "Comptabilité auxiliaire", href: "/comptabilite/auxiliaire" },
         { label: "Système Minimal (SMT)", href: "/comptabilite/smt" },

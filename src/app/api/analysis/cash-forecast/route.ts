@@ -34,12 +34,14 @@ import { requireStaff } from "@/lib/api-auth";
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function GET() {
-    const { denied } = await requireStaff();
+    const { session, denied } = await requireStaff();
     if (denied) return denied;
+    const cabinetId = session.cabinetId;
+    if (!cabinetId) return NextResponse.json({ error: "Aucun cabinet actif dans cette session." }, { status: 403 });
 
     const soldeBancaire = await prisma.bankTransaction.aggregate({
         _sum: { amount: true },
-        where: { status: { not: "IGNORED" } },
+        where: { cabinetId, status: { not: "IGNORED" } },
     });
     const baseCash = soldeBancaire._sum.amount ?? 0;
 
@@ -48,6 +50,7 @@ export async function GET() {
 
     const facturesAttendues = await prisma.invoice.findMany({
         where: {
+            cabinetId,
             status: { in: ["SENT", "OVERDUE"] },
             dueDate: { lte: dans90Jours },
         },
@@ -58,12 +61,12 @@ export async function GET() {
 
     const enRetard = await prisma.invoice.aggregate({
         _sum: { total: true },
-        where: { status: "OVERDUE" },
+        where: { cabinetId, status: "OVERDUE" },
     });
 
     // Retard de règlement réellement constaté, mesuré sur les factures soldées.
     const facturesPayees = await prisma.invoice.findMany({
-        where: { status: "PAID", paidDate: { not: null } },
+        where: { cabinetId, status: "PAID", paidDate: { not: null } },
         select: { dueDate: true, paidDate: true },
         take: 200,
         orderBy: { paidDate: "desc" },
