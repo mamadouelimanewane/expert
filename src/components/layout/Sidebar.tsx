@@ -55,7 +55,7 @@ import { cn } from "@/lib/utils";
 import { hrefActif, ordonnerMenu, sousMenuPour, entreeSousMenuActive } from "@/lib/menu-sections";
 
 import { useTheme } from "@/context/ThemeContext";
-import { Moon, Sun, Menu, X, Search } from "lucide-react";
+import { Moon, Sun, Menu, X, Search, Command } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useSession, signOut } from "next-auth/react";
 
@@ -232,13 +232,19 @@ export function Sidebar() {
                 isOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
             )}>
                 {/* Logo Section */}
-                <div className="p-4 sm:p-6 flex items-center gap-3 pt-safe">
+                <div className="p-4 sm:p-5 flex items-center gap-2.5 pt-safe border-b border-border/20">
                     <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-md shadow-primary/20 shrink-0">
                         <span className="font-bold text-white text-base">C</span>
                     </div>
-                    <span className="text-lg sm:text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-foreground to-slate-400">
-                        CABINET 360
-                    </span>
+                    <div className="min-w-0">
+                        <span className="text-base sm:text-lg font-black bg-clip-text text-transparent bg-gradient-to-r from-foreground to-slate-400 block leading-tight">
+                            CABINET 360
+                        </span>
+                        <span className="text-[10px] font-semibold text-emerald-400 flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                            319 écrans • OHADA
+                        </span>
+                    </div>
                     {/* Close button inside sidebar for mobile */}
                     <button
                         onClick={() => setIsOpen(false)}
@@ -249,9 +255,21 @@ export function Sidebar() {
                     </button>
                 </div>
 
-                {/* Filtre rapide : une cinquantaine d'entrées, on tape deux
-                    lettres plutôt que de faire défiler. */}
-                <div className="px-4 pb-1">
+                {/* Filtre rapide & Bouton Command Palette */}
+                <div className="px-3 pt-3 pb-1 space-y-1.5">
+                    <button
+                        onClick={() => {
+                            setIsOpen(false);
+                            window.dispatchEvent(new CustomEvent("open-command-palette"));
+                        }}
+                        className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/20 transition shadow-sm"
+                        title="Ouvrir la Command Palette (Ctrl+K)"
+                    >
+                        <span className="flex items-center gap-2 font-semibold text-[11px]">
+                            <Command className="w-3.5 h-3.5" /> Command Palette
+                        </span>
+                        <kbd className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">⌘K</kbd>
+                    </button>
                     <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
                         <input

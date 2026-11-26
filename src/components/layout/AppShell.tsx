@@ -1,12 +1,23 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { Sidebar } from "./Sidebar";
+import { TopNavbar } from "./TopNavbar";
+import { CommandPalette } from "./CommandPalette";
 import { OnboardingGuide } from "@/components/onboarding/OnboardingGuide";
 import { NexusCopilot } from "@/components/nexus/NexusCopilot";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
+    const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+
+    // Écoute de l'événement global pour ouvrir la Command Palette
+    useEffect(() => {
+        const handleOpen = () => setIsCommandPaletteOpen(true);
+        window.addEventListener("open-command-palette", handleOpen);
+        return () => window.removeEventListener("open-command-palette", handleOpen);
+    }, []);
 
     // Routes that should NOT have the sidebar (Marketing, Login, Landing, Client Portal, Hub)
     // /bi reprend la presentation du hub de reference (apix-pap.vercel.app),
@@ -20,6 +31,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
     return (
         <>
+            {/* Command Palette Universelle (Ctrl+K / Cmd+K) */}
+            <CommandPalette
+                isOpen={isCommandPaletteOpen}
+                onClose={() => setIsCommandPaletteOpen(false)}
+            />
+
             {/* Le Sidebar, l'assistant flottant et les marges de l'AppShell n'etaient
                 jamais masques a l'impression : toute page utilisant window.print()
                 (bilan, resultat, lettres de mission...) imprimait la barre laterale
@@ -35,8 +52,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <div className="print:hidden">
                     <Sidebar />
                 </div>
-                <main className="lg:pl-64 flex-1 min-h-dvh relative pt-16 lg:pt-0 overflow-x-hidden print:pl-0 print:pt-0 print:min-h-0">
-                    <div className="p-3 sm:p-5 lg:p-8 max-w-7xl mx-auto space-y-4 sm:space-y-6 lg:space-y-8 animate-fade-in print:p-0 print:max-w-none print:space-y-0">
+                <main className="lg:pl-64 flex-1 min-h-dvh flex flex-col relative pt-16 lg:pt-0 overflow-x-hidden print:pl-0 print:pt-0 print:min-h-0">
+                    {/* Top Navigation Bar avec Sélecteur Client & Quick Actions */}
+                    <TopNavbar onOpenCommandPalette={() => setIsCommandPaletteOpen(true)} />
+                    <div className="flex-1 p-3 sm:p-5 lg:p-8 max-w-7xl w-full mx-auto space-y-4 sm:space-y-6 lg:space-y-8 animate-fade-in print:p-0 print:max-w-none print:space-y-0">
                         {children}
                     </div>
                 </main>
