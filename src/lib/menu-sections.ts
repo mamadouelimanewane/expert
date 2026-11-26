@@ -187,6 +187,7 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
     ],
     "/reporting": [
         { label: "Rapport mensuel de pilotage", href: "/reporting/mensuel" },
+        { label: "Plaquette Annuelle des Comptes", href: "/reporting/plaquette-annuelle" },
     ],
     "/lettres-mission": [
         { label: "Lettres de mission", href: "/lettres-mission" }, { label: "Nouvelle lettre", href: "/lettres-mission/new" }, { label: "Signature", href: "/signature/lettres-mission" },
