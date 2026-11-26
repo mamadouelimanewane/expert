@@ -246,6 +246,7 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
         { label: "Circularisation ISA 505", href: "/audit/circularisation" },
         { label: "Rapports CAC (ISA 700)", href: "/audit/rapport-cac" },
         { label: "Conventions Réglementées (Art. 438)", href: "/audit/conventions-reglementees" },
+        { label: "Audit Forensique Rémunérations Dirigeants", href: "/audit/remunerations-dirigeants" },
         { label: "Snip-to-Source (PAF)", href: "/audit/snip-to-source" },
         { label: "Audit Forensique JET ISA 240", href: "/audit/forensique-jet" },
         { label: "Tie-Out Anti-Altération", href: "/audit/tie-out" },
