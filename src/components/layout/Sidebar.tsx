@@ -83,6 +83,7 @@ const menuItems: MenuItem[] = [
     { icon: Bot, label: "Flotte Agents IA 360", href: "/agents/orchestrateur" },
 
     { header: "EXPERTISE & PRODUCTION" },
+    { icon: LayoutGrid, label: "Cockpit 360 Client", href: "/cockpit" },
     { icon: RefreshCw, label: "Production & Révision", href: "/comptabilite/production" },
     { icon: ClipboardCheck, label: "Clôture annuelle", href: "/comptabilite/cloture-annuelle" },
     { icon: FileSpreadsheet, label: "Liasse Fiscale Auto", href: "/comptabilite/liasse-fiscale" },
@@ -138,6 +139,12 @@ export function Sidebar() {
     const [filter, setFilter] = useState("");
     const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
     const [searchLoading, setSearchLoading] = useState(false);
+    const [espaceActif, setEspaceActif] = useState<"DOSSIER" | "CABINET">(() => {
+        if (pathname.startsWith("/clients") || pathname.startsWith("/billing") || pathname.startsWith("/missions") || pathname.startsWith("/timesheets") || pathname.startsWith("/supervision") || pathname.startsWith("/bi") || pathname.startsWith("/agenda")) {
+            return "CABINET";
+        }
+        return "DOSSIER";
+    });
     const { data: session } = useSession();
 
     // Close sidebar on navigation (mobile)
@@ -270,6 +277,34 @@ export function Sidebar() {
                         </span>
                         <kbd className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">⌘K</kbd>
                     </button>
+                    {/* Dual-Context Toggle : Dossier Client vs Pilotage Cabinet */}
+                    <div className="flex items-center p-0.5 bg-muted/40 rounded-lg text-[11px] font-semibold border border-border/40">
+                        <button
+                            type="button"
+                            onClick={() => setEspaceActif("DOSSIER")}
+                            className={cn(
+                                "flex-1 py-1 px-2 rounded-md transition text-center text-[10px] uppercase tracking-wider",
+                                espaceActif === "DOSSIER"
+                                    ? "bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30 shadow-sm"
+                                    : "text-muted-foreground hover:text-foreground"
+                            )}
+                        >
+                            Dossier Client
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setEspaceActif("CABINET")}
+                            className={cn(
+                                "flex-1 py-1 px-2 rounded-md transition text-center text-[10px] uppercase tracking-wider",
+                                espaceActif === "CABINET"
+                                    ? "bg-primary/20 text-primary font-bold border border-primary/30 shadow-sm"
+                                    : "text-muted-foreground hover:text-foreground"
+                            )}
+                        >
+                            Cabinet 360
+                        </button>
+                    </div>
+
                     <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
                         <input

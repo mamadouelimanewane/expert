@@ -34,7 +34,7 @@ export const SECTION_PAR_PREFIXE: [string, string][] = [
     ["/presentation", "PILOTAGE & CABINET"], ["/preparation", "PILOTAGE & CABINET"], ["/benchmarking", "PILOTAGE & CABINET"],
     ["/agents", "PILOTAGE & CABINET"],
     // Expertise & production
-    ["/liasse", "EXPERTISE & PRODUCTION"], ["/payroll", "EXPERTISE & PRODUCTION"], ["/fiscalite", "EXPERTISE & PRODUCTION"], ["/comptabilite", "EXPERTISE & PRODUCTION"], ["/production", "EXPERTISE & PRODUCTION"], ["/liasse-fiscale", "EXPERTISE & PRODUCTION"],
+    ["/cockpit", "EXPERTISE & PRODUCTION"], ["/liasse", "EXPERTISE & PRODUCTION"], ["/payroll", "EXPERTISE & PRODUCTION"], ["/fiscalite", "EXPERTISE & PRODUCTION"], ["/comptabilite", "EXPERTISE & PRODUCTION"], ["/production", "EXPERTISE & PRODUCTION"], ["/liasse-fiscale", "EXPERTISE & PRODUCTION"],
     ["/fec-export", "EXPERTISE & PRODUCTION"], ["/declarations", "EXPERTISE & PRODUCTION"], ["/scan", "EXPERTISE & PRODUCTION"],
     ["/ingest", "EXPERTISE & PRODUCTION"], ["/bank-reconciliation", "EXPERTISE & PRODUCTION"], ["/reporting", "EXPERTISE & PRODUCTION"],
     ["/simulator", "EXPERTISE & PRODUCTION"], ["/industries", "EXPERTISE & PRODUCTION"], ["/data", "EXPERTISE & PRODUCTION"],
@@ -108,6 +108,9 @@ export type EntreeSousMenu = { label: string; href: string };
  * Clé = préfixe d'URL du module (le plus long l'emporte).
  */
 export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
+    "/cockpit": [
+        { label: "Cockpit 360", href: "/cockpit" },
+    ],
     "/etats-financiers": [
         { label: "Import balance", href: "/etats-financiers/import" },
         { label: "Bilan", href: "/etats-financiers/bilan" }, { label: "Compte de résultat", href: "/etats-financiers/resultat" },
