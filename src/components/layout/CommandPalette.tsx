@@ -43,6 +43,13 @@ const ACTIONS_RAPIDES: ActionRapide[] = [
     icon: Smartphone,
   },
   {
+    label: "Rapprochement Bancaire Zero-Touch & BRS",
+    detail: "Matching 98% commissions Wave/Orange (6318) & Retenue BRS (4472)",
+    href: "/banque/rapprochement-zero-touch",
+    categorie: "Banque & Trésorerie",
+    icon: Landmark,
+  },
+  {
     label: "Calculateur Prorata TVA & Déductions",
     detail: "Directive UEMOA N° 02/98/CM - Arrondi supérieur",
     href: "/fiscalite/prorata-tva",

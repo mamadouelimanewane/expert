@@ -34,7 +34,7 @@ export const SECTION_PAR_PREFIXE: [string, string][] = [
     ["/presentation", "PILOTAGE & CABINET"], ["/preparation", "PILOTAGE & CABINET"], ["/benchmarking", "PILOTAGE & CABINET"],
     ["/agents", "PILOTAGE & CABINET"],
     // Expertise & production
-    ["/cockpit", "EXPERTISE & PRODUCTION"], ["/pieces", "EXPERTISE & PRODUCTION"], ["/liasse", "EXPERTISE & PRODUCTION"], ["/payroll", "EXPERTISE & PRODUCTION"], ["/fiscalite", "EXPERTISE & PRODUCTION"], ["/comptabilite", "EXPERTISE & PRODUCTION"], ["/production", "EXPERTISE & PRODUCTION"], ["/liasse-fiscale", "EXPERTISE & PRODUCTION"],
+    ["/cockpit", "EXPERTISE & PRODUCTION"], ["/banque", "EXPERTISE & PRODUCTION"], ["/pieces", "EXPERTISE & PRODUCTION"], ["/liasse", "EXPERTISE & PRODUCTION"], ["/payroll", "EXPERTISE & PRODUCTION"], ["/fiscalite", "EXPERTISE & PRODUCTION"], ["/comptabilite", "EXPERTISE & PRODUCTION"], ["/production", "EXPERTISE & PRODUCTION"], ["/liasse-fiscale", "EXPERTISE & PRODUCTION"],
     ["/fec-export", "EXPERTISE & PRODUCTION"], ["/declarations", "EXPERTISE & PRODUCTION"], ["/scan", "EXPERTISE & PRODUCTION"],
     ["/ingest", "EXPERTISE & PRODUCTION"], ["/bank-reconciliation", "EXPERTISE & PRODUCTION"], ["/reporting", "EXPERTISE & PRODUCTION"],
     ["/simulator", "EXPERTISE & PRODUCTION"], ["/industries", "EXPERTISE & PRODUCTION"], ["/data", "EXPERTISE & PRODUCTION"],
