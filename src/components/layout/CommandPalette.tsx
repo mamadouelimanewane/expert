@@ -15,6 +15,10 @@ import {
   X,
   Sparkles,
   Layers,
+  Smartphone,
+  Landmark,
+  QrCode,
+  TrendingUp,
 } from "lucide-react";
 import { SECTIONS_NAVIGATION, type Ecran } from "@/lib/navigation/routes";
 import { normaliserTexte } from "@/lib/menu-sections";
