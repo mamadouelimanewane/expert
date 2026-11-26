@@ -423,3 +423,92 @@ export function calculerBulletinPaie(input: InputBulletinPaie): BulletinPaie {
     odPaie,
   };
 }
+
+export interface EmployeBatchInput {
+  matricule: string;
+  nomComplet: string;
+  input: InputBulletinPaie;
+}
+
+export interface LivreDePaieBatch {
+  effectif: number;
+  bulletins: { matricule: string; nomComplet: string; bulletin: BulletinPaie }[];
+  totalBrutXOF: number;
+  totalCotisationsSalarialesXOF: number;
+  totalCotisationsPatronalesXOF: number;
+  totalImpotsXOF: number;
+  totalNetAPayerXOF: number;
+  coutTotalEmployeurXOF: number;
+  odPaieConsolidee: OdPaie[];
+}
+
+export function calculerLivreDePaieBatch(
+  employes: EmployeBatchInput[]
+): LivreDePaieBatch {
+  const bulletins = employes.map((emp) => ({
+    matricule: emp.matricule,
+    nomComplet: emp.nomComplet,
+    bulletin: calculerBulletinPaie(emp.input),
+  }));
+
+  const totalBrutXOF = bulletins.reduce((acc, b) => acc + b.bulletin.salaireBrutTotal, 0);
+  const totalCotisationsSalarialesXOF = bulletins.reduce(
+    (acc, b) => acc + b.bulletin.cotisationsSalarialesTotal,
+    0
+  );
+  const totalCotisationsPatronalesXOF = bulletins.reduce(
+    (acc, b) => acc + b.bulletin.cotisationsPatronalesTotal,
+    0
+  );
+  const totalImpotsXOF = bulletins.reduce((acc, b) => acc + b.bulletin.impôtRevenu, 0);
+  const totalNetAPayerXOF = bulletins.reduce((acc, b) => acc + b.bulletin.salaireNetXOF, 0);
+  const coutTotalEmployeurXOF = bulletins.reduce(
+    (acc, b) => acc + b.bulletin.coûtPatronalTotalXOF,
+    0
+  );
+
+  const odPaieConsolidee: OdPaie[] = [
+    {
+      compte: "661",
+      libellé: "Rémunérations brutes consolidées du personnel",
+      débitXOF: totalBrutXOF,
+      créditXOF: 0,
+    },
+    {
+      compte: "664",
+      libellé: "Charges sociales patronales consolidées",
+      débitXOF: totalCotisationsPatronalesXOF,
+      créditXOF: 0,
+    },
+    {
+      compte: "422",
+      libellé: "Personnel — salaires nets à payer",
+      débitXOF: 0,
+      créditXOF: totalNetAPayerXOF,
+    },
+    {
+      compte: "431",
+      libellé: "Organismes sociaux (part salariale + patronale)",
+      débitXOF: 0,
+      créditXOF: totalCotisationsSalarialesXOF + totalCotisationsPatronalesXOF,
+    },
+    {
+      compte: "447",
+      libellé: "État — Impôts retenus à la source (IR / ITS)",
+      débitXOF: 0,
+      créditXOF: totalImpotsXOF,
+    },
+  ];
+
+  return {
+    effectif: bulletins.length,
+    bulletins,
+    totalBrutXOF,
+    totalCotisationsSalarialesXOF,
+    totalCotisationsPatronalesXOF,
+    totalImpotsXOF,
+    totalNetAPayerXOF,
+    coutTotalEmployeurXOF,
+    odPaieConsolidee,
+  };
+}

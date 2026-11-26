@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   calculerBulletinPaie,
+  calculerLivreDePaieBatch,
   type InputBulletinPaie,
 } from "../src/lib/ohada/paie-multipayes";
 
@@ -83,5 +84,21 @@ describe("Paie Multi-Pays OHADA", () => {
         bulletin.impôtRevenu
     );
     expect(bulletin.salaireNetXOF).toBe(netAttendu);
+  });
+
+  // ─── Test 6 : Traitement par lots (Batch) ─────────────────────────────────
+
+  it("6. calculerLivreDePaieBatch : consolide correctement l'effectif et l'OD de paie", () => {
+    const batch = calculerLivreDePaieBatch([
+      { matricule: "EMP-01", nomComplet: "Amadou Diallo", input: inputBase("SENEGAL", 500_000) },
+      { matricule: "EMP-02", nomComplet: "Fatou Traoré", input: inputBase("SENEGAL", 400_000) },
+    ]);
+
+    expect(batch.effectif).toBe(2);
+    expect(batch.totalBrutXOF).toBe(900_000);
+    expect(batch.totalNetAPayerXOF).toBeGreaterThan(0);
+    expect(batch.odPaieConsolidee.length).toBeGreaterThanOrEqual(4);
+    const od661 = batch.odPaieConsolidee.find((od: any) => od.compte === "661");
+    expect(od661?.débitXOF).toBe(900_000);
   });
 });

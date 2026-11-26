@@ -12,7 +12,8 @@ export type TypeAnomalieComptable =
   | "ECART_CA_TVA"
   | "RUPTURE_SEQUENCE_PIECES"
   | "SOLDE_ANORMAL"
-  | "BENFORD_ANOMALIE";
+  | "BENFORD_ANOMALIE"
+  | "DOUBLON_FACTURE";
 
 export interface LigneBalance {
   compte: string;
@@ -271,8 +272,38 @@ export function analyserBenford(
 
 // ─── Révision complète ────────────────────────────────────────────────────────
 
+export function detecterDoublonsFactures(
+  écritures: ÉcritureJournal[]
+): AnomalieComptable[] {
+  const anomalies: AnomalieComptable[] = [];
+  const vus = new Map<string, ÉcritureJournal>();
+
+  for (const e of écritures) {
+    if (!e.compte.startsWith("40") && !e.compte.startsWith("41")) continue;
+    const montant = e.débitXOF > 0 ? e.débitXOF : e.créditXOF;
+    if (montant <= 0) continue;
+    const cle = `${e.compte}::${montant}`;
+    const precedent = vus.get(cle);
+    if (precedent) {
+      anomalies.push({
+        type: "DOUBLON_FACTURE",
+        compte: e.compte,
+        libellé: e.libellé,
+        montantXOF: montant,
+        description: `Doublon potentiel détecté entre la pièce #${precedent.numéro} (${precedent.date}) et #${e.numéro} (${e.date}) pour ${montant.toLocaleString("fr-FR")} XOF.`,
+        risque: "ÉLEVÉ",
+        recommandation:
+          "Vérifier les pièces justificatives originales pour écarter une double comptabilisation ou un double règlement.",
+      });
+    } else {
+      vus.set(cle, e);
+    }
+  }
+  return anomalies;
+}
+
 /**
- * Réalise une révision comptable complète : balance + séquence + Benford.
+ * Réalise une révision comptable complète : balance + séquence + Benford + doublons.
  */
 export function réaliserRevisionComptable(
   balance: LigneBalance[],
@@ -281,11 +312,13 @@ export function réaliserRevisionComptable(
   const anomaliesBalance = analyserBalance(balance);
   const anomaliesSéquence = analyserSéquencePièces(écritures);
   const anomaliesBenford = analyserBenford(écritures);
+  const anomaliesDoublons = detecterDoublonsFactures(écritures);
 
   const toutes: AnomalieComptable[] = [
     ...anomaliesBalance,
     ...anomaliesSéquence,
     ...anomaliesBenford,
+    ...anomaliesDoublons,
   ];
 
   // Comptage par niveau de risque

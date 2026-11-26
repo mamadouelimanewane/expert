@@ -144,4 +144,16 @@ describe("Révision Comptable Assistée par IA — Contrôle des Comptes", () =>
     // Le score doit être inférieur à 100 car il y a des anomalies
     expect(résultat.scoreQualitéComptable).toBeLessThan(100);
   });
+
+  it("6. detecterDoublonsFactures : identifie les écritures de tiers redondantes", () => {
+    const ecrituresDoublons: ÉcritureJournal[] = [
+      { numéro: 1, date: "2026-10-01", compte: "401100", libellé: "Facture F1", débitXOF: 0, créditXOF: 2_500_000 },
+      { numéro: 2, date: "2026-10-04", compte: "401100", libellé: "Facture F1 Bis (Doublon)", débitXOF: 0, créditXOF: 2_500_000 },
+    ];
+    const res = réaliserRevisionComptable([], ecrituresDoublons);
+    const anomalieDoublon = res.anomalies.find((a) => a.type === "DOUBLON_FACTURE");
+    expect(anomalieDoublon).toBeDefined();
+    expect(anomalieDoublon?.montantXOF).toBe(2_500_000);
+    expect(anomalieDoublon?.risque).toBe("ÉLEVÉ");
+  });
 });

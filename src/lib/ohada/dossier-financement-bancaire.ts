@@ -70,6 +70,7 @@ export interface RatiosBancairesCredit {
   ratioDSCR: number; // Debt Service Coverage Ratio: (EBE - IS) / Annuites totales
   ratioDetteNetteSurEBE: number; // (Dettes totales - Tresorerie) / EBE
   ratioGearing: number; // Dettes totales / Capitaux Propres
+  capaciteAutofinancementCAF_XOF: number; // CAF = EBE - IS
   tauxAutofinancementProjet_pct: number;
   valeurTotaleGaranties_XOF: number;
   tauxCouvertureGaranties_pct: number;
@@ -86,6 +87,14 @@ export interface PieceChecklistBancaire {
   statut: "DISPONIBLE" | "A_FOURNIR";
 }
 
+export interface LignePlanTresorerie24Mois {
+  mois: number;
+  fluxExploitation_XOF: number;
+  serviceDette_XOF: number;
+  fluxNet_XOF: number;
+  tresorerieCumulee_XOF: number;
+}
+
 export interface RapportDossierFinancement {
   societeRaisonSociale: string;
   banqueSollicitee: string;
@@ -94,6 +103,7 @@ export interface RapportDossierFinancement {
   dureeMois: number;
   ratios: RatiosBancairesCredit;
   tableauAmortissementAbrege: EcheanceAmortissementCredit[];
+  planTresorerie24Mois: LignePlanTresorerie24Mois[];
   checklistPieces: PieceChecklistBancaire[];
   memorandumCreditBanque: string;
 }
@@ -317,6 +327,28 @@ P/O L'Expert-Comptable Diplômé Référent.
   // Prendre les 6 premières échéances et les 2 dernières pour l'abrégé
   const abrege = tableauComplet.slice(0, 6);
 
+  // CAF = EBE - IS (approximation standard SYSCOHADA à partir des agrégats saisis)
+  const capaciteAutofinancementCAF_XOF = Math.round(
+    input.donneesFinancieres.ebeN_XOF - input.donneesFinancieres.impotISN_XOF
+  );
+  const fluxMensuelExploitation = Math.round(capaciteAutofinancementCAF_XOF / 12);
+  let tresorerieCumulee = input.donneesFinancieres.tresorerieActuelle_XOF;
+  const planTresorerie24Mois: LignePlanTresorerie24Mois[] = [];
+
+  for (let m = 1; m <= 24; m++) {
+    const echeanceMois = tableauComplet.find((e) => e.periodeMois === m);
+    const serviceDette = echeanceMois ? echeanceMois.mensualite_XOF : 0;
+    const fluxNet = fluxMensuelExploitation - serviceDette;
+    tresorerieCumulee = Math.round(tresorerieCumulee + fluxNet);
+    planTresorerie24Mois.push({
+      mois: m,
+      fluxExploitation_XOF: fluxMensuelExploitation,
+      serviceDette_XOF: serviceDette,
+      fluxNet_XOF: fluxNet,
+      tresorerieCumulee_XOF: tresorerieCumulee,
+    });
+  }
+
   return {
     societeRaisonSociale: input.societeRaisonSociale,
     banqueSollicitee: input.banqueSollicitee,
@@ -330,6 +362,7 @@ P/O L'Expert-Comptable Diplômé Référent.
       ratioDSCR: dscr,
       ratioDetteNetteSurEBE: ratioDetteEbe,
       ratioGearing: gearing,
+      capaciteAutofinancementCAF_XOF,
       tauxAutofinancementProjet_pct: tauxAutofinancement,
       valeurTotaleGaranties_XOF: totalGaranties,
       tauxCouvertureGaranties_pct: tauxCouvertureGaranties,
@@ -338,6 +371,7 @@ P/O L'Expert-Comptable Diplômé Référent.
       pointsVigilance: pointsVigilance,
     },
     tableauAmortissementAbrege: abrege,
+    planTresorerie24Mois,
     checklistPieces: checklist,
     memorandumCreditBanque: memoTexte,
   };

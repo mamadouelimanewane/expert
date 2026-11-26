@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, FileDown, Printer, XCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, FileDown, FileSpreadsheet, Printer, XCircle } from "lucide-react";
+import * as XLSX from "xlsx";
 import {
   générerLiasseSYSCOHADA,
   type DonnéesLiasse,
@@ -67,6 +68,47 @@ export default function ExportLiassePage() {
     }
   };
 
+  const telechargerExcel = () => {
+    const wb = XLSX.utils.book_new();
+    const wsIdent = XLSX.utils.json_to_sheet([
+      {
+        "Raison Sociale": données.raisonSociale,
+        "NIF / NINEA": données.nif,
+        Exercice: données.exercice,
+        Pays: données.pays,
+        "Score Conformité (%)": resultat.scoreConformitéLiasse,
+      },
+    ]);
+    const wsBilan = XLSX.utils.json_to_sheet(
+      resultat.bilanceNormalisé.map((r) => ({
+        Référence: r.référence,
+        Poste: r.libellé,
+        "Net N (XOF)": r.netNXOF,
+        "Net N-1 (XOF)": r.netNMoins1XOF,
+      }))
+    );
+    const wsCdr = XLSX.utils.json_to_sheet(
+      resultat.cdrNormalisé.map((r) => ({
+        Référence: r.référence,
+        Poste: r.libellé,
+        "Net N (XOF)": r.netNXOF,
+        "Net N-1 (XOF)": r.netNMoins1XOF,
+      }))
+    );
+    const wsRatios = XLSX.utils.json_to_sheet(
+      resultat.ratiosClésDérivés.map((r) => ({
+        Ratio: r.libellé,
+        Valeur: r.valeur,
+        Norme: r.norme,
+      }))
+    );
+    XLSX.utils.book_append_sheet(wb, wsIdent, "Identification");
+    XLSX.utils.book_append_sheet(wb, wsBilan, "Bilan SYSCOHADA");
+    XLSX.utils.book_append_sheet(wb, wsCdr, "Compte de Résultat");
+    XLSX.utils.book_append_sheet(wb, wsRatios, "Ratios Clés");
+    XLSX.writeFile(wb, `liasse-syscohada-${données.exercice}.xlsx`);
+  };
+
   const telechargerJson = () => {
     const blob = new Blob([JSON.stringify(resultat, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -108,6 +150,13 @@ export default function ExportLiassePage() {
             className="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold"
           >
             {loading ? "Génération..." : "Valider & Générer"}
+          </button>
+          <button
+            type="button"
+            onClick={telechargerExcel}
+            className="px-4 py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+          >
+            <FileSpreadsheet className="w-4 h-4" /> Export Excel (.xlsx)
           </button>
           <button
             type="button"

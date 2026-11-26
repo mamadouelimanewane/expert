@@ -98,5 +98,7 @@ describe("Moteur Dossier de Financement Bancaire PME (OHADA / BCEAO)", () => {
     expect(rapport.memorandumCreditBanque).toContain("SOCIÉTÉ AGRO-INDUSTRIELLE DU SÉNÉGAL SA");
     expect(rapport.memorandumCreditBanque).toContain("CBAO");
     expect(rapport.memorandumCreditBanque).toContain("DSCR");
+    expect(rapport.ratios.capaciteAutofinancementCAF_XOF).toBe(135_000_000);
+    expect(rapport.planTresorerie24Mois).toHaveLength(24);
   });
 });

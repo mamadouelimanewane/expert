@@ -284,6 +284,100 @@ export default function FinancementBancairePage() {
           </div>
         </div>
 
+        <div className="space-y-3 border-t border-slate-800 pt-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              Sûretés &amp; Garanties proposées ({input.garanties.length})
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                setInput({
+                  ...input,
+                  garanties: [
+                    ...input.garanties,
+                    {
+                      typeGarantie: "CAUTION_PERSONNELLE_DIRIGEANT",
+                      intitule: "Nouvelle garantie complémentaire",
+                      valeurEstimee_XOF: 25_000_000,
+                      tauxCouvertureEstime_pct: 80,
+                    },
+                  ],
+                })
+              }
+              className="px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-400 border border-slate-700"
+            >
+              + Ajouter une garantie
+            </button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {input.garanties.map((g, idx) => (
+              <div
+                key={idx}
+                className="bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <input
+                    type="text"
+                    value={g.intitule}
+                    onChange={(e) => {
+                      const next = [...input.garanties];
+                      next[idx] = { ...g, intitule: e.target.value };
+                      setInput({ ...input, garanties: next });
+                    }}
+                    className="flex-1 bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setInput({
+                        ...input,
+                        garanties: input.garanties.filter((_, i) => i !== idx),
+                      })
+                    }
+                    className="text-xs text-rose-400 hover:text-rose-300 px-2"
+                  >
+                    Retirer
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[10px] text-slate-400">Valeur estimée (XOF)</label>
+                    <input
+                      type="number"
+                      value={g.valeurEstimee_XOF}
+                      onChange={(e) => {
+                        const next = [...input.garanties];
+                        next[idx] = { ...g, valeurEstimee_XOF: Number(e.target.value) || 0 };
+                        setInput({ ...input, garanties: next });
+                      }}
+                      className="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs font-mono text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-slate-400">Couverture retenue (%)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={g.tauxCouvertureEstime_pct}
+                      onChange={(e) => {
+                        const next = [...input.garanties];
+                        next[idx] = {
+                          ...g,
+                          tauxCouvertureEstime_pct: Number(e.target.value) || 0,
+                        };
+                        setInput({ ...input, garanties: next });
+                      }}
+                      className="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs font-mono text-white"
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
         <button
           type="submit"
           disabled={loading}
@@ -361,6 +455,56 @@ export default function FinancementBancairePage() {
                     <td className="py-2.5 px-3 text-right text-amber-400">{e.partInteret_XOF.toLocaleString("fr-FR")}</td>
                     <td className="py-2.5 px-3 text-right text-white font-bold">
                       {e.capitalRestantDuFin_XOF.toLocaleString("fr-FR")}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Plan de Trésorerie Prévisionnel 24 Mois */}
+      {rapport && (
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-sm space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h2 className="text-xl font-bold text-white">
+              📈 Plan de Trésorerie Prévisionnel (24 Mois)
+            </h2>
+            <span className="text-xs font-mono text-emerald-400">
+              CAF annuelle estimée : {rapport.ratios.capaciteAutofinancementCAF_XOF.toLocaleString("fr-FR")} XOF
+            </span>
+          </div>
+          <div className="overflow-x-auto max-h-72">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-950/60 text-slate-400 uppercase sticky top-0">
+                <tr>
+                  <th className="py-2 px-3">Mois</th>
+                  <th className="py-2 px-3 text-right">Flux Exploitation (CAF/12)</th>
+                  <th className="py-2 px-3 text-right">Service Dette</th>
+                  <th className="py-2 px-3 text-right">Flux Net</th>
+                  <th className="py-2 px-3 text-right">Trésorerie Cumulée</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800 font-mono text-slate-300">
+                {rapport.planTresorerie24Mois.map((p) => (
+                  <tr key={p.mois} className="hover:bg-slate-800/40">
+                    <td className="py-2 px-3 font-sans font-semibold text-white">M{p.mois}</td>
+                    <td className="py-2 px-3 text-right text-emerald-400">
+                      {p.fluxExploitation_XOF.toLocaleString("fr-FR")}
+                    </td>
+                    <td className="py-2 px-3 text-right text-amber-400">
+                      {p.serviceDette_XOF.toLocaleString("fr-FR")}
+                    </td>
+                    <td
+                      className={`py-2 px-3 text-right font-semibold ${
+                        p.fluxNet_XOF >= 0 ? "text-cyan-400" : "text-rose-400"
+                      }`}
+                    >
+                      {p.fluxNet_XOF.toLocaleString("fr-FR")}
+                    </td>
+                    <td className="py-2 px-3 text-right font-bold text-white">
+                      {p.tresorerieCumulee_XOF.toLocaleString("fr-FR")}
                     </td>
                   </tr>
                 ))}
