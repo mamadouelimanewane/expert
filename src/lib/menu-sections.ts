@@ -275,6 +275,7 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
     "/legal": [
         { label: "Rédacteur d'actes v2", href: "/legal/actes" },
         { label: "Contrôleur de Légalité OHADA", href: "/legal/controleur-legalite" },
+        { label: "Reconstitution Capitaux Propres", href: "/legal/reconstitution-capitaux-propres" },
         { label: "Rédaction d'actes", href: "/legal/drafting" },
         { label: "Générateur AGOA", href: "/legal/ag-generator" },
         { label: "Recouvrement AUPSRVE", href: "/legal/recouvrement" },
