@@ -325,6 +325,8 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
     "/accompagnement": [
         { label: "Hub Accompagnement", href: "/accompagnement" },
         { label: "Dossier Financement Bancaire", href: "/accompagnement/financement-bancaire" },
+        { label: "Comparateur Multi-Financements", href: "/accompagnement/comparateur-financement" },
+        { label: "Optimiseur de Remboursement", href: "/accompagnement/optimiseur-remboursement" },
         { label: "Conformateur Marchés Publics", href: "/accompagnement/marches-publics" },
         { label: "Statut Entreprenant", href: "/accompagnement/entreprenant" },
     ],
