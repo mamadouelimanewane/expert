@@ -4,7 +4,7 @@
 // FICHIER GÉNÉRÉ — ne pas modifier à la main.
 // Régénérer avec : npm run routes:generate
 //
-// La barre latérale ne peut pas exposer les 315 écrans sans devenir
+// La barre latérale ne peut pas exposer les 316 écrans sans devenir
 // illisible : elle en présente une sélection. Cet inventaire alimente la page
 // « Plan de l'application » (/plan), qui rend chacun d'eux atteignable.
 //
@@ -1067,6 +1067,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/fiscalite/prix-transfert",
                 "label": "Prix Transfert"
+            },
+            {
+                "href": "/fiscalite/prorata-tva",
+                "label": "Prorata Tva"
             },
             {
                 "href": "/fiscalite/quittance-ocr",

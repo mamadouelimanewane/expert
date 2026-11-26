@@ -207,6 +207,7 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
         { label: "Local File Prix de Transfert", href: "/fiscalite/local-file-pt" },
         { label: "Comparateur Fiscal UEMOA", href: "/fiscalite/comparateur-regional" },
         { label: "Cadrage TVA UEMOA Multi-Pays", href: "/fiscalite/tva-uemoa" },
+        { label: "Optimiseur Prorata TVA", href: "/fiscalite/prorata-tva" },
         { label: "Export FEC", href: "/fiscalite/fec" },
         { label: "Attestations BRS", href: "/fiscalite/attestation-brs" },
         { label: "Quittances OCR", href: "/fiscalite/quittance-ocr" },
