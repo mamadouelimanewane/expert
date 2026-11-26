@@ -49,7 +49,7 @@ export const SECTION_PAR_PREFIXE: [string, string][] = [
     ["/strategy", "STRATÉGIE & CONSEIL"], ["/analysis", "STRATÉGIE & CONSEIL"], ["/valorisation", "STRATÉGIE & CONSEIL"],
     ["/corporate", "STRATÉGIE & CONSEIL"], ["/advisory", "STRATÉGIE & CONSEIL"], ["/credit-insights", "STRATÉGIE & CONSEIL"],
     // TPE, douanes & fintech
-    ["/fintech", "TPE, DOUANES & FINTECH"], ["/douanes", "TPE, DOUANES & FINTECH"], ["/accompagnement", "TPE, DOUANES & FINTECH"],
+    ["/fintech", "TPE, DOUANES & FINTECH"], ["/douanes", "TPE, DOUANES & FINTECH"], ["/accompagnement", "TPE, DOUANES & FINTECH"], ["/recouvrement", "TPE, DOUANES & FINTECH"],
     ["/comptabilite/tpe-dashboard", "TPE, DOUANES & FINTECH"], ["/comptabilite/tpe-processing", "TPE, DOUANES & FINTECH"],
     ["/comptabilite/informel", "TPE, DOUANES & FINTECH"], ["/dashboard/whatsapp-bot", "TPE, DOUANES & FINTECH"],
     // Nexus intelligence

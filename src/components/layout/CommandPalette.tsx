@@ -36,6 +36,13 @@ const ACTIONS_RAPIDES: ActionRapide[] = [
     icon: Sparkles,
   },
   {
+    label: "Relances & Liens Paiement Mobile Money",
+    detail: "Relances WhatsApp AUPSRVE & Liens directs Wave / Orange / MTN",
+    href: "/recouvrement/relances-mobile-money",
+    categorie: "Trésorerie & FinTech",
+    icon: Smartphone,
+  },
+  {
     label: "Calculateur Prorata TVA & Déductions",
     detail: "Directive UEMOA N° 02/98/CM - Arrondi supérieur",
     href: "/fiscalite/prorata-tva",
