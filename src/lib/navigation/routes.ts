@@ -4,7 +4,7 @@
 // FICHIER GÉNÉRÉ — ne pas modifier à la main.
 // Régénérer avec : npm run routes:generate
 //
-// La barre latérale ne peut pas exposer les 309 écrans sans devenir
+// La barre latérale ne peut pas exposer les 314 écrans sans devenir
 // illisible : elle en présente une sélection. Cet inventaire alimente la page
 // « Plan de l'application » (/plan), qui rend chacun d'eux atteignable.
 //
@@ -48,6 +48,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
                 "label": "Comparateur Financement"
             },
             {
+                "href": "/accompagnement/efacture",
+                "label": "Efacture"
+            },
+            {
                 "href": "/accompagnement/entreprenant",
                 "label": "Entreprenant"
             },
@@ -62,6 +66,14 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/accompagnement/optimiseur-remboursement",
                 "label": "Optimiseur Remboursement"
+            },
+            {
+                "href": "/accompagnement/paie-multipayes",
+                "label": "Paie Multipayes"
+            },
+            {
+                "href": "/accompagnement/recouvrement",
+                "label": "Recouvrement"
             }
         ]
     },
@@ -534,6 +546,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
                 "label": "Copilote Vocal"
             },
             {
+                "href": "/comptabilite/export-liasse",
+                "label": "Export Liasse"
+            },
+            {
                 "href": "/comptabilite/health-report",
                 "label": "Health Report"
             },
@@ -576,6 +592,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/comptabilite/revision-cycles",
                 "label": "Revision Cycles"
+            },
+            {
+                "href": "/comptabilite/revision-ia",
+                "label": "Revision ia"
             },
             {
                 "href": "/comptabilite/smt",

@@ -145,7 +145,7 @@ export async function POST(request: Request) {
       if (status !== "PENDING" && status !== "DONE") return NextResponse.json({ error: "Statut de contrôle invalide." }, { status: 400 });
       const evidence = body.evidence === null ? null : typeof body.evidence === "string" ? body.evidence.trim() : undefined;
       const notes = body.notes === null ? null : typeof body.notes === "string" ? body.notes.trim() : undefined;
-      if (evidence === undefined || evidence.length > 1000 || notes === undefined || notes.length > 3000) return NextResponse.json({ error: "Référence ou note invalide." }, { status: 400 });
+      if (evidence === undefined || (evidence ?? "").length > 1000 || notes === undefined || (notes ?? "").length > 3000) return NextResponse.json({ error: "Référence ou note invalide." }, { status: 400 });
       if (status === "DONE" && !validReviewCommentText(evidence, 5, 1000)) return NextResponse.json({ error: "Une référence de preuve d’au moins 5 caractères est requise." }, { status: 400 });
       close = { ...close, items: close.items.map((item) => item.key === key ? { ...item, status, evidence, notes, completedById: status === "DONE" ? session.id : null, completedAt: status === "DONE" ? new Date().toISOString() : null } : item) };
     } else if (action === "REQUEST_REVIEW") {
@@ -168,7 +168,7 @@ export async function POST(request: Request) {
 
     const update = await prisma.workPaper.updateMany({ where: { id: state.paper.id, cabinetId: session.cabinetId, updatedAt: state.paper.updatedAt }, data: { data: asJson(close) } });
     if (update.count !== 1) return NextResponse.json({ error: "Le dossier a été modifié entre-temps. Rechargez-le avant de poursuivre." }, { status: 409 });
-    await AuditService.log({ action: action === "APPROVE" ? "CLOSE" : action === "REQUEST_REVIEW" ? "SUBMIT_FOR_REVIEW" : action === "REOPEN" ? "REOPEN" : "UPDATE", entity: "WORK_PAPER", entityId: state.paper.id, oldValue: { status: state.close.status }, newValue: { status: close.status, period, ...(action === "SAVE_ITEM" ? { key: body.key } : {}), ...(action === "REOPEN" ? { reason: close.reopenReason } : {}) }, details: `Dossier de clôture mensuelle ${period} mis à jour par ${session.name}.` });
+    await AuditService.log({ action: action === "APPROVE" ? "CLOSE" : action === "REQUEST_REVIEW" ? "SUBMIT_FOR_REVIEW" : action === "REOPEN" ? "REOPEN" : "UPDATE", entity: "WORK_PAPER", entityId: state.paper.id, oldValue: { status: state.close?.status }, newValue: { status: close.status, period, ...(action === "SAVE_ITEM" ? { key: body.key } : {}), ...(action === "REOPEN" ? { reason: close.reopenReason } : {}) }, details: `Dossier de clôture mensuelle ${period} mis à jour par ${session.name}.` });
     return NextResponse.json({ close, readiness: evaluateMonthlyCloseReadiness({ items: close.items, locked: Boolean(state.lock), pendingEntries: state.pendingEntries }) });
   } catch (error) {
     console.error("Monthly close POST:", error);

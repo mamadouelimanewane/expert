@@ -139,6 +139,120 @@ export default function AccompagnementHubPage() {
             Ouvrir le copilote vocal →
           </Link>
         </div>
+
+        {/* Module 7: Conformateur Marchés Publics */}
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col justify-between hover:border-emerald-500/50 transition-colors">
+          <div>
+            <div className="w-12 h-12 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-4">
+              <ShieldCheck className="w-6 h-6" />
+            </div>
+            <h3 className="text-lg font-bold text-white">Conformateur Marchés Publics</h3>
+            <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+              Vérification des seuils UEMOA/CEMAC (ARCOP/DGMP/ANRMP), pièces DC1/DC2, cautionnements et checklist éliminatoire avant dépôt des plis.
+            </p>
+          </div>
+          <Link
+            href="/accompagnement/marches-publics"
+            className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-emerald-400 hover:text-emerald-300"
+          >
+            Conformité marchés publics →
+          </Link>
+        </div>
+
+        {/* Module 8: Comparateur Multi-Financements */}
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col justify-between hover:border-cyan-500/50 transition-colors">
+          <div>
+            <div className="w-12 h-12 rounded-lg bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-4">
+              <Landmark className="w-6 h-6" />
+            </div>
+            <h3 className="text-lg font-bold text-white">Comparateur Multi-Financements</h3>
+            <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+              Arbitrage coût net après IS entre Crédit bancaire classique, Crédit-bail (Leasing) et Affacturage (Factoring).
+            </p>
+          </div>
+          <Link
+            href="/accompagnement/comparateur-financement"
+            className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-cyan-400 hover:text-cyan-300"
+          >
+            Comparer les financements →
+          </Link>
+        </div>
+
+        {/* Module 9: Optimiseur de Plan de Remboursement */}
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col justify-between hover:border-blue-500/50 transition-colors">
+          <div>
+            <div className="w-12 h-12 rounded-lg bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-4">
+              <TrendingUp className="w-6 h-6" />
+            </div>
+            <h3 className="text-lg font-bold text-white">Optimiseur de Remboursement</h3>
+            <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+              Simulation annuités constantes, amortissement constant et différé partiel sous contrainte de DSCR BCEAO (≥ 1,25x).
+            </p>
+          </div>
+          <Link
+            href="/accompagnement/optimiseur-remboursement"
+            className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-blue-400 hover:text-blue-300"
+          >
+            Optimiser l&apos;échéancier →
+          </Link>
+        </div>
+
+        {/* Module 10: e-Facture UEMOA */}
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col justify-between hover:border-emerald-500/50 transition-colors">
+          <div>
+            <div className="w-12 h-12 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-4">
+              <FileText className="w-6 h-6" />
+            </div>
+            <h3 className="text-lg font-bold text-white">e-Facture UEMOA (FNE / MECeF)</h3>
+            <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+              Contrôle des mentions fiscales obligatoires, NIM/QR Code DGI et génération des écritures de vente SYSCOHADA (411 / 701 / 443).
+            </p>
+          </div>
+          <Link
+            href="/accompagnement/efacture"
+            className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-emerald-400 hover:text-emerald-300"
+          >
+            Vérifier une facture →
+          </Link>
+        </div>
+
+        {/* Module 11: Paie Multi-Pays OHADA */}
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col justify-between hover:border-blue-500/50 transition-colors">
+          <div>
+            <div className="w-12 h-12 rounded-lg bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-4">
+              <Building className="w-6 h-6" />
+            </div>
+            <h3 className="text-lg font-bold text-white">Paie Multi-Pays OHADA</h3>
+            <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+              Calcul complet des bulletins (Sénégal, CI, Burkina, Cameroun, Togo, Mali) avec cotisations sociales, IR/ITS et OD de paie SYSCOHADA.
+            </p>
+          </div>
+          <Link
+            href="/accompagnement/paie-multipayes"
+            className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-blue-400 hover:text-blue-300"
+          >
+            Simuler un bulletin →
+          </Link>
+        </div>
+
+        {/* Module 12: Cockpit Recouvrement Mobile Money */}
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col justify-between hover:border-amber-500/50 transition-colors">
+          <div>
+            <div className="w-12 h-12 rounded-lg bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4">
+              <Award className="w-6 h-6" />
+            </div>
+            <h3 className="text-lg font-bold text-white">Cockpit Recouvrement Mobile Money</h3>
+            <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+              Relances graduées WhatsApp / Email, liens de paiement Wave / Orange Money et lettrage comptable / reclassement 416.
+            </p>
+          </div>
+          <Link
+            href="/accompagnement/recouvrement"
+            className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-amber-400 hover:text-amber-300"
+          >
+            Piloter le recouvrement →
+          </Link>
+        </div>
       </div>
     </div>
   );
