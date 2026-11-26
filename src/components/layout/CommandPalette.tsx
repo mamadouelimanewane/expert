@@ -29,6 +29,13 @@ interface ActionRapide {
 
 const ACTIONS_RAPIDES: ActionRapide[] = [
   {
+    label: "Smart Ingestion & Collecte WhatsApp",
+    detail: "Collecte de pièces, OCR multi-reçus & écritures automatiques",
+    href: "/pieces/smart-ingestion",
+    categorie: "IA & Automatisation",
+    icon: Sparkles,
+  },
+  {
     label: "Calculateur Prorata TVA & Déductions",
     detail: "Directive UEMOA N° 02/98/CM - Arrondi supérieur",
     href: "/fiscalite/prorata-tva",
