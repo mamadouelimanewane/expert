@@ -132,6 +132,7 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
         { label: "Reporting", href: "/comptabilite/reporting" },
         { label: "Rapprochement Bancaire & Mobile IA", href: "/comptabilite/rapprochement-ia" },
         { label: "Migration SYSCOA → SYSCOHADA", href: "/comptabilite/syscoa-migration" },
+        { label: "Retraitement Crédit-Bail", href: "/comptabilite/credit-bail" },
         { label: "Copilote Vocal Terroir SMT", href: "/comptabilite/copilote-vocal" },
         { label: "Rapport santé", href: "/comptabilite/health-report" }, { label: "Scores santé", href: "/comptabilite/health-scores" },
     ],
