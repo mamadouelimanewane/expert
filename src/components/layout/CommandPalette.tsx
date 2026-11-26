@@ -50,6 +50,13 @@ const ACTIONS_RAPIDES: ActionRapide[] = [
     icon: Landmark,
   },
   {
+    label: "Facturation Électronique DGI & QR Code",
+    detail: "Norme e-MECeF Bénin, F-eDF Côte d'Ivoire & e-Facture Sénégal",
+    href: "/fiscalite/facturation-electronique",
+    categorie: "Fiscalité & E-Invoicing",
+    icon: QrCode,
+  },
+  {
     label: "Calculateur Prorata TVA & Déductions",
     detail: "Directive UEMOA N° 02/98/CM - Arrondi supérieur",
     href: "/fiscalite/prorata-tva",
