@@ -23,6 +23,7 @@ const DEMO_JOURNAL: ÉcritureJournal[] = [
   { numéro: 2, date: "2026-10-03", compte: "411100", libellé: "Facture CL-02", débitXOF: 1_450_000, créditXOF: 0 },
   { numéro: 4, date: "2026-10-08", compte: "401100", libellé: "Achat FOUR-04 (rupture #3)", débitXOF: 0, créditXOF: 920_000 },
   { numéro: 5, date: "2026-10-12", compte: "521000", libellé: "Règlement banque", débitXOF: 1_800_000, créditXOF: 0 },
+  { numéro: 6, date: "2026-10-15", compte: "401100", libellé: "Achat FOUR-04 Bis (Doublon suspect)", débitXOF: 0, créditXOF: 920_000 },
 ];
 
 export default function RevisionIaPage() {

@@ -56,6 +56,26 @@ export default function CockpitRecouvrementPage() {
   });
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [sourceDonnees, setSourceDonnees] = useState<"DEMO" | "PRISMA">("DEMO");
+
+  const chargerFacturesReelles = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/accompagnement/recouvrement");
+      if (res.ok) {
+        const data = await res.json();
+        if (data.factures && data.factures.length > 0) {
+          setFactures(data.factures);
+          setResultat(data.resultat);
+          setSourceDonnees("PRISMA");
+        }
+      }
+    } catch {
+      // Garde les données actuelles si erreur
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const actualiserAnalyse = async (liste: FactureImpayée[]) => {
     setLoading(true);
@@ -115,14 +135,24 @@ export default function CockpitRecouvrementPage() {
             Relances graduées WhatsApp / Email, liens de paiement Wave instantanés et écritures de lettrage / reclassement 416
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => actualiserAnalyse(factures)}
-          disabled={loading}
-          className="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-semibold shrink-0"
-        >
-          {loading ? "Actualisation..." : "Recalculer le portefeuille"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={chargerFacturesReelles}
+            disabled={loading}
+            className="px-4 py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white text-xs font-semibold shrink-0"
+          >
+            {loading ? "Chargement..." : "⚡ Charger factures cabinet"}
+          </button>
+          <button
+            type="button"
+            onClick={() => actualiserAnalyse(factures)}
+            disabled={loading}
+            className="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold shrink-0"
+          >
+            {loading ? "Actualisation..." : "Recalculer"}
+          </button>
+        </div>
       </div>
 
       {/* KPIs */}
