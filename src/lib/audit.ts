@@ -56,21 +56,31 @@ export class AuditService {
     }
 
     static async getRecentLogs(limit = 10, cabinetId = "") {
-        return await prisma.auditLog.findMany({
-            where: { cabinetId },
-            take: limit,
-            orderBy: { createdAt: 'desc' },
-            include: {
-                user: {
-                    select: {
-                        firstName: true,
-                        lastName: true,
-                        role: true,
-                        avatar: true
+        try {
+            // Validation ObjectId : évite l'exception Prisma si cabinetId est vide ou invalide
+            if (!cabinetId || !/^[0-9a-fA-F]{24}$/.test(cabinetId)) {
+                return [];
+            }
+
+            return await prisma.auditLog.findMany({
+                where: { cabinetId },
+                take: limit,
+                orderBy: { createdAt: 'desc' },
+                include: {
+                    user: {
+                        select: {
+                            firstName: true,
+                            lastName: true,
+                            role: true,
+                            avatar: true
+                        }
                     }
                 }
-            }
-        });
+            });
+        } catch (error) {
+            console.error('❌ Failed to fetch recent logs:', error);
+            return [];
+        }
     }
 
     /**

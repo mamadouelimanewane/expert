@@ -26,16 +26,32 @@ const TZ = "Africa/Dakar";
 
 export default async function BusinessIntelligencePage() {
   const session = await AuthService.getSession();
-  // Récupération des données réelles
-  const [recentDeclarations, recentLogs] = await Promise.all([
-    prisma.taxDeclaration.findMany({
-      where: { cabinetId: session?.cabinetId ?? "" },
-      take: 4,
-      orderBy: { dueDate: 'asc' },
-      include: { client: true }
-    }),
-    AuditService.getRecentLogs(4, session?.cabinetId ?? ""),
-  ]);
+
+  // Récupération sécurisée des données réelles (protégée contre les erreurs DB en phase test)
+  let recentDeclarations: TaxDeclarationWithClient[] = [];
+  let recentLogs: any[] = [];
+
+  try {
+    const cid = session?.cabinetId && /^[0-9a-fA-F]{24}$/.test(session.cabinetId)
+      ? session.cabinetId
+      : null;
+
+    if (cid) {
+      const [declarations, logs] = await Promise.all([
+        prisma.taxDeclaration.findMany({
+          where: { cabinetId: cid },
+          take: 4,
+          orderBy: { dueDate: 'asc' },
+          include: { client: true }
+        }).catch(() => []),
+        AuditService.getRecentLogs(4, cid).catch(() => []),
+      ]);
+      recentDeclarations = (declarations || []) as TaxDeclarationWithClient[];
+      recentLogs = logs || [];
+    }
+  } catch (err) {
+    console.error("Erreur récupération données BI:", err);
+  }
 
   // Accueil personnalisé : prénom et date du jour. La date est formatée dans
   // un fuseau fixe pour que le HTML serveur et le rendu client coïncident
