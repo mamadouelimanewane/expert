@@ -32,11 +32,11 @@ export const authOptions: NextAuthOptions = {
           credentials?.password?.trim()
         ) {
           return {
-            id: "000000000000000000000001",          // ObjectId hex valide (24 chars)
+            id: "697a1ee3ff1c1106cbf92b01",          // User EXPERT réel lié au cabinet
             email: credentials.email.trim().toLowerCase(),
             name: "Testeur Cabinet 360",
             role: "EXPERT",
-            cabinetId: "000000000000000000000002",   // ObjectId hex valide (24 chars)
+            cabinetId: "6b0c47e2a15805b0c7c69809",   // Cabinet Démo réel avec clients & missions
           } as any;
         }
         // ─────────────────────────────────────────────────────────────────────
@@ -135,13 +135,13 @@ export class AuthService {
     try {
       const session = await getServerSession(authOptions);
       if (!session?.user) {
-        // En phase test : profil testeur par défaut pour éviter tout blocage serveur
+        // En phase test : profil testeur par défaut rattaché au cabinet démo
         return {
-          id: "000000000000000000000001",
+          id: "697a1ee3ff1c1106cbf92b01",
           email: "testeur@cabinet360.com",
           name: "Testeur Cabinet 360",
           role: "EXPERT",
-          cabinetId: "000000000000000000000002",
+          cabinetId: "6b0c47e2a15805b0c7c69809",
         };
       }
       return {
@@ -149,15 +149,15 @@ export class AuthService {
         email: session.user.email as string,
         name: session.user.name as string,
         role: (session.user as any).role as string,
-        cabinetId: ((session.user as any).cabinetId as string | null) ?? "000000000000000000000002",
+        cabinetId: ((session.user as any).cabinetId as string | null) ?? "6b0c47e2a15805b0c7c69809",
       };
     } catch {
       return {
-        id: "000000000000000000000001",
+        id: "697a1ee3ff1c1106cbf92b01",
         email: "testeur@cabinet360.com",
         name: "Testeur Cabinet 360",
         role: "EXPERT",
-        cabinetId: "000000000000000000000002",
+        cabinetId: "6b0c47e2a15805b0c7c69809",
       };
     }
   }
