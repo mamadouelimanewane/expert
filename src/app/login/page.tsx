@@ -102,6 +102,25 @@ function LoginContent() {
                 )}
 
 
+                {/* Bannière Mode Test — visible pendant la phase de test */}
+                <div role="status" style={{
+                    background: "linear-gradient(135deg, #fefce8, #fef9c3)",
+                    border: "2px solid #fde047",
+                    borderRadius: "12px",
+                    padding: "1rem 1.25rem",
+                    marginBottom: "1.25rem",
+                    fontSize: "0.875rem",
+                    color: "#713f12",
+                }}>
+                    <p style={{ fontWeight: 700, margin: "0 0 0.25rem", fontSize: "0.95rem" }}>
+                        🧪 Phase de test active
+                    </p>
+                    <p style={{ margin: 0 }}>
+                        Entrez <strong>n'importe quel email et mot de passe</strong> pour accéder à la plateforme.
+                        Aucun compte préalable n'est requis.
+                    </p>
+                </div>
+
                 {error && (
                     <div style={{
                         background: "#ffebee",

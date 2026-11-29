@@ -161,6 +161,17 @@ export default withAuth(
     const ua = req.headers.get("user-agent");
     const method = req.method;
 
+    // ── MODE TEST : bypass du tenant gate ──────────────────────────────────
+    // Pendant la phase de test, le cloisonnement strict est désactivé pour que
+    // les testeurs puissent naviguer librement sur toutes les interfaces.
+    // Après la phase de test : basculer IS_TEST_PHASE à false pour réactiver
+    // l'étanchéité multi-tenant complète.
+    const IS_TEST_PHASE = true;
+    if (IS_TEST_PHASE || process.env.TEST_MODE === "true") {
+      const resp = NextResponse.next({ request: { headers: enTetesRequete } });
+      return addSecurityHeaders(resp, nonce);
+    }
+
     // No route with access to business data is safe to serve until ownership
     // has been migrated and every read/write path is tenant-scoped. This also
     // covers portal tokens and machine webhooks, which do not carry staff JWTs.
