@@ -7,6 +7,7 @@ import { OnboardingGuide } from "@/components/onboarding/OnboardingGuide";
 import { ThemeProvider } from "@/context/ThemeContext";
 
 import { AppShell } from "@/components/layout/AppShell";
+import { QuickDemoDock } from "@/components/demo/QuickDemoDock";
 import InstallBanner from "@/components/pwa/InstallBanner";
 import OfflineIndicator from "@/components/pwa/OfflineIndicator";
 import ServiceWorkerRegistration from "@/components/pwa/ServiceWorkerRegistration";
@@ -67,6 +68,7 @@ export default function RootLayout({
                 <AppShell>
                   {children}
                 </AppShell>
+                <QuickDemoDock />
               </ThemeProvider>
             </AuthProvider>
           </body>

@@ -38,12 +38,14 @@ function BilanPageContenu() {
         fetch('/api/clients?limit=200&isActive=true')
             .then((res) => res.json())
             .then((data) => {
-                setClients(
-                    (data.clients ?? []).map((c: Record<string, unknown>) => ({
-                        id: String(c.id),
-                        nom: (c.companyName as string) || [c.firstName, c.lastName].filter(Boolean).join(" ") || "Client sans nom",
-                    }))
-                );
+                const list = (data.clients ?? []).map((c: Record<string, unknown>) => ({
+                    id: String(c.id),
+                    nom: (c.companyName as string) || [c.firstName, c.lastName].filter(Boolean).join(" ") || "Client sans nom",
+                }));
+                setClients(list);
+                if (!clientId && list.length > 0) {
+                    setClientId(list[0].id);
+                }
             })
             .catch((error) => console.error("Chargement du portefeuille :", error));
     }, []);
