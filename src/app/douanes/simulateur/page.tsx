@@ -126,10 +126,10 @@ export default function SimulateurDouanePage() {
               <Globe2 className="w-3.5 h-3.5" />
               TEC CEDEAO / CEMAC & Accord ZLECAf
             </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight m-0 text-white">
+            <h1 style={{ color: "#ffffff" }} className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight m-0">
               Simulateur Droits de Douane & Importations
             </h1>
-            <p className="text-sm sm:text-base text-emerald-100 max-w-2xl font-medium leading-relaxed">
+            <p style={{ color: "#d1fae5" }} className="text-sm sm:text-base max-w-2xl font-medium leading-relaxed">
               Estimez précisément l'ensemble des droits de porte, redevances statistiques, prélèvements communautaires et TVA portuaire pour vos opérations de négoce international.
             </p>
           </div>
