@@ -63,6 +63,13 @@ const DEMO_LINKS = [
     color: "#ec4899",
   },
   {
+    href: "/mobile-money/bulk-payout",
+    label: "Paiements Payout",
+    tag: "Bulk Wave/OM",
+    icon: Smartphone,
+    color: "#00f872",
+  },
+  {
     href: "/mobile-money/rapprochement",
     label: "Mobile Money 582",
     tag: "Wave / OM",

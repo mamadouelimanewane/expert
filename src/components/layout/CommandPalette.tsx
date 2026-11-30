@@ -68,6 +68,13 @@ const ACTIONS_RAPIDES: ActionRapide[] = [
     icon: Calculator,
   },
   {
+    label: "Paiements Groupés & Salaires Wave / OM",
+    detail: "Bulk Payout salaires et fournisseurs direct depuis le compte 582",
+    href: "/mobile-money/bulk-payout",
+    categorie: "FinTech & Exécution",
+    icon: Smartphone,
+  },
+  {
     label: "Rapprochement Mobile Money Compte 582",
     detail: "Wave, Orange Money, MTN MoMo : décompte frais 1% & OD de régularisation",
     href: "/mobile-money/rapprochement",
