@@ -33,6 +33,62 @@ interface ActionRapide {
 
 const ACTIONS_RAPIDES: ActionRapide[] = [
   {
+    label: "Auto-Imputation Prédictive & Lettrage IA",
+    detail: "Moteur IA SYSCOHADA : ventilation 605/628/631/582 & génération FEC",
+    href: "/comptabilite/auto-imputation",
+    categorie: "IA & Automatisation",
+    icon: Sparkles,
+  },
+  {
+    label: "Rapport Dirigeant Executive Storytelling",
+    detail: "BFR, Cash Runway, Seuil de Rentabilité, CAF & Graphiques dirigeants",
+    href: "/cabinet/rapport-dirigeant",
+    categorie: "Conseil & Pilotage",
+    icon: Briefcase,
+  },
+  {
+    label: "Prévisionnel de Trésorerie 13 Semaines",
+    detail: "Cash Forecast glissant : TVA le 15, CNPS, Salaires & Stress-tests",
+    href: "/tresorerie/previsionnel",
+    categorie: "Trésorerie & Analyse",
+    icon: TrendingUp,
+  },
+  {
+    label: "Scanner Forensique Loi de Benford (ISA 240)",
+    detail: "Détection fraudes, écritures de weekend & montants ronds anormaux",
+    href: "/audit/scanner-benford",
+    categorie: "Audit & CAC",
+    icon: ShieldAlert,
+  },
+  {
+    label: "Simulateur Dividendes & Retenue IRCM",
+    detail: "Sénégal 10%, Côte d'Ivoire 15%, Cameroun 16.5% & PV d'AG Ordinaire",
+    href: "/fiscalite/dividendes-ircm",
+    categorie: "Fiscalité",
+    icon: Calculator,
+  },
+  {
+    label: "Rapprochement Mobile Money Compte 582",
+    detail: "Wave, Orange Money, MTN MoMo : décompte frais 1% & OD de régularisation",
+    href: "/mobile-money/rapprochement",
+    categorie: "FinTech & Trésorerie",
+    icon: Smartphone,
+  },
+  {
+    label: "Connecteurs Factures & Demande 1-Clic",
+    detail: "Aspiration Senelec, Sonatel, CIE, Total & relances WhatsApp dirigeants",
+    href: "/comptabilite/connecteurs-factures",
+    categorie: "Collecte & Ingestion",
+    icon: Layers,
+  },
+  {
+    label: "Benchmark Sectoriel UEMOA",
+    detail: "Comparatif ratios sectoriels : Marge, DSO, Masse salariale, Endettement",
+    href: "/cabinet/benchmark-sectoriel",
+    categorie: "Conseil & Pilotage",
+    icon: TrendingUp,
+  },
+  {
     label: "Smart Ingestion & Collecte WhatsApp",
     detail: "Collecte de pièces, OCR multi-reçus & écritures automatiques",
     href: "/pieces/smart-ingestion",

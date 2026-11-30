@@ -4,7 +4,7 @@
 // FICHIER GÉNÉRÉ — ne pas modifier à la main.
 // Régénérer avec : npm run routes:generate
 //
-// La barre latérale ne peut pas exposer les 328 écrans sans devenir
+// La barre latérale ne peut pas exposer les 336 écrans sans devenir
 // illisible : elle en présente une sélection. Cet inventaire alimente la page
 // « Plan de l'application » (/plan), qui rend chacun d'eux atteignable.
 //
@@ -330,6 +330,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
                 "label": "Remunerations Dirigeants"
             },
             {
+                "href": "/audit/scanner-benford",
+                "label": "Scanner Benford"
+            },
+            {
                 "href": "/audit/snip-to-source",
                 "label": "Snip to Source"
             },
@@ -435,12 +439,20 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
         "nom": "Cabinet",
         "pages": [
             {
+                "href": "/cabinet/benchmark-sectoriel",
+                "label": "Benchmark Sectoriel"
+            },
+            {
                 "href": "/cabinet/kpi-direction",
                 "label": "Kpi Direction"
             },
             {
                 "href": "/cabinet/partner",
                 "label": "Partner"
+            },
+            {
+                "href": "/cabinet/rapport-dirigeant",
+                "label": "Rapport Dirigeant"
             },
             {
                 "href": "/cabinet/relances",
@@ -543,6 +555,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
         "nom": "Comptabilité",
         "pages": [
             {
+                "href": "/comptabilite/auto-imputation",
+                "label": "Auto Imputation"
+            },
+            {
                 "href": "/comptabilite/auxiliaire",
                 "label": "Auxiliaire"
             },
@@ -561,6 +577,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/comptabilite",
                 "label": "Comptabilité"
+            },
+            {
+                "href": "/comptabilite/connecteurs-factures",
+                "label": "Connecteurs Factures"
             },
             {
                 "href": "/comptabilite/copilote-vocal",
@@ -1058,6 +1078,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
                 "label": "Deficits Reportables"
             },
             {
+                "href": "/fiscalite/dividendes-ircm",
+                "label": "Dividendes Ircm"
+            },
+            {
                 "href": "/fiscalite/drop-zone",
                 "label": "Drop Zone"
             },
@@ -1324,6 +1348,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/mobile-money",
                 "label": "Mobile Money"
+            },
+            {
+                "href": "/mobile-money/rapprochement",
+                "label": "Rapprochement"
             }
         ]
     },
@@ -1776,6 +1804,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/tresorerie/cfo-stress-test",
                 "label": "Cfo Stress Test"
+            },
+            {
+                "href": "/tresorerie/previsionnel",
+                "label": "Previsionnel"
             }
         ]
     },

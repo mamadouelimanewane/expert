@@ -13,6 +13,10 @@ import {
   LayoutGrid,
   X,
   ChevronUp,
+  Briefcase,
+  TrendingUp,
+  ShieldAlert,
+  Coins,
 } from "lucide-react";
 
 const DEMO_LINKS = [
@@ -24,25 +28,53 @@ const DEMO_LINKS = [
     color: "#00f872",
   },
   {
+    href: "/comptabilite/auto-imputation",
+    label: "Auto-Imputation IA",
+    tag: "SYSCOHADA",
+    icon: Sparkles,
+    color: "#00f872",
+  },
+  {
+    href: "/cabinet/rapport-dirigeant",
+    label: "Rapport Dirigeant",
+    tag: "Storytelling",
+    icon: Briefcase,
+    color: "#38bdf8",
+  },
+  {
+    href: "/tresorerie/previsionnel",
+    label: "Trésorerie 13S",
+    tag: "Forecast",
+    icon: TrendingUp,
+    color: "#10b981",
+  },
+  {
+    href: "/audit/scanner-benford",
+    label: "Forensic Benford",
+    tag: "ISA 240",
+    icon: ShieldAlert,
+    color: "#f59e0b",
+  },
+  {
+    href: "/fiscalite/dividendes-ircm",
+    label: "Dividendes IRCM",
+    tag: "UEMOA",
+    icon: Coins,
+    color: "#ec4899",
+  },
+  {
+    href: "/mobile-money/rapprochement",
+    label: "Mobile Money 582",
+    tag: "Wave / OM",
+    icon: Smartphone,
+    color: "#fbbf24",
+  },
+  {
     href: "/etats-financiers/bilan",
     label: "Bilan SYSCOHADA",
     tag: "ISRE 2400",
     icon: BarChart3,
     color: "#38bdf8",
-  },
-  {
-    href: "/banque/rapprochement-zero-touch",
-    label: "Rapprochement Wave",
-    tag: "Mobile Money",
-    icon: Smartphone,
-    color: "#fbbf24",
-  },
-  {
-    href: "/fiscalite/facturation-electronique",
-    label: "Facture QR DGI",
-    tag: "e-MECeF",
-    icon: QrCode,
-    color: "#a855f7",
   },
   {
     href: "/douanes/simulateur",
