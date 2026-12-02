@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import prisma from "@/lib/prisma";
+import { prismaSystem } from "@/lib/prisma";
 
 // ============================================================
 // GET /api/admin/cabinets
@@ -23,8 +23,8 @@ export async function GET(req: Request) {
   const skip  = (page - 1) * limit;
 
   const [total, cabinets] = await Promise.all([
-    prisma.cabinet.count(),
-    prisma.cabinet.findMany({
+    prismaSystem.cabinet.count(),
+    prismaSystem.cabinet.findMany({
       skip,
       take: limit,
       orderBy: { createdAt: "desc" },

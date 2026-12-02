@@ -34,7 +34,9 @@ export const authOptions: NextAuthOptions = {
           const emailLower = credentials.email.trim().toLowerCase();
           const isAdminTest = emailLower === "admin@cabinet360.com" || emailLower.startsWith("admin@");
           return {
-            id: "697a1ee3ff1c1106cbf92b01",          // User réel lié au cabinet
+            id: isAdminTest
+              ? "697a1ee2ff1c1106cbf92b00"        // User ADMIN réel lié au cabinet
+              : "697a1ee3ff1c1106cbf92b01",        // User EXPERT réel lié au cabinet
             email: emailLower,
             name: isAdminTest ? "Admin Cabinet 360" : "Testeur Cabinet 360",
             role: isAdminTest ? "ADMIN" : "EXPERT",
