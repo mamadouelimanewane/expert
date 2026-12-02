@@ -47,7 +47,12 @@ function LoginContent() {
             );
             setIsLoading(false);
         } else {
-            router.push("/bi");
+            const emailLower = email.trim().toLowerCase();
+            if (emailLower === "admin@cabinet360.com" || emailLower.startsWith("admin@")) {
+                router.push("/admin/saas");
+            } else {
+                router.push("/bi");
+            }
         }
     };
 
@@ -112,12 +117,14 @@ function LoginContent() {
                     fontSize: "0.875rem",
                     color: "#713f12",
                 }}>
-                    <p style={{ fontWeight: 700, margin: "0 0 0.25rem", fontSize: "0.95rem" }}>
+                    <p style={{ fontWeight: 700, margin: "0 0 0.35rem", fontSize: "0.95rem" }}>
                         🧪 Phase de test active
                     </p>
+                    <p style={{ margin: "0 0 0.35rem" }}>
+                        • <strong>Espace Cabinet (Expert) :</strong> entrez n&apos;importe quel email et mot de passe non vides.
+                    </p>
                     <p style={{ margin: 0 }}>
-                        Entrez <strong>n'importe quel email et mot de passe</strong> pour accéder à la plateforme.
-                        Aucun compte préalable n'est requis.
+                        • <strong>Espace Admin SaaS &amp; Système :</strong> utilisez <code>admin@cabinet360.com</code> avec n&apos;importe quel mot de passe.
                     </p>
                 </div>
 

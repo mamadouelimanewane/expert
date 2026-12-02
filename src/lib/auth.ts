@@ -31,11 +31,13 @@ export const authOptions: NextAuthOptions = {
           credentials?.email?.trim() &&
           credentials?.password?.trim()
         ) {
+          const emailLower = credentials.email.trim().toLowerCase();
+          const isAdminTest = emailLower === "admin@cabinet360.com" || emailLower.startsWith("admin@");
           return {
-            id: "697a1ee3ff1c1106cbf92b01",          // User EXPERT réel lié au cabinet
-            email: credentials.email.trim().toLowerCase(),
-            name: "Testeur Cabinet 360",
-            role: "EXPERT",
+            id: "697a1ee3ff1c1106cbf92b01",          // User réel lié au cabinet
+            email: emailLower,
+            name: isAdminTest ? "Admin Cabinet 360" : "Testeur Cabinet 360",
+            role: isAdminTest ? "ADMIN" : "EXPERT",
             cabinetId: "6b0c47e2a15805b0c7c69809",   // Cabinet Démo réel avec clients & missions
           } as any;
         }

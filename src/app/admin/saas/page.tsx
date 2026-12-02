@@ -111,6 +111,12 @@ export default function AdminSaasPage() {
         </div>
         <div className="flex gap-3">
           <a
+            href="/settings/admin"
+            className="bg-emerald-900/50 hover:bg-emerald-900/70 text-white text-sm font-semibold px-4 py-2 rounded-lg transition border border-white/20"
+          >
+            👥 Utilisateurs &amp; Rôles
+          </a>
+          <a
             href="/bi"
             className="bg-white/20 hover:bg-white/30 text-white text-sm font-semibold px-4 py-2 rounded-lg transition"
           >
