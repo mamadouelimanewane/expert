@@ -9,6 +9,8 @@ import { TaxDeclaration, Client } from "@prisma/client";
 import { AuditService } from "@/lib/audit";
 import { AuthService } from "@/lib/auth";
 import { HubModules } from "@/components/dashboard/HubModules";
+import { LayoutGrid, ArrowRight } from "lucide-react";
+import { TOUS_LES_ECRANS } from "@/lib/navigation/routes";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Hub principal du cabinet — c'est la page réelle vers laquelle /login
@@ -68,18 +70,29 @@ export default async function BusinessIntelligencePage() {
 
       {/* Bandeau d'identité — adaptatif mobile / desktop */}
       <div
-        className="c360-bandeau-colore p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-3xl shadow-xl text-white"
+        className="c360-bandeau-colore p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-3xl shadow-xl text-white flex flex-col md:flex-row md:items-center md:justify-between gap-6"
         style={{
           background: 'linear-gradient(135deg, #006B3F 0%, #009639 100%)',
         }}
       >
-        <p role="heading" aria-level={1} className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight m-0">
-          CABINET<span style={{ color: '#F29400' }}>360</span>
-        </p>
-        <p className="text-sm sm:text-base lg:text-lg text-emerald-100 mt-2 font-medium">
-          {prenom ? `${salutation} ${prenom}, ` : `${salutation}, `}
-          <span className="capitalize">{dateDuJour}</span>. Que souhaitez-vous faire aujourd&apos;hui ?
-        </p>
+        <div>
+          <p role="heading" aria-level={1} className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight m-0">
+            CABINET<span style={{ color: '#F29400' }}>360</span>
+          </p>
+          <p className="text-sm sm:text-base lg:text-lg text-emerald-100 mt-2 font-medium">
+            {prenom ? `${salutation} ${prenom}, ` : `${salutation}, `}
+            <span className="capitalize">{dateDuJour}</span>. Que souhaitez-vous faire aujourd&apos;hui ?
+          </p>
+        </div>
+
+        <Link
+          href="/plan"
+          className="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-[#00f872] hover:bg-[#05e56d] text-[#003d3d] font-extrabold text-base sm:text-lg shadow-xl transition-all transform hover:-translate-y-0.5 shrink-0"
+        >
+          <LayoutGrid className="w-5 h-5" />
+          <span>Tout Voir ({TOUS_LES_ECRANS.length} écrans)</span>
+          <ArrowRight className="w-5 h-5" />
+        </Link>
       </div>
 
       <HubModules />

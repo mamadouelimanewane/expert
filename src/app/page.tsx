@@ -40,9 +40,12 @@ import {
   Cpu,
   Check,
   Star,
+  LayoutGrid,
 } from "lucide-react";
+import { TOUS_LES_ECRANS } from "@/lib/navigation/routes";
 
 export default function PennylaneInspiredLandingPage() {
+  const totalEcrans = TOUS_LES_ECRANS.length;
   // Persona switcher: "cabinet" (Expert-Comptable / CAC) ou "pme" (Dirigeant PME / DAF)
   const [persona, setPersona] = useState<"cabinet" | "pme">("cabinet");
 
@@ -204,8 +207,12 @@ export default function PennylaneInspiredLandingPage() {
           <span>
             Facturation Électronique & Liasses SYSCOHADA : préparez vos dossiers avec la plateforme intégrée conforme UEMOA, CEMAC & ONECCA.
           </span>
-          <Link href="/plan" className="underline font-bold text-[#00f872] hover:text-white transition-colors ml-1">
-            Découvrir les 328 écrans →
+          <Link
+            href="/plan"
+            className="inline-flex items-center gap-1.5 bg-[#00f872]/15 hover:bg-[#00f872] text-[#00f872] hover:text-[#003d3d] border border-[#00f872]/50 font-extrabold text-xs sm:text-sm px-3.5 py-1 rounded-full transition-all ml-1.5"
+          >
+            <LayoutGrid size={14} />
+            <span>Tout Voir ({totalEcrans} écrans) →</span>
           </Link>
         </div>
       </div>
@@ -365,20 +372,23 @@ export default function PennylaneInspiredLandingPage() {
               )}
 
               {/* Boutons d'action style Pennylane */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
                 <Link
                   href="/login"
-                  className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full text-xs font-extrabold text-[#003d3d] bg-[#00f872] hover:bg-[#05e56d] shadow-lg shadow-[#00f872]/20 transition-all transform hover:-translate-y-0.5"
+                  className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full text-sm sm:text-base font-extrabold text-[#003d3d] bg-[#00f872] hover:bg-[#05e56d] shadow-lg shadow-[#00f872]/25 transition-all transform hover:-translate-y-0.5"
                 >
                   <span>Démarrer maintenant</span>
-                  <ArrowRight size={15} />
+                  <ArrowRight size={16} />
                 </Link>
 
                 <Link
                   href="/plan"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full text-xs font-bold text-[#003d3d] bg-white hover:bg-[#f8f9fa] border border-[#d1d5db] shadow-sm transition"
+                  className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full text-sm sm:text-base font-extrabold text-white bg-[#003d3d] hover:bg-[#055757] border-2 border-[#003d3d] shadow-xl shadow-[#003d3d]/20 transition-all transform hover:-translate-y-0.5"
+                  style={{ color: "#ffffff" }}
                 >
-                  <span>Consulter les 328 écrans</span>
+                  <LayoutGrid size={18} className="text-[#00f872]" />
+                  <span>Tout Voir ({totalEcrans} écrans)</span>
+                  <ArrowRight size={16} className="text-[#00f872]" />
                 </Link>
               </div>
 
@@ -1100,21 +1110,23 @@ export default function PennylaneInspiredLandingPage() {
               Connectez-vous pour piloter l'ensemble de vos dossiers, générer vos liasses SYSCOHADA et équiper vos clients PME avec l'application collaborative.
             </p>
 
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="/login"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full text-xs font-extrabold text-[#003d3d] bg-[#00f872] hover:bg-[#05e56d] shadow-md transition"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full text-sm sm:text-base font-extrabold text-[#003d3d] bg-[#00f872] hover:bg-[#05e56d] shadow-md transition"
               >
-                <Lock size={14} />
+                <Lock size={15} />
                 <span>Se Connecter au Cabinet 360</span>
-                <ArrowRight size={14} />
+                <ArrowRight size={15} />
               </Link>
 
               <Link
                 href="/plan"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 transition"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full text-sm sm:text-base font-extrabold text-white bg-white/15 hover:bg-[#00f872] hover:text-[#003d3d] border-2 border-[#00f872]/60 shadow-lg transition-all"
               >
-                <span>Consulter le Plan des 328 Écrans</span>
+                <LayoutGrid size={18} />
+                <span>Tout Voir — {totalEcrans} Écrans</span>
+                <ArrowRight size={16} />
               </Link>
             </div>
           </div>
@@ -1140,7 +1152,7 @@ export default function PennylaneInspiredLandingPage() {
             <div className="flex flex-wrap items-center gap-6 text-xs font-medium">
               <Link href="/login" className="hover:text-[#00f872] transition-colors">Connexion</Link>
               <Link href="/cockpit" className="hover:text-[#00f872] transition-colors">Espace Client PME</Link>
-              <Link href="/plan" className="hover:text-[#00f872] transition-colors">Plan des 328 Écrans</Link>
+              <Link href="/plan" className="hover:text-[#00f872] transition-colors font-bold">Tout Voir ({totalEcrans} écrans)</Link>
               <Link href="/documentation" className="hover:text-[#00f872] transition-colors">Documentation Normative</Link>
             </div>
           </div>

@@ -537,8 +537,8 @@ export default function TPEClientPortalPage() {
             <h2 className="text-slate-700 font-bold text-base flex items-center gap-2">
               🧾 Mes dernières dépenses
             </h2>
-            <button className="text-primary text-xs font-semibold flex items-center gap-0.5 hover:text-primary transition-colors">
-              Tout voir <ChevronRight size={14} />
+            <button className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#003d3d] text-white text-sm font-bold shadow-sm hover:bg-[#055757] transition-all">
+              Tout Voir <ChevronRight size={16} />
             </button>
           </div>
 
