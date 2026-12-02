@@ -10,7 +10,9 @@ import {
     ShieldAlert,
     Plus,
     AlertTriangle,
-    Loader2
+    Loader2,
+    CheckCircle2,
+    Power
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +21,9 @@ interface UserAccount {
     name: string;
     email: string;
     role: string;
+    rawRole: "ADMIN" | "EXPERT" | "COLLABORATOR" | "ASSISTANT" | "CLIENT";
     status: "actif" | "suspendu";
+    isActive: boolean;
     lastLogin: string;
 }
 
@@ -64,8 +68,32 @@ export default function UsersSettingsPage() {
     const [users, setUsers] = useState<UserAccount[]>([]);
     const [usersLoading, setUsersLoading] = useState(true);
     const [usersError, setUsersError] = useState<string | null>(null);
+    const [feedback, setFeedback] = useState<string | null>(null);
+    const [busyUserId, setBusyUserId] = useState<string | null>(null);
 
-    useEffect(() => {
+    // Modal invitation membre
+    const [showInvite, setShowInvite] = useState(false);
+    const [invFirstName, setInvFirstName] = useState("");
+    const [invLastName, setInvLastName] = useState("");
+    const [invEmail, setInvEmail] = useState("");
+    const [invRole, setInvRole] = useState<"EXPERT" | "COLLABORATOR" | "ASSISTANT" | "ADMIN">("COLLABORATOR");
+    const [invPassword, setInvPassword] = useState("Cabinet360@2026");
+    const [inviting, setInviting] = useState(false);
+
+    const mapperUser = (u: any): UserAccount => ({
+        id: u.id,
+        name: `${u.firstName} ${u.lastName}`.trim(),
+        email: u.email,
+        role: ROLE_LABELS[u.role] || u.role,
+        rawRole: u.role,
+        status: u.isActive ? "actif" : "suspendu",
+        isActive: Boolean(u.isActive),
+        lastLogin: relativeDateFr(u.lastLoginAt),
+    });
+
+    const chargerUsers = () => {
+        setUsersLoading(true);
+        setUsersError(null);
         fetch("/api/admin/users")
             .then(async (r) => {
                 const data = await r.json();
@@ -73,18 +101,78 @@ export default function UsersSettingsPage() {
                     setUsersError(data.error || "Erreur lors du chargement des utilisateurs");
                     return;
                 }
-                setUsers((data.users || []).map((u: any) => ({
-                    id: u.id,
-                    name: `${u.firstName} ${u.lastName}`.trim(),
-                    email: u.email,
-                    role: ROLE_LABELS[u.role] || u.role,
-                    status: u.isActive ? "actif" : "suspendu",
-                    lastLogin: relativeDateFr(u.lastLoginAt),
-                })));
+                setUsers((data.users || []).map(mapperUser));
             })
             .catch(() => setUsersError("Erreur réseau lors du chargement des utilisateurs"))
             .finally(() => setUsersLoading(false));
+    };
+
+    useEffect(() => {
+        chargerUsers();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    const afficherFeedback = (msg: string) => {
+        setFeedback(msg);
+        setTimeout(() => setFeedback(null), 4000);
+    };
+
+    const modifierUser = async (id: string, payload: { role?: string; isActive?: boolean }, msgSucces: string) => {
+        setBusyUserId(id);
+        setUsersError(null);
+        try {
+            const r = await fetch(`/api/admin/users/${id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+            });
+            const data = await r.json();
+            if (!r.ok) {
+                setUsersError(data.error || "Modification impossible.");
+                return;
+            }
+            setUsers((prev) => prev.map((u) => (u.id === id ? mapperUser(data.user) : u)));
+            afficherFeedback(msgSucces);
+        } catch {
+            setUsersError("Erreur réseau lors de la modification.");
+        } finally {
+            setBusyUserId(null);
+        }
+    };
+
+    const inviterMembre = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setInviting(true);
+        setUsersError(null);
+        try {
+            const r = await fetch("/api/admin/users", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    firstName: invFirstName,
+                    lastName: invLastName,
+                    email: invEmail,
+                    role: invRole,
+                    password: invPassword,
+                }),
+            });
+            const data = await r.json();
+            if (!r.ok) {
+                setUsersError(data.error || "Invitation impossible.");
+                return;
+            }
+            setUsers((prev) => [mapperUser(data.user), ...prev]);
+            setShowInvite(false);
+            setInvFirstName("");
+            setInvLastName("");
+            setInvEmail("");
+            afficherFeedback(`Compte collaborateur créé pour ${data.user.email}.`);
+        } catch {
+            setUsersError("Erreur réseau lors de la création.");
+        } finally {
+            setInviting(false);
+        }
+    };
 
     return (
         <div className="space-y-6">
@@ -115,15 +203,27 @@ export default function UsersSettingsPage() {
                 </div>
             </div>
 
+            {feedback && (
+                <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>{feedback}</span>
+                </div>
+            )}
+
             {activeTab === "utilisateurs" && (
                 <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2">
                     <div className="flex justify-between items-center">
                         <h3 className="font-bold text-foreground text-lg flex items-center gap-2">
                             <Users className="w-5 h-5 text-primary" />
-                            Comptes Collaborateurs
+                            Comptes Collaborateurs ({users.length})
                         </h3>
-                        <button disabled title="Non implémenté : aucun flux d'invitation n'existe encore" className="px-4 py-2 bg-slate-800/50 text-slate-500 rounded-lg font-medium flex items-center gap-2 cursor-not-allowed">
-                            <UserPlus className="w-4 h-4" /> Inviter un membre
+                        <button
+                            type="button"
+                            onClick={() => setShowInvite(true)}
+                            className="px-4 py-2.5 bg-[#003d3d] hover:bg-[#002b2b] text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition"
+                            style={{ color: "#ffffff" }}
+                        >
+                            <UserPlus className="w-4 h-4 text-[#00f872]" /> Inviter un membre
                         </button>
                     </div>
 
@@ -160,9 +260,25 @@ export default function UsersSettingsPage() {
                                             </div>
                                         </td>
                                         <td className="px-6 py-4">
-                                            <span className="text-foreground bg-muted/50 px-3 py-1 rounded-full text-xs border border-border">
-                                                {user.role}
-                                            </span>
+                                            <select
+                                                aria-label={`Rôle de ${user.name}`}
+                                                value={user.rawRole}
+                                                disabled={busyUserId === user.id}
+                                                onChange={(e) =>
+                                                    modifierUser(
+                                                        user.id,
+                                                        { role: e.target.value },
+                                                        `Rôle de ${user.name} mis à jour (${ROLE_LABELS[e.target.value] || e.target.value}).`
+                                                    )
+                                                }
+                                                className="text-foreground bg-muted/50 px-3 py-1 rounded-full text-xs border border-border font-semibold cursor-pointer"
+                                            >
+                                                <option value="ADMIN">Administrateur</option>
+                                                <option value="EXPERT">Expert-Comptable</option>
+                                                <option value="COLLABORATOR">Collaborateur</option>
+                                                <option value="ASSISTANT">Assistant</option>
+                                                <option value="CLIENT">Client</option>
+                                            </select>
                                         </td>
                                         <td className="px-6 py-4 text-muted-foreground text-xs">
                                             {user.lastLogin}
@@ -176,8 +292,25 @@ export default function UsersSettingsPage() {
                                             </div>
                                         </td>
                                         <td className="px-6 py-4 text-right">
-                                            <button disabled title="Non implémenté" className="p-2 rounded-lg text-muted-foreground/40 cursor-not-allowed">
-                                                <Settings className="w-4 h-4" />
+                                            <button
+                                                type="button"
+                                                disabled={busyUserId === user.id}
+                                                onClick={() =>
+                                                    modifierUser(
+                                                        user.id,
+                                                        { isActive: !user.isActive },
+                                                        user.isActive ? `${user.name} suspendu.` : `${user.name} réactivé.`
+                                                    )
+                                                }
+                                                className={cn(
+                                                    "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold border transition",
+                                                    user.isActive
+                                                        ? "border-rose-500/30 text-rose-500 hover:bg-rose-500/10"
+                                                        : "border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/10"
+                                                )}
+                                            >
+                                                <Power className="w-3.5 h-3.5" />
+                                                {user.isActive ? "Suspendre" : "Activer"}
                                             </button>
                                         </td>
                                     </tr>
@@ -259,6 +392,56 @@ export default function UsersSettingsPage() {
             )}
 
             {activeTab === "sauvegarde" && <SauvegardeSection />}
+
+            {showInvite && (
+                <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+                    <form onSubmit={inviterMembre} className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-border shadow-2xl space-y-4">
+                        <div className="flex items-center justify-between border-b border-border pb-3">
+                            <h3 className="font-bold text-foreground">Nouveau compte collaborateur</h3>
+                            <button type="button" onClick={() => setShowInvite(false)} className="text-muted-foreground hover:text-foreground font-bold">✕</button>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                            <div>
+                                <label className="text-xs font-semibold text-muted-foreground block mb-1">Prénom</label>
+                                <input type="text" required value={invFirstName} onChange={(e) => setInvFirstName(e.target.value)} className="w-full px-3 py-2 text-sm rounded-xl border border-border bg-background text-foreground" />
+                            </div>
+                            <div>
+                                <label className="text-xs font-semibold text-muted-foreground block mb-1">Nom</label>
+                                <input type="text" required value={invLastName} onChange={(e) => setInvLastName(e.target.value)} className="w-full px-3 py-2 text-sm rounded-xl border border-border bg-background text-foreground" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="text-xs font-semibold text-muted-foreground block mb-1">Email professionnel</label>
+                            <input type="email" required value={invEmail} onChange={(e) => setInvEmail(e.target.value)} placeholder="prenom.nom@cabinet360.com" className="w-full px-3 py-2 text-sm rounded-xl border border-border bg-background text-foreground" />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                            <div>
+                                <label className="text-xs font-semibold text-muted-foreground block mb-1">Rôle attribué</label>
+                                <select value={invRole} onChange={(e) => setInvRole(e.target.value as any)} className="w-full px-3 py-2 text-sm rounded-xl border border-border bg-background text-foreground">
+                                    <option value="EXPERT">Expert-Comptable</option>
+                                    <option value="COLLABORATOR">Collaborateur</option>
+                                    <option value="ASSISTANT">Assistant</option>
+                                    <option value="ADMIN">Administrateur</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="text-xs font-semibold text-muted-foreground block mb-1">Mot de passe initial</label>
+                                <input type="text" required minLength={6} value={invPassword} onChange={(e) => setInvPassword(e.target.value)} className="w-full px-3 py-2 text-sm rounded-xl border border-border bg-background text-foreground font-mono" />
+                            </div>
+                        </div>
+
+                        <div className="flex justify-end gap-2 pt-2">
+                            <button type="button" onClick={() => setShowInvite(false)} className="px-4 py-2 rounded-xl text-xs font-semibold text-muted-foreground hover:bg-muted">Annuler</button>
+                            <button type="submit" disabled={inviting} className="px-5 py-2 rounded-xl text-xs font-bold bg-[#003d3d] hover:bg-[#002b2b] text-white" style={{ color: "#ffffff" }}>
+                                {inviting ? "Création..." : "Créer le compte"}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            )}
         </div>
     );
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
     Sparkles,
     CheckCircle2,
@@ -14,7 +15,8 @@ import {
     Search,
     Download,
     CheckCheck,
-    AlertCircle
+    AlertCircle,
+    Upload
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { predireImputation, TransactionAnalysee } from "@/lib/ohada/auto-imputation-engine";
@@ -30,28 +32,45 @@ const SAMPLE_TRANSACTIONS: Array<{ id: string; date: string; libelle: string; mo
     { id: "tx-8", date: "2026-03-17", libelle: "FOURNITURES PAPIER ET TONERS PAPETERIE MODERNE", montant: 64200, type: "DEBIT" },
 ];
 
-export default function AutoImputationPage() {
-    const [transactions, setTransactions] = useState<TransactionAnalysee[]>(() => {
-        return SAMPLE_TRANSACTIONS.map((tx) => {
-            const pred = predireImputation(tx.libelle, tx.montant, tx.type);
-            return {
-                id: tx.id,
-                date: tx.date,
-                libelle: tx.libelle,
-                montant: tx.montant,
-                type: tx.type,
-                compteSuggere: pred.compte,
-                intituleSuggere: pred.intitule,
-                contrepartie: pred.contrepartie,
-                intituleContrepartie: pred.intituleContrepartie,
-                confiance: pred.confiance,
-                categorie: pred.categorie,
-                tvaEstimee: pred.tvaEstimee,
-                justification: pred.justification,
-                statut: "A_VALIDER",
-            };
-        });
+function analyserListe(rawList: Array<{ id: string; date: string; libelle: string; montant: number; type: "DEBIT" | "CREDIT" }>): TransactionAnalysee[] {
+    return rawList.map((tx) => {
+        const pred = predireImputation(tx.libelle, tx.montant, tx.type);
+        return {
+            id: tx.id,
+            date: tx.date,
+            libelle: tx.libelle,
+            montant: tx.montant,
+            type: tx.type,
+            compteSuggere: pred.compte,
+            intituleSuggere: pred.intitule,
+            contrepartie: pred.contrepartie,
+            intituleContrepartie: pred.intituleContrepartie,
+            confiance: pred.confiance,
+            categorie: pred.categorie,
+            tvaEstimee: pred.tvaEstimee,
+            justification: pred.justification,
+            statut: "A_VALIDER",
+        };
     });
+}
+
+export default function AutoImputationPage() {
+    const [transactions, setTransactions] = useState<TransactionAnalysee[]>(() => analyserListe(SAMPLE_TRANSACTIONS));
+    const [sourceBanque, setSourceBanque] = useState<string | null>(null);
+
+    useEffect(() => {
+        try {
+            const raw = localStorage.getItem("c360_imported_bank_lines");
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed?.transactions) && parsed.transactions.length > 0) {
+                setTransactions(analyserListe(parsed.transactions));
+                setSourceBanque(parsed.banque || "Relevé importé");
+            }
+        } catch {
+            // Ignorer
+        }
+    }, []);
 
     const [filtreConfiance, setFiltreConfiance] = useState<number>(0.85);
     const [search, setSearch] = useState("");
@@ -106,7 +125,15 @@ export default function AutoImputationPage() {
                                 Analyse sémantique des libellés bancaires, détection automatique des flux d'exploitation (Senelec, Sonatel, Wave, Total) et lettrage instantané des comptes de tiers.
                             </p>
                         </div>
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-3">
+                            <Link
+                                href="/banque/import-universel"
+                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm bg-white/10 hover:bg-white/20 text-white border border-white/25 transition-colors"
+                                style={{ color: "#ffffff" }}
+                            >
+                                <Upload className="w-4 h-4 text-[#00f872]" />
+                                Importer relevé (MT940/CSV)
+                            </Link>
                             <button
                                 onClick={validerToutConfianceHaute}
                                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-[#00f872] hover:bg-[#00e265] text-[#003d3d] shadow-sm transition-all transform active:scale-95"
@@ -165,6 +192,25 @@ export default function AutoImputationPage() {
 
             {/* Corps de page */}
             <div className="max-w-7xl mx-auto px-6 mt-8">
+                {sourceBanque && (
+                    <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-emerald-900">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                            <span>Flux chargé depuis le Sas Import Universel : <strong>{sourceBanque}</strong> ({transactions.length} écritures uniques).</span>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                localStorage.removeItem("c360_imported_bank_lines");
+                                setSourceBanque(null);
+                                setTransactions(analyserListe(SAMPLE_TRANSACTIONS));
+                            }}
+                            className="text-xs font-bold text-emerald-800 underline hover:text-emerald-950"
+                        >
+                            Revenir à l&apos;échantillon démo
+                        </button>
+                    </div>
+                )}
                 {journalGenere && (
                     <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
                         <div className="flex items-center gap-3">

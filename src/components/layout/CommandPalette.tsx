@@ -33,6 +33,34 @@ interface ActionRapide {
 
 const ACTIONS_RAPIDES: ActionRapide[] = [
   {
+    label: "Sas Import Bancaire (MT940 / CBAO / SGBCI)",
+    detail: "Normalisation multi-banques, anti-doublon & injection vers Auto-Imputation IA",
+    href: "/banque/import-universel",
+    categorie: "Banque & Ingestion",
+    icon: Landmark,
+  },
+  {
+    label: "Encaissement QR & Liens Wave / Orange Money",
+    detail: "Génération de liens de règlement factures avec lettrage auto 582/411",
+    href: "/fintech/encaissement-liens",
+    categorie: "FinTech & Encaissements",
+    icon: QrCode,
+  },
+  {
+    label: "Validateur Bloquant DGI & Export XML EDI",
+    detail: "Contrôles inter-états e-Tax Sénégal / e-Impôts CI & export liasse XML",
+    href: "/fiscalite/validateur-edi",
+    categorie: "Fiscalité & EDI",
+    icon: ShieldAlert,
+  },
+  {
+    label: "Copilot Clôture Collaborative 31/12",
+    detail: "Suivi par cycle SYSCOHADA Expert ⇄ Client & relances pièces manquantes",
+    href: "/comptabilite/cloture-collaborative",
+    categorie: "Clôture & Révision",
+    icon: Layers,
+  },
+  {
     label: "Auto-Imputation Prédictive & Lettrage IA",
     detail: "Moteur IA SYSCOHADA : ventilation 605/628/631/582 & génération FEC",
     href: "/comptabilite/auto-imputation",

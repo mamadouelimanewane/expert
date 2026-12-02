@@ -7,6 +7,7 @@ import { ArrowLeft, Printer, Receipt, CheckCircle2, Send } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LoadingState } from "@/components/ui/LoadingState";
+import { QrCodePaymentCard } from "@/components/fintech/QrCodePaymentCard";
 import { cn } from "@/lib/utils";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -162,6 +163,19 @@ export default function FacturePage() {
                 {facture.notes && <p className="mt-6 text-sm text-slate-600 whitespace-pre-line border-t border-slate-100 pt-4">{facture.notes}</p>}
                 <p className="mt-8 text-[11px] text-slate-400">Règlement à réception par virement ou Mobile Money (Wave, Orange Money, MTN MoMo). Montants en francs CFA (XOF).</p>
             </div>
+
+            {facture.status !== "CANCELLED" && (
+                <div className="max-w-4xl mx-auto print:hidden">
+                    <QrCodePaymentCard
+                        reference={facture.invoiceNumber}
+                        montantFCFA={facture.total}
+                        beneficiaire={nomClient}
+                        telephoneClient={c.phone}
+                        dejaPaye={facture.status === "PAID"}
+                        onMarquerPaye={() => changerStatut("PAID")}
+                    />
+                </div>
+            )}
         </div>
     );
 }

@@ -8,7 +8,7 @@ import {
   CreditCard, Landmark, Coins,
   TrendingUp, Download, Ship, Network, Leaf, UserPlus,
   BookOpen, GraduationCap, MessageCircle, Building2,
-  Layers, Wallet, FileCheck, PenTool
+  Layers, Wallet, FileCheck, PenTool, Sparkles, Smartphone, QrCode, ClipboardCheck, Upload, Zap
 } from "lucide-react";
 
 export interface HubModule {
@@ -32,6 +32,10 @@ export const HUB_CATEGORIES: HubCategory[] = [
     color: "#F29400", // Orange principal APIX
     items: [
       { href: "/comptabilite/production", icon: RefreshCw, label: "Production & Révision", desc: "Supervision des balances et états comptables", color: "#38bdf8" },
+      { href: "/comptabilite/auto-imputation", icon: Sparkles, label: "Auto-Imputation IA", desc: "Imputation prédictive SYSCOHADA & lettrage automatique", color: "#10b981", badge: "IA" },
+      { href: "/banque/import-universel", icon: Upload, label: "Import Bancaire MT940", desc: "Sas multi-banques CBAO, SGBCI, Ecobank avec anti-doublon", color: "#06b6d4", badge: "New" },
+      { href: "/comptabilite/connecteurs-factures", icon: Zap, label: "Connecteurs Factures", desc: "Senelec, Sonatel, CIE & relances WhatsApp 1-clic", color: "#f59e0b" },
+      { href: "/comptabilite/cloture-collaborative", icon: ClipboardCheck, label: "Clôture Collaborative", desc: "Checklist fin d'exercice Expert ⇄ Client par cycle OHADA", color: "#22c55e", badge: "New" },
       { href: "/comptabilite/liasse-fiscale", icon: FileSpreadsheet, label: "Liasse Fiscale Auto", desc: "Génération automatique des liasses SYSCOHADA", color: "#f43f5e" },
       { href: "/fiscalite", icon: CalendarDays, label: "Fiscalité & Simulateur", desc: "Calcul des taxes et calendrier des échéances", color: "#818cf8" },
       { href: "/payroll", icon: Calculator, label: "Paie & Social (SN)", desc: "Gestion des bulletins adaptés zone UEMOA", color: "#a78bfa" },
@@ -46,6 +50,8 @@ export const HUB_CATEGORIES: HubCategory[] = [
       { href: "/missions", icon: Briefcase, label: "Missions & Tâches", desc: "Gestion opérationnelle, statuts et workflows", color: "#4ade80" },
       { href: "/timesheets", icon: Clock, label: "Suivi des Temps", desc: "Rentabilité collaborative par dossier client", color: "#2dd4bf" },
       { href: "/billing", icon: Receipt, label: "Facturation & Honoraires", desc: "Suivi des encaissements et taxes localisées", color: "#fcd34d" },
+      { href: "/cabinet/rapport-dirigeant", icon: Briefcase, label: "Rapport Dirigeant", desc: "Executive Storytelling : BFR, Cash Runway, CAF & PDF", color: "#10b981", badge: "New" },
+      { href: "/cabinet/benchmark-sectoriel", icon: TrendingUp, label: "Benchmark Sectoriel", desc: "Comparatif quartiles UEMOA (Marge, DSO, Endettement)", color: "#3b82f6" },
     ]
   },
   {
@@ -76,6 +82,8 @@ export const HUB_CATEGORIES: HubCategory[] = [
       { href: "/strategy/zone-franche", icon: Globe, label: "Zones Franches", desc: "Avantages fiscaux UEMOA/CEMAC et demande d'audit", color: "#22d3ee" },
       { href: "/strategy/devises", icon: Coins, label: "Hub Multi-Devises", desc: "Conversion en temps réel USD/EUR/GNF/FCFA", color: "#67e8f9" },
       { href: "/nexus-fiscal", icon: Landmark, label: "Nexus Fiscal", desc: "Assistant IA spécialisé fiscalité OHADA/UEMOA", color: "#a5f3fc", badge: "IA" },
+      { href: "/fiscalite/validateur-edi", icon: FileCheck, label: "Validateur EDI DGI", desc: "Contrôle bloquant pré-dépôt & export XML e-Tax / e-Impôts", color: "#10b981", badge: "New" },
+      { href: "/fiscalite/dividendes-ircm", icon: Coins, label: "Dividendes & IRCM", desc: "Calcul réserve légale, taux IRCM multi-pays & PV d'AG", color: "#ec4899" },
     ]
   },
   {
@@ -83,6 +91,7 @@ export const HUB_CATEGORIES: HubCategory[] = [
     color: "#8b5cf6", // Violet principal APIX
     items: [
       { href: "/audit", icon: ShieldAlert, label: "Audit FEC (Forensic)", desc: "Détection des anomalies et fraudes caisse", color: "#8b5cf6", badge: "IA" },
+      { href: "/audit/scanner-benford", icon: ShieldAlert, label: "Scanner Benford ISA 240", desc: "Analyse statistique 1ers chiffres, weekend & montants ronds", color: "#f59e0b", badge: "ISA 240" },
       { href: "/audit-legal", icon: ShieldCheck, label: "Audit Légal (CAC)", desc: "Planification et notes de synthèse des commissaires", color: "#ec4899" },
       { href: "/compliance/kyc-screening", icon: UserCheck, label: "Conformité KYC / LCB-FT", desc: "Règles anti-blanchiment BCEAO intégrées", color: "#22c55e" },
       { href: "/governance", icon: Gavel, label: "Gouvernance & AG", desc: "Secrétariat juridique, tenues de PV et assemblées", color: "#fb7185" },
@@ -105,6 +114,10 @@ export const HUB_CATEGORIES: HubCategory[] = [
       { href: "/investment", icon: Activity, label: "Valorisation & M&A", desc: "Simulateur de fusion-acquisition et due diligence", color: "#94a3b8" },
       { href: "/strategy/business-plan", icon: Rocket, label: "Business Plan", desc: "Génération de BP et radars fiscaux prédictifs", color: "#facc15" },
       { href: "/fintech/payments", icon: CreditCard, label: "Paiements Mobile Money", desc: "Génération de QR codes Wave, Orange, MTN", color: "#60a5fa" },
+      { href: "/fintech/encaissement-liens", icon: QrCode, label: "Encaissement QR & Liens", desc: "Liens Wave/OM sur factures avec lettrage 582/411", color: "#10b981", badge: "New" },
+      { href: "/mobile-money/bulk-payout", icon: Smartphone, label: "Virements Groupés Payout", desc: "Paiement de masse salaires & fournisseurs Wave / OM", color: "#22c55e", badge: "New" },
+      { href: "/mobile-money/rapprochement", icon: ArrowRightLeft, label: "Rapprochement 582", desc: "Comptes d'attente Mobile Money & OD frais opérateurs 1%", color: "#f59e0b" },
+      { href: "/tresorerie/previsionnel", icon: TrendingUp, label: "Trésorerie 13 Semaines", desc: "Cash forecast intégrant TVA le 15, CNPS & stress-tests", color: "#38bdf8" },
       { href: "/fintech/scoring", icon: Coins, label: "Score Solvabilité IA", desc: "Modélisation du risque crédit client", color: "#f87171" },
     ]
   },

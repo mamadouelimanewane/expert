@@ -4,7 +4,7 @@
 // FICHIER GÉNÉRÉ — ne pas modifier à la main.
 // Régénérer avec : npm run routes:generate
 //
-// La barre latérale ne peut pas exposer les 337 écrans sans devenir
+// La barre latérale ne peut pas exposer les 341 écrans sans devenir
 // illisible : elle en présente une sélection. Cet inventaire alimente la page
 // « Plan de l'application » (/plan), qui rend chacun d'eux atteignable.
 //
@@ -378,6 +378,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
                 "label": "Banque"
             },
             {
+                "href": "/banque/import-universel",
+                "label": "Import Universel"
+            },
+            {
                 "href": "/banque/rapprochement-zero-touch",
                 "label": "Rapprochement Zero Touch"
             }
@@ -569,6 +573,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/comptabilite/cloture-annuelle",
                 "label": "Cloture Annuelle"
+            },
+            {
+                "href": "/comptabilite/cloture-collaborative",
+                "label": "Cloture Collaborative"
             },
             {
                 "href": "/comptabilite/cloture-mensuelle",
@@ -1025,6 +1033,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
                 "label": "Credit Bceao"
             },
             {
+                "href": "/fintech/encaissement-liens",
+                "label": "Encaissement Liens"
+            },
+            {
                 "href": "/fintech/marketplace",
                 "label": "Marketplace"
             },
@@ -1144,6 +1156,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/fiscalite/tva-uemoa",
                 "label": "Tva Uemoa"
+            },
+            {
+                "href": "/fiscalite/validateur-edi",
+                "label": "Validateur Edi"
             }
         ]
     },

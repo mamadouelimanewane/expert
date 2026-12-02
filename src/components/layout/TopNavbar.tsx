@@ -19,55 +19,7 @@ import {
   Globe,
 } from "lucide-react";
 import { sectionParChemin } from "@/lib/menu-sections";
-
-interface DossierClientDemo {
-  id: string;
-  nom: string;
-  forme: string;
-  pays: string;
-  drapeau: string;
-  devise: "XOF" | "XAF";
-  regimeFiscal: string;
-}
-
-const DOSSIERS_CLIENTS_DEFAUT: DossierClientDemo[] = [
-  {
-    id: "CLI-001",
-    nom: "AGRO-INDUSTRIE DU SUD SA",
-    forme: "SA avec Conseil",
-    pays: "Côte d'Ivoire",
-    drapeau: "🇨🇮",
-    devise: "XOF",
-    regimeFiscal: "Régime Réel Normal",
-  },
-  {
-    id: "CLI-002",
-    nom: "SÉNÉGAL NÉGOCE & LOGISTIQUE",
-    forme: "SARL",
-    pays: "Sénégal",
-    drapeau: "🇸🇳",
-    devise: "XOF",
-    regimeFiscal: "Régime Réel Simplifié",
-  },
-  {
-    id: "CLI-003",
-    nom: "CAMEROUN MINES & ÉNERGIE",
-    forme: "SA avec DG",
-    pays: "Cameroun",
-    drapeau: "🇨🇲",
-    devise: "XAF",
-    regimeFiscal: "Grandes Entreprises (DGE)",
-  },
-  {
-    id: "CLI-004",
-    nom: "CABINET AUDIT & EXPERTISE 360",
-    forme: "SELAS",
-    pays: "UEMOA",
-    drapeau: "🌍",
-    devise: "XOF",
-    regimeFiscal: "Comptabilité Interne Cabinet",
-  },
-];
+import { useActiveDossier } from "@/context/ActiveDossierContext";
 
 interface TopNavbarProps {
   onOpenCommandPalette: () => void;
@@ -75,7 +27,7 @@ interface TopNavbarProps {
 
 export function TopNavbar({ onOpenCommandPalette }: TopNavbarProps) {
   const pathname = usePathname();
-  const [dossierActif, setDossierActif] = useState<DossierClientDemo>(DOSSIERS_CLIENTS_DEFAUT[0]);
+  const { dossiers, dossierActif, setDossierActif } = useActiveDossier();
   const [isDossierMenuOpen, setIsDossierMenuOpen] = useState(false);
   const [isQuickActionsOpen, setIsQuickActionsOpen] = useState(false);
 
@@ -120,8 +72,8 @@ export function TopNavbar({ onOpenCommandPalette }: TopNavbarProps) {
                 <div className="px-2 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                   Changer de Dossier Client (360°)
                 </div>
-                <div className="space-y-1 mt-1">
-                  {DOSSIERS_CLIENTS_DEFAUT.map((d) => (
+                <div className="space-y-1 mt-1 max-h-72 overflow-y-auto">
+                  {dossiers.map((d) => (
                     <button
                       key={d.id}
                       onClick={() => {

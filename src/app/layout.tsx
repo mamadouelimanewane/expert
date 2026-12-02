@@ -5,6 +5,7 @@ import { AuthProvider } from "@/components/auth/AuthProvider";
 import { OnboardingGuide } from "@/components/onboarding/OnboardingGuide";
 
 import { ThemeProvider } from "@/context/ThemeContext";
+import { ActiveDossierProvider } from "@/context/ActiveDossierContext";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { QuickDemoDock } from "@/components/demo/QuickDemoDock";
@@ -62,13 +63,15 @@ export default function RootLayout({
             </div>
             <AuthProvider>
               <ThemeProvider>
-                {/* Background ambient glow effect */}
-                <div className="fixed inset-0 z-[-1] bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-background to-background pointer-events-none opacity-50 dark:opacity-100" />
+                <ActiveDossierProvider>
+                  {/* Background ambient glow effect */}
+                  <div className="fixed inset-0 z-[-1] bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-background to-background pointer-events-none opacity-50 dark:opacity-100" />
 
-                <AppShell>
-                  {children}
-                </AppShell>
-                <QuickDemoDock />
+                  <AppShell>
+                    {children}
+                  </AppShell>
+                  <QuickDemoDock />
+                </ActiveDossierProvider>
               </ThemeProvider>
             </AuthProvider>
           </body>

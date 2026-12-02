@@ -18,6 +18,7 @@ import {
     ChevronDown
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useActiveDossier } from "@/context/ActiveDossierContext";
 
 interface ClientData {
     id: string;
@@ -100,8 +101,14 @@ const CLIENTS_SAMPLE: ClientData[] = [
 ];
 
 export default function RapportDirigeantPage() {
+    const { dossierActif } = useActiveDossier();
     const [selectedClientId, setSelectedClientId] = useState<string>("c-1");
-    const client = CLIENTS_SAMPLE.find((c) => c.id === selectedClientId) ?? CLIENTS_SAMPLE[0];
+    const clientBase = CLIENTS_SAMPLE.find((c) => c.id === selectedClientId) ?? CLIENTS_SAMPLE[0];
+    const client = {
+        ...clientBase,
+        nom: selectedClientId === "active-top" ? dossierActif.nom : clientBase.nom,
+        secteur: selectedClientId === "active-top" ? `${dossierActif.forme} · ${dossierActif.pays} (${dossierActif.regimeFiscal})` : clientBase.secteur,
+    };
 
     const formatFCFA = (val: number) => {
         return (val / 1_000_000).toFixed(1) + " M FCFA";
@@ -142,7 +149,19 @@ export default function RapportDirigeantPage() {
                     {/* Sélecteur de dossier client */}
                     <div className="mt-6 flex items-center gap-3">
                         <span className="text-xs text-emerald-200/80 font-medium">Sélection du dossier :</span>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
+                            <button
+                                onClick={() => setSelectedClientId("active-top")}
+                                className={cn(
+                                    "px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all",
+                                    selectedClientId === "active-top"
+                                        ? "bg-[#00f872] text-[#003d3d] shadow-sm"
+                                        : "bg-white/10 hover:bg-white/15 text-white"
+                                )}
+                                style={selectedClientId !== "active-top" ? { color: "#ffffff" } : undefined}
+                            >
+                                {dossierActif.drapeau} Dossier actif : {dossierActif.nom}
+                            </button>
                             {CLIENTS_SAMPLE.map((c) => (
                                 <button
                                     key={c.id}

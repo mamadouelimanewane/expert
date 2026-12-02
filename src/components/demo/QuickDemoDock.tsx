@@ -17,21 +17,52 @@ import {
   TrendingUp,
   ShieldAlert,
   Coins,
+  Landmark,
+  FileCheck2,
+  ClipboardCheck,
 } from "lucide-react";
 
 const DEMO_LINKS = [
   {
     href: "/bi",
-    label: "Hub 41 Modules",
+    label: "Hub Modules",
     tag: "Accueil",
     icon: LayoutGrid,
     color: "#00f872",
+  },
+  {
+    href: "/banque/import-universel",
+    label: "Import Bancaire MT940",
+    tag: "CBAO/SGBCI",
+    icon: Landmark,
+    color: "#38bdf8",
   },
   {
     href: "/comptabilite/auto-imputation",
     label: "Auto-Imputation IA",
     tag: "SYSCOHADA",
     icon: Sparkles,
+    color: "#00f872",
+  },
+  {
+    href: "/comptabilite/cloture-collaborative",
+    label: "Clôture Collaborative",
+    tag: "Cycle 31/12",
+    icon: ClipboardCheck,
+    color: "#34d399",
+  },
+  {
+    href: "/fiscalite/validateur-edi",
+    label: "Validateur EDI DGI",
+    tag: "XML e-Tax",
+    icon: FileCheck2,
+    color: "#a855f7",
+  },
+  {
+    href: "/fintech/encaissement-liens",
+    label: "Liens QR Wave/OM",
+    tag: "582 / 411",
+    icon: QrCode,
     color: "#00f872",
   },
   {
