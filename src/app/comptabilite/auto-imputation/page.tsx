@@ -16,10 +16,12 @@ import {
     Download,
     CheckCheck,
     AlertCircle,
-    Upload
+    Upload,
+    Database
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { predireImputation, TransactionAnalysee } from "@/lib/ohada/auto-imputation-engine";
+import { useActiveDossier } from "@/context/ActiveDossierContext";
 
 const SAMPLE_TRANSACTIONS: Array<{ id: string; date: string; libelle: string; montant: number; type: "DEBIT" | "CREDIT" }> = [
     { id: "tx-1", date: "2026-03-24", libelle: "PRLV FACTURE SENELEC N° 481920 LOCAUX DAKAR", montant: 485000, type: "DEBIT" },
@@ -55,8 +57,13 @@ function analyserListe(rawList: Array<{ id: string; date: string; libelle: strin
 }
 
 export default function AutoImputationPage() {
+    const { dossierActif } = useActiveDossier();
     const [transactions, setTransactions] = useState<TransactionAnalysee[]>(() => analyserListe(SAMPLE_TRANSACTIONS));
     const [sourceBanque, setSourceBanque] = useState<string | null>(null);
+    const [savingDb, setSavingDb] = useState(false);
+    const [savedMsg, setSavedMsg] = useState<string | null>(null);
+
+    const estVraiClient = /^[0-9a-fA-F]{24}$/.test(dossierActif.id);
 
     useEffect(() => {
         try {
@@ -71,6 +78,35 @@ export default function AutoImputationPage() {
             // Ignorer
         }
     }, []);
+
+    const enregistrerEnComptabilite = async () => {
+        const valides = transactions.filter((t) => t.statut === "VALIDE");
+        if (valides.length === 0) return;
+        if (!estVraiClient) {
+            setJournalGenere(true);
+            return;
+        }
+        setSavingDb(true);
+        setSavedMsg(null);
+        try {
+            const r = await fetch("/api/comptabilite/auto-imputation", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    clientId: dossierActif.id,
+                    businessName: dossierActif.nom,
+                    entries: valides,
+                }),
+            });
+            const data = await r.json();
+            if (r.ok) {
+                setSavedMsg(`${data.savedCount} écriture(s) enregistrée(s) dans le Grand Livre MongoDB (${dossierActif.nom}, période ${data.periode}).`);
+                setJournalGenere(true);
+            }
+        } finally {
+            setSavingDb(false);
+        }
+    };
 
     const [filtreConfiance, setFiltreConfiance] = useState<number>(0.85);
     const [search, setSearch] = useState("");
@@ -111,10 +147,13 @@ export default function AutoImputationPage() {
                 <div className="max-w-7xl mx-auto">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
-                            <div className="flex items-center gap-2 mb-2">
+                            <div className="flex flex-wrap items-center gap-2 mb-2">
                                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#00f872]/20 border border-[#00f872]/40 text-[#00f872]">
                                     <Sparkles className="w-3.5 h-3.5" />
                                     IA SYSCOHADA Révisé
+                                </span>
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/15 text-white">
+                                    {dossierActif.drapeau} {dossierActif.nom}
                                 </span>
                                 <span className="text-xs text-emerald-200/80">Pilier 1 · Comptabilité Zéro-Friction</span>
                             </div>
@@ -142,12 +181,13 @@ export default function AutoImputationPage() {
                                 Valider tout (&gt; {Math.round(filtreConfiance * 100)}%)
                             </button>
                             <button
-                                onClick={() => setJournalGenere(true)}
-                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm bg-white/10 hover:bg-white/15 text-white border border-white/20 transition-colors"
+                                onClick={enregistrerEnComptabilite}
+                                disabled={totalValides === 0 || savingDb}
+                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm bg-white/10 hover:bg-white/15 text-white border border-white/20 transition-colors disabled:opacity-40"
                                 style={{ color: "#ffffff" }}
                             >
-                                <Download className="w-4 h-4" />
-                                Exporter FEC
+                                <Database className="w-4 h-4 text-[#00f872]" />
+                                {savingDb ? "Enregistrement..." : `Comptabiliser en Base (${totalValides})`}
                             </button>
                         </div>
                     </div>
@@ -209,6 +249,12 @@ export default function AutoImputationPage() {
                         >
                             Revenir à l&apos;échantillon démo
                         </button>
+                    </div>
+                )}
+                {savedMsg && (
+                    <div className="mb-6 p-4 rounded-2xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-2 shadow-sm" style={{ color: "#ffffff" }}>
+                        <CheckCircle2 className="w-4 h-4 text-[#00f872]" />
+                        <span>{savedMsg}</span>
                     </div>
                 )}
                 {journalGenere && (

@@ -53,6 +53,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { hrefActif, ordonnerMenu, sousMenuPour, entreeSousMenuActive } from "@/lib/menu-sections";
+import { TOUS_LES_ECRANS } from "@/lib/navigation/routes";
 
 import { useTheme } from "@/context/ThemeContext";
 import { Moon, Sun, Menu, X, Search, Command } from "lucide-react";
@@ -249,7 +250,7 @@ export function Sidebar() {
                         </span>
                         <span className="text-[10px] font-semibold text-emerald-400 flex items-center gap-1">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                            319 écrans • OHADA
+                            {TOUS_LES_ECRANS.length} écrans • OHADA
                         </span>
                     </div>
                     {/* Close button inside sidebar for mobile */}

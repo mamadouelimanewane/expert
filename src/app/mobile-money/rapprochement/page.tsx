@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
     Smartphone,
     RefreshCw,
@@ -87,7 +88,21 @@ export default function MobileMoneyRapprochementPage() {
                                 Gestion automatisée des flux marchands sur les comptes d'attente 582 (582100 Wave, 582200 OM), décompte automatique des frais de 1% et génération des OD de régularisation.
                             </p>
                         </div>
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            <Link
+                                href="/mobile-money"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-semibold text-xs bg-white/10 hover:bg-white/20 text-white border border-white/20 transition"
+                                style={{ color: "#ffffff" }}
+                            >
+                                Flux API en direct →
+                            </Link>
+                            <Link
+                                href="/mobile-money/bulk-payout"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-semibold text-xs bg-white/10 hover:bg-white/20 text-white border border-white/20 transition"
+                                style={{ color: "#ffffff" }}
+                            >
+                                Virements Groupés →
+                            </Link>
                             <button
                                 onClick={genererODFrais}
                                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-[#00f872] hover:bg-[#00e265] text-[#003d3d] shadow-sm transition-all transform active:scale-95"

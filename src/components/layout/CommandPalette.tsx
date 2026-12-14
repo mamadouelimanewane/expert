@@ -20,7 +20,7 @@ import {
   QrCode,
   TrendingUp,
 } from "lucide-react";
-import { SECTIONS_NAVIGATION, type Ecran } from "@/lib/navigation/routes";
+import { SECTIONS_NAVIGATION, TOUS_LES_ECRANS, type Ecran } from "@/lib/navigation/routes";
 import { normaliserTexte } from "@/lib/menu-sections";
 
 interface ActionRapide {
@@ -222,7 +222,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // Aplatir tous les 319 écrans pour la recherche
+  // Aplatir tous les écrans de l'inventaire pour la recherche
   const tousLesEcrans = useMemo(() => {
     const res: (Ecran & { sectionNom: string })[] = [];
     for (const sec of SECTIONS_NAVIGATION) {
@@ -340,7 +340,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            placeholder="Rechercher parmi les 319 écrans, modules, clients, lois... (ou taper /)"
+            placeholder={`Rechercher parmi les ${TOUS_LES_ECRANS.length} écrans, modules, clients, lois... (ou taper /)`}
             className="w-full bg-transparent text-sm text-white placeholder:text-slate-400 outline-none"
           />
           {query && (
@@ -497,7 +497,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
             </span>
           </div>
           <span className="text-[10px] font-semibold text-emerald-400">
-            319 Écrans • SYSCOHADA &amp; OHADA 360
+            {TOUS_LES_ECRANS.length} Écrans • SYSCOHADA &amp; OHADA 360
           </span>
         </div>
       </div>

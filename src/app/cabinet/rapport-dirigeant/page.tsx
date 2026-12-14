@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
     Briefcase,
     Printer,
@@ -15,7 +15,8 @@ import {
     PieChart,
     ShieldAlert,
     Clock,
-    ChevronDown
+    ChevronDown,
+    Database
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useActiveDossier } from "@/context/ActiveDossierContext";
@@ -102,13 +103,42 @@ const CLIENTS_SAMPLE: ClientData[] = [
 
 export default function RapportDirigeantPage() {
     const { dossierActif } = useActiveDossier();
-    const [selectedClientId, setSelectedClientId] = useState<string>("c-1");
+    const [selectedClientId, setSelectedClientId] = useState<string>("active-top");
+    const [liveRapport, setLiveRapport] = useState<ClientData | null>(null);
+    const [sourceType, setSourceType] = useState<string>("simulation");
+
+    useEffect(() => {
+        if (!/^[0-9a-fA-F]{24}$/.test(dossierActif.id)) {
+            setLiveRapport(null);
+            setSourceType("simulation");
+            return;
+        }
+        fetch(`/api/cabinet/rapport-dirigeant?clientId=${dossierActif.id}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((res) => {
+                if (res?.rapport) {
+                    setLiveRapport(res.rapport);
+                    setSourceType(res.source || "factures_mongodb");
+                } else {
+                    setLiveRapport(null);
+                    setSourceType("simulation");
+                }
+            })
+            .catch(() => {
+                setLiveRapport(null);
+                setSourceType("simulation");
+            });
+    }, [dossierActif.id]);
+
     const clientBase = CLIENTS_SAMPLE.find((c) => c.id === selectedClientId) ?? CLIENTS_SAMPLE[0];
-    const client = {
-        ...clientBase,
-        nom: selectedClientId === "active-top" ? dossierActif.nom : clientBase.nom,
-        secteur: selectedClientId === "active-top" ? `${dossierActif.forme} · ${dossierActif.pays} (${dossierActif.regimeFiscal})` : clientBase.secteur,
-    };
+    const client =
+        selectedClientId === "active-top"
+            ? liveRapport ?? {
+                  ...clientBase,
+                  nom: dossierActif.nom,
+                  secteur: `${dossierActif.forme} · ${dossierActif.pays} (${dossierActif.regimeFiscal})`,
+              }
+            : clientBase;
 
     const formatFCFA = (val: number) => {
         return (val / 1_000_000).toFixed(1) + " M FCFA";
@@ -195,10 +225,15 @@ export default function RapportDirigeantPage() {
                             <p className="text-xs text-slate-500 mt-1">{client.secteur} · Exercice de référence 2025/2026</p>
                         </div>
                         <div className="text-right flex flex-col md:items-end">
-                            <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#003d3d] text-white inline-block" style={{ color: "#ffffff" }}>
-                                Statut : Audit de Gestion Validé
+                            <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#003d3d] text-white inline-flex items-center gap-1.5" style={{ color: "#ffffff" }}>
+                                <Database className="w-3.5 h-3.5 text-[#00f872]" />
+                                {selectedClientId === "active-top" && sourceType !== "simulation"
+                                    ? sourceType === "balance_mongodb"
+                                        ? "Données Réelles Balance MongoDB"
+                                        : "Calculé depuis Factures MongoDB"
+                                    : "Modèle de Conjoncture Démo"}
                             </span>
-                            <span className="text-[11px] text-slate-400 mt-1">Émis le 30 Novembre 2026 par le Collège d'Experts</span>
+                            <span className="text-[11px] text-slate-400 mt-1">Cabinet 360 · Collège d&apos;Experts OHADA</span>
                         </div>
                     </div>
 

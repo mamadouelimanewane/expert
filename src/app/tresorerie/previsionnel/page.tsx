@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
     CalendarDays,
     TrendingUp,
@@ -96,7 +97,21 @@ export default function PrevisionnelTresoreriePage() {
                                 Anticipation fine des trous de liquidité en intégrant les échéances fiscales (TVA UEMOA le 15, acomptes IS) et sociales (CNPS, salaires fin de mois).
                             </p>
                         </div>
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            <Link
+                                href="/analysis/cash-forecast-13s"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-semibold text-xs bg-white/10 hover:bg-white/20 text-white border border-white/20 transition"
+                                style={{ color: "#ffffff" }}
+                            >
+                                Saisie Manuelle 13S →
+                            </Link>
+                            <Link
+                                href="/tresorerie/cfo-stress-test"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-semibold text-xs bg-white/10 hover:bg-white/20 text-white border border-white/20 transition"
+                                style={{ color: "#ffffff" }}
+                            >
+                                CFO Stress-Test →
+                            </Link>
                             <button
                                 onClick={() => alert("Export CSV du prévisionnel 13 semaines généré avec succès.")}
                                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-[#00f872] hover:bg-[#00e265] text-[#003d3d] shadow-sm transition-all transform active:scale-95"

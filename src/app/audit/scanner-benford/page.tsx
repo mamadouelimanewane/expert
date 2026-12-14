@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
     ShieldAlert,
     BarChart2,
@@ -64,7 +65,14 @@ export default function ScannerBenfordPage() {
                                 Contrôle automatisé du Grand Livre : conformité statistique de Benford sur les montants, détection des écritures passées en weekend et montants ronds anormaux.
                             </p>
                         </div>
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            <Link
+                                href="/audit/forensique-jet"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-semibold text-xs bg-white/10 hover:bg-white/20 text-white border border-white/20 transition"
+                                style={{ color: "#ffffff" }}
+                            >
+                                Importer Grand Livre CSV (JET ISA 240) →
+                            </Link>
                             <button
                                 onClick={() => alert("Mémo de synthèse d'audit ISA 240 prêt pour la documentation du dossier CAC.")}
                                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-[#00f872] hover:bg-[#00e265] text-[#003d3d] shadow-sm transition-all transform active:scale-95"

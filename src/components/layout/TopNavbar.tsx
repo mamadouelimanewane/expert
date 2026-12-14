@@ -19,6 +19,7 @@ import {
   Globe,
 } from "lucide-react";
 import { sectionParChemin } from "@/lib/menu-sections";
+import { TOUS_LES_ECRANS } from "@/lib/navigation/routes";
 import { useActiveDossier } from "@/context/ActiveDossierContext";
 
 interface TopNavbarProps {
@@ -141,7 +142,7 @@ export function TopNavbar({ onOpenCommandPalette }: TopNavbarProps) {
           title="Rechercher partout (Ctrl+K)"
         >
           <Search className="w-3.5 h-3.5 text-emerald-400" />
-          <span className="hidden sm:inline">Rechercher parmi les 319 écrans…</span>
+          <span className="hidden sm:inline">Rechercher parmi les {TOUS_LES_ECRANS.length} écrans…</span>
           <span className="inline sm:hidden">Chercher…</span>
           <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-slate-950 text-slate-400 rounded border border-slate-700">
             ⌘K
