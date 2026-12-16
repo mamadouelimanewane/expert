@@ -229,6 +229,7 @@ export default withAuth(
     const isWebhookEntrant =
       pathname.startsWith("/api/webhooks/") ||
       pathname === "/api/payments/webhook" ||
+      pathname === "/api/payments/versus/webhook" ||
       // Clients MCP (assistants d'IA) : appels machine authentifiés par clé d'API.
       pathname === "/api/mcp";
 

@@ -8,6 +8,7 @@ import { toast } from "@/lib/toast";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { QrCodePaymentCard } from "@/components/fintech/QrCodePaymentCard";
+import { PaiementVersusCard } from "@/components/fintech/PaiementVersusCard";
 import { cn } from "@/lib/utils";
 import { manquantsAvantEmission, DUREE_CONSERVATION_ANS } from "@/lib/facturation/conformite-dgid";
 
@@ -199,6 +200,12 @@ export default function FacturePage() {
                 {facture.notes && <p className="mt-6 text-sm text-slate-600 whitespace-pre-line border-t border-slate-100 pt-4">{facture.notes}</p>}
                 <p className="mt-8 text-[11px] text-slate-400">Règlement à réception par virement ou Mobile Money (Wave, Orange Money, MTN MoMo). Montants en francs CFA (XOF). Facture numérotée en continu, non modifiable après émission, conservée {DUREE_CONSERVATION_ANS} ans.</p>
             </div>
+
+            {(facture.status === "SENT" || facture.status === "OVERDUE") && (
+                <div className="max-w-4xl mx-auto print:hidden">
+                    <PaiementVersusCard invoiceId={facture.id} telephoneClient={c.phone} />
+                </div>
+            )}
 
             {facture.status !== "CANCELLED" && facture.status !== "DRAFT" && (
                 <div className="max-w-4xl mx-auto print:hidden">
