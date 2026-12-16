@@ -115,6 +115,7 @@ const menuItems: MenuItem[] = [
     { icon: FileDigit, label: "Usine Traitement IA", href: "/comptabilite/tpe-processing" },
     { icon: MessageSquare, label: "Hub WhatsApp Bot", href: "/dashboard/whatsapp-bot" },
     { icon: Smartphone, label: "Mobile Money", href: "/mobile-money" },
+    { icon: Smartphone, label: "Import relevé Wave / OM", href: "/mobile-money/import-releve" },
     { icon: CreditCard, label: "Hub Paiements (Wave/OM)", href: "/fintech/payments" },
     { icon: Landmark, label: "Dossier Crédit Auto", href: "/fintech/credit" },
     { icon: Coins, label: "Score Solvabilité IA", href: "/fintech/scoring" },

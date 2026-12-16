@@ -4,7 +4,7 @@
 // FICHIER GÉNÉRÉ — ne pas modifier à la main.
 // Régénérer avec : npm run routes:generate
 //
-// La barre latérale ne peut pas exposer les 345 écrans sans devenir
+// La barre latérale ne peut pas exposer les 346 écrans sans devenir
 // illisible : elle en présente une sélection. Cet inventaire alimente la page
 // « Plan de l'application » (/plan), qui rend chacun d'eux atteignable.
 //
@@ -1368,6 +1368,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/mobile-money/bulk-payout",
                 "label": "Bulk Payout"
+            },
+            {
+                "href": "/mobile-money/import-releve",
+                "label": "Import Releve"
             },
             {
                 "href": "/mobile-money",
