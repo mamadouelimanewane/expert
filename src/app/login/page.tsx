@@ -12,8 +12,9 @@ function LoginContent() {
     const demoUnavailable = searchParams.get("demo") === "1";
     const subscribed    = searchParams.get("subscribed") === "1";
     const refPaiement   = searchParams.get("ref") || "";
+    const initialEmail  = searchParams.get("email") || "";
 
-    const [email, setEmail] = useState("");
+    const [email, setEmail] = useState(initialEmail);
     const [password, setPassword] = useState("");
     const [honeypot, setHoneypot] = useState("");
     const [error, setError] = useState("");
