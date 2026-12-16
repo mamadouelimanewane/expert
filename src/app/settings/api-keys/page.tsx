@@ -96,6 +96,20 @@ export default function ApiKeysPage() {
         </div>
       </div>
 
+      {/* Serveur MCP : brancher l'assistant IA du cabinet sur ses dossiers */}
+      <section className="apix-card p-6 space-y-3" aria-labelledby="titre-mcp">
+        <h2 id="titre-mcp" className="text-lg font-bold">Connecter votre assistant IA (MCP)</h2>
+        <p className="text-sm text-muted-foreground">
+          Interrogez vos dossiers depuis Claude, ChatGPT ou tout assistant compatible MCP : liste des dossiers, balances, factures, écritures à valider, échéances fiscales. Accès en lecture seule, limité à votre cabinet ; chaque appel est journalisé ci-dessous.
+        </p>
+        <ol className="text-sm list-decimal pl-5 space-y-1">
+          <li>Créez une clé API ci-dessous (elle ne s&apos;affiche qu&apos;une fois).</li>
+          <li>Dans votre assistant, ajoutez un connecteur MCP à l&apos;adresse <code className="px-1.5 py-0.5 rounded bg-muted font-mono text-xs">https://expert-pi.vercel.app/api/mcp</code>.</li>
+          <li>Renseignez l&apos;en-tête <code className="px-1.5 py-0.5 rounded bg-muted font-mono text-xs">Authorization: Bearer &lt;votre clé&gt;</code>.</li>
+        </ol>
+        <p className="text-xs text-muted-foreground">Une clé révoquée coupe immédiatement l&apos;accès de l&apos;assistant.</p>
+      </section>
+
       <div className="glass-card rounded-[32px] border border-white/5 bg-slate-900/40 overflow-hidden">
         <div className="p-8 border-b border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <h2 className="text-lg font-black text-white flex items-center gap-2">

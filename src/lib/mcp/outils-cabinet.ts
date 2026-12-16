@@ -1,0 +1,133 @@
+import { prismaSystem } from "@/lib/prisma";
+import { isObjectId } from "@/lib/tenant-security";
+import type { OutilMcp } from "@/lib/mcp/protocole";
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Outils MCP de Cabinet 360 : LECTURE SEULE, limités au cabinet de la clé.
+//
+// La requête MCP n'a pas de session NextAuth : le client Prisma cloisonné par
+// en-têtes ne s'applique pas. Chaque requête passe donc par le client système
+// avec un filtre `cabinetId` EXPLICITE, fixé par la clé d'API et jamais par
+// l'appelant. Aucun outil n'écrit en base.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const nomClient = (c: { companyName: string | null; firstName: string | null; lastName: string | null }) =>
+  c.companyName || `${c.firstName ?? ""} ${c.lastName ?? ""}`.trim() || "(sans nom)";
+
+const limite = (v: unknown, defaut: number, max: number) => {
+  const n = typeof v === "number" && Number.isInteger(v) ? v : defaut;
+  return Math.min(Math.max(n, 1), max);
+};
+
+export function outilsCabinet(cabinetId: string): OutilMcp[] {
+  if (!isObjectId(cabinetId)) throw new Error("Cabinet invalide.");
+
+  const dossierDuCabinet = async (clientId: unknown) => {
+    if (!isObjectId(clientId)) throw new Error("clientId invalide : utilisez un identifiant renvoyé par lister_dossiers.");
+    const client = await prismaSystem.client.findFirst({ where: { id: clientId, cabinetId }, select: { id: true, companyName: true, firstName: true, lastName: true } });
+    if (!client) throw new Error("Dossier introuvable dans ce cabinet.");
+    return client;
+  };
+
+  return [
+    {
+      nom: "lister_dossiers",
+      titre: "Lister les dossiers clients",
+      description: "Liste les dossiers clients du cabinet (raison sociale, NINEA, pays, régime fiscal, assujettissement à la TVA). Filtre optionnel par nom.",
+      schema: { type: "object", properties: { recherche: { type: "string", description: "Partie du nom ou de la raison sociale" }, limite: { type: "integer", description: "Nombre maximum de dossiers (1 à 100, défaut 50)" } }, additionalProperties: false },
+      executer: async (a) => {
+        const q = typeof a.recherche === "string" ? a.recherche.trim() : "";
+        const clients = await prismaSystem.client.findMany({
+          where: {
+            cabinetId,
+            ...(q ? { OR: [{ companyName: { contains: q, mode: "insensitive" } }, { lastName: { contains: q, mode: "insensitive" } }] } : {}),
+          },
+          select: { id: true, companyName: true, firstName: true, lastName: true, ninea: true, country: true, fiscalRegime: true, subjectToTva: true, sector: true },
+          orderBy: { companyName: "asc" },
+          take: limite(a.limite, 50, 100),
+        });
+        return { nombre: clients.length, dossiers: clients.map((c) => ({ clientId: c.id, nom: nomClient(c), ninea: c.ninea, pays: c.country, regimeFiscal: c.fiscalRegime, assujettiTva: c.subjectToTva, secteur: c.sector })) };
+      },
+    },
+    {
+      nom: "balance_dossier",
+      titre: "Balance générale d'un dossier",
+      description: "Renvoie la balance générale importée d'un dossier pour une période de clôture (AAAA-MM), ou la plus récente : comptes, débits, crédits, totaux et contrôle d'équilibre.",
+      schema: { type: "object", properties: { clientId: { type: "string", description: "Identifiant du dossier (lister_dossiers)" }, periode: { type: "string", description: "Mois de clôture AAAA-MM ; vide = la plus récente" } }, required: ["clientId"], additionalProperties: false },
+      executer: async (a) => {
+        const client = await dossierDuCabinet(a.clientId);
+        const periode = typeof a.periode === "string" && /^\d{4}-\d{2}$/.test(a.periode) ? a.periode : null;
+        const balance = await prismaSystem.balanceImportee.findFirst({
+          where: { clientId: client.id, cabinetId, ...(periode ? { periode } : {}) },
+          orderBy: { periode: "desc" },
+          select: { periode: true, lignes: true, nbLignes: true, totalDebit: true, totalCredit: true, equilibree: true, updatedAt: true },
+        });
+        if (!balance) return { dossier: nomClient(client), balance: null, message: periode ? `Aucune balance pour ${periode}.` : "Aucune balance importée pour ce dossier." };
+        return { dossier: nomClient(client), periode: balance.periode, nbComptes: balance.nbLignes, totalDebit: balance.totalDebit, totalCredit: balance.totalCredit, equilibree: balance.equilibree, misAJour: balance.updatedAt, comptes: balance.lignes };
+      },
+    },
+    {
+      nom: "factures",
+      titre: "Factures d'honoraires",
+      description: "Liste les factures d'honoraires du cabinet, filtrables par statut ou par dossier, avec les montants encaissés et à encaisser.",
+      schema: { type: "object", properties: { statut: { type: "string", enum: ["DRAFT", "SENT", "PAID", "OVERDUE", "CANCELLED"], description: "Statut de facture" }, clientId: { type: "string", description: "Identifiant du dossier" }, limite: { type: "integer", description: "1 à 100, défaut 50" } }, additionalProperties: false },
+      executer: async (a) => {
+        if (a.clientId !== undefined) await dossierDuCabinet(a.clientId);
+        const where = { cabinetId, ...(typeof a.statut === "string" ? { status: a.statut as "DRAFT" } : {}), ...(typeof a.clientId === "string" ? { clientId: a.clientId } : {}) };
+        const factures = await prismaSystem.invoice.findMany({
+          where,
+          select: { invoiceNumber: true, issueDate: true, dueDate: true, status: true, subtotal: true, taxAmount: true, total: true, client: { select: { companyName: true, firstName: true, lastName: true } } },
+          orderBy: { issueDate: "desc" },
+          take: limite(a.limite, 50, 100),
+        });
+        const aEncaisser = factures.filter((f) => f.status === "SENT" || f.status === "OVERDUE").reduce((s, f) => s + f.total, 0);
+        return {
+          nombre: factures.length,
+          totalAEncaisserFCFA: Math.round(aEncaisser),
+          factures: factures.map((f) => ({ numero: f.invoiceNumber, client: nomClient(f.client), emise: f.issueDate, echeance: f.dueDate, statut: f.status, totalHT: f.subtotal, tva: f.taxAmount, totalTTC: f.total })),
+        };
+      },
+    },
+    {
+      nom: "ecritures_a_valider",
+      titre: "Écritures proposées en attente de validation",
+      description: "Liste les écritures proposées automatiquement (WhatsApp, mobile money, pièces) qui attendent la validation de l'expert, avec le compte proposé, l'indice de la règle d'imputation et sa justification.",
+      schema: { type: "object", properties: { clientId: { type: "string", description: "Identifiant du dossier" }, limite: { type: "integer", description: "1 à 100, défaut 50" } }, additionalProperties: false },
+      executer: async (a) => {
+        if (a.clientId !== undefined) await dossierDuCabinet(a.clientId);
+        const lignes = await prismaSystem.tpeJournal.findMany({
+          where: { cabinetId, status: "PENDING", ...(typeof a.clientId === "string" ? { clientId: a.clientId } : {}) },
+          select: { date: true, libelle: true, montant: true, debitCompte: true, debitIntitule: true, creditCompte: true, creditIntitule: true, confidenceScore: true, imputationNote: true, source: true, businessName: true },
+          orderBy: { createdAt: "desc" },
+          take: limite(a.limite, 50, 100),
+        });
+        return {
+          nombre: lignes.length,
+          ecritures: lignes.map((l) => ({ date: l.date, entreprise: l.businessName, libelle: l.libelle, montantFCFA: l.montant, debit: `${l.debitCompte} ${l.debitIntitule}`, credit: `${l.creditCompte} ${l.creditIntitule}`, indiceRegle: l.confidenceScore, justification: l.imputationNote, source: l.source })),
+        };
+      },
+    },
+    {
+      nom: "echeances_fiscales",
+      titre: "Échéances fiscales à venir",
+      description: "Liste les déclarations fiscales non déposées dont l'échéance tombe dans les N prochains jours (défaut 30), avec le dossier, le type et la période.",
+      schema: { type: "object", properties: { jours: { type: "integer", description: "Horizon en jours (1 à 180, défaut 30)" } }, additionalProperties: false },
+      executer: async (a) => {
+        const jours = limite(a.jours, 30, 180);
+        const maintenant = new Date();
+        const fin = new Date(maintenant.getTime() + jours * 86_400_000);
+        const decl = await prismaSystem.taxDeclaration.findMany({
+          where: { cabinetId, submittedDate: null, dueDate: { lte: fin } },
+          select: { type: true, period: true, dueDate: true, status: true, amount: true, client: { select: { companyName: true, firstName: true, lastName: true } } },
+          orderBy: { dueDate: "asc" },
+          take: 100,
+        });
+        return {
+          horizonJours: jours,
+          nombre: decl.length,
+          echeances: decl.map((d) => ({ dossier: nomClient(d.client), type: d.type, periode: d.period, echeance: d.dueDate, enRetard: d.dueDate < maintenant, statut: d.status, montantFCFA: d.amount })),
+        };
+      },
+    },
+  ];
+}

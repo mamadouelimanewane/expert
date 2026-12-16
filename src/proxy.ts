@@ -228,7 +228,9 @@ export default withAuth(
     // Le filtre UA ne doit donc pas s'appliquer ici.
     const isWebhookEntrant =
       pathname.startsWith("/api/webhooks/") ||
-      pathname === "/api/payments/webhook";
+      pathname === "/api/payments/webhook" ||
+      // Clients MCP (assistants d'IA) : appels machine authentifiés par clé d'API.
+      pathname === "/api/mcp";
 
     if (isSensitiveRoute && !isWebhookEntrant && method === "POST" && isBotUserAgent(ua)) {
       return botResponse("bot_user_agent");

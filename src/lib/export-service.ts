@@ -1,5 +1,7 @@
 import * as XLSX from "xlsx";
 import { format } from "date-fns";
+import { OHADA_RULES } from "@/lib/ohada/auto-imputation-engine";
+import { lireDate } from "@/lib/ohada/migration-ecritures";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Conversion des pièces numérisées en écritures comptables exportables.
@@ -56,6 +58,26 @@ export interface AccountingEntry {
     reference: string;
     debit: number;
     credit: number;
+    /** Pourquoi ce compte a été choisi : affiché à l'expert, jamais exporté dans le FEC. */
+    justification?: string;
+}
+
+/**
+ * Compte de charge d'une facture d'achat, choisi d'après le fournisseur par le
+ * moteur d'imputation SYSCOHADA (SENELEC → 605100 énergie, Sonatel → 628100
+ * télécom…). Seul le nom du fournisseur est examiné : les désignations
+ * (« Sous-total », « Total ») feraient de faux positifs. Sans règle, la charge
+ * reste en 601 et la justification le dit.
+ */
+export function compteChargeAchat(fournisseur: string | undefined): { numero: string; libelle: string; justification: string } {
+    const nom = (fournisseur ?? "").trim();
+    if (nom) {
+        const regle = OHADA_RULES.find((r) => r.compteCredit.startsWith("401") && r.pattern.test(nom));
+        if (regle) {
+            return { numero: regle.compteDebit, libelle: regle.intituleDebit, justification: `Fournisseur « ${nom} » reconnu : ${regle.description}` };
+        }
+    }
+    return { numero: COMPTES.achat.contrepartie.numero, libelle: COMPTES.achat.contrepartie.libelle, justification: nom ? `Aucune règle pour « ${nom} » : compte d'achats par défaut, à confirmer.` : "Fournisseur non lu : compte d'achats par défaut, à confirmer." };
 }
 
 export interface ResultatMapping {
@@ -163,10 +185,15 @@ export class ExportService {
             const montantTVA = Number.isFinite(tva) && tva > 0 ? tva : 0;
             const montantHT = Number((totalTTC - montantTVA).toFixed(2));
 
-            const dateBrute = facture.date ? new Date(facture.date) : new Date(doc.createdAt ?? Date.now());
-            const date = isNaN(dateBrute.getTime()) ? new Date(doc.createdAt ?? Date.now()) : dateBrute;
+            // La lecture IA rend la date en JJ/MM/AAAA : `new Date("05/01/2025")`
+            // la lisait au format américain (1er mai) et rejetait « 31/12/2025 »,
+            // l'écriture prenant alors la date d'import. lireDate() accepte
+            // JJ/MM/AAAA, AAAA-MM-JJ et AAAAMMJJ.
+            const iso = lireDate(facture.date);
+            const date = iso ? new Date(`${iso}T00:00:00Z`) : new Date(doc.createdAt ?? Date.now());
 
             const plan = COMPTES[sens];
+            const charge = sens === "achat" ? compteChargeAchat(facture.supplier) : { ...plan.contrepartie, justification: "Facture de vente : produit en 701." };
             const reference = facture.invoiceNumber || nom;
             const description = `Facture ${facture.invoiceNumber || nom}`;
             const tiers = facture.supplier || plan.tiers.libelle;
@@ -187,12 +214,13 @@ export class ExportService {
             entries.push({
                 date,
                 journal: plan.journal,
-                accountNumber: plan.contrepartie.numero,
-                accountLabel: plan.contrepartie.libelle,
+                accountNumber: charge.numero,
+                accountLabel: charge.libelle,
                 description,
                 reference,
                 debit: sens === "achat" ? montantHT : 0,
                 credit: sens === "vente" ? montantHT : 0,
+                justification: charge.justification,
             });
 
             // TVA : récupérable au débit à l'achat, facturée au crédit à la vente

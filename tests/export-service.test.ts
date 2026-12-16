@@ -43,7 +43,8 @@ describe("mapDocumentsToEntries", () => {
         const { entries } = ExportService.mapDocumentsToEntries([piece("achat", FACTURE)]);
         const comptes = entries.map((e) => e.accountNumber);
 
-        expect(comptes).toEqual(["401", "601", "4452"]);
+        // SENELEC est reconnu par le moteur d'imputation : énergie (605100), pas achats de marchandises.
+        expect(comptes).toEqual(["401", "605100", "4452"]);
         expect(entries.every((e) => e.journal === "HA")).toBe(true);
     });
 
@@ -95,5 +96,28 @@ describe("mapDocumentsToEntries", () => {
 
         expect(entries).toHaveLength(2);
         expect(entries[1].debit).toBe(500000);
+    });
+});
+
+describe("tenue : compte de charge et date des factures lues par l'IA", () => {
+    it("choisit le compte d'après le fournisseur et explique pourquoi", () => {
+        const { entries } = ExportService.mapDocumentsToEntries([piece("achat", FACTURE)]);
+        const charge = entries.find((e) => e.debit === 1000000);
+        expect(charge?.accountNumber).toBe("605100");
+        expect(charge?.justification).toMatch(/SENELEC/);
+    });
+
+    it("garde 601 pour un fournisseur inconnu, en le signalant", () => {
+        const { entries } = ExportService.mapDocumentsToEntries([piece("achat", { ...FACTURE, supplier: "Quincaillerie Ndiaye" })]);
+        const charge = entries.find((e) => e.debit === 1000000);
+        expect(charge?.accountNumber).toBe("601");
+        expect(charge?.justification).toMatch(/à confirmer/);
+    });
+
+    it("lit une date JJ/MM/AAAA sans l'inverser", () => {
+        const { entries } = ExportService.mapDocumentsToEntries([piece("achat", { ...FACTURE, date: "05/01/2026" })]);
+        expect(entries[0].date.toISOString().slice(0, 10)).toBe("2026-01-05");
+        const fin = ExportService.mapDocumentsToEntries([piece("achat", { ...FACTURE, date: "31/12/2025" })]);
+        expect(fin.entries[0].date.toISOString().slice(0, 10)).toBe("2025-12-31");
     });
 });
