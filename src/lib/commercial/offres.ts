@@ -17,9 +17,9 @@ export type Offre = {
   mise?: boolean;
 };
 
-export const PRIX_PME_MENSUEL = 7_500;
-export const PRIX_PME_ANNUEL = 75_000;
-export const PRIX_TPE_MENSUEL = 2_500;
+export const PRIX_PME_MENSUEL = 10_000;
+export const PRIX_PME_ANNUEL = 100_000;
+export const PRIX_TPE_MENSUEL = 5_000;
 export const PRIX_CABINET_PRO_PAR_COLLABORATEUR = 25_000;
 export const TAUX_COMMISSION_PARTENAIRE = 0.2;
 export const MOIS_OFFERTS_PME = 3;

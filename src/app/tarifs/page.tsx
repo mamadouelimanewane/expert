@@ -5,7 +5,7 @@ import { OFFRES_CABINET, OFFRES_ENTREPRISE, TAUX_COMMISSION_PARTENAIRE, type Off
 
 export const metadata = {
   title: "Tarifs — Cabinet 360",
-  description: "Gratuit pour les cabinets inscrits à l'ONECCA. PME dès 7 500 XOF par mois, payable par Wave ou Orange Money.",
+  description: "Gratuit pour les cabinets inscrits à l'ONECCA. Entreprises dès 5 000 XOF par mois, payable par Wave ou Orange Money.",
 };
 
 function CarteOffre({ o }: { o: Offre }) {
