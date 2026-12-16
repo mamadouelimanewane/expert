@@ -29,6 +29,7 @@ function transactionValide(x: unknown): x is TransactionMM {
 export async function POST(request: Request) {
   const { session, denied } = await requireWriteAccess();
   if (denied) return denied;
+  if (!session.cabinetId) return NextResponse.json({ error: "Cabinet introuvable." }, { status: 403 });
 
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Corps JSON invalide." }, { status: 400 });
