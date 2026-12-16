@@ -97,7 +97,8 @@ export function lireReleve(lignes: unknown[][], c: ColonnesReleve, premiereLigne
     if (!Array.isArray(r) || r.every((x) => x === null || x === undefined || String(x).trim() === "")) return;
     const date = lireDate(r[c.date]);
     if (!date) { rejets.push(`Ligne ${n} : date illisible « ${String(r[c.date] ?? "").slice(0, 20)} »`); return; }
-    const type = normaliserEntete(c.type >= 0 ? r[c.type] : "");
+    const typeBrut = String(c.type >= 0 ? r[c.type] ?? "" : "").trim();
+    const type = normaliserEntete(typeBrut);
     const libelle = String(c.libelle >= 0 ? r[c.libelle] ?? "" : "").trim();
     let montant: number | null = null;
     let sens: "IN" | "OUT" | null = null;
@@ -121,7 +122,7 @@ export function lireReleve(lignes: unknown[][], c: ColonnesReleve, premiereLigne
     const frais = Math.abs(c.frais >= 0 ? lireMontant(r[c.frais]) ?? 0 : 0);
     const contrepartie = [c.contrepartie >= 0 ? r[c.contrepartie] : "", c.telephone >= 0 ? r[c.telephone] : ""].map((x) => String(x ?? "").trim()).filter(Boolean).join(" · ");
     const reference = String(c.reference >= 0 ? r[c.reference] ?? "" : "").trim() || `${date}-${sens}-${Math.round(montant)}-${n}`;
-    transactions.push({ ligne: n, date, reference: reference.slice(0, 100), libelle: (libelle || type || (sens === "IN" ? "Encaissement" : "Paiement")).slice(0, 300), contrepartie: contrepartie.slice(0, 200), sens, montant: Math.round(montant * 100) / 100, frais: Math.round(frais * 100) / 100 });
+    transactions.push({ ligne: n, date, reference: reference.slice(0, 100), libelle: (libelle || typeBrut || (sens === "IN" ? "Encaissement" : "Paiement")).slice(0, 300), contrepartie: contrepartie.slice(0, 200), sens, montant: Math.round(montant * 100) / 100, frais: Math.round(frais * 100) / 100 });
   });
   return { transactions, rejets };
 }

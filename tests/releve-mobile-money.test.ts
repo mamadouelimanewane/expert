@@ -66,3 +66,10 @@ describe("relevé mobile money — mots ambigus", () => {
     expect(transactions.map((t) => t.sens)).toEqual(["OUT", "IN"]);
   });
 });
+
+describe("relevé mobile money — libellé", () => {
+  it("garde le type d'opération tel qu'écrit quand il n'y a pas de libellé", () => {
+    const c = detecterColonnes(["Date", "Transaction ID", "Type", "Amount"])!;
+    expect(lireReleve([["05/12/2026", "T1", "Paiement reçu", "25000"]], c).transactions[0].libelle).toBe("Paiement reçu");
+  });
+});
