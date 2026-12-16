@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, LayoutGrid } from "lucide-react";
 import { TOUS_LES_ECRANS } from "@/lib/navigation/routes";
+import { ModulesShowcase } from "@/components/home/ModulesShowcase";
 
 interface PreviewTab {
   id: string;
@@ -179,6 +180,9 @@ export default function HomePage() {
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-stone-600">
             <a href="#produit" className="hover:text-[#18181B] transition-colors">
               Produit
+            </a>
+            <a href="#modules" className="hover:text-[#18181B] transition-colors">
+              Modules
             </a>
             <a href="#piliers" className="hover:text-[#18181B] transition-colors">
               Pour Cabinets &amp; PME
@@ -364,6 +368,9 @@ export default function HomePage() {
             ))}
           </div>
         </section>
+
+        {/* Boîtes de présentation des 7 grands modules */}
+        <ModulesShowcase />
 
         {/* Bandeau sobriété conformité & couverture 17 États OHADA */}
         <section
