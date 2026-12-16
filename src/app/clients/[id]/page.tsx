@@ -1,5 +1,6 @@
 "use client";
 
+import { ConfigPortailClient } from "@/components/clients/ConfigPortailClient";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -381,6 +382,10 @@ export default function ClientDetailPage() {
                                 <button onClick={() => actionPortail("regenerate")} disabled={portalBusy} className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-primary text-white"><RefreshCw className="w-3.5 h-3.5" /> Activer le portail</button>
                             </div>
                         )}
+                        <details className="pt-2">
+                            <summary className="cursor-pointer text-xs font-bold text-primary">Configurer le portail (TPE, PME, grande entreprise)</summary>
+                            <div className="pt-3"><ConfigPortailClient clientId={client.id} /></div>
+                        </details>
                     </div>
                 </div>
 
