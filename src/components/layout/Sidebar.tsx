@@ -127,10 +127,14 @@ const menuItems: MenuItem[] = [
 
     { header: "PLATEFORME & ÉCOSYSTÈME" },
     { icon: UserCheck, label: "Onboarding & KYC", href: "/onboarding" },
-    { icon: RefreshCw, label: "Migration (azô, Sage, Odoo)", href: "/comptabilite/migration" },
     { icon: Users, label: "Portail TPE / Client", href: "/portal/tpe-client" },
     { icon: FileDigit, label: "Developer Hub & API", href: "/settings/api-keys" },
     { icon: Network, label: "Plan de l'application", href: "/plan" },
+
+    { header: "MIGRATION & PARTENAIRES" },
+    { icon: RefreshCw, label: "Migration (azô, Sage, Odoo)", href: "/comptabilite/migration" },
+    { icon: Coins, label: "Tarifs", href: "/tarifs" },
+    { icon: Users, label: "Programme partenaire", href: "/partenaires" },
 ];
 
 export function Sidebar() {

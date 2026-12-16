@@ -113,3 +113,15 @@ describe("agregerEcritures", () => {
     ]);
   });
 });
+
+import { commissionPartenaire, PRIX_PME_MENSUEL, PRIX_TPE_MENSUEL } from "@/lib/commercial/offres";
+
+describe("commissionPartenaire", () => {
+  it("reverse 20 % des abonnements PME et TPE", () => {
+    const r = commissionPartenaire(10, 4);
+    expect(r.abonnements).toBe(10 * PRIX_PME_MENSUEL + 4 * PRIX_TPE_MENSUEL);
+    expect(r.mensuelle).toBe(Math.round(r.abonnements * 0.2));
+    expect(r.annuelle).toBe(r.mensuelle * 12);
+    expect(commissionPartenaire(-3, 0).mensuelle).toBe(0);
+  });
+});

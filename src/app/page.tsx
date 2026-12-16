@@ -190,6 +190,9 @@ export default function HomePage() {
             <a href="#conformite" className="hover:text-[#18181B] transition-colors">
               Conformité DGI
             </a>
+            <Link href="/tarifs" className="hover:text-[#18181B] transition-colors">
+              Tarifs
+            </Link>
           </nav>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
@@ -452,6 +455,12 @@ export default function HomePage() {
             </Link>
             <Link href="/cockpit" className="hover:text-white transition-colors">
               Espace PME
+            </Link>
+            <Link href="/tarifs" className="hover:text-white transition-colors">
+              Tarifs
+            </Link>
+            <Link href="/partenaires" className="hover:text-white transition-colors">
+              Cabinets partenaires
             </Link>
             <Link href="/documentation" className="hover:text-white transition-colors">
               Documentation

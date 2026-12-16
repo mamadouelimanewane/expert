@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 // ─────────────────────────────────────────────────────────────────────────────
 // Section « Les grands modules » de la page d'accueil.
 //
-// Les 7 modules et leurs écrans reprennent exactement les rubriques de la
+// Les 8 modules et leurs écrans reprennent exactement les rubriques de la
 // barre latérale (src/components/layout/Sidebar.tsx) : si une rubrique y est
 // renommée ou déplacée, mettre cette liste à jour en même temps.
 //
@@ -323,6 +323,44 @@ function IllustrationPlateforme() {
   );
 }
 
+// 08 — Migration & Partenaires : dossiers d'un ancien logiciel transférés
+// vers Cabinet 360, pièces reversées au cabinet partenaire.
+function IllustrationMigration() {
+  return (
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMaxYMin slice" className="absolute inset-0 w-full h-full" aria-hidden="true">
+      {/* Ancien logiciel : classeurs en pointillés */}
+      <g transform="translate(168 70)" fill="none" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="2" strokeDasharray="4 4">
+        <rect width="58" height="74" rx="5" />
+        <rect x="10" y="-10" width="58" height="74" rx="5" strokeOpacity="0.3" />
+      </g>
+      <g transform="translate(168 70)" fill="#FFFFFF" fillOpacity="0.45">
+        {[0, 1, 2, 3].map((i) => (
+          <rect key={i} x="10" y={14 + i * 13} width={i % 2 ? 26 : 38} height="4" rx="2" />
+        ))}
+      </g>
+      {/* Flèche de transfert */}
+      <path d="M 236 92 C 262 52 300 52 318 80" fill="none" stroke={AMBRE_CLAIR} strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M 308 78 L 319 82 L 322 70" fill="none" stroke={AMBRE_CLAIR} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Cabinet 360 : dossier plein, validé */}
+      <g transform="translate(300 92)">
+        <rect width="70" height="84" rx="7" fill="#FFFFFF" />
+        <rect x="10" y="12" width="34" height="6" rx="3" fill={VERT} />
+        {[0, 1, 2].map((i) => (
+          <rect key={i} x="10" y={28 + i * 12} width={i === 1 ? 36 : 50} height="4" rx="2" fill="#D6D3D1" />
+        ))}
+        <circle cx="58" cy="72" r="16" fill={VERT} stroke="#FFFFFF" strokeWidth="3" />
+        <path d="M 51 72 L 56 77 L 65 67" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      {/* Pièces reversées au cabinet */}
+      <g>
+        <ellipse cx="214" cy="190" rx="20" ry="7" fill="#FDE68A" />
+        <ellipse cx="214" cy="182" rx="20" ry="7" fill={AMBRE_CLAIR} />
+        <ellipse cx="214" cy="174" rx="20" ry="7" fill="#FDE68A" stroke={AMBRE} strokeOpacity="0.4" />
+      </g>
+    </svg>
+  );
+}
+
 /* ─── Contenu ───────────────────────────────────────────────────────────── */
 
 const MODULES: Module[] = [
@@ -410,6 +448,18 @@ const MODULES: Module[] = [
     accent: "#F59E0B",
     Illustration: IllustrationPlateforme,
   },
+  {
+    num: "08",
+    title: "Migration & Partenaires",
+    summary:
+      "Reprise des dossiers tenus sous azô, Sage, Odoo ou Excel sans ressaisie, tarifs de lancement et programme qui reverse 20 % des abonnements PME au cabinet.",
+    screens: ["Migration", "Tarifs", "Programme partenaire"],
+    href: "/comptabilite/migration",
+    cta: "Migrer un dossier",
+    base: "#55601A",
+    accent: "#FDE68A",
+    Illustration: IllustrationMigration,
+  },
 ];
 
 /* ─── Section ───────────────────────────────────────────────────────────── */
@@ -427,14 +477,14 @@ export function ModulesShowcase() {
             Les grands modules
           </p>
           <h2 id="modules-titre" className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-[#18181B]">
-            Sept modules, un seul espace de travail
+            Huit modules, un seul espace de travail
           </h2>
           <p className="mt-2 text-sm text-stone-600 leading-relaxed">
             Chaque module regroupe les écrans d&apos;un même métier du cabinet. Ouvrez-en un pour y accéder directement.
           </p>
         </div>
 
-        {/* 7 boîtes de même taille : 4 + 3 centrées sur grand écran, 2 par ligne
+        {/* 8 boîtes de même taille : 2 lignes de 4 sur grand écran, 2 par ligne
             sur tablette, 1 par ligne sur mobile. */}
         <div className="flex flex-wrap justify-center gap-4">
           {MODULES.map((m) => {

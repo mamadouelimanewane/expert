@@ -310,6 +310,8 @@ export default withAuth(
           pathname === "/login" ||
           pathname === "/" ||
           pathname === "/cabinet-indisponible" ||
+          pathname === "/tarifs" ||
+          pathname === "/partenaires" ||
           pathname === "/onboarding/digital" ||
           pathname === "/api/health" ||
           pathname.startsWith("/api/auth")
