@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import DonneesDemo from "@/components/layout/DonneesDemo";
 import Link from "next/link";
 import {
     Smartphone,
@@ -69,6 +70,7 @@ export default function MobileMoneyRapprochementPage() {
 
     return (
         <div className="min-h-screen bg-[#faf9f6] text-slate-800 pb-16">
+            <DonneesDemo module="Rapprochement Mobile Money" precision="Les transactions affichées sont des exemples ; le rapprochement réel se fait depuis Banque & Lettrage avec vos relevés Wave / Orange Money." />
             {/* Header Pennylane Vert Sapin */}
             <div className="bg-[#003d3d] border-b border-emerald-950/40 px-6 py-8">
                 <div className="max-w-7xl mx-auto">

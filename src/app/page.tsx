@@ -372,6 +372,30 @@ export default function HomePage() {
         {/* Boîtes de présentation des 7 grands modules */}
         <ModulesShowcase />
 
+        {/* Reprise des dossiers tenus sur un autre logiciel */}
+        <section className="px-5 sm:px-8 py-10 bg-[#FAF9F7] border-t border-stone-200">
+          <div className="max-w-5xl mx-auto rounded-xl border border-stone-200 bg-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#006B3F]">
+                Changer de logiciel sans ressaisie
+              </p>
+              <h2 className="mt-1.5 text-xl sm:text-2xl font-bold tracking-tight text-[#18181B]">
+                Vos dossiers azô, Sage, Odoo ou Excel repris en quelques minutes
+              </h2>
+              <p className="mt-2 text-sm text-stone-600 leading-relaxed">
+                Déposez l&apos;export des écritures (grand livre, journaux ou FEC) : Cabinet 360 reconnaît le format, reconstitue la balance de clôture, signale chaque ligne illisible et chaque pièce déséquilibrée, puis l&apos;intègre au dossier.
+              </p>
+            </div>
+            <Link
+              href="/comptabilite/migration"
+              className="shrink-0 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#006B3F] hover:bg-[#005733] text-[#FFFFFF] transition-colors"
+            >
+              <span>Migrer un dossier</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </section>
+
         {/* Bandeau sobriété conformité & couverture 17 États OHADA */}
         <section
           id="conformite"
