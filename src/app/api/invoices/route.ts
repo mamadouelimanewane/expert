@@ -6,6 +6,7 @@ import { requireStaff, requireWriteAccess, estIntrouvable } from "@/lib/api-auth
 import { isObjectId } from "@/lib/tenant-security";
 import { parsePagination, reponsePaginee } from "@/lib/pagination";
 import { invoiceCreateSchema, invoiceUpdateSchema, parseBody } from "@/lib/validation";
+import { manquantsAvantEmission, tauxTvaAutorise, transitionAutorisee, TAUX_TVA_SENEGAL } from "@/lib/facturation/conformite-dgid";
 
 export async function GET(request: Request) {
     const { session, denied } = await requireStaff();
@@ -84,6 +85,10 @@ export async function POST(request: Request) {
         if (!client) return NextResponse.json({ error: "Client introuvable dans ce cabinet." }, { status: 404 });
         const subtotal = body.lines.reduce((acc, l) => acc + l.quantity * l.unitPrice, 0);
         const taxRate = body.taxRate ?? 18;
+        const cabinet = await prisma.cabinet.findUnique({ where: { id: session.cabinetId! }, select: { pays: true } });
+        if (!tauxTvaAutorise(taxRate, cabinet?.pays)) {
+            return NextResponse.json({ error: `Taux de TVA non admis. Taux légaux au Sénégal : ${TAUX_TVA_SENEGAL.join(", ")} %.` }, { status: 400 });
+        }
         const taxAmount = (subtotal * taxRate) / 100;
         const total = subtotal + taxAmount;
 
@@ -156,8 +161,37 @@ export async function PATCH(request: Request) {
     try {
         const { id, status, paidDate } = body;
 
-        const existing = await prisma.invoice.findFirst({ where: { id, cabinetId: session.cabinetId }, select: { id: true } });
+        const existing = await prisma.invoice.findFirst({
+            where: { id, cabinetId: session.cabinetId },
+            select: {
+                id: true, status: true, taxRate: true, notes: true, lines: true,
+                client: { select: { companyName: true, firstName: true, lastName: true, address: true, city: true, ninea: true, ifu: true, nif: true, subjectToTva: true } },
+            },
+        });
         if (!existing) return NextResponse.json({ error: "Facture introuvable dans ce cabinet." }, { status: 404 });
+
+        // Une facture émise ne revient jamais en brouillon ; payée ou annulée,
+        // elle est définitive (la correction passe par une nouvelle facture).
+        if (!transitionAutorisee(existing.status, status)) {
+            return NextResponse.json({ error: `Changement de statut refusé : une facture ${existing.status} ne peut pas passer en ${status}.` }, { status: 409 });
+        }
+
+        // Émission : toutes les mentions obligatoires doivent figurer sur la facture.
+        if (existing.status === "DRAFT" && status === "SENT") {
+            const cabinet = await prisma.cabinet.findUnique({
+                where: { id: session.cabinetId! },
+                select: { nom: true, raisonSociale: true, ninea: true, rccm: true, adresse: true, ville: true, pays: true },
+            });
+            const c = existing.client;
+            const manquants = manquantsAvantEmission(
+                cabinet ? { ...cabinet, nom: cabinet.raisonSociale || cabinet.nom } : null,
+                c ? { nom: c.companyName || `${c.firstName ?? ""} ${c.lastName ?? ""}`.trim(), adresse: c.address, ville: c.city, ninea: c.ninea, ifu: c.ifu, nif: c.nif, subjectToTva: c.subjectToTva } : null,
+                { taxRate: existing.taxRate, notes: existing.notes, lines: Array.isArray(existing.lines) ? (existing.lines as { designation?: string }[]) : [] },
+            );
+            if (manquants.length > 0) {
+                return NextResponse.json({ error: `Facture non émise : mentions obligatoires manquantes (${manquants.join(", ")}).`, manquants }, { status: 422 });
+            }
+        }
         await prisma.invoice.updateMany({
             where: { id, cabinetId: session.cabinetId },
             data: {

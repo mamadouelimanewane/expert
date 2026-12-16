@@ -74,6 +74,13 @@ export default function SettingsPage() {
                         {activeTab === "général" && (
                             <div className="space-y-8">
                                 <h3 className="text-xl font-bold text-foreground border-b border-border/50 pb-4">Préférences Générales</h3>
+                                <Link href="/settings/cabinet" className="flex items-center justify-between gap-4 rounded-xl border border-border p-4 hover:bg-muted/40 transition-colors">
+                                    <span>
+                                        <span className="block font-bold text-foreground">Identité du cabinet</span>
+                                        <span className="block text-sm text-muted-foreground">Raison sociale, NINEA, RCCM, adresse : mentions imprimées sur vos factures.</span>
+                                    </span>
+                                    <span className="text-sm font-bold text-primary shrink-0">Renseigner →</span>
+                                </Link>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="space-y-2">
                                         <label className="text-xs font-bold text-muted-foreground uppercase">Langue de l'interface</label>

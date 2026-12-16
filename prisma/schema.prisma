@@ -38,6 +38,15 @@ model Cabinet {
   trialExpiresAt      DateTime?
   pays                String     @default("SN")
   phone               String?
+  /// Identité légale imprimée sur les factures d'honoraires (mentions DGID)
+  raisonSociale       String?
+  ninea               String?
+  rccm                String?
+  adresse             String?
+  ville               String?
+  email               String?
+  /// N° d'inscription au tableau de l'Ordre (ONECCA ou ordre national)
+  numeroOrdre         String?
   /// Référence de paiement Wave (client_reference) pour rapprochement webhook
   waveClientRef       String?    @unique
   /// Date d'activation du dernier paiement Wave confirmé
