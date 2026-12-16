@@ -4,6 +4,7 @@ import { AuditService } from "@/lib/audit";
 import { requireWriteAccess, requireStaff } from "@/lib/api-auth";
 import { lireFactureParVision, ocrDataDepuisFacture, visionConfiguree, MODELE_VISION } from "@/lib/ocr-vision";
 import { lirePiece } from "@/lib/stockage-pieces";
+import { clesDoublon, controlerPiece } from "@/lib/ocr/controles-piece";
 
 // Une pièce manuscrite prend 15 à 40 s de lecture.
 export const maxDuration = 120;
@@ -67,12 +68,26 @@ export async function POST(request: Request, { params }: Params) {
             return NextResponse.json({ error: r.message, raison: r.raison }, { status });
         }
         const proposition = ocrDataDepuisFacture(r.lecture, sens);
+
+        // Contrôles automatiques : arithmétique, TVA, date, lisibilité, doublons.
+        const L = r.lecture;
+        const cles = new Set(clesDoublon({ fournisseur: L.fournisseur, numero: L.numero, date: L.date, totalTTC: L.totalTTC }));
+        let doublons = 0;
+        if (cles.size && document.clientId) {
+            const autres = await prisma.document.findMany({ where: { cabinetId: session.cabinetId, clientId: document.clientId, type: "FACTURE", id: { not: id } }, take: 300, orderBy: { createdAt: "desc" }, select: { ocrData: true } });
+            doublons = autres.filter((a: { ocrData: unknown }) => {
+                const f = (a.ocrData as { invoiceData?: { supplier?: string; invoiceNumber?: string; date?: string; totalTTC?: number } } | null)?.invoiceData;
+                return f ? clesDoublon({ fournisseur: f.supplier, numero: f.invoiceNumber, date: f.date, totalTTC: f.totalTTC }).some((k) => cles.has(k)) : false;
+            }).length;
+        }
+        const controles = { ...controlerPiece(L, { sens, doublons }), at: new Date().toISOString() };
         const ancienneDonnee = document.ocrData && typeof document.ocrData === "object" && !Array.isArray(document.ocrData)
             ? document.ocrData as Record<string, unknown>
             : {};
         const anciennesVersions = Array.isArray(ancienneDonnee.extractionHistory) ? ancienneDonnee.extractionHistory : [];
         const ocrData = {
             ...proposition,
+            controles,
             originalExtraction: ancienneDonnee.originalExtraction ?? ancienneDonnee.invoiceData ?? proposition.invoiceData,
             extractionHistory: [...anciennesVersions, ...(ancienneDonnee.invoiceData ? [{ at: new Date().toISOString(), origine: ancienneDonnee.origine ?? "OCR_LOCAL", invoiceData: ancienneDonnee.invoiceData }] : [])],
             humanReviewHistory: Array.isArray(ancienneDonnee.humanReviewHistory) ? ancienneDonnee.humanReviewHistory : [],
@@ -95,6 +110,7 @@ export async function POST(request: Request, { params }: Params) {
             document: majDocument,
             ocrResult: ocrData,
             lecture: r.lecture,
+            controles,
             modele: r.modele,
             usage: r.usage,
             dureeMs: Date.now() - debut,

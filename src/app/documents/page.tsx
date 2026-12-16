@@ -18,6 +18,8 @@ interface DocFile {
     category: string;
     confidence: number | null;
     reviewStatus: string | null;
+    verdict: "PRETE" | "A_VERIFIER" | "BLOQUEE" | null;
+    motifs: string[];
     status: string;
     fileUrl: string;
 }
@@ -56,6 +58,8 @@ export default function SmartGEDPage() {
                     category: d.type,
                     confidence: d.ocrData?.confidence ?? null,
                     reviewStatus: d.ocrData?.manualReview?.status ?? null,
+                    verdict: d.ocrData?.controles?.verdict ?? null,
+                    motifs: d.ocrData?.controles?.motifs ?? [],
                     status: d.status,
                     fileUrl: d.fileUrl,
                 }));
@@ -250,6 +254,14 @@ export default function SmartGEDPage() {
                                                     {file.status === "PROCESSED" && file.reviewStatus === "VALIDATED" && <CheckCircle2 className="w-3 h-3" />}
                                                     {file.category === "FACTURE" && file.status === "PROCESSED" && file.reviewStatus !== "VALIDATED" ? "À valider" : STATUS_LABELS[file.status] || file.status}
                                                 </span>
+                                                {file.category === "FACTURE" && file.reviewStatus !== "VALIDATED" && file.verdict && (
+                                                    <span
+                                                        title={file.motifs.join("\n")}
+                                                        className={cn("mt-1 inline-block text-[10px] font-bold", file.verdict === "PRETE" ? "text-emerald-500" : file.verdict === "BLOQUEE" ? "text-rose-500" : "text-amber-500")}
+                                                    >
+                                                        {file.verdict === "PRETE" ? "Lecture sûre · 1 clic" : file.verdict === "BLOQUEE" ? "Bloquée" : `${file.motifs.length} point(s) à vérifier`}
+                                                    </span>
+                                                )}
                                             </td>
                                             <td className="px-6 py-4 text-right text-slate-500 text-xs font-medium">{new Date(file.date).toLocaleDateString()}</td>
                                             <td className="px-6 py-4 text-right">

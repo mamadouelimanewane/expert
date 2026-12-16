@@ -25,7 +25,7 @@ export default function OCRPage() {
     const [fichierDepose, setFichierDepose] = useState<File | null>(null);
     const [iaDisponible, setIaDisponible] = useState<boolean | null>(null);
     const [iaEnCours, setIaEnCours] = useState(false);
-    const [lectureIA, setLectureIA] = useState<{ manuscrite: boolean; document: string; confiance: Record<string, string>; champsIllisibles: string[]; remarques: string[]; modele: string; cout: number } | null>(null);
+    const [lectureIA, setLectureIA] = useState<{ manuscrite: boolean; document: string; confiance: Record<string, string>; champsIllisibles: string[]; remarques: string[]; modele: string; cout: number; controles?: { verdict: "PRETE" | "A_VERIFIER" | "BLOQUEE"; motifs: string[]; controles: { code: string; ok: boolean; message: string }[] } } | null>(null);
     const [sauvegardeRevue, setSauvegardeRevue] = useState(false);
     const [doublons, setDoublons] = useState<{ id: string; name: string; createdAt: string }[]>([]);
     const [validationEnCours, setValidationEnCours] = useState(false);
@@ -56,7 +56,7 @@ export default function OCRPage() {
                 ocrText: d.ocrResult.ocrText,
             });
             setSauvegardeRevue(false); setDoublons([]);
-            setLectureIA({ manuscrite: d.lecture.manuscrite, document: d.lecture.document, confiance: d.lecture.confiance, champsIllisibles: d.lecture.champsIllisibles ?? [], remarques: d.lecture.remarques ?? [], modele: d.modele, cout: d.usage?.coutEstimeUSD ?? 0 });
+            setLectureIA({ manuscrite: d.lecture.manuscrite, document: d.lecture.document, confiance: d.lecture.confiance, champsIllisibles: d.lecture.champsIllisibles ?? [], remarques: d.lecture.remarques ?? [], modele: d.modele, cout: d.usage?.coutEstimeUSD ?? 0, controles: d.controles });
             setStep("review");
         } catch {
             setError("Lecture par IA impossible.");
@@ -366,6 +366,15 @@ export default function OCRPage() {
                             </div>
                             {lectureIA.champsIllisibles.length > 0 && <p className="mt-2 text-rose-300 text-xs">Illisible : {lectureIA.champsIllisibles.join(", ")} — à compléter à la main.</p>}
                             {lectureIA.remarques.length > 0 && <ul className="mt-2 list-disc pl-5 text-slate-300 text-xs space-y-0.5">{lectureIA.remarques.map((r, i) => <li key={i}>{r}</li>)}</ul>}
+                            {lectureIA.controles && (
+                                <div className={cn("mt-3 rounded-xl border p-3", lectureIA.controles.verdict === "PRETE" ? "border-emerald-400/40 bg-emerald-500/10" : lectureIA.controles.verdict === "BLOQUEE" ? "border-rose-400/40 bg-rose-500/10" : "border-amber-400/40 bg-amber-500/10")}>
+                                    <p className={cn("font-bold text-xs", lectureIA.controles.verdict === "PRETE" ? "text-emerald-300" : lectureIA.controles.verdict === "BLOQUEE" ? "text-rose-300" : "text-amber-300")}>
+                                        {lectureIA.controles.verdict === "PRETE" ? `Contrôles automatiques : ${lectureIA.controles.controles.length} sur ${lectureIA.controles.controles.length} réussis — lecture sûre, validez d'un clic.` : lectureIA.controles.verdict === "BLOQUEE" ? "Pièce bloquée : elle ne peut pas devenir une écriture en l'état." : `À vérifier : ${lectureIA.controles.motifs.length} point(s) avant validation.`}
+                                    </p>
+                                    {lectureIA.controles.motifs.length > 0 && <ul className="mt-1.5 list-disc pl-5 text-xs text-slate-200 space-y-0.5">{lectureIA.controles.motifs.map((m, i) => <li key={i}>{m}</li>)}</ul>}
+                                    <p className="mt-1.5 text-[11px] text-slate-400">Aucune pièce n&apos;entre en comptabilité sans validation par un collaborateur.</p>
+                                </div>
+                            )}
                         </div>
                     )}
 

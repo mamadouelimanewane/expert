@@ -5,6 +5,7 @@ import { requireWriteAccess } from "@/lib/api-auth";
 import { isObjectId } from "@/lib/tenant-security";
 import { analyserMontant, normaliserDateISO } from "@/lib/validation";
 import { AuditService } from "@/lib/audit";
+import { controlerPiece } from "@/lib/ocr/controles-piece";
 
 type Params = { params: Promise<{ id: string }> };
 const normaliserCle = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr-FR").replace(/[^a-z0-9]/g, "");
@@ -47,6 +48,10 @@ export async function PATCH(request: Request, { params }: Params) {
   }
 
   const correctedInvoice = { ...previousInvoice, supplier, invoiceNumber, date, totalTTC: total.valeur, ...(tva?.ok ? { tva: tva.valeur } : {}) };
+  // Contrôles recalculés sur les valeurs corrigées, conservés avec la validation.
+  const sensPiece = current.sens === "achat" || current.sens === "vente" ? current.sens : null;
+  const lecturePrecedente = (current.lecture && typeof current.lecture === "object" ? current.lecture : {}) as { document?: string; devise?: string };
+  const controles = { ...controlerPiece({ fournisseur: supplier, numero: invoiceNumber, date, totalTTC: total.valeur, tva: tva?.ok ? tva.valeur : null, totalHT: (previousInvoice.totalHT as number | undefined) ?? null, document: lecturePrecedente.document, devise: lecturePrecedente.devise }, { sens: sensPiece, doublons: duplicateCandidates.length }), at: new Date().toISOString(), apresRevue: true };
   const history = Array.isArray(current.humanReviewHistory) ? current.humanReviewHistory : [];
   const humanReviewHistory = [...history, { at: new Date().toISOString(), userId: session.id, before: previousInvoice, after: correctedInvoice, acknowledgedDuplicates: duplicateCandidates.map((candidate) => candidate.id) }];
   const updatedOcrData = {
@@ -54,6 +59,7 @@ export async function PATCH(request: Request, { params }: Params) {
     originalExtraction: current.originalExtraction ?? previousInvoice,
     invoiceData: correctedInvoice,
     manualReview: { status: "VALIDATED", validatedAt: new Date().toISOString(), validatedById: session.id },
+    controles,
     humanReviewHistory,
   } as Prisma.InputJsonValue;
   const result = await prisma.document.updateMany({ where: { id, cabinetId: session.cabinetId, type: "FACTURE" }, data: { ocrData: updatedOcrData } });

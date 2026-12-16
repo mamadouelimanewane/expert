@@ -13,6 +13,7 @@ const piece = (sens: string | null, invoiceData: Record<string, unknown> | null)
         confidence: 92,
         ...(invoiceData ? { invoiceData } : {}),
         ...(sens ? { sens } : {}),
+        manualReview: { status: "VALIDATED" },
     },
 });
 
@@ -119,5 +120,14 @@ describe("tenue : compte de charge et date des factures lues par l'IA", () => {
         expect(entries[0].date.toISOString().slice(0, 10)).toBe("2026-01-05");
         const fin = ExportService.mapDocumentsToEntries([piece("achat", { ...FACTURE, date: "31/12/2025" })]);
         expect(fin.entries[0].date.toISOString().slice(0, 10)).toBe("2025-12-31");
+    });
+});
+
+describe("export : seules les lectures validées entrent en comptabilité", () => {
+    it("écarte une pièce lue mais non vérifiée, avec le motif", () => {
+        const nonVerifiee = { ...piece("achat", FACTURE), ocrData: { ...piece("achat", FACTURE).ocrData, manualReview: { status: "PENDING" } } };
+        const { entries, piecesEcartees } = ExportService.mapDocumentsToEntries([nonVerifiee]);
+        expect(entries).toHaveLength(0);
+        expect(piecesEcartees[0].motif).toMatch(/non vérifiée/);
     });
 });

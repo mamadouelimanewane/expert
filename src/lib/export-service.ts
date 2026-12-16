@@ -159,6 +159,15 @@ export class ExportService {
 
             if (doc.type !== "FACTURE") continue;
 
+            // Une lecture (OCR ou IA) n'entre en comptabilité qu'après validation
+            // par un collaborateur : une erreur de lecture sur une pièce
+            // manuscrite partirait sinon telle quelle dans le FEC et la liasse.
+            const revue = (doc.ocrData as { manualReview?: { status?: string } } | null)?.manualReview?.status;
+            if (revue !== "VALIDATED") {
+                piecesEcartees.push({ document: nom, motif: "Lecture non vérifiée par un collaborateur : validez-la dans Documents avant l'export." });
+                continue;
+            }
+
             const ocr = doc.ocrData as { invoiceData?: DonneesFacture; sens?: string } | null | undefined;
             const facture: DonneesFacture | undefined = ocr?.invoiceData;
 
