@@ -26,7 +26,7 @@ interface DocFile {
 
 const STATUS_LABELS: Record<string, string> = {
     UPLOADED: "Déposé",
-    PROCESSING: "En traitement",
+    PROCESSING: "Lecture en cours",
     PROCESSED: "Traité",
     ERROR: "Erreur OCR",
 };

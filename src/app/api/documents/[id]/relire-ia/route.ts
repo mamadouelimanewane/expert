@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { AuditService } from "@/lib/audit";
 import { requireWriteAccess, requireStaff } from "@/lib/api-auth";
-import { lireFactureParVision, ocrDataDepuisFacture, visionConfiguree, MODELE_VISION } from "@/lib/ocr-vision";
+import { visionConfiguree, MODELE_VISION } from "@/lib/ocr-vision";
 import { lirePiece } from "@/lib/stockage-pieces";
-import { clesDoublon, controlerPiece } from "@/lib/ocr/controles-piece";
+import { lireEtControlerDocument } from "@/lib/ocr/lecture-auto";
 
 // Une pièce manuscrite prend 15 à 40 s de lecture.
 export const maxDuration = 120;
@@ -62,55 +61,18 @@ export async function POST(request: Request, { params }: Params) {
         const sens = sensForm === "achat" || sensForm === "vente" ? sensForm : sensPrecedent === "achat" || sensPrecedent === "vente" ? sensPrecedent : null;
 
         const debut = Date.now();
-        const r = await lireFactureParVision(fichier, mimeType, nom);
+        const r = await lireEtControlerDocument({ documentId: id, cabinetId: session.cabinetId!, fichier, mimeType, nom, sens, auteur: `relu par ${session?.name ?? "?"}` });
         if (!r.ok) {
-            const status = r.raison === "non_configure" ? 503 : r.raison === "refus" || r.raison === "illisible" ? 422 : 502;
+            const status = r.raison === "non_configure" ? 503 : r.raison === "introuvable" ? 404 : r.raison === "refus" || r.raison === "illisible" ? 422 : 502;
             return NextResponse.json({ error: r.message, raison: r.raison }, { status });
         }
-        const proposition = ocrDataDepuisFacture(r.lecture, sens);
-
-        // Contrôles automatiques : arithmétique, TVA, date, lisibilité, doublons.
-        const L = r.lecture;
-        const cles = new Set(clesDoublon({ fournisseur: L.fournisseur, numero: L.numero, date: L.date, totalTTC: L.totalTTC }));
-        let doublons = 0;
-        if (cles.size && document.clientId) {
-            const autres = await prisma.document.findMany({ where: { cabinetId: session.cabinetId, clientId: document.clientId, type: "FACTURE", id: { not: id } }, take: 300, orderBy: { createdAt: "desc" }, select: { ocrData: true } });
-            doublons = autres.filter((a: { ocrData: unknown }) => {
-                const f = (a.ocrData as { invoiceData?: { supplier?: string; invoiceNumber?: string; date?: string; totalTTC?: number } } | null)?.invoiceData;
-                return f ? clesDoublon({ fournisseur: f.supplier, numero: f.invoiceNumber, date: f.date, totalTTC: f.totalTTC }).some((k) => cles.has(k)) : false;
-            }).length;
-        }
-        const controles = { ...controlerPiece(L, { sens, doublons }), at: new Date().toISOString() };
-        const ancienneDonnee = document.ocrData && typeof document.ocrData === "object" && !Array.isArray(document.ocrData)
-            ? document.ocrData as Record<string, unknown>
-            : {};
-        const anciennesVersions = Array.isArray(ancienneDonnee.extractionHistory) ? ancienneDonnee.extractionHistory : [];
-        const ocrData = {
-            ...proposition,
-            controles,
-            originalExtraction: ancienneDonnee.originalExtraction ?? ancienneDonnee.invoiceData ?? proposition.invoiceData,
-            extractionHistory: [...anciennesVersions, ...(ancienneDonnee.invoiceData ? [{ at: new Date().toISOString(), origine: ancienneDonnee.origine ?? "OCR_LOCAL", invoiceData: ancienneDonnee.invoiceData }] : [])],
-            humanReviewHistory: Array.isArray(ancienneDonnee.humanReviewHistory) ? ancienneDonnee.humanReviewHistory : [],
-            manualReview: { status: "PENDING", resetAt: new Date().toISOString(), reason: "Nouvelle lecture IA à vérifier." },
-        };
-        await prisma.document.updateMany({
-            where: { id, cabinetId: session.cabinetId },
-            data: { status: "PROCESSED", ocrData: ocrData as object, ocrProcessedAt: new Date() },
-        });
         const majDocument = await prisma.document.findFirst({ where: { id, cabinetId: session.cabinetId }, select: { id: true, status: true, ocrData: true } });
         if (!majDocument) return NextResponse.json({ error: "Pièce introuvable dans ce cabinet." }, { status: 404 });
-        await AuditService.log({
-            action: "PROCESS",
-            entity: "DOCUMENT",
-            entityId: id,
-            details: `Pièce relue par IA (${r.modele}) par ${session?.name ?? "?"} : ${nom} — ${r.lecture.document}${r.lecture.manuscrite ? ", manuscrite" : ""}, TTC ${r.lecture.totalTTC || "?"}${r.lecture.champsIllisibles.length ? `, illisible : ${r.lecture.champsIllisibles.join(", ")}` : ""}`,
-            newValue: { origine: "IA_VISION", modele: r.modele, coutEstimeUSD: r.usage.coutEstimeUSD },
-        });
         return NextResponse.json({
             document: majDocument,
-            ocrResult: ocrData,
+            ocrResult: r.ocrData,
             lecture: r.lecture,
-            controles,
+            controles: r.controles,
             modele: r.modele,
             usage: r.usage,
             dureeMs: Date.now() - debut,

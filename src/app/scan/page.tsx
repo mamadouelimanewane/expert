@@ -140,6 +140,12 @@ export default function OCRPage() {
             }
             if (result.document?.id) setDocumentId(result.document.id);
 
+            // Lecture IA lancée automatiquement en arrière-plan : on suit son avancement.
+            if (result.lectureIA === "EN_COURS" && result.document?.id) {
+                await suivreLecture(result.document.id);
+                return;
+            }
+
             if (result.ocrResult?.success && result.ocrResult.invoiceData) {
                 const data = result.ocrResult.invoiceData;
                 setExtractedData({
@@ -162,6 +168,34 @@ export default function OCRPage() {
             setStep("upload");
             setPreviewUrl(null);
         }
+    };
+
+    // Interroge l'état de la lecture IA automatique (toutes les 3 s, 3 min au plus).
+    const suivreLecture = async (id: string) => {
+        for (let essai = 0; essai < 60; essai++) {
+            await new Promise((r) => setTimeout(r, 3000));
+            const r = await fetch(`/api/documents/${id}/lecture`);
+            if (!r.ok) continue;
+            const d = await r.json();
+            if (d.statut === "EN_COURS") continue;
+            if (d.statut === "ECHEC") throw new Error(`Lecture IA impossible : ${d.message ?? "réessayez"}.`);
+            const data = d.ocrResult?.invoiceData ?? {};
+            setExtractedData({
+                merchant: data.supplier || "Inconnu",
+                date: data.date || "",
+                total: data.totalTTC ? `${data.totalTTC.toLocaleString()} FCFA` : "",
+                tva: data.tva ? `${data.tva.toLocaleString()} FCFA` : "",
+                confidence: d.ocrResult?.confidence ?? 0,
+                invoiceNumber: data.invoiceNumber || "",
+                fieldEvidence: d.ocrResult?.fieldEvidence,
+                ocrText: d.ocrResult?.ocrText,
+            });
+            const l = d.lecture ?? {};
+            setLectureIA({ manuscrite: !!l.manuscrite, document: l.document ?? "facture", confiance: l.confiance ?? {}, champsIllisibles: l.champsIllisibles ?? [], remarques: l.remarques ?? [], modele: d.modele ?? "IA", cout: 0, controles: d.controles ?? undefined });
+            setStep("review");
+            return;
+        }
+        throw new Error("La lecture IA prend plus de temps que prévu : retrouvez la pièce dans Documents dans quelques minutes.");
     };
 
     const validerExtraction = async (acknowledgeDuplicates = false) => {

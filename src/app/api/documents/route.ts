@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import type { DocumentType } from '@prisma/client';
 import { writeFile } from 'fs/promises';
 import { join } from 'path';
@@ -7,10 +7,14 @@ import { processUploadedInvoice } from '@/lib/ocr-engine';
 import { dossierUploads } from '@/lib/uploads';
 import { stockerPiece, supprimerPiece } from '@/lib/stockage-pieces';
 import { unlink } from 'fs/promises';
+import { visionConfiguree } from '@/lib/ocr-vision';
+import { lireEtControlerDocument } from '@/lib/ocr/lecture-auto';
 
 // L'OCR d'une facture prend 5 à 30 s : au-delà des 10 s par défaut de Vercel
 // la fonction était coupée avant d'écrire le statut final du document.
-export const maxDuration = 60;
+// La lecture IA automatique tourne après la réponse (after) dans cette même
+// limite : une pièce manuscrite prend 15 à 40 s.
+export const maxDuration = 120;
 import { AuditService } from '@/lib/audit';
 import { requireStaff, requireWriteAccess } from '@/lib/api-auth';
 
@@ -179,6 +183,40 @@ export async function POST(request: NextRequest) {
         // reussi. Le statut final est desormais suivi explicitement.
         let statutFinal: 'PROCESSING' | 'PROCESSED' | 'ERROR' = 'PROCESSING';
         let erreurOcr: string | null = null;
+        // Lecture IA automatique : dès qu'elle est configurée, chaque facture
+        // (photo ou PDF, imprimée ou manuscrite) est lue par le modèle de vision
+        // et contrôlée JUSTE APRÈS la réponse, sans faire attendre l'envoyeur.
+        // L'écran suit l'avancement via /api/documents/[id]/lecture.
+        const lectureAuto = documentType === 'FACTURE' && visionConfiguree() && (file.type.startsWith('image/') || file.type === 'application/pdf');
+        if (lectureAuto) {
+            const sensPiece = sens === 'achat' || sens === 'vente' ? sens : null;
+            await prisma.document.updateMany({
+                where: { id: document.id, cabinetId: session.cabinetId },
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                data: { status: 'PROCESSING', ocrData: { sens: sensPiece, lectureIA: { statut: 'EN_COURS', at: new Date().toISOString() } } as any },
+            });
+            const cabinetId = session.cabinetId!;
+            const auteur = `dépôt par ${session.name ?? 'un collaborateur'}`;
+            const contenu = buffer;
+            const nomPiece = file.name;
+            const typePiece = file.type;
+            after(async () => {
+                try {
+                    await lireEtControlerDocument({ documentId: document.id, cabinetId, fichier: contenu, mimeType: typePiece, nom: nomPiece, sens: sensPiece, auteur });
+                } catch (e) {
+                    console.error('Lecture IA automatique impossible:', e);
+                }
+            });
+            if (stockage.support === 'gridfs') await unlink(filePath).catch(() => {});
+            televersementPersiste = true;
+            return NextResponse.json({
+                success: true,
+                document: { id: document.id, fileName: document.fileName, fileUrl: document.fileUrl, type: document.type, status: 'PROCESSING' },
+                ocrResult: null,
+                lectureIA: 'EN_COURS',
+            }, { status: 202 });
+        }
+
         if (documentType === 'FACTURE' && file.type.startsWith('image/')) {
             try {
                 ocrResult = await processUploadedInvoice(filePath);
