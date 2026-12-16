@@ -50,10 +50,10 @@ export function ConfigPortailClient({ clientId }: { clientId: string }) {
     <div className="space-y-3">
       <div>
         <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Type de portail{deduit && " — proposé d'après le profil"}</p>
-        <div className="mt-1 grid grid-cols-3 gap-1.5">
+        <div className="mt-1 flex flex-col gap-1.5">
           {catalogue.segments.map((s) => (
             <button key={s.id} onClick={() => changerSegment(s.id)} title={s.description}
-              className={cn("rounded-lg border px-2 py-2 text-xs font-bold", segment === s.id ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-primary/50")}>
+              className={cn("rounded-lg border px-3 py-2 text-left text-xs font-bold", segment === s.id ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-primary/50")}>
               {s.libelle}
             </button>
           ))}
