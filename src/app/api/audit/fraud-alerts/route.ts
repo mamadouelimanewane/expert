@@ -36,12 +36,10 @@ export async function GET(request: NextRequest) {
             orderBy: { createdAt: "desc" },
         });
 
-        // Répartition réelle par règle déclenchée (remplace les compteurs FRAUD_TYPES fixes)
-        const byRule = await prisma.fraudAlert.groupBy({
-            by: ["ruleTriggered"],
-            _count: { _all: true },
-            where: { cabinetId: session.cabinetId },
-        });
+        // Répartition réelle par règle déclenchée, calculée sur les alertes déjà chargées
+        const compteurs = new Map<string, number>();
+        for (const a of alerts) compteurs.set(a.ruleTriggered, (compteurs.get(a.ruleTriggered) ?? 0) + 1);
+        const byRule = [...compteurs].map(([ruleTriggered, n]) => ({ ruleTriggered, _count: { _all: n } }));
 
         return NextResponse.json({
             alerts,
@@ -49,7 +47,8 @@ export async function GET(request: NextRequest) {
         });
     } catch (error) {
         console.error("Erreur GET fraud-alerts:", error);
-        return NextResponse.json({ error: "Erreur serveur" }, { status: 500 });
+        const detail = error instanceof Error ? error.message.slice(0, 300) : undefined;
+        return NextResponse.json({ error: "Erreur serveur", detail }, { status: 500 });
     }
 }
 

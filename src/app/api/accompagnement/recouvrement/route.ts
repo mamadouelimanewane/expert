@@ -13,7 +13,7 @@ export async function GET() {
   try {
     const invoices = await prisma.invoice.findMany({
       where: {
-        status: { in: ["SENT", "OVERDUE", "PARTIALLY_PAID"] as any },
+        status: { in: ["SENT", "OVERDUE"] },
       },
       include: {
         client: {
