@@ -10,6 +10,7 @@ import { LoadingState } from "@/components/ui/LoadingState";
 import { QrCodePaymentCard } from "@/components/fintech/QrCodePaymentCard";
 import { PaiementVersusCard } from "@/components/fintech/PaiementVersusCard";
 import { cn } from "@/lib/utils";
+import { PanneauEfacture } from "@/components/facturation/PanneauEfacture";
 import { manquantsAvantEmission, DUREE_CONSERVATION_ANS } from "@/lib/facturation/conformite-dgid";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -109,6 +110,8 @@ export default function FacturePage() {
                     {facture.status !== "PAID" && facture.status !== "CANCELLED" && <button onClick={() => changerStatut("CANCELLED")} disabled={busy} className="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl border border-border text-rose-600 text-sm">Annuler</button>}
                 </div>
             </div>
+
+            <div className="max-w-4xl mx-auto"><PanneauEfacture invoiceId={facture.id} statut={facture.status} /></div>
 
             {facture.status === "DRAFT" && (
                 <div className={cn("max-w-4xl mx-auto rounded-xl border p-4 text-sm print:hidden", manquants.length ? "border-amber-300 bg-amber-50 text-amber-900" : "border-emerald-300 bg-emerald-50 text-emerald-900")}>

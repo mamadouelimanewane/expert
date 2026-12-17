@@ -59,6 +59,8 @@ model Cabinet {
   niveauIA            String?
   /// Crédits IA achetés en packs, non encore consommés (1 crédit = 1 XOF)
   creditsIABonus      Int        @default(0)
+  /// false : jamais d'IA de secours hors Anthropic (DeepSeek), même en panne
+  iaSecoursAutorise   Boolean    @default(true)
   createdAt           DateTime   @default(now())
   updatedAt           DateTime   @updatedAt
 
@@ -547,6 +549,8 @@ model Invoice {
   // Détail des prestations facturées : [{ designation, quantity, unitPrice }].
   // Absent des factures antérieures au 11/09/2026 (seuls les totaux existaient).
   lines Json?
+  /// Facture électronique : empreinte, format structuré, état de transmission à l'administration
+  efacture Json?
 
   // Relations
   clientId String @db.ObjectId
@@ -1286,7 +1290,21 @@ model ClientRequest {
   type     String // Justificatif manquant | Signature requise | Information manquante
   details  String
   priorite String // Haute | Moyenne | Basse
-  statut   String @default("A_ENVOYER") // A_ENVOYER | ENVOYEE | REPONSE_RECUE | TRAITEE
+  statut   String @default("A_ENVOYER") // A_ENVOYER | ENVOYEE | REPONSE_RECUE | TRAITEE | A_REVOIR
+
+  // Liste de demandes vivante (PBC) : rattachement, échéance, relances, réponse
+  missionId         String?   @db.ObjectId
+  titre             String?
+  categorie         String?
+  lot               String?
+  echeance          DateTime?
+  relances          Int       @default(0)
+  derniereRelanceAt DateTime?
+  documentIds       String[]  @db.ObjectId
+  reponseClient     String?
+  motifRejet        String?
+  controle          Json?
+  traiteeAt         DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1611,6 +1629,19 @@ model Proposal {
 
   expertId String? @db.ObjectId
   expert   User?   @relation(fields: [expertId], references: [id])
+
+  // Proposition en ligne : lignes de services, acceptation par le client
+  lignes             Json?
+  conditions         String?
+  validiteJours      Int?
+  tokenPublic        String?
+  envoyeeAt          DateTime?
+  accepteeAt         DateTime?
+  signataire         String?
+  signatureHash      String?
+  revalorisationPct  Float?
+  missionId          String?  @db.ObjectId
+  engagementLetterId String?  @db.ObjectId
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -2894,4 +2925,62 @@ model RevueAnalytique {
 
   @@index([cabinetId, clientId])
   @@map("revues_analytiques")
+}
+
+
+/// Exécution d'un agent (clôture, etc.) : ce qu'il a contrôlé et proposé.
+model AgentRun {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  type      String
+  clientId  String?  @db.ObjectId
+  periode   String?
+  resultat  Json
+  statut    String   @default("TERMINE")
+  lanceParId String? @db.ObjectId
+  createdAt DateTime @default(now())
+
+  @@index([cabinetId, type, clientId])
+  @@map("agent_runs")
+}
+
+/// Facturation récurrente née d'une proposition acceptée.
+model FacturationRecurrente {
+  id                String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId         String?   @db.ObjectId
+  clientId          String    @db.ObjectId
+  proposalId        String?   @db.ObjectId
+  missionId         String?   @db.ObjectId
+  libelle           String
+  montantHT         Float
+  tauxTVA           Float     @default(18)
+  /// MENSUEL | TRIMESTRIEL | ANNUEL
+  frequence         String
+  prochaineDate     DateTime
+  revalorisationPct Float?
+  dateAnniversaire  DateTime?
+  actif             Boolean   @default(true)
+  derniereFactureId String?   @db.ObjectId
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([cabinetId, actif])
+  @@map("facturations_recurrentes")
+}
+
+/// Plan d'audit de groupe (ISA 600) : seuil du groupe et des composantes.
+model PlanAuditGroupe {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?  @db.ObjectId
+  nom         String
+  exercice    String
+  referentiel String   @default("CA")
+  seuilGroupe Float
+  composantes Json
+  statut      String   @default("PLANIFICATION")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([cabinetId])
+  @@map("plans_audit_groupe")
 }

@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import prisma from "./prisma";
-import { contexteIA, enregistrerConsommation, niveauDuCabinet, verifierCredits } from "./ia/compteur";
+import { contexteIA, enregistrerConsommation, MESSAGE_SECOURS_REFUSE, niveauDuCabinet, secoursAutorise, verifierCredits } from "./ia/compteur";
 import { MODELE_DEEPSEEK, MODELES_ANTHROPIC, masquerNoms, niveauEffectif, type NiveauIA, type QualiteTache } from "./ia/tarification";
 
 /**
@@ -130,6 +130,7 @@ export async function completer(systeme: string, utilisateur: string, options: O
   const fonction = options.fonction ?? "assistant";
 
   const viaDeepSeek = async () => {
+    if (!(await secoursAutorise(ctx.cabinetId))) throw new Error(MESSAGE_SECOURS_REFUSE);
     const m = masquerNoms(`${systeme}\u0000${utilisateur}`, options.masquer ?? []);
     const [sys, util] = m.texte.split("\u0000");
     const r = await appelDeepSeek(sys, util, maxTokens, json);

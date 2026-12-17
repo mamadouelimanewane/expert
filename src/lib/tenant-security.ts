@@ -12,11 +12,14 @@ export function isTenantPublicPath(pathname: string): boolean {
     pathname === "/login" ||
     pathname === "/tarifs" ||
     pathname === "/partenaires" ||
+    pathname === "/securite" ||
     pathname === "/cabinet-indisponible" ||
     // Serveur MCP : authentifié par clé d'API (le cabinet vient de la clé), sans session.
     pathname === "/api/mcp" ||
     // Notifications Versus : jeton secret + contre-vérification du statut auprès de Versus.
     pathname === "/api/payments/versus/webhook" ||
+    // Tâches planifiées et webhooks machine : chaque route s'authentifie (secret) et filtre par cabinet explicitement.
+    pathname.startsWith("/api/webhooks/") ||
     pathname === "/api/health" ||
     pathname.startsWith("/api/auth") ||
     pathname === "/portal" || pathname.startsWith("/portal/") ||

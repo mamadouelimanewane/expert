@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { visionConfiguree } from "@/lib/ocr-vision";
-import { contexteIA, enregistrerConsommation, niveauDuCabinet, verifierCredits } from "@/lib/ia/compteur";
+import { contexteIA, enregistrerConsommation, MESSAGE_SECOURS_REFUSE, niveauDuCabinet, secoursAutorise, verifierCredits } from "@/lib/ia/compteur";
 import { MODELES_ANTHROPIC, type NiveauIA } from "@/lib/ia/tarification";
 import { anthropicIndisponible, completerDeepSeek } from "@/lib/llm";
 
@@ -32,6 +32,7 @@ export const iaConfiguree = () => visionConfiguree() || !!process.env.DEEPSEEK_A
  */
 async function viaDeepSeek<T>(schema: z.ZodType<T>, systeme: string, utilisateur: string, modele: string, maxTokens: number, fonction: string): Promise<Resultat<T>> {
   if (!process.env.DEEPSEEK_API_KEY) return { ok: false, message: "IA indisponible : crédits Anthropic épuisés et DeepSeek non configuré (DEEPSEEK_API_KEY)." };
+  if (!(await secoursAutorise((await contexteIA()).cabinetId))) return { ok: false, message: MESSAGE_SECOURS_REFUSE };
   try {
     const texte = await completerDeepSeek(`${systeme}\n\nFormat de réponse — un objet JSON exactement de cette forme :\n${modele}`, utilisateur, maxTokens, true, fonction);
     const lu = schema.safeParse(JSON.parse(texte));

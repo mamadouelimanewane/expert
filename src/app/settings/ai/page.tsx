@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 type Niveau = "economique" | "equilibre" | "premium";
 type Donnees = {
-  etat: { formule: string; collaborateurs: number; inclus: number; consommesInclus: number; bonus: number; solde: number; quotasActifs: boolean; niveau: Niveau };
+  etat: { formule: string; collaborateurs: number; inclus: number; consommesInclus: number; bonus: number; solde: number; quotasActifs: boolean; niveau: Niveau; secoursAutorise: boolean };
   moteur: { provider: string | null; model: string | null; configured: boolean };
   niveaux: { id: Niveau; nom: string; description: string }[];
   packs: { id: string; nom: string; credits: number; prix: number }[];
@@ -89,7 +89,11 @@ export default function ParametresIA() {
         <div className="apix-card p-4">
           <div className="text-[11px] font-bold uppercase text-muted-foreground">Moteur</div>
           <div className="mt-1 text-sm font-bold">{d.moteur.configured ? (d.moteur.provider === "anthropic" ? "Claude (Anthropic)" : "DeepSeek") : "Non configuré"}</div>
-          <p className="mt-2 text-xs text-muted-foreground leading-relaxed">Si Claude est indisponible, DeepSeek prend le relais pour le texte. Les noms des tiers sont alors masqués avant l&apos;envoi.</p>
+          <p className="mt-2 text-xs text-muted-foreground leading-relaxed">Si Claude est indisponible, DeepSeek peut prendre le relais pour le texte. Les noms des tiers sont alors masqués avant l&apos;envoi.</p>
+          <label className="mt-3 flex items-start gap-2 text-xs">
+            <input type="checkbox" checked={e.secoursAutorise} disabled={occupe === "secours"} onChange={(ev) => envoyer("PUT", { secoursAutorise: ev.target.checked }, "secours", ev.target.checked ? "IA de secours autorisée" : "IA de secours désactivée")} className="mt-0.5" />
+            <span>Autoriser l&apos;IA de secours (DeepSeek). Décochez pour que les données de vos clients ne soient jamais traitées par ce fournisseur.</span>
+          </label>
         </div>
       </div>
 

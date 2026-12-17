@@ -129,5 +129,41 @@ export function outilsCabinet(cabinetId: string): OutilMcp[] {
         };
       },
     },
+    {
+      nom: "synthese_dossier",
+      titre: "Synthèse d'un dossier",
+      description: "Vue complète d'un dossier : activité mensuelle (ventes, charges), écritures à valider, missions, déclarations, demandes ouvertes au client, honoraires impayés, dernière clôture mensuelle, dernières réunions et messages.",
+      schema: { type: "object", properties: { clientId: { type: "string", description: "Identifiant renvoyé par lister_dossiers" } }, required: ["clientId"], additionalProperties: false },
+      executer: async (a) => {
+        const client = await dossierDuCabinet(a.clientId);
+        const { contexteDossier } = await import("@/lib/ia/contexte-dossier");
+        return contexteDossier(cabinetId, client.id);
+      },
+    },
+    {
+      nom: "priorites_cabinet",
+      titre: "Priorités du cabinet",
+      description: "Ce qui presse, tous dossiers confondus : déclarations des 15 prochains jours, demandes au client en retard, honoraires en retard, écritures à valider par dossier.",
+      schema: { type: "object", properties: {}, additionalProperties: false },
+      executer: async () => {
+        const { contexteCabinet } = await import("@/lib/ia/contexte-dossier");
+        return contexteCabinet(cabinetId);
+      },
+    },
+    {
+      nom: "demandes_client",
+      titre: "Demandes au client",
+      description: "Liste de demandes (PBC) d'un dossier : titre, statut (envoyée, à revoir, reçue, validée), échéance, relances.",
+      schema: { type: "object", properties: { clientId: { type: "string" }, ouvertesSeulement: { type: "boolean", description: "Défaut : true" } }, required: ["clientId"], additionalProperties: false },
+      executer: async (a) => {
+        const client = await dossierDuCabinet(a.clientId);
+        const demandes = await prismaSystem.clientRequest.findMany({
+          where: { cabinetId, clientId: client.id, ...(a.ouvertesSeulement === false ? {} : { statut: { not: "TRAITEE" } }) },
+          select: { titre: true, details: true, categorie: true, statut: true, echeance: true, relances: true },
+          orderBy: { echeance: "asc" }, take: 200,
+        });
+        return { dossier: nomClient(client), nombre: demandes.length, demandes: demandes.map((d) => ({ ...d, titre: d.titre ?? d.details.slice(0, 120) })) };
+      },
+    },
   ];
 }

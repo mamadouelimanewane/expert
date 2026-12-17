@@ -48,7 +48,11 @@ export async function PUT(req: Request) {
   const { session, denied } = await requireStaff(["ADMIN"]);
   if (denied) return denied;
   if (!session.cabinetId) return NextResponse.json({ error: "Cabinet requis." }, { status: 400 });
-  const body = await req.json().catch(() => null) as { niveau?: unknown } | null;
+  const body = await req.json().catch(() => null) as { niveau?: unknown; secoursAutorise?: unknown } | null;
+  if (typeof body?.secoursAutorise === "boolean") {
+    await prismaSystem.cabinet.update({ where: { id: session.cabinetId }, data: { iaSecoursAutorise: body.secoursAutorise } });
+    return NextResponse.json({ secoursAutorise: body.secoursAutorise });
+  }
   if (!estNiveau(body?.niveau)) return NextResponse.json({ error: "Niveau attendu : economique, equilibre ou premium." }, { status: 400 });
   await prismaSystem.cabinet.update({ where: { id: session.cabinetId }, data: { niveauIA: body!.niveau as string } });
   return NextResponse.json({ niveau: body!.niveau });

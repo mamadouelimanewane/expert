@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
+import { DetailCompte } from "@/components/revision/DetailCompte";
 import { Loader2, Calculator, Sparkles, Copy, CheckCircle2, Printer, Save } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,7 @@ export default function RevueAnalytiquePage() {
   const [revue, setRevue] = useState<Revue | null>(null);
   const [texte, setTexte] = useState<Redaction | null>(null);
   const [occupe, setOccupe] = useState<string | null>(null);
+  const [ouvert, setOuvert] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/clients").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (l[0]) setClientId(l[0].id); }).catch(() => {});
@@ -163,7 +165,7 @@ export default function RevueAnalytiquePage() {
                 {cy.comptesSignificatifs.length > 0 && (
                   <table className="mt-2 w-full text-xs">
                     <thead><tr className="text-left text-muted-foreground"><th className="py-1 font-medium">Compte</th><th className="py-1 font-medium text-right">N</th><th className="py-1 font-medium text-right">N-1</th><th className="py-1 font-medium text-right">Variation</th><th className="py-1 font-medium text-right">%</th><th className="py-1 font-medium text-right">Nature</th></tr></thead>
-                    <tbody>{cy.comptesSignificatifs.map((v) => <tr key={v.numero} className="border-t border-border"><td className="py-1">{v.numero} {v.intitule}</td><td className="py-1 text-right tabular-nums">{f(v.soldeN)}</td><td className="py-1 text-right tabular-nums">{f(v.soldeN1)}</td><td className="py-1 text-right tabular-nums font-bold">{f(v.variation)}</td><td className="py-1 text-right tabular-nums">{v.variationPct == null ? "—" : `${v.variationPct} %`}</td><td className="py-1 text-right">{MOTIFS[v.motif]}</td></tr>)}</tbody>
+                    <tbody>{cy.comptesSignificatifs.map((v) => <Fragment key={v.numero}><tr className="border-t border-border cursor-pointer hover:bg-muted/40" title="Voir les écritures" onClick={() => setOuvert(ouvert === v.numero ? null : v.numero)}><td className="py-1 underline decoration-dotted">{v.numero} {v.intitule}</td><td className="py-1 text-right tabular-nums">{f(v.soldeN)}</td><td className="py-1 text-right tabular-nums">{f(v.soldeN1)}</td><td className="py-1 text-right tabular-nums font-bold">{f(v.variation)}</td><td className="py-1 text-right tabular-nums">{v.variationPct == null ? "—" : `${v.variationPct} %`}</td><td className="py-1 text-right">{MOTIFS[v.motif]}</td></tr>{ouvert === v.numero && <tr><td colSpan={6}><DetailCompte clientId={clientId} compte={v.numero} periode={revue.exercice} /></td></tr>}</Fragment>)}</tbody>
                   </table>
                 )}
                 {texte && (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { CompteRenduIA } from "@/components/reunions/CompteRenduIA";
 import {
     Calendar as CalendarIcon,
     Video,
@@ -20,6 +21,7 @@ interface Meeting {
     title: string;
     description: string | null;
     client: string;
+    clientId: string | null;
     startTime: string;
     endTime: string;
     type: "VIRTUELLE" | "PRESENTIEL";
@@ -63,6 +65,7 @@ export default function AgendaPage() {
                     title: m.title,
                     description: m.description,
                     client: m.client?.companyName || `${m.client?.firstName ?? ""} ${m.client?.lastName ?? ""}`.trim() || "—",
+                    clientId: m.clientId ?? null,
                     startTime: m.startTime,
                     endTime: m.endTime,
                     type: m.type,
@@ -349,9 +352,7 @@ export default function AgendaPage() {
                                         />
 
                                         <div className="flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 pt-2">
-                                            <p className="text-[10px] text-slate-500 mr-auto self-center">
-                                                Rédaction manuelle — la génération automatique par IA n'est pas disponible.
-                                            </p>
+                                            <CompteRenduIA meetingId={selectedMeeting.id} texte={notes} avecClient={!!selectedMeeting.clientId} onTexte={(t) => { setNotes(t); setSaved(false); }} />
                                             <button disabled title="Non implémenté : aucun moteur de génération PDF n'est encore connecté" className="px-4 py-2 bg-slate-800/50 text-slate-600 rounded-lg text-xs sm:text-sm font-medium border border-slate-700 flex items-center justify-center gap-2 cursor-not-allowed">
                                                 <FileText className="w-4 h-4" />
                                                 Exporter PDF

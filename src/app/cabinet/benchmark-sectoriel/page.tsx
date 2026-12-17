@@ -1,181 +1,87 @@
 "use client";
 
-import { useState } from "react";
-import DonneesDemo from "@/components/layout/DonneesDemo";
-import {
-    BarChart3,
-    TrendingUp,
-    TrendingDown,
-    Building2,
-    SlidersHorizontal,
-    Award,
-    CheckCircle2,
-    AlertCircle,
-    Info,
-    ArrowRight
-} from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { BarChart3, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { Position, Ratios } from "@/lib/benchmark/portefeuille";
 
-interface RatioBenchmark {
-    indicateur: string;
-    description: string;
-    valeurClient: number;
-    medianeSecteur: number;
-    top25Secteur: number;
-    unite: "%" | "jours";
-    interpretation: string;
-    statut: "EXCELLENT" | "MEDIAN" | "VIGILANCE";
-}
+// ─────────────────────────────────────────────────────────────────────────────
+// Benchmark sectoriel du portefeuille : chaque dossier comparé aux autres
+// dossiers du cabinet du même secteur (ou au portefeuille entier s'ils sont
+// moins de trois), sur ses propres écritures. Les pairs ne sont jamais nommés.
+// ─────────────────────────────────────────────────────────────────────────────
 
-const SECTEURS_DATA: Record<string, { nom: string; pays: string; ratios: RatioBenchmark[] }> = {
-    "btp": {
-        nom: "BTP & Génie Civil",
-        pays: "UEMOA (Sénégal & Côte d'Ivoire)",
-        ratios: [
-            { indicateur: "Marge Brute d'Exploitation", description: "Marge dégagée sur les approvisionnements chantiers", valeurClient: 38.2, medianeSecteur: 32.5, top25Secteur: 41.0, unite: "%", interpretation: "Marge supérieure de 5.7 pts à la médiane régionale grâce à la négociation groupée du ciment.", statut: "EXCELLENT" },
-            { indicateur: "Délai Règlement Clients (DSO)", description: "Délai moyen d'encaissement des décomptes et situations", valeurClient: 78, medianeSecteur: 65, top25Secteur: 45, unite: "jours", interpretation: "Délai supérieur de 13 jours à la norme. Impact négatif sur la trésorerie d'exploitation.", statut: "VIGILANCE" },
-            { indicateur: "Poids de la Masse Salariale", description: "Rapport Charges de personnel / Chiffre d'affaires", valeurClient: 22.4, medianeSecteur: 26.0, top25Secteur: 20.5, unite: "%", interpretation: "Bonne maîtrise des effectifs permanents vs recours ciblé à la main-d'œuvre temporaire.", statut: "EXCELLENT" },
-            { indicateur: "Endettement Net / Fonds Propres", description: "Ratio d'autonomie financière et de solvabilité", valeurClient: 68.0, medianeSecteur: 75.0, top25Secteur: 50.0, unite: "%", interpretation: "Niveau d'endettement modéré, capacité d'emprunt résiduelle préservée auprès des banques.", statut: "MEDIAN" },
-            { indicateur: "Rentabilité Nette", description: "Résultat net après impôts rapporté au CA", valeurClient: 6.8, medianeSecteur: 4.5, top25Secteur: 8.2, unite: "%", interpretation: "Surperformance de +2.3 pts vs la moyenne du secteur BTP au Sénégal.", statut: "EXCELLENT" },
-        ]
-    },
-    "negoce": {
-        nom: "Commerce de Gros & Négoce",
-        pays: "Zone Portuaire Dakar / Abidjan",
-        ratios: [
-            { indicateur: "Marge Commerciale", description: "Marge brute sur revente de marchandises", valeurClient: 18.5, medianeSecteur: 16.0, top25Secteur: 22.0, unite: "%", interpretation: "Marge conforme aux standards des importateurs de denrées de base.", statut: "MEDIAN" },
-            { indicateur: "Rotation des Stocks", description: "Durée moyenne de stockage des marchandises", valeurClient: 42, medianeSecteur: 35, top25Secteur: 25, unite: "jours", interpretation: "Légère sur-immobilisation de stock sur les produits à faible rotation.", statut: "VIGILANCE" },
-            { indicateur: "Délai Règlement Fournisseurs (DPO)", description: "Délai accordé par les fabricants internationaux", valeurClient: 60, medianeSecteur: 45, top25Secteur: 60, unite: "jours", interpretation: "Excellentes conditions de crédit documentaire obtenues des fournisseurs.", statut: "EXCELLENT" },
-            { indicateur: "Rentabilité Nette", description: "Résultat net rapporté au CA", valeurClient: 3.4, medianeSecteur: 2.8, top25Secteur: 4.5, unite: "%", interpretation: "Rentabilité solide sur volumes d'importation élevés.", statut: "MEDIAN" },
-        ]
-    }
+type Client = { id: string; companyName?: string | null; firstName?: string | null; lastName?: string | null };
+type Reponse = { exercice: string; secteur: string | null; reference: "secteur" | "portefeuille"; pairs: number; ratios: Ratios; positions: Position[] };
+const nomClient = (c: Client) => c.companyName || [c.firstName, c.lastName].filter(Boolean).join(" ") || "Client";
+const APPRECIATIONS: Record<Position["appreciation"], [string, string]> = {
+  favorable: ["Parmi les meilleurs", "bg-emerald-100 text-[#065F46]"], dans_la_norme: ["Dans la norme", "bg-sky-100 text-[#075985]"],
+  a_surveiller: ["À surveiller", "bg-red-100 text-[#991B1B]"], insuffisant: ["Pas assez de pairs", "bg-muted text-muted-foreground"],
 };
 
 export default function BenchmarkSectorielPage() {
-    const [secteurCle, setSecteurCle] = useState<string>("btp");
-    const secteurActif = SECTEURS_DATA[secteurCle];
+  const [clients, setClients] = useState<Client[]>([]);
+  const [clientId, setClientId] = useState("");
+  const [exercice, setExercice] = useState(String(new Date().getFullYear()));
+  const [d, setD] = useState<Reponse | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [occupe, setOccupe] = useState(false);
 
-    return (
-        <div className="min-h-screen bg-[#faf9f6] text-slate-800 pb-16">
-            <DonneesDemo module="Benchmark sectoriel" precision="Les ratios de référence affichés sont indicatifs et ne proviennent pas d’une base statistique publiée." />
-            {/* En-tête vert sapin */}
-            <div className="bg-[#003d3d] border-b border-emerald-950/40 px-6 py-8">
-                <div className="max-w-7xl mx-auto">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div>
-                            <div className="flex items-center gap-2 mb-2">
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#00f872]/20 border border-[#00f872]/40 text-[#00f872]">
-                                    <BarChart3 className="w-3.5 h-3.5" />
-                                    Benchmark Régional
-                                </span>
-                                <span className="text-xs text-emerald-200/80">Pilier 2 · Études Sectorielles UEMOA & CEMAC</span>
-                            </div>
-                            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white" style={{ color: "#ffffff" }}>
-                                Benchmark & Ratios Sectoriels Régionaux
-                            </h1>
-                            <p className="text-sm text-emerald-100/80 mt-1 max-w-2xl">
-                                Comparez les performances de votre client aux quartiles de référence de son secteur dans l'espace UEMOA (marge, DSO, masse salariale, rentabilité).
-                            </p>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <span className="text-xs text-emerald-200 font-medium">Secteur :</span>
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={() => setSecteurCle("btp")}
-                                    className={cn(
-                                        "px-3.5 py-2 rounded-xl text-xs font-bold transition-all",
-                                        secteurCle === "btp" ? "bg-[#00f872] text-[#003d3d]" : "bg-white/10 hover:bg-white/15 text-white"
-                                    )}
-                                    style={secteurCle !== "btp" ? { color: "#ffffff" } : undefined}
-                                >
-                                    🏗️ BTP & Génie Civil
-                                </button>
-                                <button
-                                    onClick={() => setSecteurCle("negoce")}
-                                    className={cn(
-                                        "px-3.5 py-2 rounded-xl text-xs font-bold transition-all",
-                                        secteurCle === "negoce" ? "bg-[#00f872] text-[#003d3d]" : "bg-white/10 hover:bg-white/15 text-white"
-                                    )}
-                                    style={secteurCle !== "negoce" ? { color: "#ffffff" } : undefined}
-                                >
-                                    📦 Négoce & Import
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+  useEffect(() => {
+    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((j) => { const l: Client[] = j.clients ?? []; setClients(l); if (l[0]) setClientId(l[0].id); }).catch(() => {});
+  }, []);
+  const charger = useCallback(() => {
+    if (!clientId) return;
+    setOccupe(true); setErreur(null);
+    fetch(`/api/benchmark?clientId=${clientId}&exercice=${exercice}`).then(async (r) => { const j = await r.json(); if (!r.ok) { setD(null); setErreur(j.error); } else setD(j); }).catch(() => setErreur("Erreur de chargement.")).finally(() => setOccupe(false));
+  }, [clientId, exercice]);
+  useEffect(() => { charger(); }, [charger]);
+
+  return (
+    <div className="space-y-6 p-6">
+      <div>
+        <h1 className="page-title flex items-center gap-2"><BarChart3 className="h-6 w-6" /> Benchmark sectoriel</h1>
+        <p className="page-subtitle">Chaque dossier face aux autres dossiers du cabinet du même secteur, à partir de leurs écritures. Un argument concret pour le rendez-vous de gestion.</p>
+      </div>
+      <div className="apix-card flex flex-wrap items-end gap-3 p-4">
+        <label className="text-sm">Dossier<br /><select value={clientId} onChange={(e) => setClientId(e.target.value)} className="mt-1 min-w-[240px] rounded-lg border bg-background px-3 py-2">{clients.map((c) => <option key={c.id} value={c.id}>{nomClient(c)}</option>)}</select></label>
+        <label className="text-sm">Exercice<br /><input value={exercice} onChange={(e) => setExercice(e.target.value.replace(/\D/g, "").slice(0, 4))} className="mt-1 w-24 rounded-lg border bg-background px-3 py-2" /></label>
+        {occupe && <Loader2 className="mb-2 h-5 w-5 animate-spin" />}
+      </div>
+      {erreur && <p className="text-sm text-muted-foreground">{erreur}</p>}
+      {d && (
+        <div className="apix-card p-5">
+          <p className="text-sm text-muted-foreground">
+            Chiffre d&apos;affaires {d.exercice} : <b className="text-foreground">{d.ratios.chiffreAffaires.toLocaleString("fr-FR")} FCFA</b> — comparé à {d.pairs} dossier(s) {d.reference === "secteur" ? `du secteur « ${d.secteur} »` : "du portefeuille (moins de 3 dossiers dans le secteur)"}.
+          </p>
+          <div className="mt-4 space-y-5">
+            {d.positions.map((p) => {
+              const [lib, cls] = APPRECIATIONS[p.appreciation];
+              const min = Math.min(p.q1, p.valeur ?? p.q1) - 5, max = Math.max(p.q3, p.valeur ?? p.q3) + 5;
+              const x = (v: number) => `${((v - min) / (max - min || 1)) * 100}%`;
+              return (
+                <div key={p.cle}>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="font-semibold">{p.libelle}</span>
+                    <span className="flex items-center gap-2"><b>{p.valeur ?? "—"} %</b><span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", cls)}>{lib}</span></span>
+                  </div>
+                  {p.appreciation !== "insuffisant" && (
+                    <>
+                      <div className="relative mt-2 h-3 rounded-full bg-muted">
+                        <div className="absolute h-3 rounded-full bg-sky-200" style={{ left: x(p.q1), width: `calc(${x(p.q3)} - ${x(p.q1)})` }} />
+                        <div className="absolute h-3 w-0.5 bg-sky-700" style={{ left: x(p.mediane) }} />
+                        {p.valeur !== null && <div className="absolute -top-1 h-5 w-1.5 rounded bg-foreground" style={{ left: x(p.valeur) }} />}
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">Quart inférieur {p.q1} % · médiane {p.mediane} % · quart supérieur {p.q3} % ({p.n} pairs)</p>
+                    </>
+                  )}
                 </div>
-            </div>
-
-            {/* Corps de page */}
-            <div className="max-w-7xl mx-auto px-6 mt-8">
-                <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs mb-6">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-                        <div>
-                            <span className="text-xs uppercase font-extrabold text-emerald-700 tracking-wider">Référentiel Sectoriel</span>
-                            <h2 className="text-xl font-black text-slate-900 mt-0.5">{secteurActif.nom}</h2>
-                            <p className="text-xs text-slate-500">Zone : {secteurActif.pays} · Échantillon de 140 PME comparées</p>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <div className="flex items-center gap-1.5 text-xs text-slate-600 font-semibold">
-                                <span className="w-3 h-3 rounded-full bg-[#003d3d]" /> Votre client
-                            </div>
-                            <div className="flex items-center gap-1.5 text-xs text-slate-600 font-semibold">
-                                <span className="w-3 h-3 rounded-full bg-slate-300" /> Médiane UEMOA
-                            </div>
-                            <div className="flex items-center gap-1.5 text-xs text-slate-600 font-semibold">
-                                <span className="w-3 h-3 rounded-full bg-[#00f872]" /> Top 25% Leaders
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Liste des ratios détaillés */}
-                    <div className="divide-y divide-slate-100 mt-4">
-                        {secteurActif.ratios.map((r, i) => (
-                            <div key={i} className="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                <div className="max-w-md">
-                                    <div className="flex items-center gap-2">
-                                        <h3 className="font-bold text-slate-900 text-sm">{r.indicateur}</h3>
-                                        {r.statut === "EXCELLENT" && (
-                                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                                                Top Performer
-                                            </span>
-                                        )}
-                                        {r.statut === "VIGILANCE" && (
-                                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
-                                                À optimiser
-                                            </span>
-                                        )}
-                                    </div>
-                                    <p className="text-xs text-slate-500 mt-0.5">{r.description}</p>
-                                    <p className="text-xs text-slate-700 font-medium mt-1.5">{r.interpretation}</p>
-                                </div>
-
-                                <div className="flex items-center gap-6">
-                                    {/* Comparatif visuel de chiffres */}
-                                    <div className="text-center">
-                                        <span className="text-[11px] text-slate-400 font-medium block">Votre Client</span>
-                                        <span className="text-base font-extrabold text-[#003d3d]">
-                                            {r.valeurClient} {r.unite}
-                                        </span>
-                                    </div>
-                                    <div className="text-center">
-                                        <span className="text-[11px] text-slate-400 font-medium block">Médiane Secteur</span>
-                                        <span className="text-base font-bold text-slate-600">
-                                            {r.medianeSecteur} {r.unite}
-                                        </span>
-                                    </div>
-                                    <div className="text-center">
-                                        <span className="text-[11px] text-slate-400 font-medium block">Top 25%</span>
-                                        <span className="text-base font-bold text-emerald-600">
-                                            {r.top25Secteur} {r.unite}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
+              );
+            })}
+          </div>
+          <p className="mt-5 text-xs text-muted-foreground">Ratios approchés à partir des écritures saisies dans Cabinet 360 ; ils s&apos;affinent à mesure que les dossiers sont tenus. Les dossiers de comparaison ne sont jamais nommés.</p>
         </div>
-    );
+      )}
+    </div>
+  );
 }

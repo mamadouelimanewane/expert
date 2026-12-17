@@ -315,6 +315,7 @@ export default withAuth(
           pathname === "/cabinet-indisponible" ||
           pathname === "/tarifs" ||
           pathname === "/partenaires" ||
+          pathname === "/securite" ||
           pathname === "/onboarding/digital" ||
           pathname === "/api/health" ||
           pathname.startsWith("/api/auth")

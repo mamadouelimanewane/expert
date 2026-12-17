@@ -46,6 +46,15 @@ export async function niveauDuCabinet(cabinetId: string | null): Promise<NiveauI
   return estNiveau(c?.niveauIA) ? c!.niveauIA as NiveauIA : "equilibre";
 }
 
+/** Le cabinet accepte-t-il l'IA de secours (DeepSeek, hébergée hors du cadre du cabinet) ? */
+export async function secoursAutorise(cabinetId: string | null): Promise<boolean> {
+  if (!cabinetId) return true;
+  const c = await prismaSystem.cabinet.findUnique({ where: { id: cabinetId }, select: { iaSecoursAutorise: true } });
+  return c?.iaSecoursAutorise !== false;
+}
+
+export const MESSAGE_SECOURS_REFUSE = "Le moteur IA principal est indisponible et votre cabinet a désactivé l'IA de secours : réessayez plus tard.";
+
 export type EtatCredits = {
   formule: string;
   collaborateurs: number;
@@ -55,11 +64,12 @@ export type EtatCredits = {
   solde: number;
   quotasActifs: boolean;
   niveau: NiveauIA;
+  secoursAutorise: boolean;
 };
 
 export async function etatCredits(cabinetId: string): Promise<EtatCredits> {
   const [cabinet, collaborateurs, conso] = await Promise.all([
-    prismaSystem.cabinet.findUnique({ where: { id: cabinetId }, select: { plan: true, creditsIABonus: true, niveauIA: true } }),
+    prismaSystem.cabinet.findUnique({ where: { id: cabinetId }, select: { plan: true, creditsIABonus: true, niveauIA: true, iaSecoursAutorise: true } }),
     prismaSystem.user.count({ where: { cabinetId, role: { not: "CLIENT" } } }),
     prismaSystem.usageIA.aggregate({
       where: { cabinetId, createdAt: { gte: debutDuMois() } },
@@ -75,6 +85,7 @@ export async function etatCredits(cabinetId: string): Promise<EtatCredits> {
     solde: soldeCredits(inclus, bonus, consommesInclus),
     quotasActifs: quotasActifs(),
     niveau: estNiveau(cabinet?.niveauIA) ? cabinet!.niveauIA as NiveauIA : "equilibre",
+    secoursAutorise: cabinet?.iaSecoursAutorise !== false,
   };
 }
 

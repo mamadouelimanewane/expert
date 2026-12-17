@@ -31,3 +31,25 @@ export async function creerFactureAvecNumero(
 
     throw new Error("Impossible d'attribuer un numéro de facture unique après 5 tentatives");
 }
+
+/**
+ * Même numérotation, hors requête utilisateur (tâches planifiées, portail
+ * public) : le cabinet est passé explicitement et posé sur la facture.
+ */
+export async function creerFactureSysteme(
+    data: Omit<Prisma.InvoiceUncheckedCreateInput, "invoiceNumber" | "cabinetId">,
+    cabinetId: string
+) {
+    const { prismaSystem } = await import("@/lib/prisma");
+    const annee = new Date().getFullYear();
+    const base = await prismaSystem.invoice.count({ where: { cabinetId } });
+    for (let tentative = 0; tentative < 5; tentative++) {
+        const invoiceNumber = `FAC-${annee}-${String(base + 1 + tentative).padStart(3, "0")}`;
+        try {
+            return await prismaSystem.invoice.create({ data: { ...data, cabinetId, invoiceNumber }, select: { id: true, invoiceNumber: true, total: true } });
+        } catch (error: unknown) {
+            if (typeof error !== "object" || error === null || (error as { code?: string }).code !== "P2002") throw error;
+        }
+    }
+    throw new Error("Impossible d'attribuer un numéro de facture unique après 5 tentatives");
+}

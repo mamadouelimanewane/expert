@@ -4,7 +4,7 @@
 // FICHIER GÉNÉRÉ — ne pas modifier à la main.
 // Régénérer avec : npm run routes:generate
 //
-// La barre latérale ne peut pas exposer les 358 écrans sans devenir
+// La barre latérale ne peut pas exposer les 366 écrans sans devenir
 // illisible : elle en présente une sélection. Cet inventaire alimente la page
 // « Plan de l'application » (/plan), qui rend chacun d'eux atteignable.
 //
@@ -328,6 +328,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
                 "label": "Fraud Detection"
             },
             {
+                "href": "/audit/groupe",
+                "label": "Groupe"
+            },
+            {
                 "href": "/audit/ia-risks",
                 "label": "ia Risks"
             },
@@ -354,6 +358,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/audit/scanner-benford",
                 "label": "Scanner Benford"
+            },
+            {
+                "href": "/audit/score-risque",
+                "label": "Score Risque"
             },
             {
                 "href": "/audit/snip-to-source",
@@ -577,11 +585,24 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
         ]
     },
     {
+        "nom": "Collegue ia",
+        "pages": [
+            {
+                "href": "/collegue-ia",
+                "label": "Collegue ia"
+            }
+        ]
+    },
+    {
         "nom": "Commercial",
         "pages": [
             {
                 "href": "/commercial/proposals",
                 "label": "Proposals"
+            },
+            {
+                "href": "/commercial/propositions-en-ligne",
+                "label": "Propositions en Ligne"
             }
         ]
     },
@@ -597,6 +618,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
     {
         "nom": "Comptabilité",
         "pages": [
+            {
+                "href": "/comptabilite/agent-cloture",
+                "label": "Agent Cloture"
+            },
             {
                 "href": "/comptabilite/auto-imputation",
                 "label": "Auto Imputation"
@@ -857,6 +882,15 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/declarations/e-depot",
                 "label": "e Depot"
+            }
+        ]
+    },
+    {
+        "nom": "Demandes",
+        "pages": [
+            {
+                "href": "/demandes",
+                "label": "Demandes"
             }
         ]
     },
@@ -1151,6 +1185,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/fiscalite/drop-zone",
                 "label": "Drop Zone"
+            },
+            {
+                "href": "/fiscalite/efacture-reception",
+                "label": "Efacture Reception"
             },
             {
                 "href": "/fiscalite/facturation-electronique",
@@ -1796,6 +1834,15 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/industries/manufacturing/machinery",
                 "label": "Manufacturing › Machinery"
+            }
+        ]
+    },
+    {
+        "nom": "Securite",
+        "pages": [
+            {
+                "href": "/securite",
+                "label": "Securite"
             }
         ]
     },

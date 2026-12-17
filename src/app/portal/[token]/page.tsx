@@ -4,9 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import {
   Camera, FileText, Loader2, XCircle, Send, CheckCircle2, Clock, Calendar, MessageCircle,
-  TrendingUp, TrendingDown, Inbox, Briefcase, Shield, PenLine, Home, Paperclip, Video,
+  TrendingUp, TrendingDown, Inbox, Briefcase, Shield, PenLine, Home, Paperclip, Video, ListChecks,
 } from "lucide-react";
 import { FenetreVisio, rejoindreVisio, type AccesVisio } from "@/components/visio/FenetreVisio";
+import { DemandesPortail } from "@/components/portail/DemandesPortail";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Portail client par segment (TPE, PME, grande entreprise).
@@ -39,16 +40,18 @@ const dateFr = (d: string) => new Date(d.length === 10 ? `${d}T00:00:00Z` : d).t
 const ACCENT: Record<Segment, string> = { TPE: "#C2410C", PME: "#006B3F", GRANDE_ENTREPRISE: "#1E3A5F" };
 const NOM_SEGMENT: Record<Segment, string> = { TPE: "Espace commerçant", PME: "Espace PME", GRANDE_ENTREPRISE: "Espace entreprise" };
 
-type Onglet = "accueil" | "pieces" | "saisie" | "echeances" | "documents" | "messagerie";
+type Onglet = "accueil" | "pieces" | "demandes" | "saisie" | "echeances" | "documents" | "messagerie";
 
 export default function PortailClient() {
   const token = String(useParams()?.token ?? "");
   const [d, setD] = useState<Donnees | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [onglet, setOnglet] = useState<Onglet>("accueil");
+  const [demandesAFaire, setDemandesAFaire] = useState(0);
 
   const charger = useCallback(() => {
     fetch(`/api/portal/${token}`).then((r) => r.json()).then((j) => (j.error ? setErreur(j.error) : setD(j))).catch(() => setErreur("Impossible de charger le portail."));
+    fetch(`/api/portal/demandes?token=${encodeURIComponent(token)}`).then((r) => r.json()).then((j) => setDemandesAFaire((j.demandes ?? []).filter((x: { statut: string }) => x.statut === "ENVOYEE" || x.statut === "A_REVOIR").length)).catch(() => {});
   }, [token]);
   useEffect(() => { if (token) charger(); }, [token, charger]);
 
@@ -78,6 +81,7 @@ export default function PortailClient() {
   const onglets: { id: Onglet; libelle: string; icone: typeof Home; visible: boolean; badge?: number }[] = [
     { id: "accueil", libelle: L.accueil, icone: Home, visible: true },
     { id: "pieces", libelle: tpe ? "Mes reçus" : L.pieces, icone: Inbox, visible: m.has("pieces_demandees") || m.has("depot_pieces"), badge: piecesDemandees.length },
+    { id: "demandes", libelle: "Demandes", icone: ListChecks, visible: m.has("pieces_demandees"), badge: demandesAFaire },
     { id: "saisie", libelle: tpe ? "Mon cahier" : "Saisie", icone: PenLine, visible: m.has("saisie") },
     { id: "echeances", libelle: "Échéances", icone: Calendar, visible: m.has("echeances") },
     { id: "documents", libelle: L.documents, icone: FileText, visible: m.has("documents") },
@@ -118,6 +122,7 @@ export default function PortailClient() {
           <Accueil d={d} accent={accent} aller={setOnglet} />
         )}
         {onglet === "pieces" && <Pieces token={token} d={d} accent={accent} rafraichir={charger} />}
+        {onglet === "demandes" && <DemandesPortail token={token} accent={accent} onChange={setDemandesAFaire} />}
         {onglet === "saisie" && <Saisie token={token} tpe={tpe} accent={accent} lignes={client.tpeJournals} rafraichir={charger} />}
         {onglet === "echeances" && <Echeances declarations={client.declarations} />}
         {onglet === "documents" && <Documents documents={client.documents} />}
