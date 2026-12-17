@@ -104,6 +104,7 @@ const menuItems: MenuItem[] = [
     { header: "AUDIT & CONFORMITÉ" },
     { icon: ShieldAlert, label: "Audit & CAC (FEC)", href: "/audit" },
     { icon: ShieldCheck, label: "Audit Légal IA", href: "/audit-legal" },
+    { icon: ScanLine, label: "Inventaires physiques", href: "/inventaire" },
     { icon: UserCheck, label: "KYC & LCB-FT", href: "/compliance/kyc-screening" },
     { icon: Gavel, label: "Gouvernance & AG", href: "/governance" },
 

@@ -2732,3 +2732,52 @@ model MandatCac {
   @@index([cabinetId])
   @@index([cabinetId, clientId])
 }
+
+// ============================================
+// INVENTAIRE PHYSIQUE (immobilisations, stocks)
+// ============================================
+
+model CampagneInventaire {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId     String?   @db.ObjectId // Tenant owner
+  clientId      String    @db.ObjectId
+  type          String // IMMOBILISATIONS | STOCKS
+  titre         String
+  dateInventaire DateTime
+  sites         String[]
+  statut        String    @default("COMPTAGE") // PREPARATION | COMPTAGE | RAPPROCHEMENT | CLOTUREE
+  doubleComptage Boolean  @default(false)
+  theorique     Json? // stocks : [{ code, libelle, quantite, coutUnitaire, site }]
+  appliqueeLe   DateTime?
+  createdById   String?   @db.ObjectId
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("campagnes_inventaire")
+  @@index([cabinetId])
+}
+
+model ComptageInventaire {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId    String?   @db.ObjectId // Tenant owner
+  campagneId   String    @db.ObjectId
+  clientRef    String // identifiant généré sur l'appareil : un envoi répété n'est pas compté deux fois
+  code         String
+  libelle      String?
+  quantite     Float     @default(1)
+  site         String?
+  emplacement  String?
+  etat         String    @default("BON") // BON | USAGE | HORS_SERVICE | A_REBUTER
+  equipe       String    @default("A")
+  commentaire  String?
+  photoDocumentId String? @db.ObjectId
+  compteur     String
+  compteurId   String?   @db.ObjectId
+  compteLe     DateTime
+  createdAt    DateTime  @default(now())
+
+  @@unique([campagneId, clientRef])
+  @@map("comptages_inventaire")
+  @@index([cabinetId])
+  @@index([campagneId, code])
+}
