@@ -11,7 +11,7 @@ describe("propositions et abonnements", () => {
   it("avance l'échéance et revalorise à l'anniversaire", () => {
     const debut = premiereEcheance(new Date("2026-12-17T10:00:00Z"));
     expect(debut.toISOString().slice(0, 10)).toBe("2027-01-01");
-    let e = { prochaineDate: debut, frequence: "MENSUEL" as const, montantHT: 100_000, revalorisationPct: 5, dateAnniversaire: new Date("2028-01-01T00:00:00Z") };
+    let e: { prochaineDate: Date; frequence: "MENSUEL"; montantHT: number; revalorisationPct: number; dateAnniversaire: Date | null } = { prochaineDate: debut, frequence: "MENSUEL", montantHT: 100_000, revalorisationPct: 5, dateAnniversaire: new Date("2028-01-01T00:00:00Z") };
     for (let i = 0; i < 11; i++) { const s = avancerEcheance(e); expect(s.revalorise).toBe(false); e = { ...e, ...s }; }
     const s = avancerEcheance(e);
     expect(s.prochaineDate.toISOString().slice(0, 10)).toBe("2028-01-01");
