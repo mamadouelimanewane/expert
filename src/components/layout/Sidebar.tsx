@@ -81,6 +81,7 @@ const menuItems: MenuItem[] = [
     { icon: Calendar, label: "Agenda partagé", href: "/agenda" },
     { icon: Clock, label: "Suivi des Temps & Rentabilité", href: "/timesheets" },
     { icon: Receipt, label: "Facturation & Honoraires", href: "/billing" },
+    { icon: Coins, label: "Encours et budgets", href: "/cabinet/encours" },
     { icon: FileText, label: "Lettres de Mission", href: "/lettres-mission" },
     { icon: Activity, label: "Supervision Live", href: "/supervision/timeline" },
     { icon: ClipboardCheck, label: "Qualité du cabinet", href: "/qualite-cabinet" },
