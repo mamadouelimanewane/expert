@@ -125,6 +125,7 @@ const menuItems: MenuItem[] = [
     { icon: Smartphone, label: "Mobile Money", href: "/mobile-money" },
     { icon: Smartphone, label: "Import relevé Wave / OM", href: "/mobile-money/import-releve" },
     { icon: MessageSquare, label: "Pièces à réclamer", href: "/comptabilite/pieces-a-reclamer" },
+    { icon: BrainCircuit, label: "Revue des imputations", href: "/comptabilite/revue-imputations" },
     { icon: CreditCard, label: "Hub Paiements (Wave/OM)", href: "/fintech/payments" },
     { icon: Landmark, label: "Dossier Crédit Auto", href: "/fintech/credit" },
     { icon: Coins, label: "Score Solvabilité IA", href: "/fintech/scoring" },
@@ -133,7 +134,8 @@ const menuItems: MenuItem[] = [
     { icon: Sparkles, label: "Assistant IA Expert", href: "/assistant" },
     { icon: Mic, label: "Nexus-Go (Vocal IA)", href: "/nexus-go" },
     { icon: Library, label: "Bibliothèque OHADA", href: "/library" },
-    { icon: BrainCircuit, label: "Moteur IA & LLM", href: "/settings/ai" },
+    { icon: Sparkles, label: "Revue analytique IA", href: "/comptabilite/revue-analytique" },
+    { icon: BrainCircuit, label: "IA : niveau et crédits", href: "/settings/ai" },
 
     { header: "PLATEFORME & ÉCOSYSTÈME" },
     { icon: UserCheck, label: "Onboarding & KYC", href: "/onboarding" },

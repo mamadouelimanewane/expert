@@ -1,5 +1,7 @@
 import { prismaSystem } from "@/lib/prisma";
 import { lireFactureParVision, ocrDataDepuisFacture, type FactureVision } from "@/lib/ocr-vision";
+import { enregistrerConsommation, niveauDuCabinet, verifierCredits } from "@/lib/ia/compteur";
+import { modeleVision, niveauVision } from "@/lib/ia/tarification";
 import { clesDoublon, controlerPiece } from "@/lib/ocr/controles-piece";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -27,7 +29,18 @@ export async function lireEtControlerDocument(p: {
   const document = await prismaSystem.document.findFirst({ where: { id: p.documentId, cabinetId: p.cabinetId }, select: { id: true, clientId: true, ocrData: true } });
   if (!document) return { ok: false, raison: "introuvable", message: "Pièce introuvable dans ce cabinet." };
 
-  const r = await lireFactureParVision(p.fichier, p.mimeType, p.nom);
+  try {
+    await verifierCredits(p.cabinetId);
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Crédits IA épuisés.";
+    await marquerEchec(p.documentId, p.cabinetId, document.ocrData, message);
+    return { ok: false, raison: "credits", message };
+  }
+  const niveau = await niveauDuCabinet(p.cabinetId);
+  const r = await lireFactureParVision(p.fichier, p.mimeType, p.nom, modeleVision(niveau));
+  if (r.ok) {
+    await enregistrerConsommation({ fonction: "lecture-piece", fournisseur: "anthropic", modele: r.modele, niveau: niveauVision(niveau), jetonsEntree: r.usage.input, jetonsSortie: r.usage.output }, { cabinetId: p.cabinetId, userId: null });
+  }
   if (!r.ok) {
     await marquerEchec(p.documentId, p.cabinetId, document.ocrData, r.message);
     return { ok: false, raison: r.raison, message: r.message };

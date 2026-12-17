@@ -36,7 +36,7 @@ export default function ImportReleveMobileMoneyPage() {
     const [erreur, setErreur] = useState("");
     const [lecture, setLecture] = useState(false);
     const [envoi, setEnvoi] = useState(false);
-    const [resultat, setResultat] = useState<{ importees: number; doublons: number; ecritures: number; piecesAReclamer: number } | null>(null);
+    const [resultat, setResultat] = useState<{ importees: number; doublons: number; ecritures: number; piecesAReclamer: number; parMemoire?: number } | null>(null);
 
     useEffect(() => {
         fetch("/api/clients?limit=200&isActive=true")
@@ -172,7 +172,7 @@ export default function ImportReleveMobileMoneyPage() {
                     {resultat ? (
                         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900">
                             <CheckCircle2 className="h-5 w-5" />
-                            {resultat.importees} transaction(s) importée(s){resultat.doublons ? `, ${resultat.doublons} déjà présente(s) ignorée(s)` : ""} · {resultat.ecritures} écriture(s) en attente de validation · {resultat.piecesAReclamer} pièce(s) à réclamer.
+                            {resultat.importees} transaction(s) importée(s){resultat.doublons ? `, ${resultat.doublons} déjà présente(s) ignorée(s)` : ""} · {resultat.ecritures} écriture(s) en attente de validation{resultat.parMemoire ? `, dont ${resultat.parMemoire} déjà imputée(s) grâce à ce que le cabinet a validé` : ""} · {resultat.piecesAReclamer} pièce(s) à réclamer.{" "}<a href="/comptabilite/revue-imputations" className="underline font-semibold">Revoir les écritures</a>
                             <Link href="/comptabilite/tpe-dashboard" className="font-semibold underline">Valider les écritures</Link>
                         </div>
                     ) : (

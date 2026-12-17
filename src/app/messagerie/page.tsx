@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Hash, Lock, MessageSquare, Building2, Plus, Send, Paperclip, X, Loader2, Search, CornerDownRight,
-  Pencil, Trash2, SmilePlus, StickyNote, Archive, Users, FileText, ChevronLeft, Video,
+  Pencil, Trash2, SmilePlus, StickyNote, Archive, Users, FileText, ChevronLeft, Video, Sparkles, ListChecks, MessageSquareText,
 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -58,8 +58,10 @@ function Texte({ contenu, equipe, moi }: { contenu: string; equipe: Membre[]; mo
   );
 }
 
-function Composeur({ canal, equipe, parentId, onEnvoye, placeholder }: { canal: Canal; equipe: Membre[]; parentId?: string; onEnvoye: (m: Message) => void; placeholder: string }) {
+function Composeur({ canal, equipe, parentId, onEnvoye, placeholder, brouillon }: { canal: Canal; equipe: Membre[]; parentId?: string; onEnvoye: (m: Message) => void; placeholder: string; brouillon?: { texte: string; n: number } | null }) {
   const [texte, setTexte] = useState("");
+  // Brouillon proposé par l'assistant : il remplace la saisie, à relire avant l'envoi.
+  useEffect(() => { if (brouillon?.texte) setTexte(brouillon.texte); }, [brouillon]);
   const [pjs, setPjs] = useState<PJ[]>([]);
   const [envoi, setEnvoi] = useState(false);
   const [televersement, setTeleversement] = useState(false);
@@ -270,6 +272,12 @@ function Messagerie() {
   const [creation, setCreation] = useState<null | "EQUIPE" | "DIRECT" | "CLIENT">(null);
   const [visio, setVisio] = useState<AccesVisio | null>(null);
   const [lancement, setLancement] = useState(false);
+  const [assistant, setAssistant] = useState<null | { type: "resume"; texte: string } | { type: "tache"; tache: TacheProposee; missions: { id: string; title: string }[] }>(null);
+  const [assistantMenu, setAssistantMenu] = useState(false);
+  const [assistantEnCours, setAssistantEnCours] = useState(false);
+  const [brouillon, setBrouillon] = useState<{ texte: string; n: number } | null>(null);
+  // Un brouillon appartient à la conversation où il a été demandé.
+  useEffect(() => { setBrouillon(null); setAssistant(null); setAssistantMenu(false); }, [actifId]);
   const curseur = useRef<string | null>(null);
   const bas = useRef<HTMLDivElement>(null);
   const collerEnBas = useRef(true);
@@ -342,6 +350,19 @@ function Messagerie() {
     const j = await r.json();
     if (!r.ok) { toast.error(j.error || "Archivage impossible"); return; }
     setActifId(null); chargerListe();
+  };
+
+  const demanderAssistant = async (action: "resumer" | "repondre" | "tache") => {
+    if (!actif) return;
+    setAssistantMenu(false); setAssistantEnCours(true);
+    try {
+      const r = await fetch(`/api/messagerie/canaux/${actif.id}/assistant`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
+      const j = await r.json();
+      if (!r.ok) { toast.error(j.error || "Assistant indisponible"); return; }
+      if (action === "repondre") { setBrouillon((b) => ({ texte: j.texte, n: (b?.n ?? 0) + 1 })); toast.info("Brouillon placé dans la zone de saisie : relisez-le avant d'envoyer."); }
+      else if (action === "resumer") setAssistant({ type: "resume", texte: j.texte });
+      else setAssistant({ type: "tache", tache: j.tache, missions: j.missions ?? [] });
+    } finally { setAssistantEnCours(false); }
   };
 
   const lancerVisio = async () => {
@@ -430,6 +451,18 @@ function Messagerie() {
                 <Search className="absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
                 <input value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Rechercher ici" className="w-44 rounded-lg border border-border bg-card py-1.5 pl-7 pr-2 text-xs text-foreground" />
               </div>
+              <div className="relative">
+                <button onClick={() => setAssistantMenu((x) => !x)} disabled={assistantEnCours} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold hover:border-primary disabled:opacity-50" title="Assistant IA">
+                  {assistantEnCours ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-primary" />}<span className="hidden sm:inline">Assistant</span>
+                </button>
+                {assistantMenu && (
+                  <div className="absolute right-0 top-full z-20 mt-1 w-60 overflow-hidden rounded-lg border border-border bg-card shadow-lg">
+                    {([["resumer", "Résumer la conversation", MessageSquareText], ["repondre", "Proposer une réponse", Pencil], ["tache", "Créer une tâche", ListChecks]] as const).map(([a, l, I]) => (
+                      <button key={a} onClick={() => demanderAssistant(a)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted"><I className="h-4 w-4 text-muted-foreground" />{l}</button>
+                    ))}
+                  </div>
+                )}
+              </div>
               <button onClick={lancerVisio} disabled={lancement} className="inline-flex items-center gap-1.5 rounded-lg bg-[#006B3F] px-2.5 py-1.5 text-xs font-semibold text-[#FFFFFF] disabled:opacity-50" title={actif.type === "CLIENT" ? "Lancer une visio avec le client" : "Lancer une visio"}>
                 {lancement ? <Loader2 className="h-4 w-4 animate-spin" /> : <Video className="h-4 w-4" />}<span className="hidden sm:inline">Visio</span>
               </button>
@@ -457,7 +490,7 @@ function Messagerie() {
               <div ref={bas} />
             </div>
             <div className="border-t border-border p-3">
-              <Composeur key={actif.id} canal={actif} equipe={equipe} onEnvoye={(m) => { collerEnBas.current = true; setMessages((ms) => fusionner(ms, [m])); }}
+              <Composeur key={actif.id} canal={actif} equipe={equipe} brouillon={brouillon} onEnvoye={(m) => { collerEnBas.current = true; setMessages((ms) => fusionner(ms, [m])); }}
                 placeholder={actif.type === "CLIENT" ? `Écrire à ${actif.nom}` : actif.type === "DIRECT" ? `Écrire à ${actif.nom}` : `Écrire dans #${actif.nom}`} />
             </div>
           </>
@@ -484,7 +517,57 @@ function Messagerie() {
       )}
 
       {visio && <FenetreVisio acces={visio} fermer={() => setVisio(null)} />}
+      {assistant && actif && <PanneauAssistant etat={assistant} canalId={actif.id} fermer={() => setAssistant(null)} onTacheCreee={() => setAssistant(null)} />}
       {creation && <NouvelleConversation type={creation} equipe={equipe} moi={moi?.id ?? ""} fermer={() => setCreation(null)} ouvrir={(id) => { setCreation(null); chargerListe().then(() => setActifId(id)); }} />}
+    </div>
+  );
+}
+
+type TacheProposee = { titre: string; description: string; echeance: string | null; priorite: number };
+
+function PanneauAssistant({ etat, canalId, fermer, onTacheCreee }: { etat: { type: "resume"; texte: string } | { type: "tache"; tache: TacheProposee; missions: { id: string; title: string }[] }; canalId: string; fermer: () => void; onTacheCreee: () => void }) {
+  const [tache, setTache] = useState<TacheProposee | null>(etat.type === "tache" ? etat.tache : null);
+  const [missionId, setMissionId] = useState(etat.type === "tache" ? etat.missions[0]?.id ?? "" : "");
+  const [envoi, setEnvoi] = useState(false);
+  const creer = async () => {
+    if (!tache || !missionId) return;
+    setEnvoi(true);
+    try {
+      const r = await fetch(`/api/messagerie/canaux/${canalId}/assistant`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "creer-tache", missionId, tache }) });
+      const j = await r.json();
+      if (!r.ok) { toast.error(j.error || "Création impossible"); return; }
+      toast.success("Tâche créée dans la mission"); onTacheCreee();
+    } finally { setEnvoi(false); }
+  };
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#00000066] p-4" onClick={fermer}>
+      <div className="w-full max-w-lg rounded-xl border border-border bg-card p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between">
+          <span className="inline-flex items-center gap-2 font-bold text-foreground"><Sparkles className="h-4 w-4 text-primary" />{etat.type === "resume" ? "Résumé de la conversation" : "Tâche proposée"}</span>
+          <button onClick={fermer} className="rounded p-1 hover:bg-muted"><X className="h-4 w-4" /></button>
+        </div>
+        {etat.type === "resume" ? (
+          <div className="mt-3 whitespace-pre-wrap text-sm text-foreground leading-relaxed">{etat.texte}</div>
+        ) : tache && (
+          <div className="mt-3 space-y-2 text-sm">
+            <input value={tache.titre} onChange={(e) => setTache({ ...tache, titre: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 font-semibold" />
+            <textarea value={tache.description} onChange={(e) => setTache({ ...tache, description: e.target.value })} rows={4} className="w-full rounded-lg border border-border bg-background p-2" />
+            <div className="flex flex-wrap gap-2">
+              <label className="text-xs text-muted-foreground">Échéance<br /><input type="date" value={tache.echeance ?? ""} onChange={(e) => setTache({ ...tache, echeance: e.target.value || null })} className="mt-1 rounded-lg border border-border bg-background px-2 py-1.5 text-sm" /></label>
+              <label className="text-xs text-muted-foreground">Priorité<br /><select value={tache.priorite} onChange={(e) => setTache({ ...tache, priorite: Number(e.target.value) })} className="mt-1 rounded-lg border border-border bg-background px-2 py-1.5 text-sm">{[1, 2, 3, 4, 5].map((p) => <option key={p} value={p}>{p}</option>)}</select></label>
+              <label className="flex-1 text-xs text-muted-foreground">Mission<br />
+                {etat.missions.length ? <select value={missionId} onChange={(e) => setMissionId(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm">{etat.missions.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}</select>
+                  : <span className="mt-1 block text-[#B45309]">Aucune mission ouverte : créez-en une pour ce dossier.</span>}
+              </label>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button onClick={fermer} className="rounded-lg border border-border px-3 py-1.5 text-sm">Annuler</button>
+              <button onClick={creer} disabled={envoi || !missionId || tache.titre.trim().length < 3} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-[#FFFFFF] disabled:opacity-40">{envoi && <Loader2 className="h-4 w-4 animate-spin" />}Créer la tâche</button>
+            </div>
+          </div>
+        )}
+        <p className="mt-3 text-[11px] text-muted-foreground">Proposition de l&apos;IA : relisez-la avant de vous en servir.</p>
+      </div>
     </div>
   );
 }

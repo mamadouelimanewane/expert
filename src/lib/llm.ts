@@ -1,5 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import prisma from "./prisma";
+import { contexteIA, enregistrerConsommation, niveauDuCabinet, verifierCredits } from "./ia/compteur";
+import { MODELE_DEEPSEEK, MODELES_ANTHROPIC, masquerNoms, niveauEffectif, type NiveauIA, type QualiteTache } from "./ia/tarification";
 
 /**
  * Moteur de langage de Nexus — Claude (Anthropic) en priorité, DeepSeek en
@@ -37,7 +39,7 @@ export function descriptionLLM(): { provider: FournisseurLLM | null; model: stri
   const provider = fournisseurLLM();
   return {
     provider,
-    model: provider === "anthropic" ? MODELE_ANTHROPIC : provider === "deepseek" ? "deepseek-chat" : null,
+    model: provider === "anthropic" ? MODELE_ANTHROPIC : provider === "deepseek" ? MODELE_DEEPSEEK : null,
     configured: provider !== null,
   };
 }
@@ -97,48 +99,76 @@ export interface OptionsCompletion {
   maxTokens?: number;
   /** Demande une réponse JSON stricte (objet), sans texte autour. */
   json?: boolean;
+  /** Nom de la fonction, pour le relevé de consommation (ex. « revue-analytique »). */
+  fonction?: string;
+  /**
+   * « standard » : la tâche part toujours sur le modèle économique.
+   * « elevee » (défaut) : elle suit le niveau choisi par le cabinet.
+   */
+  qualite?: QualiteTache;
+  /** Noms de tiers à masquer avant tout envoi à DeepSeek (hébergé hors du cadre du cabinet). */
+  masquer?: string[];
 }
 
 let clientAnthropic: Anthropic | null = null;
 
+type Reponse = { texte: string; modele: string; entree: number; sortie: number };
+
 /**
  * Envoie un prompt système + un message utilisateur au fournisseur actif et
- * renvoie le texte de la réponse. Lève une erreur si aucun fournisseur n'est
- * configuré — l'appelant doit tester isLLMConfigured() avant.
+ * renvoie le texte de la réponse. Le modèle dépend du niveau d'IA du cabinet ;
+ * chaque appel est compté en crédits IA. Lève une erreur si aucun fournisseur
+ * n'est configuré — l'appelant doit tester isLLMConfigured() avant.
  */
 export async function completer(systeme: string, utilisateur: string, options: OptionsCompletion = {}): Promise<string> {
   const fournisseur = fournisseurLLM();
   const maxTokens = options.maxTokens ?? 1024;
+  const json = !!options.json;
+  const ctx = await contexteIA();
+  await verifierCredits(ctx.cabinetId);
+  const niveau: NiveauIA = niveauEffectif(options.qualite ?? "elevee", await niveauDuCabinet(ctx.cabinetId));
+  const fonction = options.fonction ?? "assistant";
+
+  const viaDeepSeek = async () => {
+    const m = masquerNoms(`${systeme}\u0000${utilisateur}`, options.masquer ?? []);
+    const [sys, util] = m.texte.split("\u0000");
+    const r = await appelDeepSeek(sys, util, maxTokens, json);
+    await enregistrerConsommation({ fonction, fournisseur: "deepseek", modele: r.modele, niveau, jetonsEntree: r.entree, jetonsSortie: r.sortie }, ctx);
+    return m.restaurer(r.texte);
+  };
 
   if (fournisseur === "anthropic") {
     try {
-      return await completerAnthropic(systeme, utilisateur, maxTokens, !!options.json);
+      const r = await appelAnthropic(MODELES_ANTHROPIC[niveau], systeme, utilisateur, maxTokens, json);
+      await enregistrerConsommation({ fonction, fournisseur: "anthropic", modele: r.modele, niveau, jetonsEntree: r.entree, jetonsSortie: r.sortie }, ctx);
+      return r.texte;
     } catch (e) {
       // Compte Anthropic sans crédits ou clé refusée : on bascule sur DeepSeek
       // quand il est configuré, plutôt que de laisser l'écran en panne.
       if (process.env.DEEPSEEK_API_KEY && anthropicIndisponible(e)) {
         console.warn("IA : Anthropic indisponible, repli sur DeepSeek —", e instanceof Error ? e.message.slice(0, 120) : "");
-        return completerDeepSeek(systeme, utilisateur, maxTokens, !!options.json);
+        return viaDeepSeek();
       }
       throw e;
     }
   }
-  if (fournisseur === "deepseek") return completerDeepSeek(systeme, utilisateur, maxTokens, !!options.json);
+  if (fournisseur === "deepseek") return viaDeepSeek();
   throw new Error("Aucun moteur IA configuré (ANTHROPIC_API_KEY ou DEEPSEEK_API_KEY)");
 }
 
 /** Erreurs pour lesquelles un autre fournisseur a une chance de répondre. */
 export function anthropicIndisponible(e: unknown): boolean {
   if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError || e instanceof Anthropic.RateLimitError) return true;
+  if (e instanceof Anthropic.NotFoundError) return true; // modèle non ouvert sur ce compte
   if (e instanceof Anthropic.APIError) return /credit balance|billing|overloaded/i.test(e.message) || e.status === 529 || (e.status ?? 0) >= 500;
   return false;
 }
 
-async function completerAnthropic(systeme: string, utilisateur: string, maxTokens: number, json: boolean): Promise<string> {
+async function appelAnthropic(modele: string, systeme: string, utilisateur: string, maxTokens: number, json: boolean): Promise<Reponse> {
   clientAnthropic ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
   const consigneJson = json ? "\n\nRéponds UNIQUEMENT avec un objet JSON valide, sans texte ni balise autour." : "";
   const reponse = await clientAnthropic.messages.create({
-    model: MODELE_ANTHROPIC,
+    model: modele,
     max_tokens: maxTokens,
     system: systeme + consigneJson,
     messages: [{ role: "user", content: utilisateur }],
@@ -148,16 +178,24 @@ async function completerAnthropic(systeme: string, utilisateur: string, maxToken
     .map((b) => b.text)
     .join("")
     .trim();
-  return json ? extraireJson(texte) : texte;
+  return {
+    texte: json ? extraireJson(texte) : texte,
+    modele: reponse.model,
+    entree: reponse.usage.input_tokens + (reponse.usage.cache_read_input_tokens ?? 0) + (reponse.usage.cache_creation_input_tokens ?? 0),
+    sortie: reponse.usage.output_tokens,
+  };
 }
 
-/** DeepSeek (API compatible OpenAI). Sortie plafonnée à 8 000 jetons par le service. */
-export async function completerDeepSeek(systeme: string, utilisateur: string, maxTokens: number, json: boolean): Promise<string> {
+/**
+ * DeepSeek (API compatible OpenAI). Le nom « deepseek-chat » a été retiré le
+ * 24/07/2026 : le modèle courant est « deepseek-flash » (DEEPSEEK_MODEL).
+ */
+async function appelDeepSeek(systeme: string, utilisateur: string, maxTokens: number, json: boolean): Promise<Reponse> {
   const res = await fetch(DEEPSEEK_API_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}` },
     body: JSON.stringify({
-      model: "deepseek-chat",
+      model: MODELE_DEEPSEEK,
       max_tokens: Math.min(maxTokens, 8000),
       ...(json ? { response_format: { type: "json_object" } } : {}),
       messages: [
@@ -172,7 +210,19 @@ export async function completerDeepSeek(systeme: string, utilisateur: string, ma
   }
   const data = await res.json();
   const texte = String(data.choices?.[0]?.message?.content ?? "").trim();
-  return json ? extraireJson(texte) : texte;
+  return {
+    texte: json ? extraireJson(texte) : texte,
+    modele: String(data.model ?? MODELE_DEEPSEEK),
+    entree: Number(data.usage?.prompt_tokens ?? 0),
+    sortie: Number(data.usage?.completion_tokens ?? 0),
+  };
+}
+
+/** Appel direct à DeepSeek, compté comme les autres. */
+export async function completerDeepSeek(systeme: string, utilisateur: string, maxTokens: number, json: boolean, fonction = "assistant"): Promise<string> {
+  const r = await appelDeepSeek(systeme, utilisateur, maxTokens, json);
+  await enregistrerConsommation({ fonction, fournisseur: "deepseek", modele: r.modele, niveau: "economique", jetonsEntree: r.entree, jetonsSortie: r.sortie });
+  return r.texte;
 }
 
 /** Isole l'objet JSON d'une réponse qui pourrait l'entourer de texte ou de ```json. */

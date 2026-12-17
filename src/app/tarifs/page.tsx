@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Check, ArrowRight } from "lucide-react";
 import { MarketingShell } from "@/components/home/MarketingShell";
+import { creditsTache, NIVEAUX, PACKS_IA, TACHES_TYPES } from "@/lib/ia/tarification";
 import { OFFRES_CABINET, OFFRES_ENTREPRISE, TAUX_COMMISSION_PARTENAIRE, type Offre } from "@/lib/commercial/offres";
 
 export const metadata = {
@@ -79,6 +80,45 @@ export default function TarifsPage() {
                 Calculer ma commission <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+
+      <section className="px-5 sm:px-8 py-8" aria-labelledby="titre-ia">
+        <div className="max-w-6xl mx-auto">
+          <h2 id="titre-ia" className="text-xl font-bold">Intelligence artificielle : vous payez ce que vous utilisez</h2>
+          <p className="mt-2 text-sm text-stone-600 max-w-3xl leading-relaxed">
+            Chaque formule cabinet comprend des crédits IA renouvelés chaque mois (1 crédit = 1 XOF). Vous choisissez le niveau d&apos;IA de votre cabinet :
+            les tâches simples restent au tarif économique, la rédaction et la revue suivent votre choix. Au-delà des crédits inclus, des packs sont disponibles.
+          </p>
+          <div className="mt-5 overflow-x-auto rounded-xl border border-stone-200 bg-[#FFFFFF]">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-stone-50 text-left">
+                  <th className="px-4 py-3 font-semibold">Exemple de tâche</th>
+                  {NIVEAUX.map((n) => <th key={n.id} className="px-4 py-3 font-semibold text-right whitespace-nowrap">{n.nom}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {TACHES_TYPES.map((t) => (
+                  <tr key={t.id} className="border-t border-stone-200">
+                    <td className="px-4 py-2.5">{t.nom}</td>
+                    {NIVEAUX.map((n) => <td key={n.id} className="px-4 py-2.5 text-right tabular-nums whitespace-nowrap">{creditsTache(t, n.id).toLocaleString("fr-FR")} crédit{creditsTache(t, n.id) > 1 ? "s" : ""}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-2 text-xs text-stone-500">Ordres de grandeur : le nombre réel de crédits dépend de la longueur des documents. La lecture des photos se fait au moins au niveau Équilibré.</p>
+          <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+            {PACKS_IA.map((p) => (
+              <div key={p.id} className="rounded-xl border border-stone-200 bg-[#FFFFFF] p-5">
+                <p className="text-sm font-semibold">{p.credits.toLocaleString("fr-FR")} crédits IA</p>
+                <p className="mt-1 text-2xl font-bold tabular-nums">{p.prix.toLocaleString("fr-FR")} XOF</p>
+                <p className="text-xs text-stone-500">{p.credits > p.prix ? `${Math.round((p.credits / p.prix - 1) * 100)} % de crédits offerts · ` : ""}sans date d&apos;expiration</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>

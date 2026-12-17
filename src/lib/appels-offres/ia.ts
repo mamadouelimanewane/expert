@@ -1,7 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { MODELE_VISION, visionConfiguree } from "@/lib/ocr-vision";
+import { visionConfiguree } from "@/lib/ocr-vision";
+import { contexteIA, enregistrerConsommation, niveauDuCabinet, verifierCredits } from "@/lib/ia/compteur";
+import { MODELES_ANTHROPIC, type NiveauIA } from "@/lib/ia/tarification";
 import { anthropicIndisponible, completerDeepSeek } from "@/lib/llm";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -11,6 +13,16 @@ import { anthropicIndisponible, completerDeepSeek } from "@/lib/llm";
 // enregistré et signale « [À COMPLÉTER] » le reste. Le collaborateur relit tout.
 // ─────────────────────────────────────────────────────────────────────────────
 
+type UsageAnthropic = { model: string; usage: { input_tokens: number; output_tokens: number; cache_read_input_tokens?: number | null; cache_creation_input_tokens?: number | null } };
+async function compter(fonction: string, niveau: NiveauIA, r: UsageAnthropic, ctx: Awaited<ReturnType<typeof contexteIA>>) {
+  const u = r.usage;
+  await enregistrerConsommation({
+    fonction, fournisseur: "anthropic", modele: r.model, niveau,
+    jetonsEntree: u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0),
+    jetonsSortie: u.output_tokens,
+  }, ctx);
+}
+
 export const iaConfiguree = () => visionConfiguree() || !!process.env.DEEPSEEK_API_KEY;
 
 /**
@@ -18,10 +30,10 @@ export const iaConfiguree = () => visionConfiguree() || !!process.env.DEEPSEEK_A
  * refuse la requête (crédits épuisés, clé refusée, surcharge). La réponse est
  * validée par le même schéma : un JSON incomplet est rejeté, jamais complété.
  */
-async function viaDeepSeek<T>(schema: z.ZodType<T>, systeme: string, utilisateur: string, modele: string, maxTokens: number): Promise<Resultat<T>> {
+async function viaDeepSeek<T>(schema: z.ZodType<T>, systeme: string, utilisateur: string, modele: string, maxTokens: number, fonction: string): Promise<Resultat<T>> {
   if (!process.env.DEEPSEEK_API_KEY) return { ok: false, message: "IA indisponible : crédits Anthropic épuisés et DeepSeek non configuré (DEEPSEEK_API_KEY)." };
   try {
-    const texte = await completerDeepSeek(`${systeme}\n\nFormat de réponse — un objet JSON exactement de cette forme :\n${modele}`, utilisateur, maxTokens, true);
+    const texte = await completerDeepSeek(`${systeme}\n\nFormat de réponse — un objet JSON exactement de cette forme :\n${modele}`, utilisateur, maxTokens, true, fonction);
     const lu = schema.safeParse(JSON.parse(texte));
     if (!lu.success) { console.error("DeepSeek : JSON non conforme", lu.error.issues.slice(0, 3)); return { ok: false, message: "L'IA de secours a produit une réponse incomplète : réessayez." }; }
     return { ok: true, valeur: lu.data };
@@ -87,19 +99,22 @@ export async function lireAvis(texte: string, aujourdHui = new Date()): Promise<
   if (!iaConfiguree()) return { ok: false, message: "IA non configurée : renseignez ANTHROPIC_API_KEY ou DEEPSEEK_API_KEY." };
   const systeme = `Tu lis des avis d'appel d'offres et des termes de référence pour un cabinet d'expertise comptable d'Afrique de l'Ouest. Extrais fidèlement les informations demandées, sans rien inventer : si une information est absente, mets null. Nous sommes le ${aujourdHui.toISOString().slice(0, 10)} ; une date sans année est dans l'année à venir la plus proche.`;
   const utilisateur = `Voici l'avis ou les termes de référence :\n\n${texte.slice(0, 60_000)}`;
-  if (!visionConfiguree()) return viaDeepSeek(AvisSchema, systeme, utilisateur, MODELE_AVIS, 4000);
+  if (!visionConfiguree()) return viaDeepSeek(AvisSchema, systeme, utilisateur, MODELE_AVIS, 4000, "ao-lecture-avis");
   try {
+    const ctx = await contexteIA();
+    await verifierCredits(ctx.cabinetId);
     const r = await new Anthropic().messages.parse({
-      model: MODELE_VISION,
+      model: MODELES_ANTHROPIC.economique,
       max_tokens: 4000,
       system: `Tu lis des avis d'appel d'offres et des termes de référence pour un cabinet d'expertise comptable d'Afrique de l'Ouest. Extrais fidèlement les informations demandées, sans rien inventer : si une information est absente, mets null. Nous sommes le ${aujourdHui.toISOString().slice(0, 10)} ; une date sans année est dans l'année à venir la plus proche.`,
       output_config: { format: zodOutputFormat(AvisSchema) },
       messages: [{ role: "user", content: `Voici l'avis ou les termes de référence :\n\n${texte.slice(0, 60_000)}` }],
     });
+    await compter("ao-lecture-avis", "economique", r, ctx);
     if (r.stop_reason === "refusal" || !r.parsed_output) return { ok: false, message: "L'IA n'a pas pu lire cet avis." };
     return { ok: true, valeur: r.parsed_output };
   } catch (e) {
-    if (anthropicIndisponible(e) && process.env.DEEPSEEK_API_KEY) return viaDeepSeek(AvisSchema, systeme, utilisateur, MODELE_AVIS, 4000);
+    if (anthropicIndisponible(e) && process.env.DEEPSEEK_API_KEY) return viaDeepSeek(AvisSchema, systeme, utilisateur, MODELE_AVIS, 4000, "ao-lecture-avis");
     return { ok: false, message: erreur(e) };
   }
 }
@@ -117,19 +132,23 @@ export async function redigerOffreTechnique(contexte: {
     dureeJours: contexte.dureeJours, termesDeReference: contexte.termesReference.slice(0, 60_000),
     referencesDuCabinet: contexte.references, expertsDuCabinet: contexte.experts,
   });
-  if (!visionConfiguree()) return viaDeepSeek(OffreSchema, systemeOffre, utilisateurOffre, MODELE_OFFRE, 8000);
+  if (!visionConfiguree()) return viaDeepSeek(OffreSchema, systemeOffre, utilisateurOffre, MODELE_OFFRE, 8000, "ao-redaction-offre");
   try {
+    const ctx = await contexteIA();
+    await verifierCredits(ctx.cabinetId);
+    const niveau = await niveauDuCabinet(ctx.cabinetId);
     const r = await new Anthropic().messages.parse({
-      model: MODELE_VISION,
+      model: MODELES_ANTHROPIC[niveau],
       max_tokens: 12000,
       system: systemeOffre,
-      output_config: { format: zodOutputFormat(OffreSchema), effort: "high" },
+      output_config: { format: zodOutputFormat(OffreSchema), ...(niveau === "premium" ? { effort: "high" as const } : {}) },
       messages: [{ role: "user", content: utilisateurOffre }],
     });
+    await compter("ao-redaction-offre", niveau, r, ctx);
     if (r.stop_reason === "refusal" || !r.parsed_output) return { ok: false, message: "L'IA n'a pas pu rédiger l'offre." };
     return { ok: true, valeur: r.parsed_output };
   } catch (e) {
-    if (anthropicIndisponible(e) && process.env.DEEPSEEK_API_KEY) return viaDeepSeek(OffreSchema, systemeOffre, utilisateurOffre, MODELE_OFFRE, 8000);
+    if (anthropicIndisponible(e) && process.env.DEEPSEEK_API_KEY) return viaDeepSeek(OffreSchema, systemeOffre, utilisateurOffre, MODELE_OFFRE, 8000, "ao-redaction-offre");
     return { ok: false, message: erreur(e) };
   }
 }

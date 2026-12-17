@@ -122,6 +122,8 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
         { label: "Audit Cut-Off & Extournes", href: "/comptabilite/cut-off" },
         { label: "Révision", href: "/comptabilite/revision" },
         { label: "Révision Comptable IA", href: "/comptabilite/revision-ia" },
+        { label: "Revue analytique", href: "/comptabilite/revue-analytique" },
+        { label: "Revue des imputations", href: "/comptabilite/revue-imputations" },
         { label: "Comptabilité auxiliaire", href: "/comptabilite/auxiliaire" },
         { label: "Système Minimal (SMT)", href: "/comptabilite/smt" },
         { label: "Caisse & Billetage", href: "/comptabilite/caisse" },
@@ -362,7 +364,7 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
     ],
     "/settings": [
         { label: "Paramètres", href: "/settings" }, { label: "Administration", href: "/settings/admin" }, { label: "Sécurité", href: "/settings/security" },
-        { label: "Moteur IA", href: "/settings/ai" }, { label: "Clés API", href: "/settings/api-keys" },
+        { label: "IA : niveau et crédits", href: "/settings/ai" }, { label: "Clés API", href: "/settings/api-keys" },
     ],
     "/documentation": [
         { label: "Documentation", href: "/documentation" }, { label: "Manuel", href: "/documentation/manuel" }, { label: "Manuel complet", href: "/documentation/full-manual" },

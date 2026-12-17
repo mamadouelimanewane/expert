@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { requireWriteAccess } from "@/lib/api-auth";
 import { AuditService } from "@/lib/audit";
 import { ensureAccountingPeriodOpen } from "@/lib/accounting-period-lock";
+import { appliquerMemoire, cleLibelle } from "@/lib/imputation/memoire";
+import { memoiresDuDossier } from "@/lib/imputation/serveur";
 import { proposerEcritures, type Operateur, type TransactionMM } from "@/lib/mobile-money/releve";
 
 // Import d'un relevé Wave / Orange Money déjà lu côté navigateur.
@@ -70,7 +72,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ importees: 0, doublons: liste.length, ecritures: 0, piecesAReclamer: 0 });
   }
 
-  const ecritures = nouvelles.flatMap((t) => proposerEcritures(t, op).map((e) => ({ e, t })));
+  // Ce que le cabinet a déjà validé sur ce dossier impute directement les libellés connus.
+  const memoires = await memoiresDuDossier(session.cabinetId!, client.id);
+  const ecritures = nouvelles.flatMap((t) => proposerEcritures(t, op).map((e) => {
+    if (e.reference.endsWith("-frais")) return { e: { ...e, memoire: false }, t };
+    const sens = t.sens === "IN" ? "entree" : "sortie";
+    return { e: appliquerMemoire(e, sens, memoires.get(`${sens}|${cleLibelle(e.libelle)}`)), t };
+  }));
   const businessName = client.companyName || "Commerçant";
 
   await prisma.mobileMoneyTransaction.createMany({
@@ -112,6 +120,7 @@ export async function POST(request: Request) {
   });
 
   const piecesAReclamer = ecritures.filter(({ e }) => e.pieceAttendue).length;
+  const parMemoire = ecritures.filter(({ e }) => e.memoire).length;
   await AuditService.log({
     action: "IMPORT_RELEVE_MOBILE_MONEY",
     entity: "MobileMoneyTransaction",
@@ -119,5 +128,5 @@ export async function POST(request: Request) {
     details: JSON.stringify({ operateur: operatorLabel, importees: nouvelles.length, doublons: liste.length - nouvelles.length, ecritures: ecritures.length, piecesAReclamer }),
   }).catch(() => undefined);
 
-  return NextResponse.json({ importees: nouvelles.length, doublons: liste.length - nouvelles.length, ecritures: ecritures.length, piecesAReclamer });
+  return NextResponse.json({ importees: nouvelles.length, doublons: liste.length - nouvelles.length, ecritures: ecritures.length, piecesAReclamer, parMemoire });
 }

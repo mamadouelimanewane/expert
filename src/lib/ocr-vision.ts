@@ -16,6 +16,7 @@
  * activée que par un clic explicite de l'utilisateur (voir l'écran d'import)
  * et exige ANTHROPIC_API_KEY côté serveur. Sans clé, la fonction le dit.
  */
+import { coutUsd } from "./ia/tarification";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 // Le helper zodOutputFormat du SDK Anthropic attend l'API Zod v4.
@@ -117,7 +118,7 @@ export function visionConfiguree(): boolean {
     return Boolean(process.env.ANTHROPIC_API_KEY);
 }
 
-export async function lireDocumentParVision(fichier: Buffer, mimeType: string, nomFichier: string): Promise<ResultatVision> {
+export async function lireDocumentParVision(fichier: Buffer, mimeType: string, nomFichier: string, modele: string = MODELE_VISION): Promise<ResultatVision> {
     if (!visionConfiguree()) {
         return { ok: false, raison: "non_configure", message: "Lecture par IA non configurée : renseignez ANTHROPIC_API_KEY sur le serveur." };
     }
@@ -131,10 +132,10 @@ export async function lireDocumentParVision(fichier: Buffer, mimeType: string, n
         : { type: "image", source: { type: "base64", ...(await preparerImage(fichier)) } };
 
         const response = await client.messages.parse({
-            model: MODELE_VISION,
+            model: modele,
             max_tokens: 16000,
             system: CONSIGNE,
-            output_config: { format: zodOutputFormat(LectureVisionSchema), effort: "high" },
+            output_config: { format: zodOutputFormat(LectureVisionSchema), ...(modele.startsWith("claude-opus") ? { effort: "high" as const } : {}) },
             messages: [
                 {
                     role: "user",
@@ -155,8 +156,7 @@ export async function lireDocumentParVision(fichier: Buffer, mimeType: string, n
         }
         const input = response.usage.input_tokens + (response.usage.cache_read_input_tokens ?? 0);
         const output = response.usage.output_tokens;
-        // Tarif Claude Opus 5 : 5 $ / M entrée, 25 $ / M sortie
-        const coutEstimeUSD = Math.round((input * 5 + output * 25) / 1_000_000 * 10_000) / 10_000;
+        const coutEstimeUSD = Math.round(coutUsd(response.model, input, output) * 10_000) / 10_000;
         return { ok: true, lecture, modele: response.model, usage: { input, output, coutEstimeUSD } };
     } catch (error) {
         if (error instanceof ImageIllisible) return { ok: false, raison: "illisible", message: error.message };
@@ -287,7 +287,7 @@ export type ResultatFactureVision = {
     message: string;
 };
 
-export async function lireFactureParVision(fichier: Buffer, mimeType: string, nomFichier: string): Promise<ResultatFactureVision> {
+export async function lireFactureParVision(fichier: Buffer, mimeType: string, nomFichier: string, modele: string = MODELE_VISION): Promise<ResultatFactureVision> {
     if (!visionConfiguree()) {
         return { ok: false, raison: "non_configure", message: "Lecture par IA non configurée : renseignez ANTHROPIC_API_KEY sur le serveur." };
     }
@@ -300,10 +300,10 @@ export async function lireFactureParVision(fichier: Buffer, mimeType: string, no
         : { type: "image", source: { type: "base64", ...(await preparerImage(fichier)) } };
 
         const response = await client.messages.parse({
-            model: MODELE_VISION,
+            model: modele,
             max_tokens: 8000,
             system: CONSIGNE_FACTURE,
-            output_config: { format: zodOutputFormat(FactureVisionSchema), effort: "high" },
+            output_config: { format: zodOutputFormat(FactureVisionSchema), ...(modele.startsWith("claude-opus") ? { effort: "high" as const } : {}) },
             messages: [{ role: "user", content: [piece, { type: "text", text: `Fichier : ${nomFichier}. Transcris cette pièce selon les règles.` }] }],
         });
         if (response.stop_reason === "refusal") {
@@ -313,7 +313,7 @@ export async function lireFactureParVision(fichier: Buffer, mimeType: string, no
         if (!lecture) return { ok: false, raison: "illisible", message: "Le modèle n'a pas produit de transcription exploitable." };
         const input = response.usage.input_tokens + (response.usage.cache_read_input_tokens ?? 0);
         const output = response.usage.output_tokens;
-        const coutEstimeUSD = Math.round((input * 5 + output * 25) / 1_000_000 * 10_000) / 10_000;
+        const coutEstimeUSD = Math.round(coutUsd(response.model, input, output) * 10_000) / 10_000;
         return { ok: true, lecture, modele: response.model, usage: { input, output, coutEstimeUSD } };
     } catch (error) {
         if (error instanceof ImageIllisible) return { ok: false, raison: "illisible", message: error.message };

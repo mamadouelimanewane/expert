@@ -55,6 +55,10 @@ model Cabinet {
   lastPaidMonths      Int?
   maxDossiers         Int        @default(25)
   maxCollaborateurs   Int        @default(2)
+  /// Niveau d'IA choisi pour les tâches exigeantes : economique | equilibre | premium
+  niveauIA            String?
+  /// Crédits IA achetés en packs, non encore consommés (1 crédit = 1 XOF)
+  creditsIABonus      Int        @default(0)
   createdAt           DateTime   @default(now())
   updatedAt           DateTime   @updatedAt
 
@@ -2802,4 +2806,92 @@ model PlanAnalytique {
   @@map("plans_analytiques")
   @@index([cabinetId])
   @@index([cabinetId, clientId])
+}
+
+
+// ============================================
+// IA : CONSOMMATION, RECHARGES, MÉMOIRE ET REVUES
+// ============================================
+
+/// Un appel à un modèle d'IA, avec ses jetons, son coût réel et les crédits débités.
+model UsageIA {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId    String?  @db.ObjectId
+  userId       String?  @db.ObjectId
+  fonction     String
+  fournisseur  String
+  modele       String
+  niveau       String
+  jetonsEntree Int
+  jetonsSortie Int
+  coutUsd      Float
+  credits      Int
+  /// Crédits pris sur les packs achetés (le reste sur les crédits inclus du mois)
+  creditsBonus Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@index([cabinetId, createdAt])
+  @@map("usages_ia")
+}
+
+/// Achat d'un pack de crédits IA.
+model RechargeIA {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId  String?  @db.ObjectId
+  packId     String
+  credits    Int
+  montantXof Int
+  /// DEMANDEE (en attente de paiement) | PAYEE (crédits versés) | ANNULEE
+  statut     String   @default("DEMANDEE")
+  reference  String?
+  demandeParId String? @db.ObjectId
+  payeeAt    DateTime?
+  createdAt  DateTime @default(now())
+
+  @@index([cabinetId, createdAt])
+  @@map("recharges_ia")
+}
+
+/// Ce que le cabinet a appris d'un dossier : tel libellé s'impute sur tels comptes.
+model MemoireImputation {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId      String?  @db.ObjectId
+  clientId       String   @db.ObjectId
+  cle            String
+  /// entree | sortie
+  sens           String
+  libelleExemple String
+  debitCompte    String
+  debitIntitule  String
+  creditCompte   String
+  creditIntitule String
+  validations    Int      @default(1)
+  corrections    Int      @default(0)
+  derniereFois   DateTime @default(now())
+  createdAt      DateTime @default(now())
+
+  @@unique([clientId, cle, sens])
+  @@index([cabinetId])
+  @@map("memoires_imputation")
+}
+
+/// Revue analytique d'une balance N / N-1, rédigée par l'IA et relue par le cabinet.
+model RevueAnalytique {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?  @db.ObjectId
+  clientId    String   @db.ObjectId
+  exercice    String
+  comparatif  String?
+  /// Chiffres calculés (variations par cycle et par compte)
+  chiffres    Json
+  /// Texte rédigé : synthèse, commentaires par cycle, questions au client
+  redaction   Json?
+  modele      String?
+  statut      String   @default("BROUILLON")
+  creeParId   String?  @db.ObjectId
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([cabinetId, clientId])
+  @@map("revues_analytiques")
 }

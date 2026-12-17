@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireStaff } from "@/lib/api-auth";
+import { enregistrerConsommation, niveauDuCabinet, verifierCredits } from "@/lib/ia/compteur";
+import { modeleVision, niveauVision } from "@/lib/ia/tarification";
 import { lireDocumentParVision, normaliserLecture, visionConfiguree, MODELE_VISION } from "@/lib/ocr-vision";
 
 // Une page manuscrite prend 20 à 60 s de lecture par le modèle.
@@ -27,7 +29,7 @@ export async function GET() {
  * l'écran traite les deux origines de la même façon.
  */
 export async function POST(request: Request) {
-    const { denied } = await requireStaff();
+    const { session, denied } = await requireStaff();
     if (denied) return denied;
     if (!visionConfiguree()) {
         return NextResponse.json({ error: "Lecture par IA non configurée sur ce serveur (ANTHROPIC_API_KEY absente).", nonConfigure: true }, { status: 503 });
@@ -41,7 +43,10 @@ export async function POST(request: Request) {
         if (!TYPES_ACCEPTES.has(type)) return NextResponse.json({ error: "Format non pris en charge : PDF, PNG, JPEG ou WebP." }, { status: 415 });
 
         const debut = Date.now();
-        const r = await lireDocumentParVision(Buffer.from(await file.arrayBuffer()), type, file.name);
+        try { await verifierCredits(session.cabinetId); } catch (e) { return NextResponse.json({ error: (e as Error).message, raison: "credits" }, { status: 402 }); }
+        const niveau = await niveauDuCabinet(session.cabinetId);
+        const r = await lireDocumentParVision(Buffer.from(await file.arrayBuffer()), type, file.name, modeleVision(niveau));
+        if (r.ok) await enregistrerConsommation({ fonction: "lecture-balance", fournisseur: "anthropic", modele: r.modele, niveau: niveauVision(niveau), jetonsEntree: r.usage.input, jetonsSortie: r.usage.output });
         if (!r.ok) {
             const status = r.raison === "non_configure" ? 503 : r.raison === "refus" ? 422 : r.raison === "illisible" ? 422 : 502;
             return NextResponse.json({ error: r.message, raison: r.raison }, { status });
