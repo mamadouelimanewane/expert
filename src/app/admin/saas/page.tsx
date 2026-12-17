@@ -11,7 +11,7 @@ import { Plus, RefreshCw, CalendarPlus, CheckCircle2, AlertCircle } from "lucide
 // Permet de consulter, créer et piloter les abonnements tenants.
 // ============================================================
 
-type SaasPlan   = "STARTER" | "PRO" | "ENTERPRISE";
+type SaasPlan   = "STARTER" | "PRO" | "PREMIUM" | "ENTERPRISE";
 type SaasStatus = "TRIAL" | "ACTIVE" | "PAST_DUE" | "CANCELLED";
 
 interface CabinetRow {
@@ -33,6 +33,7 @@ interface CabinetRow {
 const TARIFS: Record<SaasPlan, number> = {
   STARTER:    49_000,
   PRO:        129_000,
+  PREMIUM:    199_000,
   ENTERPRISE: 289_000,
 };
 
@@ -46,6 +47,7 @@ const STATUT_BADGE: Record<SaasStatus, { label: string; classes: string }> = {
 const PLAN_BADGE: Record<SaasPlan, string> = {
   STARTER:    "bg-blue-50 text-blue-700 border border-blue-200",
   PRO:        "bg-purple-50 text-purple-700 border border-purple-200",
+  PREMIUM:    "bg-amber-50 text-amber-800 border border-amber-200",
   ENTERPRISE: "bg-emerald-50 text-emerald-700 border border-emerald-200",
 };
 
@@ -311,6 +313,7 @@ export default function AdminSaasPage() {
                         >
                           <option value="STARTER">STARTER</option>
                           <option value="PRO">PRO</option>
+                          <option value="PREMIUM">PREMIUM</option>
                           <option value="ENTERPRISE">ENTERPRISE</option>
                         </select>
                       </td>
@@ -420,7 +423,8 @@ export default function AdminSaasPage() {
                 <select value={newPlan} onChange={(e) => setNewPlan(e.target.value as SaasPlan)} className="w-full px-2.5 py-2 text-sm border border-gray-200 rounded-xl">
                   <option value="STARTER">STARTER</option>
                   <option value="PRO">PRO</option>
-                  <option value="ENTERPRISE">ENTERPRISE</option>
+                  <option value="PREMIUM">PREMIUM</option>
+                          <option value="ENTERPRISE">ENTERPRISE</option>
                 </select>
               </div>
               <div>

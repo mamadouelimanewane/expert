@@ -21,6 +21,9 @@ export const PRIX_PME_MENSUEL = 10_000;
 export const PRIX_PME_ANNUEL = 100_000;
 export const PRIX_TPE_MENSUEL = 5_000;
 export const PRIX_CABINET_PRO_PAR_COLLABORATEUR = 25_000;
+/** Formule Premium « équipe d'agents IA » : prix mensuel et prix mensuel en engagement annuel. */
+export const PRIX_CABINET_PREMIUM_PAR_COLLABORATEUR = 45_000;
+export const PRIX_CABINET_PREMIUM_ANNUEL_MENSUALISE = 39_000;
 export const TAUX_COMMISSION_PARTENAIRE = 0.2;
 export const MOIS_OFFERTS_PME = 3;
 
@@ -56,6 +59,25 @@ export const OFFRES_CABINET: Offre[] = [
       "5 000 crédits IA par collaborateur et par mois",
     ],
     cta: "Essayer Cabinet Pro",
+  },
+  {
+    id: "cabinet-premium",
+    nom: "Cabinet Premium · Agents IA",
+    pourQui: "Cabinets qui veulent une équipe d'agents IA à leurs côtés",
+    prix: xof(PRIX_CABINET_PREMIUM_PAR_COLLABORATEUR),
+    periode: "par collaborateur et par mois",
+    detailPrix: `${xof(PRIX_CABINET_PREMIUM_ANNUEL_MENSUALISE)} par mois en engagement annuel`,
+    inclus: [
+      "Tout Cabinet Pro",
+      "Agent de clôture mensuelle sur tous les dossiers, chaque mois",
+      "Demandes aux clients contrôlées et relancées automatiquement",
+      "Pointage des pièces, score de risque de 100 % des écritures, risques d'audit suggérés",
+      "Propositions en ligne, lettres de mission signées, facturation récurrente",
+      "Collègue IA, comptes rendus de réunion, agents personnalisés",
+      "Audit de groupe ISA 600 et benchmark du portefeuille",
+      "15 000 crédits IA par collaborateur et par mois",
+    ],
+    cta: "Essayer Premium",
     mise: true,
   },
   {
@@ -65,7 +87,7 @@ export const OFFRES_CABINET: Offre[] = [
     prix: "Sur devis",
     periode: "à partir de 150 000 XOF par mois",
     inclus: [
-      "Tout Cabinet Pro",
+      "Tout Cabinet Premium",
       "Consolidation SYSCOHADA",
       "Conseil : valorisation, business plan, dossier de crédit",
       "API et Developer Hub",

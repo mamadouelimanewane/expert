@@ -5,14 +5,15 @@ import { authOptions } from "@/lib/auth";
 import { prismaSystem } from "@/lib/prisma";
 
 const patchCabinetSchema = z.object({
-  plan: z.enum(["STARTER", "PRO", "ENTERPRISE"]).optional(),
+  plan: z.enum(["STARTER", "PRO", "PREMIUM", "ENTERPRISE"]).optional(),
   statut: z.enum(["TRIAL", "ACTIVE", "PAST_DUE", "CANCELLED"]).optional(),
   prolongerEssaiJours: z.number().int().min(1).max(365).optional(),
 });
 
-const LIMITES_PAR_PLAN: Record<"STARTER" | "PRO" | "ENTERPRISE", { dossiers: number; collabs: number }> = {
+const LIMITES_PAR_PLAN: Record<"STARTER" | "PRO" | "PREMIUM" | "ENTERPRISE", { dossiers: number; collabs: number }> = {
   STARTER: { dossiers: 25, collabs: 2 },
   PRO: { dossiers: 150, collabs: 10 },
+  PREMIUM: { dossiers: 400, collabs: 25 },
   ENTERPRISE: { dossiers: 1000, collabs: 50 },
 };
 

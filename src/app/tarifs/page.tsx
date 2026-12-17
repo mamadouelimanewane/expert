@@ -60,7 +60,7 @@ export default function TarifsPage() {
       <section className="px-5 sm:px-8 py-8" aria-labelledby="titre-cabinets">
         <div className="max-w-6xl mx-auto">
           <h2 id="titre-cabinets" className="text-xl font-bold mb-6">Pour les cabinets d&apos;expertise comptable</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
             {OFFRES_CABINET.map((o) => <CarteOffre key={o.id} o={o} />)}
           </div>
         </div>

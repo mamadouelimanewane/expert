@@ -53,7 +53,7 @@ export async function lancerAgentCloture(p: { cabinetId: string; clientId: strin
       synthese = (await completer(
         "Tu es chef de mission dans un cabinet d'expertise comptable (SYSCOHADA révisé). À partir du constat de clôture mensuelle fourni en JSON, rédige en français une synthèse de 5 lignes maximum pour le collaborateur : ce qui bloque, ce qui est à passer, ce qui mérite une explication du client. N'invente aucun chiffre ; cite seulement ceux du JSON.",
         JSON.stringify({ dossier: nom, ...resultat }),
-        { maxTokens: 500, fonction: "agent-cloture", qualite: "standard", masquer: [nom] },
+        { maxTokens: 500, fonction: "agent-cloture", qualite: "standard", masquer: [nom], contexte: { cabinetId, userId: p.userId ?? null } },
       )).trim();
     } catch (e) {
       synthese = `Synthèse IA indisponible : ${e instanceof Error ? e.message : "erreur"}`;

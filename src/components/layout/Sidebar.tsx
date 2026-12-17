@@ -94,7 +94,7 @@ const menuItems: MenuItem[] = [
     { icon: Activity, label: "Supervision Live", href: "/supervision/timeline" },
     { icon: ClipboardCheck, label: "Qualité du cabinet", href: "/qualite-cabinet" },
     { icon: FilePieChart, label: "Rapport mensuel", href: "/reporting/mensuel" },
-    { icon: Bot, label: "Flotte Agents IA 360", href: "/agents/orchestrateur" },
+    { icon: Bot, label: "Équipe d'agents IA", href: "/agents" },
 
     { header: "EXPERTISE & PRODUCTION" },
     { icon: LayoutGrid, label: "Cockpit 360 Client", href: "/cockpit" },

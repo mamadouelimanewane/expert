@@ -31,6 +31,7 @@ export default function PropositionsEnLignePage() {
   const [conditions, setConditions] = useState("Honoraires payables à réception de facture. Engagement d'un an, renouvelable par tacite reconduction.");
   const [reval, setReval] = useState("3");
   const [occupe, setOccupe] = useState<string | null>(null);
+  const [conseil, setConseil] = useState<{ suffisant: boolean; nombre: number; tranche: string | null; reference?: string; bas?: number; median?: number; haut?: number; chiffreAffairesClient: number | null } | null>(null);
 
   const charger = useCallback(() => {
     fetch("/api/propositions").then((r) => r.json()).then((d) => { setCatalogue(d.catalogue ?? []); setPropositions(d.propositions ?? []); setAbonnements(d.abonnements ?? []); }).catch(() => {});
@@ -39,6 +40,11 @@ export default function PropositionsEnLignePage() {
     charger();
     fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (l[0]) setClientId(l[0].id); }).catch(() => {});
   }, [charger]);
+
+  useEffect(() => {
+    if (!clientId) return;
+    fetch(`/api/propositions/conseil?clientId=${clientId}`).then((r) => r.json()).then((d) => setConseil(d.error ? null : d)).catch(() => setConseil(null));
+  }, [clientId]);
 
   const totaux = useMemo(() => totauxProposition(lignes.filter((l) => l.montantHT > 0 && l.designation)), [lignes]);
   const nomDe = useMemo(() => new Map(clients.map((c) => [c.id, nomClient(c)])), [clients]);
@@ -93,6 +99,15 @@ export default function PropositionsEnLignePage() {
             </div>
           ))}
         </div>
+        {conseil && (
+          <p className="rounded-lg bg-muted/50 p-3 text-sm">
+            <b>Conseil tarifaire : </b>
+            {conseil.suffisant
+              ? <>vos clients comparables {conseil.reference === "tranche" ? `(chiffre d'affaires ${conseil.tranche})` : "(tout le portefeuille)"} paient entre <b>{f(conseil.bas!)}</b> et <b>{f(conseil.haut!)}</b> FCFA HT par mois, médiane <b>{f(conseil.median!)}</b> — d&apos;après {conseil.nombre} proposition(s) acceptée(s). Votre proposition : <b>{f(totaux.mensuelEquivalentHT)}</b> par mois.</>
+              : <>pas encore assez de propositions acceptées ({conseil.nombre}) pour comparer ; le conseil apparaîtra dès trois.</>}
+            {conseil.chiffreAffairesClient ? <span className="block text-xs text-muted-foreground">Chiffre d&apos;affaires comptabilisé du client sur 12 mois : {f(conseil.chiffreAffairesClient)} FCFA.</span> : null}
+          </p>
+        )}
         <textarea value={conditions} onChange={(e) => setConditions(e.target.value)} rows={2} className="w-full rounded-lg border bg-background px-3 py-2 text-sm" />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">Équivalent mensuel : <b>{f(totaux.mensuelEquivalentHT)} HT</b> · Ponctuel : <b>{f(totaux.ponctuelHT)} HT</b> · Première année : <b>{f(totaux.premiereAnneeTTC)} TTC</b></p>

@@ -108,6 +108,8 @@ export interface OptionsCompletion {
   qualite?: QualiteTache;
   /** Noms de tiers à masquer avant tout envoi à DeepSeek (hébergé hors du cadre du cabinet). */
   masquer?: string[];
+  /** Cabinet à facturer hors requête (tâche planifiée) : sinon lu dans les en-têtes de la requête. */
+  contexte?: { cabinetId: string | null; userId: string | null };
 }
 
 let clientAnthropic: Anthropic | null = null;
@@ -124,7 +126,7 @@ export async function completer(systeme: string, utilisateur: string, options: O
   const fournisseur = fournisseurLLM();
   const maxTokens = options.maxTokens ?? 1024;
   const json = !!options.json;
-  const ctx = await contexteIA();
+  const ctx = options.contexte ?? await contexteIA();
   await verifierCredits(ctx.cabinetId);
   const niveau: NiveauIA = niveauEffectif(options.qualite ?? "elevee", await niveauDuCabinet(ctx.cabinetId));
   const fonction = options.fonction ?? "assistant";

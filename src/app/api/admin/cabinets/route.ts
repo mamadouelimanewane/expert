@@ -18,15 +18,16 @@ const createCabinetSchema = z.object({
     .trim()
     .min(2)
     .regex(/^[a-z0-9-]+$/, "Le slug doit contenir uniquement des minuscules, chiffres et tirets"),
-  plan: z.enum(["STARTER", "PRO", "ENTERPRISE"]).default("STARTER"),
+  plan: z.enum(["STARTER", "PRO", "PREMIUM", "ENTERPRISE"]).default("STARTER"),
   statut: z.enum(["TRIAL", "ACTIVE", "PAST_DUE", "CANCELLED"]).default("TRIAL"),
   pays: z.string().trim().min(2).max(5).default("SN"),
   phone: z.string().trim().optional(),
 });
 
-const LIMITES_PAR_PLAN: Record<"STARTER" | "PRO" | "ENTERPRISE", { dossiers: number; collabs: number }> = {
+const LIMITES_PAR_PLAN: Record<"STARTER" | "PRO" | "PREMIUM" | "ENTERPRISE", { dossiers: number; collabs: number }> = {
   STARTER: { dossiers: 25, collabs: 2 },
   PRO: { dossiers: 150, collabs: 10 },
+  PREMIUM: { dossiers: 400, collabs: 25 },
   ENTERPRISE: { dossiers: 1000, collabs: 50 },
 };
 

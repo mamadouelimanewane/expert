@@ -21,11 +21,11 @@ const foreignId = "507f1f77bcf86cd799439099";
 describe("alertes de fraude isolées par cabinet", () => {
   it("filtre la liste et son agrégation par cabinet", async () => {
     alertFindMany.mockResolvedValueOnce([]);
-    alertGroupBy.mockResolvedValueOnce([]);
     const response = await GET(new Request("http://localhost/api/audit/fraud-alerts") as never);
     expect(response.status).toBe(200);
     expect(alertFindMany).toHaveBeenCalledWith(expect.objectContaining({ where: { cabinetId: "507f1f77bcf86cd799439011" } }));
-    expect(alertGroupBy).toHaveBeenCalledWith(expect.objectContaining({ where: { cabinetId: "507f1f77bcf86cd799439011" } }));
+    // L'agrégation par statut est calculée sur la liste déjà filtrée (plus de groupBy, qui échouait en production).
+    expect(alertGroupBy).not.toHaveBeenCalled();
   });
 
   it("refuse de modifier une alerte étrangère", async () => {

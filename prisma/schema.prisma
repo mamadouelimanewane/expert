@@ -17,6 +17,7 @@ datasource db {
 enum SaasPlan {
   STARTER
   PRO
+  PREMIUM
   ENTERPRISE
 }
 
@@ -2983,4 +2984,25 @@ model PlanAuditGroupe {
 
   @@index([cabinetId])
   @@map("plans_audit_groupe")
+}
+
+/// Agent écrit par le cabinet en langage courant (« agent builder ») :
+/// des consignes, un périmètre, un déclenchement manuel ou mensuel.
+model AgentPersonnalise {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId    String?   @db.ObjectId
+  nom          String
+  description  String?
+  consignes    String
+  /// DOSSIER (un dossier choisi à chaque lancement) | PORTEFEUILLE (tous les dossiers actifs) | CABINET (vue d'ensemble)
+  portee       String    @default("DOSSIER")
+  frequence    String    @default("MANUELLE") // MANUELLE | MENSUELLE
+  actif        Boolean   @default(true)
+  creeParId    String?   @db.ObjectId
+  dernierLancementAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([cabinetId])
+  @@map("agents_personnalises")
 }

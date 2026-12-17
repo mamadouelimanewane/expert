@@ -10,7 +10,7 @@
 // 1. TYPES SAAS
 // ---------------------------------------------------------------------------
 
-export type SaasPlan = "STARTER" | "PRO" | "ENTERPRISE";
+export type SaasPlan = "STARTER" | "PRO" | "PREMIUM" | "ENTERPRISE";
 export type SaasStatus = "TRIAL" | "ACTIVE" | "PAST_DUE" | "CANCELLED";
 
 export interface CabinetSubscription {
@@ -73,6 +73,7 @@ export function slugifyCabinet(nom: string): string {
 export const PLAN_LIMITS: Record<SaasPlan, { dossiers: number; collaborateurs: number }> = {
   STARTER:    { dossiers: 25,       collaborateurs: 2 },
   PRO:        { dossiers: 999_999,  collaborateurs: 8 },
+  PREMIUM:    { dossiers: 999_999,  collaborateurs: 25 },
   ENTERPRISE: { dossiers: 999_999,  collaborateurs: 999_999 },
 };
 
@@ -83,5 +84,6 @@ export const PLAN_LIMITS: Record<SaasPlan, { dossiers: number; collaborateurs: n
 export const TARIFS_FCFA: Record<SaasPlan, { mensuel: number; annuel: number }> = {
   STARTER:    { mensuel: 49_000, annuel: 39_000 },
   PRO:        { mensuel: 129_000, annuel: 99_000 },
+  PREMIUM:    { mensuel: 199_000, annuel: 159_000 },
   ENTERPRISE: { mensuel: 289_000, annuel: 229_000 },
 };

@@ -4,7 +4,7 @@
 // FICHIER GÉNÉRÉ — ne pas modifier à la main.
 // Régénérer avec : npm run routes:generate
 //
-// La barre latérale ne peut pas exposer les 366 écrans sans devenir
+// La barre latérale ne peut pas exposer les 370 écrans sans devenir
 // illisible : elle en présente une sélection. Cet inventaire alimente la page
 // « Plan de l'application » (/plan), qui rend chacun d'eux atteignable.
 //
@@ -133,6 +133,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
         "nom": "Agents",
         "pages": [
             {
+                "href": "/agents",
+                "label": "Agents"
+            },
+            {
                 "href": "/agents/cfo-storytelling",
                 "label": "Cfo Storytelling"
             },
@@ -143,6 +147,18 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/agents/orchestrateur",
                 "label": "Orchestrateur"
+            },
+            {
+                "href": "/agents/personnalises",
+                "label": "Personnalises"
+            },
+            {
+                "href": "/agents/pointage",
+                "label": "Pointage"
+            },
+            {
+                "href": "/agents/risques",
+                "label": "Risques"
             },
             {
                 "href": "/agents/sentinel-cloture",

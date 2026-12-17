@@ -92,7 +92,7 @@ export function niveauEffectif(qualite: QualiteTache, niveauCabinet: NiveauIA): 
 
 // ── Crédits inclus et packs ─────────────────────────────────────────────────
 
-export type FormuleIA = "STARTER" | "PRO" | "ENTERPRISE";
+export type FormuleIA = "STARTER" | "PRO" | "PREMIUM" | "ENTERPRISE";
 
 /**
  * Crédits IA inclus chaque mois (1 crédit = 1 XOF). Pour la formule Pro, le
@@ -102,6 +102,7 @@ export type FormuleIA = "STARTER" | "PRO" | "ENTERPRISE";
 export const CREDITS_INCLUS: Record<FormuleIA, { base: number; parCollaborateur: number }> = {
   STARTER: { base: 1_000, parCollaborateur: 0 },
   PRO: { base: 0, parCollaborateur: 5_000 },
+  PREMIUM: { base: 0, parCollaborateur: 15_000 },
   ENTERPRISE: { base: 50_000, parCollaborateur: 0 },
 };
 

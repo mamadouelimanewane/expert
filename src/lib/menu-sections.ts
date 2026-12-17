@@ -391,6 +391,10 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
         { label: "Onboarding", href: "/onboarding" }, { label: "Onboarding digital", href: "/onboarding/digital" },
     ],
     "/agents": [
+        { label: "Équipe d'agents", href: "/agents" },
+        { label: "Pointage", href: "/agents/pointage" },
+        { label: "Risques d'audit", href: "/agents/risques" },
+        { label: "Agents personnalisés", href: "/agents/personnalises" },
         { label: "Tour de Contrôle IA", href: "/agents/orchestrateur" },
         { label: "Sentinel Clôture", href: "/agents/sentinel-cloture" },
         { label: "Fiscal Defender", href: "/agents/fiscal-defender" },

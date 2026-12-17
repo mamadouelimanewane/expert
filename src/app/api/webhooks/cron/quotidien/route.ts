@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { relancesAutomatiques } from "@/lib/demandes/serveur";
 import { genererFacturesRecurrentes } from "@/lib/facturation/recurrente";
 import { prismaSystem } from "@/lib/prisma";
+import { lancerAgentCloture } from "@/lib/agents/cloture-serveur";
+import { lancerAgentPersonnalise } from "@/lib/agents/serveur-agents";
 
 // Tâche quotidienne (Vercel Cron) : relances des demandes au client,
 // factures des abonnements, expiration des propositions.
@@ -29,6 +31,27 @@ export async function GET(req: Request) {
     if (expirees.length) await prismaSystem.proposal.updateMany({ where: { id: { in: expirees }, status: "SENT" }, data: { status: "EXPIRED" } });
     resultat.propositionsExpirees = expirees.length;
   } catch (e) { resultat.propositionsExpirees = { erreur: e instanceof Error ? e.message : "erreur" }; }
+  // Le 5 du mois : l'agent de clôture passe sur tous les dossiers pour le mois écoulé,
+  // puis les agents personnalisés mensuels (hors portée « dossier », qui demande un choix).
+  if (maintenant.getUTCDate() === 5) {
+    const m = new Date(Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth() - 1, 1));
+    const periode = `${m.getUTCFullYear()}-${String(m.getUTCMonth() + 1).padStart(2, "0")}`;
+    const debut = Date.now();
+    let clotures = 0, agents = 0;
+    try {
+      const paires = await prismaSystem.tpeJournal.findMany({ where: { cabinetId: { not: null } }, select: { cabinetId: true, clientId: true }, distinct: ["cabinetId", "clientId"], take: 2000 });
+      for (const p of paires) {
+        if (Date.now() - debut > 150_000) break;
+        if (p.cabinetId && await lancerAgentCloture({ cabinetId: p.cabinetId, clientId: p.clientId, periode }).catch(() => null)) clotures++;
+      }
+      const mensuels = await prismaSystem.agentPersonnalise.findMany({ where: { actif: true, frequence: "MENSUELLE", portee: { not: "DOSSIER" } }, select: { id: true, cabinetId: true }, take: 20 });
+      for (const a of mensuels) {
+        if (Date.now() - debut > 260_000) break;
+        if (a.cabinetId && await lancerAgentPersonnalise({ cabinetId: a.cabinetId, agentId: a.id }).catch(() => null)) agents++;
+      }
+    } catch (e) { resultat.mensuelErreur = e instanceof Error ? e.message : "erreur"; }
+    resultat.mensuel = { periode, clotures, agents };
+  }
   console.log("Tâche quotidienne :", JSON.stringify(resultat));
   return NextResponse.json(resultat);
 }
