@@ -2543,3 +2543,66 @@ model ForumComment {
   @@map("forum_comments")
   @@index([cabinetId])
 }
+
+// ============================================
+// MESSAGERIE (équipe, messages directs, clients)
+// ============================================
+
+model Canal {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId        String?  @db.ObjectId // Tenant owner
+  type             String // EQUIPE | DIRECT | CLIENT
+  nom              String
+  description      String?
+  prive            Boolean  @default(false)
+  membresIds       String[] @db.ObjectId
+  cleDirect        String? // membres triés, pour retrouver une conversation directe
+  clientId         String?  @db.ObjectId
+  createdById      String?  @db.ObjectId
+  archive          Boolean  @default(false)
+  dernierMessageAt DateTime @default(now())
+  dernierApercu    String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@map("canaux")
+  @@index([cabinetId])
+  @@index([cabinetId, clientId])
+}
+
+model MessageCanal {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId     String?   @db.ObjectId // Tenant owner
+  canalId       String    @db.ObjectId
+  auteurType    String // STAFF | CLIENT | SYSTEME
+  auteurId      String?   @db.ObjectId
+  auteurNom     String
+  contenu       String
+  parentId      String?   @db.ObjectId // réponse dans un fil
+  nbReponses    Int       @default(0)
+  mentionsIds   String[]  @db.ObjectId
+  piecesJointes Json? // [{ documentId, nom, mimeType, taille }]
+  interne       Boolean   @default(false) // note interne : jamais visible du client
+  reactions     Json? // { "👍": [userId] }
+  modifieAt     DateTime?
+  supprimeAt    DateTime?
+  createdAt     DateTime  @default(now())
+  majAt         DateTime  @default(now()) @updatedAt // toute modification (réponse, réaction, édition)
+
+  @@map("messages_canaux")
+  @@index([cabinetId])
+  @@index([canalId, createdAt])
+  @@index([canalId, majAt])
+}
+
+model LectureCanal {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId // Tenant owner
+  canalId   String   @db.ObjectId
+  lecteur   String // id utilisateur, ou "client"
+  luAt      DateTime @default(now())
+
+  @@unique([canalId, lecteur])
+  @@map("lectures_canaux")
+  @@index([cabinetId])
+}

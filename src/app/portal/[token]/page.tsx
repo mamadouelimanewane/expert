@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import {
   Camera, FileText, Loader2, XCircle, Send, CheckCircle2, Clock, Calendar, MessageCircle,
-  TrendingUp, TrendingDown, Inbox, Briefcase, Shield, PenLine, Home,
+  TrendingUp, TrendingDown, Inbox, Briefcase, Shield, PenLine, Home, Paperclip,
 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -394,34 +394,68 @@ function Documents({ documents }: { documents: Donnees["client"]["documents"] })
 }
 
 function Messagerie({ token, accent }: { token: string; accent: string }) {
-  const [messages, setMessages] = useState<{ id: string; sender: string; text: string; time: string }[] | null>(null);
+  type Msg = { id: string; sender: string; auteur?: string; text: string; time: string; at?: string; supprime?: boolean; piecesJointes?: { nom: string; taille: number; url: string }[] };
+  const [messages, setMessages] = useState<Msg[] | null>(null);
   const [texte, setTexte] = useState("");
+  const [fichier, setFichier] = useState<File | null>(null);
   const [envoi, setEnvoi] = useState(false);
-  const charger = useCallback(() => {
-    fetch("/api/portal/communications", { headers: { "x-portal-token": token } }).then((r) => r.json()).then((j) => setMessages(j.messages ?? [])).catch(() => setMessages([]));
+  const [erreur, setErreur] = useState("");
+  const curseur = useRef<string | null>(null);
+  const bas = useRef<HTMLDivElement>(null);
+  const champFichier = useRef<HTMLInputElement>(null);
+
+  const fusion = (a: Msg[], b: Msg[]) => { const m = new Map(a.map((x) => [x.id, x])); b.forEach((x) => m.set(x.id, x)); return [...m.values()].sort((x, y) => (x.at ?? "").localeCompare(y.at ?? "")); };
+  const charger = useCallback(async () => {
+    const r = await fetch(`/api/portal/communications${curseur.current ? `?apres=${encodeURIComponent(curseur.current)}` : ""}`, { headers: { "x-portal-token": token } });
+    if (!r.ok) { setMessages((m) => m ?? []); return; }
+    const j = await r.json();
+    curseur.current = j.serveurAt ?? curseur.current;
+    setMessages((m) => fusion(m ?? [], j.messages ?? []));
   }, [token]);
-  useEffect(() => { charger(); }, [charger]);
+  useEffect(() => { charger(); const t = setInterval(() => { if (!document.hidden) charger(); }, 5000); return () => clearInterval(t); }, [charger]);
+  useEffect(() => { bas.current?.scrollIntoView({ block: "end" }); }, [messages?.length]);
+
   const envoyer = async () => {
-    if (!texte.trim()) return;
-    setEnvoi(true);
+    if ((!texte.trim() && !fichier) || envoi) return;
+    setEnvoi(true); setErreur("");
     try {
-      const r = await fetch("/api/portal/communications", { method: "POST", headers: { "Content-Type": "application/json", "x-portal-token": token }, body: JSON.stringify({ text: texte }) });
-      if (r.ok) { setTexte(""); charger(); }
+      let r: Response;
+      if (fichier) {
+        const fd = new FormData(); fd.append("text", texte); fd.append("file", fichier);
+        r = await fetch("/api/portal/communications", { method: "POST", headers: { "x-portal-token": token }, body: fd });
+      } else {
+        r = await fetch("/api/portal/communications", { method: "POST", headers: { "Content-Type": "application/json", "x-portal-token": token }, body: JSON.stringify({ text: texte }) });
+      }
+      const j = await r.json();
+      if (!r.ok) { setErreur(j.error || "Envoi impossible."); return; }
+      setTexte(""); setFichier(null); if (champFichier.current) champFichier.current.value = "";
+      setMessages((m) => fusion(m ?? [], [j.message]));
     } finally { setEnvoi(false); }
   };
+
   return (
     <div className={carte}>
       <h3 className={titre}><MessageCircle className="w-4 h-4" style={{ color: accent }} />Échanges avec le cabinet</h3>
-      <div className="mt-3 max-h-[420px] space-y-2 overflow-y-auto">
-        {messages === null ? <Loader2 className="w-5 h-5 animate-spin text-[#64748B]" /> : messages.length === 0 ? <p className="text-sm text-[#64748B]">Aucun message.</p> : messages.map((x) => (
-          <div key={x.id} className={`max-w-[80%] rounded-xl px-3 py-2 text-sm ${x.sender === "client" ? "ml-auto text-[#FFFFFF]" : "bg-[#F1F5F9] text-[#0F172A]"}`} style={x.sender === "client" ? { background: accent } : undefined}>
-            <p className="whitespace-pre-wrap">{x.text}</p><p className="mt-0.5 text-[10px] opacity-70">{x.time}</p>
+      <div className="mt-3 max-h-[480px] space-y-2 overflow-y-auto">
+        {messages === null ? <Loader2 className="w-5 h-5 animate-spin text-[#64748B]" /> : messages.length === 0 ? <p className="text-sm text-[#64748B]">Aucun message. Posez votre question, le cabinet vous répond ici.</p> : messages.map((x) => (
+          <div key={x.id} className={`max-w-[85%] rounded-xl px-3 py-2 text-sm ${x.sender === "client" ? "ml-auto text-[#FFFFFF]" : "bg-[#F1F5F9] text-[#0F172A]"}`} style={x.sender === "client" ? { background: accent } : undefined}>
+            {x.sender !== "client" && x.auteur && <p className="text-[11px] font-bold opacity-80">{x.auteur}</p>}
+            <p className={`whitespace-pre-wrap ${x.supprime ? "italic opacity-70" : ""}`}>{x.text}</p>
+            {(x.piecesJointes ?? []).map((p) => (
+              <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className="mt-1 flex items-center gap-1.5 text-xs font-semibold underline"><FileText className="w-3.5 h-3.5" />{p.nom}</a>
+            ))}
+            <p className="mt-0.5 text-[10px] opacity-70">{x.time}</p>
           </div>
         ))}
+        <div ref={bas} />
       </div>
+      {erreur && <p className="mt-2 text-sm text-[#B91C1C]">{erreur}</p>}
+      {fichier && <p className="mt-2 flex items-center gap-2 text-xs text-[#334155]"><FileText className="w-3.5 h-3.5" />{fichier.name}<button onClick={() => { setFichier(null); if (champFichier.current) champFichier.current.value = ""; }}><XCircle className="w-3.5 h-3.5" /></button></p>}
       <div className="mt-3 flex gap-2">
-        <input value={texte} onChange={(e) => setTexte(e.target.value)} onKeyDown={(e) => e.key === "Enter" && envoyer()} placeholder="Votre message…" className="flex-1 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] px-3 py-2.5 text-sm text-[#0F172A]" />
-        <button onClick={envoyer} disabled={envoi || !texte.trim()} className="rounded-lg px-4 text-[#FFFFFF] disabled:opacity-50" style={{ background: accent }}>{envoi ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}</button>
+        <input ref={champFichier} type="file" className="hidden" onChange={(e) => setFichier(e.target.files?.[0] ?? null)} />
+        <button onClick={() => champFichier.current?.click()} className="rounded-lg border border-[#CBD5E1] px-3 text-[#475569]" title="Joindre un fichier"><Paperclip className="w-4 h-4" /></button>
+        <textarea value={texte} rows={1} onChange={(e) => setTexte(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); envoyer(); } }} placeholder="Votre message…" className="flex-1 resize-none rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] px-3 py-2.5 text-sm text-[#0F172A]" />
+        <button onClick={envoyer} disabled={envoi || (!texte.trim() && !fichier)} className="rounded-lg px-4 text-[#FFFFFF] disabled:opacity-50" style={{ background: accent }}>{envoi ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}</button>
       </div>
     </div>
   );
