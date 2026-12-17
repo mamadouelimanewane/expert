@@ -146,7 +146,7 @@ export default function RapportDirigeantPage() {
 
     return (
         <div className="min-h-screen bg-[#faf9f6] text-slate-800 pb-16 print:bg-white print:p-0">
-            {/* Header Pennylane Vert Sapin - invisible à l'impression */}
+            {/* En-tête vert sapin - invisible à l'impression */}
             <div className="bg-[#003d3d] border-b border-emerald-950/40 px-6 py-8 print:hidden">
                 <div className="max-w-6xl mx-auto">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

@@ -138,7 +138,7 @@ export default function CollaborativeProductionPage() {
                         Production Comptable <span className="text-primary">Collaborative</span>
                     </h2>
                     <p className="page-subtitle">
-                        Accédez aux flux financiers de vos clients en temps réel. Pennylane synchronise la gestion client et la production cabinet dans un outil unique.
+                        Les dossiers de vos clients, leurs écritures à traiter et l’avancement de chaque période, au même endroit.
                     </p>
                 </div>
 

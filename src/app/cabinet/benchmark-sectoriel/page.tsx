@@ -58,7 +58,7 @@ export default function BenchmarkSectorielPage() {
     return (
         <div className="min-h-screen bg-[#faf9f6] text-slate-800 pb-16">
             <DonneesDemo module="Benchmark sectoriel" precision="Les ratios de référence affichés sont indicatifs et ne proviennent pas d’une base statistique publiée." />
-            {/* Header Pennylane Vert Sapin */}
+            {/* En-tête vert sapin */}
             <div className="bg-[#003d3d] border-b border-emerald-950/40 px-6 py-8">
                 <div className="max-w-7xl mx-auto">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
