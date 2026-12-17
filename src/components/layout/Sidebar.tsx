@@ -76,6 +76,7 @@ const menuItems: MenuItem[] = [
     { icon: Users, label: "Clients (CRM 360°)", href: "/clients" },
     { icon: Briefcase, label: "Missions & Tâches", href: "/missions" },
     { icon: Radar, label: "Opportunités de missions", href: "/cabinet/opportunites" },
+    { icon: Gavel, label: "Appels d'offres", href: "/appels-offres" },
     { icon: Calendar, label: "Agenda partagé", href: "/agenda" },
     { icon: Clock, label: "Suivi des Temps & Rentabilité", href: "/timesheets" },
     { icon: Receipt, label: "Facturation & Honoraires", href: "/billing" },

@@ -2607,3 +2607,96 @@ model LectureCanal {
   @@map("lectures_canaux")
   @@index([cabinetId])
 }
+
+// ============================================
+// APPELS D'OFFRES (soumissions du cabinet)
+// ============================================
+
+model AppelOffre {
+  id                String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId         String?   @db.ObjectId // Tenant owner
+  titre             String
+  acheteur          String
+  bailleur          String? // Banque mondiale, BAD, AFD, UE, État…
+  pays              String    @default("SN")
+  typeMission       String // AUDIT | CAC | CONSEIL | INVENTAIRE | ASSISTANCE_COMPTABLE | EVALUATION | FORMATION | AUTRE
+  reference         String?
+  source            String? // lien ou provenance de l'avis
+  dateLimite        DateTime?
+  montantEstime     Float?
+  dureeJours        Int?
+  statut            String    @default("VEILLE") // VEILLE | ETUDE | GO | NO_GO | REDACTION | SOUMIS | GAGNE | PERDU | ABANDONNE
+  termesReference   String? // texte de l'avis / des TDR
+  criteres          Json? // { experienceAnnees, referencesExigees, chiffreAffairesMin, expertsCles: [...] }
+  decision          Json? // score go / no-go et justification
+  piecesExigees     Json? // [{ libelle, type, fournie, documentId }]
+  offreTechnique    Json? // { sections: [{ titre, contenu }] }
+  offreFinanciere   Json? // { lignes: [{ profil, jours, taux }], frais, tva, ... }
+  prixPropose       Float?
+  prixGagnant       Float?
+  attributaire      String?
+  motifResultat     String?
+  soumisLe          DateTime?
+  createdById       String?   @db.ObjectId
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@map("appels_offres")
+  @@index([cabinetId])
+  @@index([cabinetId, statut])
+}
+
+model PieceCabinet {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?   @db.ObjectId // Tenant owner
+  type        String // ATTESTATION_FISCALE | ATTESTATION_SOCIALE | INSCRIPTION_ORDRE | ASSURANCE_RC | RCCM | NINEA | STATUTS | BILAN | AUTRE
+  libelle     String
+  delivreeLe  DateTime?
+  expireLe    DateTime?
+  documentId  String?   @db.ObjectId
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("pieces_cabinet")
+  @@index([cabinetId])
+}
+
+model ReferenceCabinet {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId    String?  @db.ObjectId // Tenant owner
+  intitule     String
+  client       String
+  bailleur     String?
+  typeMission  String
+  secteur      String?
+  pays         String   @default("SN")
+  annee        Int
+  montant      Float?
+  description  String?
+  attestationDocumentId String? @db.ObjectId // attestation de bonne exécution
+  missionId    String?  @db.ObjectId
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("references_cabinet")
+  @@index([cabinetId])
+}
+
+model CvExpert {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId        String?  @db.ObjectId // Tenant owner
+  userId           String?  @db.ObjectId
+  nom              String
+  titre            String // Expert-comptable diplômé, Auditeur senior…
+  diplomes         String[]
+  anneesExperience Int      @default(0)
+  competences      String[]
+  langues          String[]
+  experiences      Json? // [{ periode, client, mission, role }]
+  tauxJournalier   Float?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@map("cv_experts")
+  @@index([cabinetId])
+}
