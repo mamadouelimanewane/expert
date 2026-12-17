@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prismaSystem } from "@/lib/prisma";
 import { portalTokenFromRequest, withPortalClient } from "@/lib/portal-auth";
-import { accesSalle, salleValide } from "@/lib/visio/jitsi";
+import { accesSalleSur, salleValide } from "@/lib/visio/jitsi";
 
 // GET ?message=<id> : accès du client à une visio lancée par le cabinet dans
 // SA conversation (jamais une note interne, jamais la conversation d'un autre).
@@ -16,7 +16,8 @@ export async function GET(req: Request) {
       const message = canal ? await prismaSystem.messageCanal.findFirst({ where: { id, cabinetId, canalId: canal.id, interne: false }, select: { visio: true, supprimeAt: true } }) : null;
       const salle = (message?.visio as { salle?: unknown } | null)?.salle;
       if (!canal || !message || message.supprimeAt || !salleValide(salle)) return NextResponse.json({ error: "Visio introuvable." }, { status: 404 });
-      return NextResponse.json({ acces: accesSalle(salle, { id: `client-${client.id}`, nom: canal.nom, email: client.email ?? null, moderateur: false }) });
+      const acces = accesSalleSur(salle, { id: `client-${client.id}`, nom: canal.nom, email: client.email ?? null, moderateur: false });
+      return acces.ok ? NextResponse.json({ acces: acces.acces }) : NextResponse.json({ error: "La visio est momentanément indisponible. Prévenez votre cabinet." }, { status: 503 });
     });
     return response ?? NextResponse.json({ error: "Portail introuvable ou désactivé" }, { status: 401 });
   } catch (error) {

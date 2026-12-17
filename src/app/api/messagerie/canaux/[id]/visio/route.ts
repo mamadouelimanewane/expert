@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prismaSystem } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { canalVisible, formaterMessage, publierMessage } from "@/lib/messagerie/serveur";
-import { accesSalle, configVisio, nouvelleSalle } from "@/lib/visio/jitsi";
+import { accesSalleSur, configVisio, nouvelleSalle } from "@/lib/visio/jitsi";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -28,14 +28,14 @@ export async function POST(_request: Request, { params }: Params) {
   const salle = nouvelleSalle();
   const config = configVisio();
   const nom = session.name || "Un collaborateur";
+  const user = await prismaSystem.user.findFirst({ where: { id: session.id, cabinetId }, select: { email: true } });
+  // Le jeton est signé AVANT de publier le message : une clé mal configurée ne laisse pas de lien mort dans la conversation.
+  const acces = accesSalleSur(salle, { id: session.id, nom, email: user?.email ?? session.email, moderateur: true });
+  if (!acces.ok) return NextResponse.json({ error: acces.erreur }, { status: 503 });
   const message = await publierMessage({
     cabinetId, canal, auteur: { type: "STAFF", id: session.id, nom },
     contenu: `📹 ${nom} a lancé une visioconférence. Cliquez sur « Rejoindre » pour y participer.`,
     visio: { salle, mode: config.mode },
   });
-  const user = await prismaSystem.user.findFirst({ where: { id: session.id, cabinetId }, select: { email: true } });
-  return NextResponse.json({
-    message: formaterMessage(message),
-    acces: accesSalle(salle, { id: session.id, nom, email: user?.email ?? session.email, moderateur: true }),
-  }, { status: 201 });
+  return NextResponse.json({ message: formaterMessage(message), acces: acces.acces }, { status: 201 });
 }

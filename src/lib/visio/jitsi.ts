@@ -49,9 +49,23 @@ export function salleValide(salle: unknown): salle is string {
   return typeof salle === "string" && /^Cabinet360-[a-f0-9]{24}$/.test(salle);
 }
 
-/** Clé privée JaaS : collée telle quelle, ou avec des « \n » littéraux dans Vercel. */
+/**
+ * Clé privée JaaS reconstruite au format PEM, quelle que soit la façon dont
+ * elle a été collée dans Vercel : sur plusieurs lignes, sur une seule ligne
+ * (retours à la ligne remplacés par des espaces), avec des « \n » littéraux,
+ * entre guillemets, ou sans les lignes BEGIN / END.
+ */
+export function normaliserClePrivee(brut: string): string {
+  const texte = brut.trim().replace(/^["']|["']$/g, "").replace(/\\n/g, "\n").replace(/\r/g, "");
+  const m = texte.match(/-----BEGIN ([A-Z ]+)-----([\s\S]*?)-----END \1-----/);
+  const type = m ? m[1].trim() : "PRIVATE KEY";
+  const corps = (m ? m[2] : texte).replace(/[^A-Za-z0-9+/=]/g, "");
+  const lignes = corps.match(/.{1,64}/g) ?? [];
+  return `-----BEGIN ${type}-----\n${lignes.join("\n")}\n-----END ${type}-----\n`;
+}
+
 function clePrivee(brut: string): string {
-  return brut.includes("\\n") ? brut.replace(/\\n/g, "\n") : brut;
+  return normaliserClePrivee(brut);
 }
 
 export function accesSalle(salle: string, p: Participant, env: Record<string, string | undefined> = process.env, maintenant = new Date()): AccesSalle {
@@ -87,4 +101,14 @@ export function accesSalle(salle: string, p: Participant, env: Record<string, st
   }
 
   return { mode: "PUBLIC", domaine: "meet.jit.si", salle, url: `https://meet.jit.si/${salle}#userInfo.displayName=${encodeURIComponent(JSON.stringify(p.nom))}`, jeton: null, integrable: false };
+}
+
+/** Accès à une salle, ou message clair si la clé de visio configurée est inutilisable. */
+export function accesSalleSur(salle: string, p: Participant): { ok: true; acces: AccesSalle } | { ok: false; erreur: string } {
+  try {
+    return { ok: true, acces: accesSalle(salle, p) };
+  } catch (e) {
+    console.error("Visio : signature du jeton impossible —", e instanceof Error ? e.message : "erreur inconnue");
+    return { ok: false, erreur: "La clé de visioconférence configurée est illisible : vérifiez JAAS_PRIVATE_KEY dans Vercel (contenu complet du fichier de clé privée)." };
+  }
 }

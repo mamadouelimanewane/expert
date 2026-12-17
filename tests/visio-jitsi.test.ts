@@ -39,3 +39,17 @@ describe("visio Jitsi", () => {
     expect((jwt.verify(a.jeton!, "secret-de-test") as Record<string, unknown>).moderator).toBe(true);
   });
 });
+
+describe("clé privée JaaS collée dans Vercel", () => {
+  it("reconstruit la clé quelle que soit la façon dont elle a été collée", async () => {
+    const { normaliserClePrivee } = await import("@/lib/visio/jitsi");
+    const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+    for (const type of ["pkcs8", "pkcs1"] as const) {
+      const pem = privateKey.export({ type, format: "pem" }).toString();
+      const variantes = [pem, pem.replace(/\n/g, " "), pem.replace(/\n/g, "\\n"), `"${pem}"`, pem.replace(/\n/g, "\r\n")];
+      for (const v of variantes) expect(() => jwt.sign({ a: 1 }, normaliserClePrivee(v), { algorithm: "RS256" })).not.toThrow();
+    }
+    const corpsSeul = privateKey.export({ type: "pkcs8", format: "pem" }).toString().split("\n").filter((l) => l && !l.startsWith("-----")).join("");
+    expect(() => jwt.sign({ a: 1 }, normaliserClePrivee(corpsSeul), { algorithm: "RS256" })).not.toThrow();
+  });
+});

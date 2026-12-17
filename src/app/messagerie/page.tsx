@@ -361,7 +361,9 @@ function Messagerie() {
   const rejoindre = async (m: Message) => {
     const erreur = await rejoindreVisio(async () => {
       const r = await fetch(`/api/messagerie/visio?message=${m.id}`);
-      return r.ok ? (await r.json()).acces : null;
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { toast.error(j.error || "Visio introuvable"); return null; }
+      return j.acces;
     }, setVisio);
     if (erreur) toast.error(erreur);
   };
