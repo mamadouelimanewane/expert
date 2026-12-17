@@ -13,9 +13,9 @@ export async function GET(request: Request) {
   const cabinetId = session.cabinetId!;
   const id = new URL(request.url).searchParams.get("message") ?? "";
   if (!/^[a-f0-9]{24}$/i.test(id)) return NextResponse.json({ error: "Visio introuvable." }, { status: 404 });
-  const message = await prismaSystem.messageCanal.findFirst({ where: { id, cabinetId, supprimeAt: null }, select: { canalId: true, visio: true } });
+  const message = await prismaSystem.messageCanal.findFirst({ where: { id, cabinetId }, select: { canalId: true, visio: true, supprimeAt: true } });
   const salle = (message?.visio as { salle?: unknown } | null)?.salle;
-  if (!message || !salleValide(salle) || !(await canalVisible(cabinetId, message.canalId, session.id))) {
+  if (!message || message.supprimeAt || !salleValide(salle) || !(await canalVisible(cabinetId, message.canalId, session.id))) {
     return NextResponse.json({ error: "Visio introuvable." }, { status: 404 });
   }
   return NextResponse.json({ acces: accesSalle(salle, { id: session.id, nom: session.name || "Collaborateur", email: session.email, moderateur: true }) });

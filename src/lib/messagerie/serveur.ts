@@ -64,6 +64,8 @@ export async function canalClient(cabinetId: string, clientId: string, creePar?:
       data: anciens.map((m: { sender: string; content: string; date: Date }) => ({
         cabinetId, canalId: canal.id, auteurType: m.sender === "client" ? "CLIENT" : "STAFF",
         auteurNom: m.sender === "client" ? nom : "Cabinet", contenu: m.content, mentionsIds: [], createdAt: m.date,
+        // MongoDB : un champ absent ne répond pas au filtre « = null », on l'écrit donc explicitement.
+        parentId: null, supprimeAt: null, modifieAt: null,
       })),
     });
   }
@@ -107,7 +109,7 @@ export async function listerCanaux(cabinetId: string, userId: string) {
     const depuis = lu.get(c.id);
     if (depuis && depuis >= c.dernierMessageAt) return 0;
     return prismaSystem.messageCanal.count({
-      where: { cabinetId, canalId: c.id, supprimeAt: null, NOT: { auteurId: userId }, ...(depuis ? { createdAt: { gt: depuis } } : {}) },
+      where: { cabinetId, canalId: c.id, NOT: { auteurId: userId }, ...(depuis ? { createdAt: { gt: depuis } } : {}) },
     });
   }));
   return canaux.map((c, i) => ({
@@ -139,6 +141,8 @@ export async function publierMessage(opts: {
     data: {
       cabinetId, canalId: canal.id, auteurType: auteur.type, auteurId: auteur.type === "STAFF" ? auteur.id : null,
       auteurNom: auteur.nom, contenu, parentId, mentionsIds: mentionnes, interne,
+      // MongoDB : un champ absent ne répond pas au filtre « = null », on l'écrit donc explicitement.
+      supprimeAt: null, modifieAt: null,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       piecesJointes: (opts.piecesJointes?.length ? opts.piecesJointes : undefined) as any,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

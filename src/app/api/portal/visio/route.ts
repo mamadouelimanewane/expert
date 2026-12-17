@@ -13,9 +13,9 @@ export async function GET(req: Request) {
       if (!/^[a-f0-9]{24}$/i.test(id)) return NextResponse.json({ error: "Visio introuvable." }, { status: 404 });
       const cabinetId: string = client.cabinetId;
       const canal = await prismaSystem.canal.findFirst({ where: { cabinetId, clientId: client.id, type: "CLIENT" }, select: { id: true, nom: true } });
-      const message = canal ? await prismaSystem.messageCanal.findFirst({ where: { id, cabinetId, canalId: canal.id, interne: false, supprimeAt: null }, select: { visio: true } }) : null;
+      const message = canal ? await prismaSystem.messageCanal.findFirst({ where: { id, cabinetId, canalId: canal.id, interne: false }, select: { visio: true, supprimeAt: true } }) : null;
       const salle = (message?.visio as { salle?: unknown } | null)?.salle;
-      if (!canal || !salleValide(salle)) return NextResponse.json({ error: "Visio introuvable." }, { status: 404 });
+      if (!canal || !message || message.supprimeAt || !salleValide(salle)) return NextResponse.json({ error: "Visio introuvable." }, { status: 404 });
       return NextResponse.json({ acces: accesSalle(salle, { id: `client-${client.id}`, nom: canal.nom, email: client.email ?? null, moderateur: false }) });
     });
     return response ?? NextResponse.json({ error: "Portail introuvable ou désactivé" }, { status: 401 });
