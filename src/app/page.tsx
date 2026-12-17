@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, LayoutGrid } from "lucide-react";
 import { TOUS_LES_ECRANS } from "@/lib/navigation/routes";
+import { Nouveautes } from "@/components/home/Nouveautes";
 import { ModulesShowcase } from "@/components/home/ModulesShowcase";
 
 interface PreviewTab {
@@ -184,6 +185,9 @@ export default function HomePage() {
             <a href="#modules" className="hover:text-[#18181B] transition-colors">
               Modules
             </a>
+            <a href="#nouveautes" className="hover:text-[#18181B] transition-colors">
+              Nouveautés
+            </a>
             <a href="#piliers" className="hover:text-[#18181B] transition-colors">
               Pour Cabinets &amp; PME
             </a>
@@ -225,7 +229,7 @@ export default function HomePage() {
               La comptabilité OHADA et la trésorerie, enfin automatisées.
             </h1>
             <p className="text-base text-stone-600 max-w-xl mx-auto leading-relaxed">
-              Tenue automatisée, liasses SYSCOHADA, facturation QR DGI et encaissements Wave / Orange Money dans un espace unifié pour le cabinet et ses clients.
+              Tenue automatisée, liasses SYSCOHADA, commissariat aux comptes, réponse aux appels d&apos;offres et encaissements Wave / Orange Money dans un espace unifié pour le cabinet et ses clients.
             </p>
 
             <form
@@ -372,8 +376,11 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Boîtes de présentation des 7 grands modules */}
+        {/* Boîtes de présentation des 8 grands modules */}
         <ModulesShowcase />
+
+        {/* Derniers modules ajoutés */}
+        <Nouveautes />
 
         {/* Reprise des dossiers tenus sur un autre logiciel */}
         <section className="px-5 sm:px-8 py-10 bg-[#FAF9F7] border-t border-stone-200">
