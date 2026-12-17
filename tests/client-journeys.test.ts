@@ -17,6 +17,10 @@ const mocks = vi.hoisted(() => ({
   documentFindUnique: vi.fn(),
   readPiece: vi.fn(),
   activeTenantSeen: vi.fn(),
+  messageCanalFindMany: vi.fn(),
+  canalClient: vi.fn(),
+  marquerLu: vi.fn(),
+  publierMessage: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -32,7 +36,14 @@ vi.mock("@/lib/prisma", () => ({
   prismaSystem: {
     client: { findFirst: mocks.portalClientFindFirst },
     cabinet: { findUnique: mocks.cabinetFindUnique },
+    messageCanal: { findMany: mocks.messageCanalFindMany },
   },
+}));
+
+vi.mock("@/lib/messagerie/serveur", () => ({
+  canalClient: mocks.canalClient,
+  marquerLu: mocks.marquerLu,
+  publierMessage: mocks.publierMessage,
 }));
 
 vi.mock("@/lib/api-auth", () => ({
@@ -119,6 +130,12 @@ describe("parcours clients isolés par le portail", () => {
       mocks.activeTenantSeen(getPortalTenantContext());
       return { id: "msg-2", content: data.content, date: new Date("2026-01-01T12:45:00.000Z") };
     });
+    mocks.canalClient.mockImplementation(async (cabinetId: string, clientId: string) => ({ id: "canal-1", type: "CLIENT", nom: "Société Démo", clientId, cabinetId, membresIds: [], prive: false }));
+    mocks.messageCanalFindMany.mockResolvedValue([
+      { id: "msg-1", auteurType: "STAFF", auteurNom: "Expert Démo", contenu: "Merci, pièce reçue.", piecesJointes: null, supprimeAt: null, createdAt: new Date("2026-01-01T12:30:00.000Z"), majAt: new Date("2026-01-01T12:30:00.000Z") },
+    ]);
+    mocks.marquerLu.mockResolvedValue(undefined);
+    mocks.publierMessage.mockImplementation(async ({ contenu }: any) => ({ id: "msg-2", auteurType: "CLIENT", auteurNom: "Société Démo", contenu, piecesJointes: null, supprimeAt: null, createdAt: new Date("2026-01-01T12:45:00.000Z"), majAt: new Date("2026-01-01T12:45:00.000Z") }));
     mocks.accountingPeriodLockFindUnique.mockResolvedValue(null);
     mocks.tpeJournalCreateMany.mockImplementation(async () => {
       mocks.activeTenantSeen(getPortalTenantContext());
@@ -163,10 +180,13 @@ describe("parcours clients isolés par le portail", () => {
     expect((await body(messages)).messages[0]).toMatchObject({ sender: "accountant", text: "Merci, pièce reçue." });
 
     const sent = await portalMessagesPost(jsonRequest(`https://local.test/api/portal/communications?token=${TOKEN}`, { text: "  Voici la pièce demandée.  ", clientId: "other-client" }));
-    expect(sent.status).toBe(200);
+    expect(sent.status).toBe(201);
     expect((await body(sent)).message.text).toBe("Voici la pièce demandée.");
-    expect(mocks.communicationCreate).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ clientId: CLIENT_ID, sender: "client", content: "Voici la pièce demandée." }) }));
-    expect(mocks.activeTenantSeen).toHaveBeenCalledWith({ cabinetId: CABINET_ID, clientId: CLIENT_ID });
+    // La conversation est celle du client du jeton, jamais celle demandée dans le corps.
+    expect(mocks.canalClient).toHaveBeenCalledWith(CABINET_ID, CLIENT_ID);
+    expect(mocks.publierMessage).toHaveBeenCalledWith(expect.objectContaining({ cabinetId: CABINET_ID, auteur: { type: "CLIENT", nom: "Société Démo" }, contenu: "Voici la pièce demandée." }));
+    // Les notes internes du cabinet ne sont jamais lues pour le portail.
+    expect(mocks.messageCanalFindMany).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ cabinetId: CABINET_ID, canalId: "canal-1", interne: false }) }));
   });
 
   it("valide le dépôt du journal, rattache les lignes au jeton et rejette les lots invalides", async () => {
