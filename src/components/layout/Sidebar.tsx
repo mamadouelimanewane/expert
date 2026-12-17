@@ -94,6 +94,7 @@ const menuItems: MenuItem[] = [
     { icon: ClipboardCheck, label: "Clôture annuelle", href: "/comptabilite/cloture-annuelle" },
     { icon: FileSpreadsheet, label: "Liasse Fiscale Auto", href: "/comptabilite/liasse-fiscale" },
     { icon: FilePieChart, label: "États Financiers SYSCOHADA", href: "/etats-financiers" },
+    { icon: Network, label: "Comptabilité analytique", href: "/analytique" },
     { icon: CalendarDays, label: "Fiscalité & Simulateur", href: "/fiscalite" },
     { icon: ShieldAlert, label: "Sentinelle fiscale", href: "/fiscalite/sentinelle" },
     { icon: Calculator, label: "Paie & Social (SN)", href: "/payroll" },

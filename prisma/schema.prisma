@@ -2781,3 +2781,25 @@ model ComptageInventaire {
   @@index([cabinetId])
   @@index([campagneId, code])
 }
+
+// ============================================
+// COMPTABILITÉ ANALYTIQUE (plan par client)
+// ============================================
+
+model PlanAnalytique {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId  String?  @db.ObjectId // Tenant owner
+  clientId   String   @db.ObjectId
+  activite   String   @default("INDUSTRIE")
+  sections   Json
+  cles       Json
+  regles     Json
+  cessions   Json
+  unites     Json? // nombre d'unités d'œuvre par période : { "2026-12": { PRO: 1200 } }
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("plans_analytiques")
+  @@index([cabinetId])
+  @@index([cabinetId, clientId])
+}
