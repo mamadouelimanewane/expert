@@ -111,50 +111,68 @@ export async function completer(systeme: string, utilisateur: string, options: O
   const maxTokens = options.maxTokens ?? 1024;
 
   if (fournisseur === "anthropic") {
-    clientAnthropic ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-    const consigneJson = options.json
-      ? "\n\nRéponds UNIQUEMENT avec un objet JSON valide, sans texte ni balise autour."
-      : "";
-    const reponse = await clientAnthropic.messages.create({
-      model: MODELE_ANTHROPIC,
-      max_tokens: maxTokens,
-      system: systeme + consigneJson,
-      messages: [{ role: "user", content: utilisateur }],
-    });
-    const texte = reponse.content
-      .filter((b): b is Anthropic.TextBlock => b.type === "text")
-      .map((b) => b.text)
-      .join("")
-      .trim();
-    return options.json ? extraireJson(texte) : texte;
-  }
-
-  if (fournisseur === "deepseek") {
-    const res = await fetch(DEEPSEEK_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: "deepseek-chat",
-        max_tokens: maxTokens,
-        ...(options.json ? { response_format: { type: "json_object" } } : {}),
-        messages: [
-          { role: "system", content: systeme },
-          { role: "user", content: utilisateur },
-        ],
-      }),
-    });
-    if (!res.ok) {
-      const errText = await res.text();
-      throw new Error(`Erreur DeepSeek (${res.status}): ${errText}`);
+    try {
+      return await completerAnthropic(systeme, utilisateur, maxTokens, !!options.json);
+    } catch (e) {
+      // Compte Anthropic sans crédits ou clé refusée : on bascule sur DeepSeek
+      // quand il est configuré, plutôt que de laisser l'écran en panne.
+      if (process.env.DEEPSEEK_API_KEY && anthropicIndisponible(e)) {
+        console.warn("IA : Anthropic indisponible, repli sur DeepSeek —", e instanceof Error ? e.message.slice(0, 120) : "");
+        return completerDeepSeek(systeme, utilisateur, maxTokens, !!options.json);
+      }
+      throw e;
     }
-    const data = await res.json();
-    return data.choices?.[0]?.message?.content || "";
   }
-
+  if (fournisseur === "deepseek") return completerDeepSeek(systeme, utilisateur, maxTokens, !!options.json);
   throw new Error("Aucun moteur IA configuré (ANTHROPIC_API_KEY ou DEEPSEEK_API_KEY)");
+}
+
+/** Erreurs pour lesquelles un autre fournisseur a une chance de répondre. */
+export function anthropicIndisponible(e: unknown): boolean {
+  if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError || e instanceof Anthropic.RateLimitError) return true;
+  if (e instanceof Anthropic.APIError) return /credit balance|billing|overloaded/i.test(e.message) || e.status === 529 || (e.status ?? 0) >= 500;
+  return false;
+}
+
+async function completerAnthropic(systeme: string, utilisateur: string, maxTokens: number, json: boolean): Promise<string> {
+  clientAnthropic ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+  const consigneJson = json ? "\n\nRéponds UNIQUEMENT avec un objet JSON valide, sans texte ni balise autour." : "";
+  const reponse = await clientAnthropic.messages.create({
+    model: MODELE_ANTHROPIC,
+    max_tokens: maxTokens,
+    system: systeme + consigneJson,
+    messages: [{ role: "user", content: utilisateur }],
+  });
+  const texte = reponse.content
+    .filter((b): b is Anthropic.TextBlock => b.type === "text")
+    .map((b) => b.text)
+    .join("")
+    .trim();
+  return json ? extraireJson(texte) : texte;
+}
+
+/** DeepSeek (API compatible OpenAI). Sortie plafonnée à 8 000 jetons par le service. */
+export async function completerDeepSeek(systeme: string, utilisateur: string, maxTokens: number, json: boolean): Promise<string> {
+  const res = await fetch(DEEPSEEK_API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}` },
+    body: JSON.stringify({
+      model: "deepseek-chat",
+      max_tokens: Math.min(maxTokens, 8000),
+      ...(json ? { response_format: { type: "json_object" } } : {}),
+      messages: [
+        { role: "system", content: json ? `${systeme}\n\nRéponds UNIQUEMENT avec un objet JSON valide.` : systeme },
+        { role: "user", content: utilisateur },
+      ],
+    }),
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Erreur DeepSeek (${res.status}): ${errText.slice(0, 300)}`);
+  }
+  const data = await res.json();
+  const texte = String(data.choices?.[0]?.message?.content ?? "").trim();
+  return json ? extraireJson(texte) : texte;
 }
 
 /** Isole l'objet JSON d'une réponse qui pourrait l'entourer de texte ou de ```json. */
