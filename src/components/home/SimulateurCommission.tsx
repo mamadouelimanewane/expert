@@ -22,14 +22,14 @@ export function SimulateurCommission() {
 
       <label className="block mt-6">
         <span className="flex justify-between text-sm">
-          <span>PME abonnées ({xof(PRIX_PME_MENSUEL)}/mois)</span>
+          <span>PME au niveau Pro ({xof(PRIX_PME_MENSUEL)}/mois)</span>
           <span className="font-bold tabular-nums">{pme}</span>
         </span>
         <input type="range" min={0} max={200} value={pme} onChange={(e) => setPme(Number(e.target.value))} className="w-full mt-2 accent-[#F59E0B]" aria-label="Nombre de PME abonnées" />
       </label>
       <label className="block mt-5">
         <span className="flex justify-between text-sm">
-          <span>TPE abonnées ({xof(PRIX_TPE_MENSUEL)}/mois)</span>
+          <span>TPE au niveau Essentiel ({xof(PRIX_TPE_MENSUEL)}/mois)</span>
           <span className="font-bold tabular-nums">{tpe}</span>
         </span>
         <input type="range" min={0} max={300} value={tpe} onChange={(e) => setTpe(Number(e.target.value))} className="w-full mt-2 accent-[#F59E0B]" aria-label="Nombre de TPE abonnées" />

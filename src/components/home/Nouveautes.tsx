@@ -1,20 +1,20 @@
 import Link from "next/link";
-import { ArrowRight, Gavel, ShieldCheck, Coins, ScanLine, Network, MessageSquare, Users, Smartphone, ShieldAlert } from "lucide-react";
+import { ArrowRight, Bot, CalendarCheck, FileCode2, FileSignature, Layers, ListChecks, Radar, Sparkles, Wand2 } from "lucide-react";
 
-// Fonctions ajoutées en décembre 2026, présentées sur la page d'accueil avec
+// Fonctions ajoutées en décembre 2026 (agents IA), présentées sur la page d'accueil avec
 // un lien vers l'écran correspondant. Couleurs en hexadécimal explicite : la
 // page d'accueil ne doit pas dépendre du thème de l'application.
 
 const NOUVEAUTES = [
-  { icone: Gavel, titre: "Réponse aux appels d'offres", texte: "L'IA lit l'avis, calcule s'il faut y aller, vérifie les pièces à la date limite et rédige l'offre technique à partir de vos seules références et CV.", href: "/appels-offres", couleur: "#006B3F" },
-  { icone: ShieldCheck, titre: "Commissariat aux comptes", texte: "Mandats et échéances, sociétés tenues de nommer un CAC (AUSCGIE) avec contrôle d'indépendance, seuil de signification et échantillonnage.", href: "/cac", couleur: "#7F1D1D" },
-  { icone: Coins, titre: "Encours et budgets", texte: "Le travail fait et pas encore facturé, les missions qui dépassent leur budget — et la facture préparée en un clic.", href: "/cabinet/encours", couleur: "#9A4A0B" },
-  { icone: ScanLine, titre: "Inventaires physiques sur mobile", texte: "Comptage même sans réseau, scan des codes-barres, photo et état des biens, écarts valorisés et écritures de sortie proposées.", href: "/inventaire", couleur: "#1E3A5F" },
-  { icone: Network, titre: "Comptabilité analytique", texte: "Sections, clés de répartition et prestations réciproques sur la balance du client : coût des unités d'œuvre et résultat par activité.", href: "/analytique", couleur: "#0F5257" },
-  { icone: Smartphone, titre: "Relevés Wave et Orange Money", texte: "Le relevé mobile money devient des écritures justifiées ; chaque paiement sans pièce est réclamé au client par WhatsApp.", href: "/mobile-money/import-releve", couleur: "#C2410C" },
-  { icone: ShieldAlert, titre: "Sentinelle fiscale", texte: "Ce qu'un contrôle relèverait, repéré avant lui : déclarations en retard, seuil de la CGU, ventes sans TVA, encaissements non déclarés.", href: "/fiscalite/sentinelle", couleur: "#55601A" },
-  { icone: Users, titre: "Portails clients par segment", texte: "Un espace simple pour la TPE, des indicateurs pour la PME, missions et livrables pour la grande entreprise.", href: "/clients", couleur: "#3B2F63" },
-  { icone: MessageSquare, titre: "Messagerie et visioconférence", texte: "Canaux d'équipe, messages directs et conversation avec chaque client, notes internes, fichiers, et visio sans installation.", href: "/messagerie", couleur: "#18181B" },
+  { icone: Bot, titre: "Une équipe d'agents IA", texte: "Les agents passent sur tous vos dossiers : ils contrôlent, préparent et relancent. Ils proposent ; votre équipe valide.", href: "/agents", couleur: "#18181B" },
+  { icone: CalendarCheck, titre: "Agent de clôture mensuelle", texte: "Chaque mois, ce qui bloque, les charges à payer et les dotations à passer, les écarts à faire expliquer — sur tous les dossiers.", href: "/comptabilite/agent-cloture", couleur: "#006B3F" },
+  { icone: ListChecks, titre: "Demandes aux clients", texte: "Une liste vivante : le client répond depuis son espace, chaque réponse est contrôlée, les relances partent seules.", href: "/demandes", couleur: "#0E7490" },
+  { icone: FileSignature, titre: "Propositions acceptées en ligne", texte: "Le client signe en ligne : lettre de mission, mission et factures récurrentes se créent d'elles-mêmes, avec un conseil tarifaire.", href: "/commercial/propositions-en-ligne", couleur: "#1E3A5F" },
+  { icone: Radar, titre: "Score de risque de 100 % des écritures", texte: "Toutes les écritures notées, une carte de chaleur par cycle, un agent qui suggère les risques d'audit et un autre qui pointe les pièces.", href: "/audit/score-risque", couleur: "#7F1D1D" },
+  { icone: Layers, titre: "Grandes entreprises et groupes", texte: "Consolidation SYSCOHADA et audit de groupe ISA 600 : composantes significatives, seuils et instructions aux auditeurs.", href: "/audit/groupe", couleur: "#0F3B5F" },
+  { icone: FileCode2, titre: "Facture électronique", texte: "Factures au format international UBL, mentions obligatoires contrôlées, empreinte scellée ; factures fournisseurs lues sans saisie.", href: "/fiscalite/efacture-reception", couleur: "#5B21B6" },
+  { icone: Sparkles, titre: "Collègue IA", texte: "Il connaît vos dossiers : il prépare vos rendez-vous, vos priorités et le compte rendu de vos réunions.", href: "/collegue-ia", couleur: "#9A4A0B" },
+  { icone: Wand2, titre: "Vos propres agents", texte: "Écrivez un agent en français, comme vous briefez un collaborateur, et lancez-le sur un dossier ou tout le portefeuille.", href: "/agents/personnalises", couleur: "#3B2F63" },
 ];
 
 export function Nouveautes() {
@@ -23,8 +23,8 @@ export function Nouveautes() {
       <div className="max-w-5xl mx-auto">
         <div className="max-w-2xl mb-7">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#006B3F]">Nouveau</p>
-          <h2 id="nouveautes-titre" className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-[#18181B]">De quoi gagner plus de missions, et facturer tout ce qui est fait</h2>
-          <p className="mt-2 text-sm text-stone-600 leading-relaxed">Les derniers modules de Cabinet 360 : soumissionner et certifier, compter sur le terrain, piloter la rentabilité, et garder le lien avec chaque client.</p>
+          <h2 id="nouveautes-titre" className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-[#18181B]">Des agents IA qui travaillent avec votre équipe</h2>
+          <p className="mt-2 text-sm text-stone-600 leading-relaxed">Les dernières nouveautés de Cabinet 360 : des agents qui préparent la clôture, l'audit et la relation client, du cabinet individuel au groupe consolidé.</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {NOUVEAUTES.map((n) => (

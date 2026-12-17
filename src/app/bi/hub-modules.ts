@@ -28,6 +28,18 @@ export interface HubCategory {
 
 export const HUB_CATEGORIES: HubCategory[] = [
   {
+    title: "Agents IA",
+    color: "#18181B",
+    items: [
+      { href: "/agents", icon: Sparkles, label: "Équipe d'agents", desc: "Santé du portefeuille et tous les agents du cabinet", color: "#F59E0B", badge: "IA" },
+      { href: "/comptabilite/agent-cloture", icon: ClipboardCheck, label: "Agent de clôture mensuelle", desc: "Points bloquants, écritures de fin de mois, écarts à expliquer", color: "#22c55e", badge: "IA" },
+      { href: "/agents/pointage", icon: FileCheck, label: "Agent de pointage", desc: "Échantillon d'écritures rapproché des pièces lues", color: "#38bdf8", badge: "IA" },
+      { href: "/agents/risques", icon: ShieldAlert, label: "Agent risques d'audit", desc: "Risques par assertion et procédures en réponse", color: "#f43f5e", badge: "IA" },
+      { href: "/collegue-ia", icon: MessageCircle, label: "Collègue IA", desc: "Prépare vos rendez-vous et vos priorités", color: "#a78bfa", badge: "IA" },
+      { href: "/agents/personnalises", icon: PenTool, label: "Agents personnalisés", desc: "Écrivez vos agents en français", color: "#fb923c", badge: "New" },
+    ]
+  },
+  {
     title: "Expertise & Production",
     color: "#F29400", // Orange principal APIX
     items: [

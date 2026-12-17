@@ -2,11 +2,11 @@ import Link from "next/link";
 import { Check, ArrowRight } from "lucide-react";
 import { MarketingShell } from "@/components/home/MarketingShell";
 import { creditsTache, NIVEAUX, PACKS_IA, TACHES_TYPES } from "@/lib/ia/tarification";
-import { OFFRES_CABINET, OFFRES_ENTREPRISE, TAUX_COMMISSION_PARTENAIRE, type Offre } from "@/lib/commercial/offres";
+import { CREDITS_IA_PAR_NIVEAU, NIVEAUX_PAYANTS, OFFRE_GRATUITE, OFFRE_SUR_DEVIS, PRIX_COMPLET, TAUX_COMMISSION_PARTENAIRE, type Offre } from "@/lib/commercial/offres";
 
 export const metadata = {
   title: "Tarifs — Cabinet 360",
-  description: "Gratuit pour les cabinets inscrits à l'ONECCA. Entreprises dès 5 000 XOF par mois, payable par Wave ou Orange Money.",
+  description: "Gratuit pour les cabinets inscrits à l'ONECCA. Trois niveaux : Essentiel 5 000, Pro 10 000, Complet avec agents IA 50 000 XOF par utilisateur et par mois.",
 };
 
 function CarteOffre({ o }: { o: Offre }) {
@@ -18,7 +18,7 @@ function CarteOffre({ o }: { o: Offre }) {
     >
       {o.mise && (
         <span className="absolute -top-3 left-6 text-[11px] font-semibold px-2.5 py-1 rounded bg-[#F59E0B] text-[#18181B]">
-          Le plus choisi
+          Avec les agents IA
         </span>
       )}
       <h3 className={`text-lg font-bold ${o.mise ? "text-[#FFFFFF]" : "text-[#18181B]"}`}>{o.nom}</h3>
@@ -51,45 +51,49 @@ export default function TarifsPage() {
     <MarketingShell>
       <section className="px-5 sm:px-8 pt-12 pb-6 text-center">
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#006B3F]">Tarifs de lancement · HT</p>
-        <h1 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight">Gratuit pour les cabinets. Accessible pour les PME.</h1>
+        <h1 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight">Trois niveaux, une seule grille</h1>
         <p className="mt-3 text-sm text-stone-600 max-w-2xl mx-auto leading-relaxed">
-          Paiement par Wave, Orange Money ou virement, sans carte bancaire et sans engagement. La reprise de vos dossiers depuis un autre logiciel est offerte.
+          Le même prix pour un cabinet ou une entreprise, par utilisateur et par mois. Gratuit pour les cabinets inscrits à l&apos;Ordre.
+          Paiement par Wave, Orange Money ou virement, sans carte bancaire ; paiement annuel : 2 mois offerts. La reprise de vos dossiers est offerte.
         </p>
       </section>
 
-      <section className="px-5 sm:px-8 py-8" aria-labelledby="titre-cabinets">
+      <section className="px-5 sm:px-8 py-8" aria-labelledby="titre-niveaux">
         <div className="max-w-6xl mx-auto">
-          <h2 id="titre-cabinets" className="text-xl font-bold mb-6">Pour les cabinets d&apos;expertise comptable</h2>
+          <h2 id="titre-niveaux" className="sr-only">Niveaux d&apos;abonnement</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-            {OFFRES_CABINET.map((o) => <CarteOffre key={o.id} o={o} />)}
+            <CarteOffre o={OFFRE_GRATUITE} />
+            {NIVEAUX_PAYANTS.map((o) => <CarteOffre key={o.id} o={o} />)}
           </div>
-        </div>
-      </section>
-
-      <section className="px-5 sm:px-8 py-8" aria-labelledby="titre-entreprises">
-        <div className="max-w-6xl mx-auto">
-          <h2 id="titre-entreprises" className="text-xl font-bold mb-6">Pour les entreprises</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {OFFRES_ENTREPRISE.map((o) => <CarteOffre key={o.id} o={o} />)}
-            <div className="rounded-xl border border-[#006B3F33] bg-[#EEF5F0] p-6 flex flex-col">
-              <h3 className="text-lg font-bold text-[#006B3F]">Vous êtes expert-comptable ?</h3>
-              <p className="mt-2 text-sm text-stone-700 leading-relaxed flex-1">
-                Chaque PME que vous inscrivez vous reverse {Math.round(TAUX_COMMISSION_PARTENAIRE * 100)} % de son abonnement, chaque mois, tant qu&apos;elle reste abonnée.
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="rounded-xl border border-[#F59E0B66] bg-[#FFFBEB] p-6">
+              <h3 className="text-base font-bold text-[#92400E]">Pourquoi le niveau Complet coûte {PRIX_COMPLET.toLocaleString("fr-FR")} XOF</h3>
+              <p className="mt-2 text-sm text-stone-700 leading-relaxed">
+                Les agents travaillent pour vous en continu : ils relisent les écritures, rédigent, contrôlent et relancent sur tous vos dossiers.
+                Chaque passage interroge des modèles d&apos;intelligence artificielle de premier plan, que nous payons à l&apos;usage.
+                Le prix comprend cette connexion : {CREDITS_IA_PAR_NIVEAU.complet.toLocaleString("fr-FR")} crédits IA par utilisateur et par mois,
+                de quoi faire tourner les agents sur un portefeuille courant. Au-delà, des packs de crédits sont disponibles.
               </p>
-              <Link href="/partenaires" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#006B3F]">
+            </div>
+            <div className="rounded-xl border border-[#006B3F33] bg-[#EEF5F0] p-6 flex flex-col">
+              <h3 className="text-base font-bold text-[#006B3F]">Vous êtes expert-comptable ?</h3>
+              <p className="mt-2 text-sm text-stone-700 leading-relaxed flex-1">
+                Chaque entreprise que vous inscrivez vous reverse {Math.round(TAUX_COMMISSION_PARTENAIRE * 100)} % de son abonnement, chaque mois, tant qu&apos;elle reste abonnée.
+              </p>
+              <Link href="/partenaires" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#006B3F]">
                 Calculer ma commission <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
+          <p className="mt-5 text-sm text-stone-600"><b>{OFFRE_SUR_DEVIS.nom} :</b> {OFFRE_SUR_DEVIS.texte}</p>
         </div>
       </section>
-
 
       <section className="px-5 sm:px-8 py-8" aria-labelledby="titre-ia">
         <div className="max-w-6xl mx-auto">
           <h2 id="titre-ia" className="text-xl font-bold">Intelligence artificielle : vous payez ce que vous utilisez</h2>
           <p className="mt-2 text-sm text-stone-600 max-w-3xl leading-relaxed">
-            Chaque formule cabinet comprend des crédits IA renouvelés chaque mois (1 crédit = 1 XOF). Vous choisissez le niveau d&apos;IA de votre cabinet :
+            Chaque niveau comprend des crédits IA renouvelés chaque mois (1 crédit = 1 XOF). Vous choisissez le niveau d&apos;IA de votre cabinet :
             les tâches simples restent au tarif économique, la rédaction et la revue suivent votre choix. Au-delà des crédits inclus, des packs sont disponibles.
           </p>
           <div className="mt-5 overflow-x-auto rounded-xl border border-stone-200 bg-[#FFFFFF]">
@@ -128,7 +132,7 @@ export default function TarifsPage() {
           <h2 id="titre-questions" className="text-xl font-bold mb-5">Questions fréquentes</h2>
           <dl className="space-y-5 text-sm">
             <div>
-              <dt className="font-semibold">Qui a droit à l&apos;offre gratuite Cabinet Essentiel ?</dt>
+              <dt className="font-semibold">Qui a droit à l&apos;accès cabinet gratuit ?</dt>
               <dd className="mt-1 text-stone-600">Les cabinets inscrits à l&apos;Ordre (ONECCA ou ordre national de l&apos;espace OHADA) et les centres de gestion agréés, sur justificatif, sans limite de dossiers.</dd>
             </div>
             <div>

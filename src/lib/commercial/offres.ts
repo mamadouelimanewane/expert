@@ -17,117 +17,111 @@ export type Offre = {
   mise?: boolean;
 };
 
-export const PRIX_PME_MENSUEL = 10_000;
-export const PRIX_PME_ANNUEL = 100_000;
-export const PRIX_TPE_MENSUEL = 5_000;
-export const PRIX_CABINET_PRO_PAR_COLLABORATEUR = 25_000;
-/** Formule Premium « équipe d'agents IA » : prix mensuel et prix mensuel en engagement annuel. */
-export const PRIX_CABINET_PREMIUM_PAR_COLLABORATEUR = 45_000;
-export const PRIX_CABINET_PREMIUM_ANNUEL_MENSUALISE = 39_000;
+// Grille unique, pour les cabinets comme pour les entreprises : trois niveaux
+// payés par utilisateur et par mois, plus l'accès gratuit des cabinets inscrits
+// à l'Ordre. Paiement annuel : 2 mois offerts.
+export const PRIX_ESSENTIEL = 5_000;
+export const PRIX_PRO = 10_000;
+/** Niveau Complet : inclut la connexion aux modèles d'IA qu'utilisent les agents. */
+export const PRIX_COMPLET = 50_000;
+export const MOIS_OFFERTS_ANNUEL = 2;
+export const prixAnnuel = (mensuel: number) => mensuel * (12 - MOIS_OFFERTS_ANNUEL);
+
+/** Crédits IA compris chaque mois, par utilisateur (1 crédit = 1 XOF de traitement IA). */
+export const CREDITS_IA_PAR_NIVEAU = { gratuit: 1_000, essentiel: 500, pro: 2_000, complet: 20_000 } as const;
+
+// Noms historiques, utilisés par le programme partenaire : la PME prend le niveau Pro, la TPE le niveau Essentiel.
+export const PRIX_PME_MENSUEL = PRIX_PRO;
+export const PRIX_PME_ANNUEL = prixAnnuel(PRIX_PRO);
+export const PRIX_TPE_MENSUEL = PRIX_ESSENTIEL;
 export const TAUX_COMMISSION_PARTENAIRE = 0.2;
 export const MOIS_OFFERTS_PME = 3;
 
 const xof = (n: number) => `${n.toLocaleString("fr-FR")} XOF`;
+const annuel = (n: number) => `${xof(prixAnnuel(n))} par an et par utilisateur (${MOIS_OFFERTS_ANNUEL} mois offerts)`;
 
-export const OFFRES_CABINET: Offre[] = [
-  {
-    id: "cabinet-essentiel",
-    nom: "Cabinet Essentiel",
-    pourQui: "Cabinets inscrits à l'ONECCA et centres de gestion agréés",
-    prix: "Gratuit",
-    periode: "sans limite de dossiers",
-    inclus: [
-      "Tenue multi-dossiers et collecte des pièces",
-      "Balance, états financiers et liasse SYSCOHADA",
-      "Migration depuis azô, Sage, Odoo, FEC ou Excel",
-      "Espace partagé avec chaque PME cliente",
-      "1 000 crédits IA par mois",
-    ],
-    cta: "Ouvrir mon cabinet",
-  },
-  {
-    id: "cabinet-pro",
-    nom: "Cabinet Pro",
-    pourQui: "Cabinets qui veulent produire et facturer plus",
-    prix: xof(PRIX_CABINET_PRO_PAR_COLLABORATEUR),
-    periode: "par collaborateur et par mois",
-    inclus: [
-      "Tout Cabinet Essentiel",
-      "Suivi des temps, honoraires et lettres de mission",
-      "Paie & Social (IPRES, CSS)",
-      "Audit CAC (FEC, ISA, Benford) et assistant IA",
-      "5 000 crédits IA par collaborateur et par mois",
-    ],
-    cta: "Essayer Cabinet Pro",
-  },
-  {
-    id: "cabinet-premium",
-    nom: "Cabinet Premium · Agents IA",
-    pourQui: "Cabinets qui veulent une équipe d'agents IA à leurs côtés",
-    prix: xof(PRIX_CABINET_PREMIUM_PAR_COLLABORATEUR),
-    periode: "par collaborateur et par mois",
-    detailPrix: `${xof(PRIX_CABINET_PREMIUM_ANNUEL_MENSUALISE)} par mois en engagement annuel`,
-    inclus: [
-      "Tout Cabinet Pro",
-      "Agent de clôture mensuelle sur tous les dossiers, chaque mois",
-      "Demandes aux clients contrôlées et relancées automatiquement",
-      "Pointage des pièces, score de risque de 100 % des écritures, risques d'audit suggérés",
-      "Propositions en ligne, lettres de mission signées, facturation récurrente",
-      "Collègue IA, comptes rendus de réunion, agents personnalisés",
-      "Audit de groupe ISA 600 et benchmark du portefeuille",
-      "15 000 crédits IA par collaborateur et par mois",
-    ],
-    cta: "Essayer Premium",
-    mise: true,
-  },
-  {
-    id: "cabinet-expert",
-    nom: "Cabinet Expert",
-    pourQui: "Cabinets d'audit et de conseil",
-    prix: "Sur devis",
-    periode: "à partir de 150 000 XOF par mois",
-    inclus: [
-      "Tout Cabinet Premium",
-      "Consolidation SYSCOHADA",
-      "Conseil : valorisation, business plan, dossier de crédit",
-      "API et Developer Hub",
-      "50 000 crédits IA par mois",
-    ],
-    cta: "Demander un devis",
-  },
-];
+export const OFFRE_GRATUITE: Offre = {
+  id: "cabinet-gratuit",
+  nom: "Accès cabinet",
+  pourQui: "Cabinets inscrits à l'ONECCA et centres de gestion agréés",
+  prix: "Gratuit",
+  periode: "sans limite de dossiers",
+  inclus: [
+    "Tenue multi-dossiers et collecte des pièces",
+    "Balance, états financiers et liasse SYSCOHADA",
+    "Migration depuis azô, Sage, Odoo, FEC ou Excel",
+    "Espace partagé avec chaque client",
+    `${CREDITS_IA_PAR_NIVEAU.gratuit.toLocaleString("fr-FR")} crédits IA par mois`,
+  ],
+  cta: "Ouvrir mon cabinet",
+};
 
-export const OFFRES_ENTREPRISE: Offre[] = [
+export const NIVEAUX_PAYANTS: Offre[] = [
   {
-    id: "pme-essentiel",
-    nom: "PME Essentiel",
-    pourQui: "Dirigeants de PME suivies par un cabinet",
-    prix: xof(PRIX_PME_MENSUEL),
-    periode: "par mois",
-    detailPrix: `${MOIS_OFFERTS_PME} mois offerts · ${xof(PRIX_PME_ANNUEL)} par an (2 mois offerts)`,
+    id: "essentiel",
+    nom: "Essentiel",
+    pourQui: "TPE, entreprenants et commerçants",
+    prix: xof(PRIX_ESSENTIEL),
+    periode: "par utilisateur et par mois",
+    detailPrix: annuel(PRIX_ESSENTIEL),
     inclus: [
-      "Facturation et relances des impayés",
-      "Pièces envoyées par WhatsApp ou photo",
-      "Trésorerie et paiements Wave / Orange Money",
-      "Espace partagé avec votre expert-comptable",
-    ],
-    cta: "Commencer gratuitement",
-    mise: true,
-  },
-  {
-    id: "tpe",
-    nom: "TPE & entreprenant",
-    pourQui: "Commerçants et très petites entreprises",
-    prix: xof(PRIX_TPE_MENSUEL),
-    periode: "par mois",
-    inclus: [
-      "Cahier de caisse et pièces par WhatsApp",
-      "Système minimal de trésorerie (SMT)",
-      "Statut d'entreprenant",
+      "Cahier de caisse et système minimal de trésorerie",
+      "Pièces envoyées par WhatsApp ou en photo, lues par l'IA",
+      "Relevés Wave et Orange Money transformés en écritures",
+      "Statut d'entreprenant et états simplifiés",
+      "Espace partagé avec l'expert-comptable",
+      `${CREDITS_IA_PAR_NIVEAU.essentiel.toLocaleString("fr-FR")} crédits IA par mois`,
     ],
     cta: "Commencer",
   },
+  {
+    id: "pro",
+    nom: "Pro",
+    pourQui: "PME, et collaborateurs de cabinet qui produisent et facturent",
+    prix: xof(PRIX_PRO),
+    periode: "par utilisateur et par mois",
+    detailPrix: annuel(PRIX_PRO),
+    inclus: [
+      "Tout Essentiel",
+      "Production, révision, clôture, liasse et états financiers",
+      "Fiscalité, sentinelle fiscale, facture électronique, paie IPRES et CSS",
+      "Facturation, relances des impayés et trésorerie",
+      "Missions, temps, honoraires, lettres de mission et propositions en ligne",
+      "Audit CAC, messagerie, visio et portails clients",
+      `${CREDITS_IA_PAR_NIVEAU.pro.toLocaleString("fr-FR")} crédits IA par mois`,
+    ],
+    cta: "Essayer Pro",
+  },
+  {
+    id: "complet",
+    nom: "Complet · Agents IA",
+    pourQui: "Cabinets et entreprises qui veulent une équipe d'agents IA",
+    prix: xof(PRIX_COMPLET),
+    periode: "par utilisateur et par mois, connexion IA comprise",
+    detailPrix: annuel(PRIX_COMPLET),
+    inclus: [
+      "Tout Pro",
+      "Équipe d'agents : clôture mensuelle sur tous les dossiers, pointage des pièces, risques d'audit",
+      "Demandes aux clients contrôlées et relancées automatiquement",
+      "Collègue IA, comptes rendus de réunion, agents personnalisés",
+      "Score de risque de 100 % des écritures, audit de groupe ISA 600, consolidation",
+      "Benchmark du portefeuille et conseil tarifaire",
+      `Connexion aux modèles d'IA des agents comprise : ${CREDITS_IA_PAR_NIVEAU.complet.toLocaleString("fr-FR")} crédits IA par mois`,
+    ],
+    cta: "Essayer Complet",
+    mise: true,
+  },
 ];
+
+/** Hors grille : grands groupes, réseaux de cabinets, besoins d'intégration. */
+export const OFFRE_SUR_DEVIS = {
+  nom: "Grands groupes et réseaux de cabinets",
+  texte: "Plus de 25 utilisateurs, plusieurs pays, API et intégrations sur mesure, hébergement ou volume d'IA particuliers : sur devis.",
+};
+
+// Compatibilité : anciens regroupements utilisés par d'autres écrans.
+export const OFFRES_CABINET: Offre[] = [OFFRE_GRATUITE, ...NIVEAUX_PAYANTS];
+export const OFFRES_ENTREPRISE: Offre[] = NIVEAUX_PAYANTS;
 
 /** Commission mensuelle du cabinet partenaire pour un portefeuille de PME et TPE. */
 export function commissionPartenaire(nbPme: number, nbTpe: number) {

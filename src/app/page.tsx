@@ -376,7 +376,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Boîtes de présentation des 8 grands modules */}
+        {/* Boîtes de présentation des 12 grands modules */}
         <ModulesShowcase />
 
         {/* Derniers modules ajoutés */}

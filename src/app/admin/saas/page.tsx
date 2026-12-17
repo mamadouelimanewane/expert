@@ -30,11 +30,13 @@ interface CabinetRow {
   createdAt:        string;
 }
 
+// Prix par utilisateur et par mois (grille publique, src/lib/commercial/offres.ts) :
+// STARTER = accès cabinet gratuit, PRO = Pro, PREMIUM = Complet avec agents IA ; ENTERPRISE sur devis (estimé au prix Complet).
 const TARIFS: Record<SaasPlan, number> = {
-  STARTER:    49_000,
-  PRO:        129_000,
-  PREMIUM:    199_000,
-  ENTERPRISE: 289_000,
+  STARTER:    0,
+  PRO:        10_000,
+  PREMIUM:    50_000,
+  ENTERPRISE: 50_000,
 };
 
 const STATUT_BADGE: Record<SaasStatus, { label: string; classes: string }> = {
@@ -176,7 +178,7 @@ export default function AdminSaasPage() {
   // Calculer le MRR estimé sur les abonnements actifs
   const mrrEstime = cabinets
     .filter((c) => c.statut === "ACTIVE")
-    .reduce((sum, c) => sum + TARIFS[c.plan], 0);
+    .reduce((sum, c) => sum + TARIFS[c.plan] * Math.max(1, c.utilisateurs || 1), 0);
 
   const nbActifs = cabinets.filter((c) => c.statut === "ACTIVE").length;
   const nbEssai  = cabinets.filter((c) => c.statut === "TRIAL").length;

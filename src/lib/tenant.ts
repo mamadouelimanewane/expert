@@ -82,8 +82,9 @@ export const PLAN_LIMITS: Record<SaasPlan, { dossiers: number; collaborateurs: n
 // ---------------------------------------------------------------------------
 
 export const TARIFS_FCFA: Record<SaasPlan, { mensuel: number; annuel: number }> = {
-  STARTER:    { mensuel: 49_000, annuel: 39_000 },
-  PRO:        { mensuel: 129_000, annuel: 99_000 },
-  PREMIUM:    { mensuel: 199_000, annuel: 159_000 },
-  ENTERPRISE: { mensuel: 289_000, annuel: 229_000 },
+  // Par utilisateur ; « annuel » = prix mensuel équivalent en paiement annuel (2 mois offerts).
+  STARTER:    { mensuel: 0, annuel: 0 },
+  PRO:        { mensuel: 10_000, annuel: 8_333 },
+  PREMIUM:    { mensuel: 50_000, annuel: 41_667 },
+  ENTERPRISE: { mensuel: 50_000, annuel: 41_667 },
 };

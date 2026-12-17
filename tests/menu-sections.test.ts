@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import { hrefActif, ordonnerMenu } from "@/lib/menu-sections";
 
 const MENU = [
-    { header: "PILOTAGE & CABINET" },
+    { header: "PILOTAGE DU CABINET" },
     { label: "Hub des modules", href: "/bi" },
     { label: "Clients (CRM 360°)", href: "/clients" },
-    { header: "EXPERTISE & PRODUCTION" },
+    { header: "PRODUCTION COMPTABLE" },
     { label: "Production & Révision", href: "/comptabilite/production" },
     { label: "Liasse Fiscale Auto", href: "/comptabilite/liasse-fiscale" },
     { label: "Fiscalité & Simulateur", href: "/fiscalite" },
-    { header: "AUDIT & CONFORMITÉ" },
+    { header: "AUDIT & COMMISSARIAT AUX COMPTES" },
     { label: "Audit & CAC (FEC)", href: "/audit" },
     { label: "Audit Légal IA", href: "/audit/ai-assisted" },
 ];
@@ -25,12 +25,12 @@ describe("hrefActif", () => {
 });
 
 describe("ordonnerMenu — section de l'écran ouvert en tête", () => {
-    it("place « Expertise & Production » en premier sur /comptabilite/production", () => {
+    it("place « Production comptable » en premier sur /comptabilite/production", () => {
         const { visibles, enTeteActif } = ordonnerMenu(MENU, "/comptabilite/production");
-        expect(entetes(visibles)).toEqual(["EXPERTISE & PRODUCTION", "PILOTAGE & CABINET", "AUDIT & CONFORMITÉ"]);
-        expect(visibles[0].header).toBe("EXPERTISE & PRODUCTION");
+        expect(entetes(visibles)).toEqual(["PRODUCTION COMPTABLE", "PILOTAGE DU CABINET", "AUDIT & COMMISSARIAT AUX COMPTES"]);
+        expect(visibles[0].header).toBe("PRODUCTION COMPTABLE");
         expect(visibles[1].label).toBe("Production & Révision");
-        expect(enTeteActif?.header).toBe("EXPERTISE & PRODUCTION");
+        expect(enTeteActif?.header).toBe("PRODUCTION COMPTABLE");
         expect(visibles).toHaveLength(MENU.length);
     });
     it("conserve l'ordre d'origine sans écran actif", () => {
@@ -40,12 +40,12 @@ describe("ordonnerMenu — section de l'écran ouvert en tête", () => {
     });
     it("garde l'ordre interne des autres sections", () => {
         const { visibles } = ordonnerMenu(MENU, "/audit");
-        expect(entetes(visibles)).toEqual(["AUDIT & CONFORMITÉ", "PILOTAGE & CABINET", "EXPERTISE & PRODUCTION"]);
-        expect(visibles.map((i) => i.label ?? i.header)).toEqual(["AUDIT & CONFORMITÉ", "Audit & CAC (FEC)", "Audit Légal IA", "PILOTAGE & CABINET", "Hub des modules", "Clients (CRM 360°)", "EXPERTISE & PRODUCTION", "Production & Révision", "Liasse Fiscale Auto", "Fiscalité & Simulateur"]);
+        expect(entetes(visibles)).toEqual(["AUDIT & COMMISSARIAT AUX COMPTES", "PILOTAGE DU CABINET", "PRODUCTION COMPTABLE"]);
+        expect(visibles.map((i) => i.label ?? i.header)).toEqual(["AUDIT & COMMISSARIAT AUX COMPTES", "Audit & CAC (FEC)", "Audit Légal IA", "PILOTAGE DU CABINET", "Hub des modules", "Clients (CRM 360°)", "PRODUCTION COMPTABLE", "Production & Révision", "Liasse Fiscale Auto", "Fiscalité & Simulateur"]);
     });
     it("filtre sans accents en gardant l'en-tête de section, section active d'abord", () => {
         const { visibles } = ordonnerMenu(MENU, "/audit", "fisc");
-        expect(visibles.map((i) => i.label ?? i.header)).toEqual(["EXPERTISE & PRODUCTION", "Liasse Fiscale Auto", "Fiscalité & Simulateur"]);
+        expect(visibles.map((i) => i.label ?? i.header)).toEqual(["PRODUCTION COMPTABLE", "Liasse Fiscale Auto", "Fiscalité & Simulateur"]);
         expect(ordonnerMenu(MENU, null, "zzz").visibles).toEqual([]);
     });
 });
@@ -55,7 +55,8 @@ import { join } from "path";
 import { SECTION_PAR_PREFIXE, sectionParChemin } from "@/lib/menu-sections";
 
 const MENU_COMPLET_HREFS = ["/bi","/clients","/missions","/agenda","/timesheets","/billing","/lettres-mission","/supervision/timeline","/comptabilite/production","/comptabilite/liasse-fiscale","/etats-financiers","/fiscalite","/payroll","/documents","/banking","/audit","/audit-legal","/compliance/kyc-screening","/governance","/comptabilite/health-report","/strategy/business-plan","/strategy/radar","/strategy/zone-franche","/investment","/strategy/devises","/accompagnement/entreprenant","/douanes/simulateur","/comptabilite/tpe-dashboard","/comptabilite/tpe-processing","/dashboard/whatsapp-bot","/mobile-money","/fintech/payments","/fintech/credit","/fintech/scoring","/assistant","/nexus-go","/library","/settings/ai","/onboarding","/portal/tpe-client","/settings/api-keys","/plan"].map((href) => ({ label: href, href }));
-const SECTIONS = ["PILOTAGE & CABINET", "EXPERTISE & PRODUCTION", "AUDIT & CONFORMITÉ", "STRATÉGIE & CONSEIL", "TPE, DOUANES & FINTECH", "NEXUS INTELLIGENCE", "PLATEFORME & ÉCOSYSTÈME"];
+import { MODULES_CABINET } from "@/lib/menu-sections";
+const SECTIONS: string[] = [...MODULES_CABINET];
 
 function pages(dir: string, base = ""): string[] {
     const out: string[] = [];
@@ -69,10 +70,10 @@ function pages(dir: string, base = ""): string[] {
 
 describe("sectionParChemin — écrans hors menu", () => {
     it("choisit le préfixe le plus long", () => {
-        expect(sectionParChemin("/comptabilite/informel")).toBe("TPE, DOUANES & FINTECH");
-        expect(sectionParChemin("/comptabilite/revision")).toBe("EXPERTISE & PRODUCTION");
-        expect(sectionParChemin("/corporate/audit-assurance")).toBe("AUDIT & CONFORMITÉ");
-        expect(sectionParChemin("/corporate/consolidation")).toBe("STRATÉGIE & CONSEIL");
+        expect(sectionParChemin("/comptabilite/informel")).toBe("TPE, MOBILE MONEY & FINTECH");
+        expect(sectionParChemin("/comptabilite/revision")).toBe("PRODUCTION COMPTABLE");
+        expect(sectionParChemin("/corporate/audit-assurance")).toBe("AUDIT & COMMISSARIAT AUX COMPTES");
+        expect(sectionParChemin("/corporate/consolidation")).toBe("GRANDES ENTREPRISES & GROUPES");
         expect(sectionParChemin("/portal/x")).toBeNull();
     });
     it("ne référence que des sections existantes", () => {
@@ -88,8 +89,8 @@ describe("sectionParChemin — écrans hors menu", () => {
     });
     it("remonte la section déduite quand l'écran n'est pas dans le menu", () => {
         const { visibles, enTeteActif } = ordonnerMenu(MENU, null, "", "/comptabilite/revision");
-        expect(enTeteActif?.header).toBe("EXPERTISE & PRODUCTION");
-        expect(visibles[0].header).toBe("EXPERTISE & PRODUCTION");
+        expect(enTeteActif?.header).toBe("PRODUCTION COMPTABLE");
+        expect(visibles[0].header).toBe("PRODUCTION COMPTABLE");
     });
 });
 

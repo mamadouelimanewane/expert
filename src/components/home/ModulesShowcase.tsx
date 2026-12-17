@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 // ─────────────────────────────────────────────────────────────────────────────
 // Section « Les grands modules » de la page d'accueil.
 //
-// Les 8 modules et leurs écrans reprennent exactement les rubriques de la
+// Les 12 modules et leurs écrans reprennent exactement les rubriques de la
 // barre latérale (src/components/layout/Sidebar.tsx) : si une rubrique y est
 // renommée ou déplacée, mettre cette liste à jour en même temps.
 //
@@ -323,40 +323,125 @@ function IllustrationPlateforme() {
   );
 }
 
-// 08 — Migration & Partenaires : dossiers d'un ancien logiciel transférés
-// vers Cabinet 360, pièces reversées au cabinet partenaire.
-function IllustrationMigration() {
+// Clients & relation : fil de discussion, liste de demandes cochée.
+function IllustrationRelation() {
   return (
     <svg viewBox="0 0 400 300" preserveAspectRatio="xMaxYMin slice" className="absolute inset-0 w-full h-full" aria-hidden="true">
-      {/* Ancien logiciel : classeurs en pointillés */}
-      <g transform="translate(168 70)" fill="none" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="2" strokeDasharray="4 4">
-        <rect width="58" height="74" rx="5" />
-        <rect x="10" y="-10" width="58" height="74" rx="5" strokeOpacity="0.3" />
+      <g transform="translate(180 34)">
+        <rect width="120" height="44" rx="14" fill="#FFFFFF" fillOpacity="0.18" />
+        <rect x="14" y="14" width="70" height="6" rx="3" fill="#FFFFFF" opacity="0.7" />
+        <rect x="14" y="26" width="46" height="5" rx="2.5" fill="#FFFFFF" opacity="0.4" />
+        <path d="M 18 44 L 10 58 L 32 44 Z" fill="#FFFFFF" fillOpacity="0.18" />
       </g>
-      <g transform="translate(168 70)" fill="#FFFFFF" fillOpacity="0.45">
-        {[0, 1, 2, 3].map((i) => (
-          <rect key={i} x="10" y={14 + i * 13} width={i % 2 ? 26 : 38} height="4" rx="2" />
-        ))}
+      <g transform="translate(250 92)">
+        <rect width="120" height="40" rx="14" fill={AMBRE_CLAIR} />
+        <rect x="14" y="13" width="78" height="6" rx="3" fill={GRAPHITE} opacity="0.65" />
+        <rect x="14" y="24" width="50" height="5" rx="2.5" fill={GRAPHITE} opacity="0.4" />
       </g>
-      {/* Flèche de transfert */}
-      <path d="M 236 92 C 262 52 300 52 318 80" fill="none" stroke={AMBRE_CLAIR} strokeWidth="3.5" strokeLinecap="round" />
-      <path d="M 308 78 L 319 82 L 322 70" fill="none" stroke={AMBRE_CLAIR} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-      {/* Cabinet 360 : dossier plein, validé */}
-      <g transform="translate(300 92)">
-        <rect width="70" height="84" rx="7" fill="#FFFFFF" />
-        <rect x="10" y="12" width="34" height="6" rx="3" fill={VERT} />
+      <g transform="translate(196 150)">
+        <rect width="150" height="84" rx="8" fill="#FFFFFF" />
         {[0, 1, 2].map((i) => (
-          <rect key={i} x="10" y={28 + i * 12} width={i === 1 ? 36 : 50} height="4" rx="2" fill="#D6D3D1" />
+          <g key={i} transform={`translate(14 ${14 + i * 22})`}>
+            <rect width="14" height="14" rx="3" fill={i < 2 ? VERT : "none"} stroke={VERT} strokeWidth="2" />
+            {i < 2 && <path d="M 3 7 L 6 10 L 11 4" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />}
+            <rect x="24" y="4" width={80 - i * 12} height="6" rx="3" fill="#A8A29E" opacity="0.7" />
+          </g>
         ))}
-        <circle cx="58" cy="72" r="16" fill={VERT} stroke="#FFFFFF" strokeWidth="3" />
-        <path d="M 51 72 L 56 77 L 65 67" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       </g>
-      {/* Pièces reversées au cabinet */}
-      <g>
-        <ellipse cx="214" cy="190" rx="20" ry="7" fill="#FDE68A" />
-        <ellipse cx="214" cy="182" rx="20" ry="7" fill={AMBRE_CLAIR} />
-        <ellipse cx="214" cy="174" rx="20" ry="7" fill="#FDE68A" stroke={AMBRE} strokeOpacity="0.4" />
+    </svg>
+  );
+}
+
+// Missions & honoraires : proposition signée et pièces de monnaie.
+function IllustrationHonoraires() {
+  return (
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMaxYMin slice" className="absolute inset-0 w-full h-full" aria-hidden="true">
+      <g transform="translate(212 26) rotate(-6)">
+        <rect width="130" height="170" rx="6" fill="#FFFFFF" />
+        <rect x="14" y="16" width="64" height="8" rx="2" fill={VERT} opacity="0.85" />
+        {[0, 1, 2, 3, 4].map((i) => <rect key={i} x="14" y={36 + i * 14} width={100 - (i % 2) * 24} height="5" rx="2.5" fill="#A8A29E" opacity="0.6" />)}
+        <path d="M 16 140 C 30 120 40 150 54 132 S 80 128 96 136" fill="none" stroke={GRAPHITE} strokeWidth="2.5" strokeLinecap="round" />
+        <line x1="14" y1="150" x2="116" y2="150" stroke="#D6D3D1" />
       </g>
+      {[0, 1, 2].map((i) => (
+        <g key={i} transform={`translate(${190 + i * 6} ${190 - i * 10})`}>
+          <ellipse rx="28" ry="10" fill={AMBRE_CLAIR} stroke={AMBRE} strokeWidth="2" />
+        </g>
+      ))}
+      <text x="204" y="176" fontSize="13" fontWeight="700" fill={GRAPHITE} textAnchor="middle">F</text>
+    </svg>
+  );
+}
+
+// Clôture & états financiers : calendrier coché et bilan.
+function IllustrationCloture() {
+  return (
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMaxYMin slice" className="absolute inset-0 w-full h-full" aria-hidden="true">
+      <g transform="translate(186 30)">
+        <rect width="110" height="104" rx="8" fill="#FFFFFF" fillOpacity="0.16" stroke="#FFFFFF" strokeOpacity="0.4" />
+        <rect width="110" height="22" rx="8" fill="#FFFFFF" fillOpacity="0.35" />
+        {Array.from({ length: 12 }, (_, k) => (
+          <rect key={k} x={10 + (k % 4) * 24} y={32 + Math.floor(k / 4) * 22} width="16" height="14" rx="3" fill={k === 10 ? AMBRE_CLAIR : "#FFFFFF"} fillOpacity={k === 10 ? 1 : k < 10 ? 0.45 : 0.15} />
+        ))}
+      </g>
+      <g transform="translate(262 92)">
+        <rect width="120" height="130" rx="6" fill="#FFFFFF" />
+        <rect x="12" y="14" width="44" height="7" rx="2" fill={VERT} />
+        <line x1="60" y1="30" x2="60" y2="116" stroke="#E7E5E4" />
+        {[0, 1, 2, 3].map((i) => (
+          <g key={i}>
+            <rect x="12" y={34 + i * 18} width="38" height="5" rx="2.5" fill="#A8A29E" opacity="0.6" />
+            <rect x="70" y={34 + i * 18} width="38" height="5" rx="2.5" fill="#A8A29E" opacity="0.6" />
+          </g>
+        ))}
+        <line x1="12" y1="110" x2="108" y2="110" stroke={GRAPHITE} strokeWidth="1.5" />
+      </g>
+    </svg>
+  );
+}
+
+// Fiscalité, paie & social : avis d'imposition (%), bulletin de paie.
+function IllustrationFiscalite() {
+  return (
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMaxYMin slice" className="absolute inset-0 w-full h-full" aria-hidden="true">
+      <g transform="translate(196 30) rotate(-5)">
+        <rect width="118" height="150" rx="6" fill="#FFFFFF" fillOpacity="0.9" />
+        <circle cx="59" cy="52" r="26" fill={AMBRE_CLAIR} />
+        <text x="59" y="61" fontSize="26" fontWeight="800" fill={GRAPHITE} textAnchor="middle">%</text>
+        {[0, 1, 2].map((i) => <rect key={i} x="16" y={94 + i * 14} width={86 - i * 18} height="5" rx="2.5" fill="#A8A29E" opacity="0.7" />)}
+      </g>
+      <g transform="translate(286 110) rotate(6)">
+        <rect width="100" height="120" rx="6" fill="#FFFFFF" />
+        <rect x="12" y="14" width="40" height="7" rx="2" fill={VERT} />
+        {[0, 1, 2, 3].map((i) => (
+          <g key={i}>
+            <rect x="12" y={34 + i * 16} width="44" height="5" rx="2.5" fill="#A8A29E" opacity="0.6" />
+            <rect x="66" y={34 + i * 16} width="22" height="5" rx="2.5" fill={i === 3 ? VERT : "#A8A29E"} opacity={i === 3 ? 0.9 : 0.6} />
+          </g>
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+// Grandes entreprises & groupes : organigramme de filiales.
+function IllustrationGroupes() {
+  const filles = [200, 270, 340];
+  return (
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMaxYMin slice" className="absolute inset-0 w-full h-full" aria-hidden="true">
+      <g stroke="#FFFFFF" strokeOpacity="0.45" strokeWidth="2" fill="none">
+        <path d="M 270 70 L 270 100 M 200 100 L 340 100 M 200 100 L 200 124 M 270 100 L 270 124 M 340 100 L 340 124" />
+        <path d="M 200 164 L 200 186 M 176 186 L 224 186 M 176 186 L 176 202 M 224 186 L 224 202" />
+      </g>
+      <rect x="234" y="30" width="72" height="40" rx="8" fill={AMBRE_CLAIR} />
+      <rect x="248" y="44" width="44" height="6" rx="3" fill={GRAPHITE} opacity="0.6" />
+      {filles.map((x, i) => (
+        <g key={x}>
+          <rect x={x - 30} y="124" width="60" height="40" rx="8" fill="#FFFFFF" fillOpacity={i === 0 ? 0.95 : 0.3} />
+          <rect x={x - 18} y="140" width="36" height="5" rx="2.5" fill={i === 0 ? VERT : "#FFFFFF"} opacity="0.8" />
+        </g>
+      ))}
+      {[176, 224].map((x) => <rect key={x} x={x - 18} y="202" width="36" height="26" rx="6" fill="#FFFFFF" fillOpacity="0.25" />)}
     </svg>
   );
 }
@@ -366,10 +451,9 @@ function IllustrationMigration() {
 const MODULES: Module[] = [
   {
     num: "01",
-    title: "Pilotage & Cabinet",
-    summary:
-      "Le hub du cabinet : clients, missions, temps et honoraires, encours non facturé et budgets, réponse aux appels d'offres, messagerie d'équipe et visioconférence.",
-    screens: ["CRM 360°", "Encours & budgets", "Appels d'offres", "Messagerie & visio"],
+    title: "Pilotage du cabinet",
+    summary: "Boîte de réception, cockpit des pays de l'UEMOA, agenda partagé, supervision en direct, qualité du cabinet et rapport mensuel.",
+    screens: ["Boîte de réception", "Supervision", "Qualité du cabinet"],
     href: "/bi",
     cta: "Ouvrir le hub",
     base: "#006B3F",
@@ -378,22 +462,75 @@ const MODULES: Module[] = [
   },
   {
     num: "02",
-    title: "Expertise & Production",
-    summary:
-      "Production et révision, clôture, liasse fiscale, états financiers SYSCOHADA, comptabilité analytique, sentinelle fiscale et paie.",
-    screens: ["Production & Révision", "Comptabilité analytique", "Sentinelle fiscale"],
-    href: "/comptabilite/production",
-    cta: "Ouvrir la production",
-    base: "#1E3A5F",
-    accent: "#F59E0B",
-    Illustration: IllustrationExpertise,
+    title: "Clients & relation",
+    summary: "CRM 360°, messagerie et visio avec chaque client, liste de demandes vivante relancée automatiquement, portails TPE, PME et grande entreprise.",
+    screens: ["CRM 360°", "Messagerie & visio", "Demandes aux clients"],
+    href: "/clients",
+    cta: "Ouvrir les clients",
+    base: "#0E7490",
+    accent: "#FDE68A",
+    Illustration: IllustrationRelation,
   },
   {
     num: "03",
-    title: "Audit & Conformité",
-    summary:
-      "Mandats de commissariat aux comptes et sociétés tenues d'en nommer un, seuils et échantillonnage, inventaires physiques sur mobile, KYC / LCB-FT.",
-    screens: ["Commissariat aux comptes", "Inventaires physiques", "KYC & LCB-FT"],
+    title: "Missions & honoraires",
+    summary: "Missions, temps et rentabilité, appels d'offres, propositions acceptées en ligne, lettres de mission signées et facturation récurrente.",
+    screens: ["Propositions en ligne", "Lettres de mission", "Encours & budgets"],
+    href: "/commercial/propositions-en-ligne",
+    cta: "Ouvrir les missions",
+    base: "#1E3A5F",
+    accent: "#F59E0B",
+    Illustration: IllustrationHonoraires,
+  },
+  {
+    num: "04",
+    title: "Agents IA",
+    summary: "Une équipe d'agents sur tous les dossiers : clôture mensuelle, pointage des pièces, risques d'audit, collègue IA et agents écrits par le cabinet.",
+    screens: ["Équipe d'agents", "Collègue IA", "Agents personnalisés"],
+    href: "/agents",
+    cta: "Voir les agents",
+    base: "#18181B",
+    accent: "#F59E0B",
+    Illustration: IllustrationNexus,
+  },
+  {
+    num: "05",
+    title: "Production comptable",
+    summary: "Production et révision, imputations apprises du cabinet, revue analytique rédigée par l'IA, banque et lettrage, GED intelligente.",
+    screens: ["Production & révision", "Revue des imputations", "Revue analytique IA"],
+    href: "/comptabilite/production",
+    cta: "Ouvrir la production",
+    base: "#14532D",
+    accent: "#FDE68A",
+    Illustration: IllustrationExpertise,
+  },
+  {
+    num: "06",
+    title: "Clôture & états financiers",
+    summary: "Clôture mensuelle et annuelle, liasse fiscale et états financiers SYSCOHADA révisé, prêts à déposer.",
+    screens: ["Clôture mensuelle", "Liasse fiscale", "États financiers"],
+    href: "/comptabilite/cloture-mensuelle",
+    cta: "Ouvrir la clôture",
+    base: "#334155",
+    accent: "#F59E0B",
+    Illustration: IllustrationCloture,
+  },
+  {
+    num: "07",
+    title: "Fiscalité, paie & social",
+    summary: "Échéancier et simulateurs fiscaux, sentinelle fiscale, facture électronique UBL, paie et déclarations IPRES et CSS.",
+    screens: ["Sentinelle fiscale", "Facture électronique", "Paie & social"],
+    href: "/fiscalite",
+    cta: "Ouvrir la fiscalité",
+    base: "#5B21B6",
+    accent: "#FDE68A",
+    Illustration: IllustrationFiscalite,
+  },
+  {
+    num: "08",
+    title: "Audit & commissariat aux comptes",
+    summary: "Mandats de CAC, score de risque de 100 % des écritures, échantillonnage, inventaires sur mobile, KYC et LCB-FT.",
+    screens: ["Score de risque", "Commissariat aux comptes", "Inventaires"],
     href: "/audit",
     cta: "Ouvrir l'audit",
     base: "#7F1D1D",
@@ -401,22 +538,31 @@ const MODULES: Module[] = [
     Illustration: IllustrationAudit,
   },
   {
-    num: "04",
-    title: "Stratégie & Conseil",
-    summary:
-      "Business plan, valorisation & M&A, radar fiscal et détecteur d'opportunités de missions tiré des données que le cabinet tient déjà.",
-    screens: ["Business Plan", "Opportunités de missions", "Valorisation & M&A"],
-    href: "/strategy/business-plan",
+    num: "09",
+    title: "Grandes entreprises & groupes",
+    summary: "Consolidation SYSCOHADA, audit de groupe ISA 600, comptabilité analytique et multi-devises pour les grandes comptabilités.",
+    screens: ["Consolidation", "Audit de groupe", "Analytique"],
+    href: "/corporate/consolidation",
+    cta: "Ouvrir les groupes",
+    base: "#0F3B5F",
+    accent: "#F59E0B",
+    Illustration: IllustrationGroupes,
+  },
+  {
+    num: "10",
+    title: "Conseil & stratégie",
+    summary: "Benchmark sectoriel du portefeuille, business plan, valorisation et M&A, opportunités de missions tirées des données du cabinet.",
+    screens: ["Benchmark sectoriel", "Business plan", "Valorisation"],
+    href: "/cabinet/benchmark-sectoriel",
     cta: "Ouvrir le conseil",
     base: "#0F5257",
     accent: "#F59E0B",
     Illustration: IllustrationStrategie,
   },
   {
-    num: "05",
-    title: "TPE, Douanes & Fintech",
-    summary:
-      "Relevés Wave / Orange Money transformés en écritures, lecture IA des reçus, pièces manquantes réclamées par WhatsApp, simulateur douanier et dossiers de crédit.",
+    num: "11",
+    title: "TPE, mobile money & fintech",
+    summary: "Relevés Wave et Orange Money transformés en écritures, reçus lus par l'IA, pièces réclamées par WhatsApp, crédit et paiements.",
     screens: ["Relevés Wave / OM", "Pièces à réclamer", "Dossier crédit"],
     href: "/comptabilite/tpe-dashboard",
     cta: "Ouvrir l'espace TPE",
@@ -425,40 +571,15 @@ const MODULES: Module[] = [
     Illustration: IllustrationTpe,
   },
   {
-    num: "06",
-    title: "Nexus Intelligence",
-    summary:
-      "Assistant IA expert, commande vocale Nexus-Go et bibliothèque OHADA pour interroger textes et dossiers.",
-    screens: ["Assistant IA", "Nexus-Go", "Bibliothèque OHADA"],
-    href: "/assistant",
-    cta: "Ouvrir l'assistant",
-    base: "#18181B",
-    accent: "#F59E0B",
-    Illustration: IllustrationNexus,
-  },
-  {
-    num: "07",
-    title: "Plateforme & Écosystème",
-    summary:
-      "Portails clients adaptés à la TPE, à la PME ou à la grande entreprise, échanges et visio avec le cabinet, onboarding, API et connexion MCP.",
-    screens: ["Portails clients", "Onboarding", "Developer Hub"],
-    href: "/onboarding",
-    cta: "Ouvrir la plateforme",
+    num: "12",
+    title: "Plateforme, sécurité & migration",
+    summary: "Reprise des dossiers azô, Sage, Odoo ou Excel, API et connexion MCP, sécurité et confidentialité, programme partenaire.",
+    screens: ["Migration", "Sécurité", "Programme partenaire"],
+    href: "/comptabilite/migration",
+    cta: "Migrer un dossier",
     base: "#3B2F63",
     accent: "#F59E0B",
     Illustration: IllustrationPlateforme,
-  },
-  {
-    num: "08",
-    title: "Migration & Partenaires",
-    summary:
-      "Reprise des dossiers tenus sous azô, Sage, Odoo ou Excel sans ressaisie, tarifs de lancement et programme qui reverse 20 % des abonnements PME au cabinet.",
-    screens: ["Migration", "Tarifs", "Programme partenaire"],
-    href: "/comptabilite/migration",
-    cta: "Migrer un dossier",
-    base: "#55601A",
-    accent: "#FDE68A",
-    Illustration: IllustrationMigration,
   },
 ];
 
@@ -477,14 +598,14 @@ export function ModulesShowcase() {
             Les grands modules
           </p>
           <h2 id="modules-titre" className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-[#18181B]">
-            Huit modules, un seul espace de travail
+            Douze modules, un seul espace de travail
           </h2>
           <p className="mt-2 text-sm text-stone-600 leading-relaxed">
             Chaque module regroupe les écrans d&apos;un même métier du cabinet. Ouvrez-en un pour y accéder directement.
           </p>
         </div>
 
-        {/* 8 boîtes de même taille : 2 lignes de 4 sur grand écran, 2 par ligne
+        {/* 12 boîtes de même taille : 3 lignes de 4 sur grand écran, 2 par ligne
             sur tablette, 1 par ligne sur mobile. */}
         <div className="flex flex-wrap justify-center gap-4">
           {MODULES.map((m) => {

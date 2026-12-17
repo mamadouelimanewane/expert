@@ -34,8 +34,9 @@ describe("tarification IA", () => {
 
   it("crédits inclus selon la formule", () => {
     expect(creditsInclus("STARTER", 3)).toBe(1_000);
-    expect(creditsInclus("PRO", 4)).toBe(20_000);
-    expect(creditsInclus("ENTERPRISE", 10)).toBe(50_000);
+    expect(creditsInclus("PRO", 4)).toBe(8_000);
+    expect(creditsInclus("PREMIUM", 3)).toBe(60_000);
+    expect(creditsInclus("ENTERPRISE", 10)).toBe(250_000);
     expect(creditsInclus("INCONNU", 1)).toBe(1_000);
     expect(soldeCredits(1_000, 500, 1_200)).toBe(300);
   });

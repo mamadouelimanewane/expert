@@ -3,7 +3,7 @@
  *
  * Le menu est une liste plate d'en-têtes de section et de liens. La section
  * qui contient l'écran ouvert est placée en tête (sur /comptabilite/production
- * on voit d'abord « Expertise & Production »), les autres conservent leur
+ * on voit d'abord « Production comptable »), les autres conservent leur
  * ordre. Un filtre textuel, tolérant aux accents, ne garde que les liens
  * correspondants avec l'en-tête de leur section.
  */
@@ -23,43 +23,56 @@ export function hrefActif<T extends EntreeMenu>(entrees: T[], pathname: string):
  * afficher en tête. Le préfixe le plus long l'emporte. Couverture vérifiée
  * par tests/menu-sections.test.ts sur l'inventaire complet de src/app.
  */
+/** Les 12 modules de Cabinet 360, dans l'ordre de la barre latérale et de la page d'accueil. */
+export const MODULES_CABINET = ["PILOTAGE DU CABINET", "CLIENTS & RELATION", "MISSIONS & HONORAIRES", "AGENTS IA", "PRODUCTION COMPTABLE", "CLÔTURE & ÉTATS FINANCIERS", "FISCALITÉ, PAIE & SOCIAL", "AUDIT & COMMISSARIAT AUX COMPTES", "GRANDES ENTREPRISES & GROUPES", "CONSEIL & STRATÉGIE", "TPE, MOBILE MONEY & FINTECH", "PLATEFORME, SÉCURITÉ & MIGRATION"] as const;
+
 export const SECTION_PAR_PREFIXE: [string, string][] = [
-    // Pilotage & cabinet
-    ["/cabinet", "PILOTAGE & CABINET"], ["/dashboard", "PILOTAGE & CABINET"], ["/agenda", "PILOTAGE & CABINET"], ["/time-entry", "PILOTAGE & CABINET"],
-    ["/missions", "PILOTAGE & CABINET"], ["/supervision", "PILOTAGE & CABINET"], ["/prospects", "PILOTAGE & CABINET"], ["/regionalisation", "PILOTAGE & CABINET"],
-    ["/commercial", "PILOTAGE & CABINET"], ["/collaboration", "PILOTAGE & CABINET"], ["/communications", "PILOTAGE & CABINET"],
-    ["/emails", "PILOTAGE & CABINET"], ["/inbox", "PILOTAGE & CABINET"], ["/messagerie", "PILOTAGE & CABINET"], ["/appels-offres", "PILOTAGE & CABINET"], ["/cac", "PILOTAGE & CABINET"], ["/workflows", "PILOTAGE & CABINET"], ["/procedures", "PILOTAGE & CABINET"],
-    ["/management", "PILOTAGE & CABINET"], ["/expenses", "PILOTAGE & CABINET"], ["/expense-notes", "PILOTAGE & CABINET"],
-    ["/signature", "PILOTAGE & CABINET"], ["/writing", "PILOTAGE & CABINET"], ["/annuaire", "PILOTAGE & CABINET"],
-    ["/presentation", "PILOTAGE & CABINET"], ["/preparation", "PILOTAGE & CABINET"], ["/benchmarking", "PILOTAGE & CABINET"],
-    ["/agents", "PILOTAGE & CABINET"], ["/collegue-ia", "PILOTAGE & CABINET"], ["/demandes", "PILOTAGE & CABINET"],
-    // Expertise & production
-    ["/cockpit", "EXPERTISE & PRODUCTION"], ["/tresorerie", "EXPERTISE & PRODUCTION"], ["/banque", "EXPERTISE & PRODUCTION"], ["/pieces", "EXPERTISE & PRODUCTION"], ["/liasse", "EXPERTISE & PRODUCTION"], ["/payroll", "EXPERTISE & PRODUCTION"], ["/fiscalite", "EXPERTISE & PRODUCTION"], ["/comptabilite", "EXPERTISE & PRODUCTION"], ["/production", "EXPERTISE & PRODUCTION"], ["/liasse-fiscale", "EXPERTISE & PRODUCTION"],
-    ["/fec-export", "EXPERTISE & PRODUCTION"], ["/analytique", "EXPERTISE & PRODUCTION"], ["/declarations", "EXPERTISE & PRODUCTION"], ["/scan", "EXPERTISE & PRODUCTION"],
-    ["/ingest", "EXPERTISE & PRODUCTION"], ["/bank-reconciliation", "EXPERTISE & PRODUCTION"], ["/reporting", "EXPERTISE & PRODUCTION"],
-    ["/simulator", "EXPERTISE & PRODUCTION"], ["/industries", "EXPERTISE & PRODUCTION"], ["/data", "EXPERTISE & PRODUCTION"],
-    ["/data-center", "EXPERTISE & PRODUCTION"], ["/diagnostic", "EXPERTISE & PRODUCTION"],
-    // Audit & conformité
-    ["/aupcap", "AUDIT & CONFORMITÉ"], ["/conformite", "AUDIT & CONFORMITÉ"], ["/audit-forensique", "AUDIT & CONFORMITÉ"], ["/audit-legal", "AUDIT & CONFORMITÉ"], ["/inventaire", "AUDIT & CONFORMITÉ"], ["/compliance", "AUDIT & CONFORMITÉ"], ["/qualite-cabinet", "AUDIT & CONFORMITÉ"],
-    ["/kyc", "AUDIT & CONFORMITÉ"], ["/expert-judiciaire", "AUDIT & CONFORMITÉ"], ["/legal", "AUDIT & CONFORMITÉ"],
-    ["/corporate/audit-assurance", "AUDIT & CONFORMITÉ"], ["/corporate/legal-archive", "AUDIT & CONFORMITÉ"],
-    ["/audit/circularisation", "AUDIT & CONFORMITÉ"], ["/audit/rapport-cac", "AUDIT & CONFORMITÉ"],
-    ["/audit/dossier-complet", "AUDIT & CONFORMITÉ"], ["/audit/ai-reasoning", "AUDIT & CONFORMITÉ"],
-    // Stratégie & conseil
-    ["/strategy", "STRATÉGIE & CONSEIL"], ["/analysis", "STRATÉGIE & CONSEIL"], ["/valorisation", "STRATÉGIE & CONSEIL"],
-    ["/corporate", "STRATÉGIE & CONSEIL"], ["/advisory", "STRATÉGIE & CONSEIL"], ["/credit-insights", "STRATÉGIE & CONSEIL"],
-    // TPE, douanes & fintech
-    ["/fintech", "TPE, DOUANES & FINTECH"], ["/douanes", "TPE, DOUANES & FINTECH"], ["/accompagnement", "TPE, DOUANES & FINTECH"], ["/recouvrement", "TPE, DOUANES & FINTECH"],
-    ["/comptabilite/tpe-dashboard", "TPE, DOUANES & FINTECH"], ["/comptabilite/tpe-processing", "TPE, DOUANES & FINTECH"],
-    ["/comptabilite/informel", "TPE, DOUANES & FINTECH"], ["/dashboard/whatsapp-bot", "TPE, DOUANES & FINTECH"],
-    // Nexus intelligence
-    ["/nexus", "NEXUS INTELLIGENCE"], ["/nexus-fiscal", "NEXUS INTELLIGENCE"], ["/nexus-legal", "NEXUS INTELLIGENCE"],
-    ["/nexus-go", "NEXUS INTELLIGENCE"], ["/assistant", "NEXUS INTELLIGENCE"], ["/ohada-library", "NEXUS INTELLIGENCE"],
-    ["/library", "NEXUS INTELLIGENCE"], ["/data/nexus-link", "NEXUS INTELLIGENCE"],
-    // Plateforme & écosystème
-    ["/admin", "PLATEFORME & ÉCOSYSTÈME"], ["/cabinet-indisponible", "PLATEFORME & ÉCOSYSTÈME"],
-    ["/settings", "PLATEFORME & ÉCOSYSTÈME"], ["/documentation", "PLATEFORME & ÉCOSYSTÈME"], ["/training", "PLATEFORME & ÉCOSYSTÈME"],
-    ["/academy", "PLATEFORME & ÉCOSYSTÈME"], ["/onboarding", "PLATEFORME & ÉCOSYSTÈME"], ["/plan", "PLATEFORME & ÉCOSYSTÈME"],
+    // Pilotage du cabinet
+    ["/cabinet", "PILOTAGE DU CABINET"], ["/dashboard", "PILOTAGE DU CABINET"], ["/agenda", "PILOTAGE DU CABINET"], ["/supervision", "PILOTAGE DU CABINET"],
+    ["/regionalisation", "PILOTAGE DU CABINET"], ["/inbox", "PILOTAGE DU CABINET"], ["/workflows", "PILOTAGE DU CABINET"], ["/procedures", "PILOTAGE DU CABINET"],
+    ["/management", "PILOTAGE DU CABINET"], ["/expenses", "PILOTAGE DU CABINET"], ["/expense-notes", "PILOTAGE DU CABINET"], ["/writing", "PILOTAGE DU CABINET"],
+    ["/presentation", "PILOTAGE DU CABINET"], ["/preparation", "PILOTAGE DU CABINET"],
+    // Clients & relation
+    ["/collaboration", "CLIENTS & RELATION"], ["/communications", "CLIENTS & RELATION"], ["/emails", "CLIENTS & RELATION"], ["/messagerie", "CLIENTS & RELATION"],
+    ["/annuaire", "CLIENTS & RELATION"], ["/demandes", "CLIENTS & RELATION"], ["/onboarding", "CLIENTS & RELATION"],
+    // Missions & honoraires
+    ["/time-entry", "MISSIONS & HONORAIRES"], ["/missions", "MISSIONS & HONORAIRES"], ["/prospects", "MISSIONS & HONORAIRES"], ["/commercial", "MISSIONS & HONORAIRES"],
+    ["/appels-offres", "MISSIONS & HONORAIRES"], ["/signature", "MISSIONS & HONORAIRES"],
+    // Agents ia
+    ["/agents", "AGENTS IA"], ["/collegue-ia", "AGENTS IA"], ["/nexus", "AGENTS IA"], ["/nexus-legal", "AGENTS IA"],
+    ["/nexus-go", "AGENTS IA"], ["/assistant", "AGENTS IA"], ["/data/nexus-link", "AGENTS IA"],
+    // Production comptable
+    ["/cockpit", "PRODUCTION COMPTABLE"], ["/tresorerie", "PRODUCTION COMPTABLE"], ["/banque", "PRODUCTION COMPTABLE"], ["/pieces", "PRODUCTION COMPTABLE"],
+    ["/comptabilite", "PRODUCTION COMPTABLE"], ["/production", "PRODUCTION COMPTABLE"], ["/fec-export", "PRODUCTION COMPTABLE"], ["/analytique", "PRODUCTION COMPTABLE"],
+    ["/scan", "PRODUCTION COMPTABLE"], ["/ingest", "PRODUCTION COMPTABLE"], ["/bank-reconciliation", "PRODUCTION COMPTABLE"], ["/reporting", "PRODUCTION COMPTABLE"],
+    ["/simulator", "PRODUCTION COMPTABLE"], ["/industries", "PRODUCTION COMPTABLE"], ["/data", "PRODUCTION COMPTABLE"], ["/data-center", "PRODUCTION COMPTABLE"],
+    ["/diagnostic", "PRODUCTION COMPTABLE"],
+    // Clôture & états financiers
+    ["/liasse", "CLÔTURE & ÉTATS FINANCIERS"], ["/liasse-fiscale", "CLÔTURE & ÉTATS FINANCIERS"], ["/comptabilite/cloture-mensuelle", "CLÔTURE & ÉTATS FINANCIERS"], ["/comptabilite/cloture-annuelle", "CLÔTURE & ÉTATS FINANCIERS"],
+    ["/comptabilite/cloture-collaborative", "CLÔTURE & ÉTATS FINANCIERS"], ["/comptabilite/etats-financiers", "CLÔTURE & ÉTATS FINANCIERS"], ["/comptabilite/export-liasse", "CLÔTURE & ÉTATS FINANCIERS"], ["/comptabilite/liasse-fiscale", "CLÔTURE & ÉTATS FINANCIERS"],
+    ["/etats-financiers", "CLÔTURE & ÉTATS FINANCIERS"],
+    // Fiscalité, paie & social
+    ["/payroll", "FISCALITÉ, PAIE & SOCIAL"], ["/fiscalite", "FISCALITÉ, PAIE & SOCIAL"], ["/declarations", "FISCALITÉ, PAIE & SOCIAL"], ["/nexus-fiscal", "FISCALITÉ, PAIE & SOCIAL"],
+    ["/ohada-library", "FISCALITÉ, PAIE & SOCIAL"], ["/library", "FISCALITÉ, PAIE & SOCIAL"],
+    // Audit & commissariat aux comptes
+    ["/cac", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/aupcap", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/conformite", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/audit-forensique", "AUDIT & COMMISSARIAT AUX COMPTES"],
+    ["/audit-legal", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/inventaire", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/compliance", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/qualite-cabinet", "AUDIT & COMMISSARIAT AUX COMPTES"],
+    ["/kyc", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/expert-judiciaire", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/legal", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/corporate/audit-assurance", "AUDIT & COMMISSARIAT AUX COMPTES"],
+    ["/corporate/legal-archive", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/audit/circularisation", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/audit/rapport-cac", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/audit/dossier-complet", "AUDIT & COMMISSARIAT AUX COMPTES"],
+    ["/audit/ai-reasoning", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/audit", "AUDIT & COMMISSARIAT AUX COMPTES"],
+    // Grandes entreprises & groupes
+    ["/corporate", "GRANDES ENTREPRISES & GROUPES"], ["/comptabilite/consolidation", "GRANDES ENTREPRISES & GROUPES"], ["/consolidation", "GRANDES ENTREPRISES & GROUPES"],
+    // Conseil & stratégie
+    ["/benchmarking", "CONSEIL & STRATÉGIE"], ["/strategy", "CONSEIL & STRATÉGIE"], ["/analysis", "CONSEIL & STRATÉGIE"], ["/valorisation", "CONSEIL & STRATÉGIE"],
+    ["/advisory", "CONSEIL & STRATÉGIE"], ["/credit-insights", "CONSEIL & STRATÉGIE"],
+    // Tpe, mobile money & fintech
+    ["/fintech", "TPE, MOBILE MONEY & FINTECH"], ["/douanes", "TPE, MOBILE MONEY & FINTECH"], ["/accompagnement", "TPE, MOBILE MONEY & FINTECH"], ["/recouvrement", "TPE, MOBILE MONEY & FINTECH"],
+    ["/comptabilite/tpe-dashboard", "TPE, MOBILE MONEY & FINTECH"], ["/comptabilite/tpe-processing", "TPE, MOBILE MONEY & FINTECH"], ["/comptabilite/informel", "TPE, MOBILE MONEY & FINTECH"], ["/dashboard/whatsapp-bot", "TPE, MOBILE MONEY & FINTECH"],
+    ["/comptabilite/pieces-a-reclamer", "TPE, MOBILE MONEY & FINTECH"], ["/mobile-money", "TPE, MOBILE MONEY & FINTECH"],
+    // Plateforme, sécurité & migration
+    ["/admin", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/cabinet-indisponible", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/settings", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/documentation", "PLATEFORME, SÉCURITÉ & MIGRATION"],
+    ["/training", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/academy", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/plan", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/securite", "PLATEFORME, SÉCURITÉ & MIGRATION"],
+    ["/partenaires", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/tarifs", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/comptabilite/migration", "PLATEFORME, SÉCURITÉ & MIGRATION"],
 ];
 
 /** En-tête de section pour un chemin sans lien de menu correspondant. */

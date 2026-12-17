@@ -99,11 +99,13 @@ export type FormuleIA = "STARTER" | "PRO" | "PREMIUM" | "ENTERPRISE";
  * montant est par collaborateur. Ordres de grandeur, au niveau Équilibré :
  * une facture lue ≈ 26 crédits, une revue analytique de balance ≈ 56, un résumé ≈ 1.
  */
+// Correspondance avec la grille (src/lib/commercial/offres.ts) :
+// STARTER = accès cabinet gratuit, PRO = niveau Pro, PREMIUM = niveau Complet (agents IA), ENTERPRISE = sur devis.
 export const CREDITS_INCLUS: Record<FormuleIA, { base: number; parCollaborateur: number }> = {
   STARTER: { base: 1_000, parCollaborateur: 0 },
-  PRO: { base: 0, parCollaborateur: 5_000 },
-  PREMIUM: { base: 0, parCollaborateur: 15_000 },
-  ENTERPRISE: { base: 50_000, parCollaborateur: 0 },
+  PRO: { base: 0, parCollaborateur: 2_000 },
+  PREMIUM: { base: 0, parCollaborateur: 20_000 },
+  ENTERPRISE: { base: 50_000, parCollaborateur: 20_000 },
 };
 
 export function creditsInclus(formule: string, collaborateurs: number) {
