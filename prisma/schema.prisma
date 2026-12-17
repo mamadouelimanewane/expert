@@ -231,6 +231,10 @@ model Client {
   portalCreatedAt DateTime?
   // Portail par segment : { segment: "TPE" | "PME" | "GRANDE_ENTREPRISE", modules: string[] | null }
   portailConfig   Json?
+  // Commissariat aux comptes : forme juridique, effectif déclaré, CAC déjà nommé par un confrère
+  formeJuridique  String?
+  effectifDeclare Int?
+  cacExterne      String?
 
   balancesImportees BalanceImportee[]
 
@@ -2699,4 +2703,32 @@ model CvExpert {
 
   @@map("cv_experts")
   @@index([cabinetId])
+}
+
+// ============================================
+// COMMISSARIAT AUX COMPTES : MANDATS
+// ============================================
+
+model MandatCac {
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId       String?   @db.ObjectId // Tenant owner
+  clientId        String    @db.ObjectId
+  role            String    @default("TITULAIRE") // TITULAIRE | SUPPLEANT | CO_COMMISSAIRE
+  coCommissaire   String?
+  dateNomination  DateTime?
+  organeNomination String? // AG constitutive, AGO, statuts, décision de justice
+  premierExercice Int
+  nbExercices     Int
+  moisCloture     Int       @default(12)
+  jourCloture     Int       @default(31)
+  honorairesAnnuels Float?
+  associeSignataire String?
+  statut          String    @default("ACTIF") // ACTIF | TERMINE | DEMISSION | NON_RENOUVELE
+  notes           String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@map("mandats_cac")
+  @@index([cabinetId])
+  @@index([cabinetId, clientId])
 }
