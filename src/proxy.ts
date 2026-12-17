@@ -2,7 +2,7 @@ import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { rateLimit } from "@/lib/rate-limit";
-import { construireCsp, genererNonce } from "@/lib/csp";
+import { construireCsp, genererNonce, permissionsPolicy } from "@/lib/csp";
 import { decideTenantGate, isObjectId, tenantIsolationIsReady } from "@/lib/tenant-security";
 
 // ── User-Agents de bots connus à bloquer ──────────────────────────────────
@@ -78,7 +78,7 @@ function addSecurityHeaders(response: NextResponse, nonce?: string): NextRespons
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  response.headers.set("Permissions-Policy", permissionsPolicy());
   return response;
 }
 

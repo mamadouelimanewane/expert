@@ -21,8 +21,26 @@ export function genererNonce(): string {
   return btoa(binaire);
 }
 
+/**
+ * Serveurs de visioconférence Jitsi autorisés en iframe et à utiliser caméra
+ * et micro : JaaS (8x8), serveur public, et le serveur du cabinet s'il est
+ * déclaré dans JITSI_DOMAIN.
+ */
+export function originesVisio(env: Record<string, string | undefined> = process.env): string[] {
+  const domaine = (env.JITSI_DOMAIN ?? "").trim().replace(/^https?:\/\//, "").replace(/\/+$/, "");
+  const propre = /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(domaine) ? [`https://${domaine}`] : [];
+  return [...new Set(["https://8x8.vc", "https://meet.jit.si", ...propre])];
+}
+
+/** Permissions-Policy : caméra, micro et partage d'écran réservés à l'application et à la visio. */
+export function permissionsPolicy(): string {
+  const liste = `(self ${originesVisio().map((o) => `"${o}"`).join(" ")})`;
+  return `camera=${liste}, microphone=${liste}, display-capture=${liste}, geolocation=(), payment=()`;
+}
+
 /** Directives communes à la politique de repli (next.config.ts) et à celle du middleware. */
 export const CSP_DIRECTIVES_COMMUNES = [
+  `frame-src 'self' ${originesVisio().join(" ")}`,
   "default-src 'self'",
   // Tailwind/styled-jsx injectent des styles inline ; le nonce ne couvre pas
   // les attributs style="" des composants, donc 'unsafe-inline' reste requis.

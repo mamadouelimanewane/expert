@@ -10,7 +10,7 @@ import { stockerPiece } from "@/lib/stockage-pieces";
 // C'est la même conversation que « Clients » dans la messagerie du cabinet ;
 // les notes internes des collaborateurs n'en sortent jamais.
 
-type Ligne = { id: string; auteurType: string; auteurNom: string; contenu: string; piecesJointes: unknown; supprimeAt: Date | null; createdAt: Date; majAt: Date };
+type Ligne = { id: string; auteurType: string; auteurNom: string; contenu: string; piecesJointes: unknown; supprimeAt: Date | null; createdAt: Date; majAt: Date; visio?: unknown };
 
 function versPortail(m: Ligne, token: string) {
   const pj = !m.supprimeAt && Array.isArray(m.piecesJointes) ? (m.piecesJointes as PieceJointe[]) : [];
@@ -21,6 +21,7 @@ function versPortail(m: Ligne, token: string) {
     text: m.supprimeAt ? "Message supprimé" : m.contenu,
     supprime: !!m.supprimeAt,
     piecesJointes: pj.map((p) => ({ nom: p.nom, taille: p.taille, url: `/api/portal/documents/${p.documentId}?token=${encodeURIComponent(token)}` })),
+    visio: !m.supprimeAt && !!m.visio,
     at: m.createdAt.toISOString(),
     time: m.createdAt.toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dakar" }),
   };

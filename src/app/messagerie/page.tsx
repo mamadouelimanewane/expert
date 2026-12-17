@@ -4,11 +4,12 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Hash, Lock, MessageSquare, Building2, Plus, Send, Paperclip, X, Loader2, Search, CornerDownRight,
-  Pencil, Trash2, SmilePlus, StickyNote, Archive, Users, FileText, ChevronLeft,
+  Pencil, Trash2, SmilePlus, StickyNote, Archive, Users, FileText, ChevronLeft, Video,
 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { EMOJIS_REACTION } from "@/lib/messagerie/regles";
+import { FenetreVisio, rejoindreVisio, type AccesVisio } from "@/components/visio/FenetreVisio";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Messagerie du cabinet : canaux d'équipe, messages directs et conversations
@@ -19,7 +20,7 @@ import { EMOJIS_REACTION } from "@/lib/messagerie/regles";
 type Canal = { id: string; type: "EQUIPE" | "DIRECT" | "CLIENT"; nom: string; description: string | null; prive: boolean; membresIds: string[]; clientId: string | null; createdById: string | null; dernierMessageAt: string; dernierApercu: string | null; nonLus: number };
 type Membre = { id: string; nom: string; role: string };
 type PJ = { documentId: string; nom: string; mimeType: string; taille: number };
-type Message = { id: string; auteurType: "STAFF" | "CLIENT" | "SYSTEME"; auteurId: string | null; auteurNom: string; contenu: string; supprime: boolean; parentId: string | null; nbReponses: number; mentionsIds: string[]; interne: boolean; piecesJointes: PJ[]; reactions: Record<string, string[]>; modifie: boolean; createdAt: string };
+type Message = { id: string; auteurType: "STAFF" | "CLIENT" | "SYSTEME"; auteurId: string | null; auteurNom: string; contenu: string; supprime: boolean; parentId: string | null; nbReponses: number; mentionsIds: string[]; interne: boolean; piecesJointes: PJ[]; reactions: Record<string, string[]>; modifie: boolean; createdAt: string; visio?: { salle: string } | null };
 
 const initiales = (nom: string) => nom.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]?.toUpperCase()).join("") || "?";
 const heure = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -161,7 +162,7 @@ function Composeur({ canal, equipe, parentId, onEnvoye, placeholder }: { canal: 
   );
 }
 
-function LigneMessage({ m, precedent, moi, equipe, onFil, onMaj, dansFil }: { m: Message; precedent?: Message; moi: string; equipe: Membre[]; onFil?: (m: Message) => void; onMaj: (m: Message | null, id: string) => void; dansFil?: boolean }) {
+function LigneMessage({ m, precedent, moi, equipe, onFil, onMaj, dansFil, onVisio }: { m: Message; precedent?: Message; moi: string; equipe: Membre[]; onFil?: (m: Message) => void; onMaj: (m: Message | null, id: string) => void; dansFil?: boolean; onVisio?: (m: Message) => void }) {
   const [edition, setEdition] = useState<string | null>(null);
   const [emojis, setEmojis] = useState(false);
   const groupe = precedent && precedent.auteurNom === m.auteurNom && precedent.interne === m.interne && !precedent.supprime && Date.parse(m.createdAt) - Date.parse(precedent.createdAt) < 5 * 60_000;
@@ -207,6 +208,11 @@ function LigneMessage({ m, precedent, moi, equipe, onFil, onMaj, dansFil }: { m:
             <Texte contenu={m.contenu} equipe={equipe} moi={moi} />
             {m.modifie && <span className="text-[10px] text-muted-foreground">(modifié)</span>}
           </>
+        )}
+        {m.visio && onVisio && (
+          <button onClick={() => onVisio(m)} className="mt-1.5 inline-flex items-center gap-2 rounded-lg bg-[#006B3F] px-3 py-2 text-sm font-semibold text-[#FFFFFF] hover:opacity-90">
+            <Video className="h-4 w-4" />Rejoindre la visio
+          </button>
         )}
         {m.piecesJointes.length > 0 && (
           <div className="mt-1.5 flex flex-wrap gap-2">
@@ -262,6 +268,8 @@ function Messagerie() {
   const [reponses, setReponses] = useState<Message[]>([]);
   const [recherche, setRecherche] = useState("");
   const [creation, setCreation] = useState<null | "EQUIPE" | "DIRECT" | "CLIENT">(null);
+  const [visio, setVisio] = useState<AccesVisio | null>(null);
+  const [lancement, setLancement] = useState(false);
   const curseur = useRef<string | null>(null);
   const bas = useRef<HTMLDivElement>(null);
   const collerEnBas = useRef(true);
@@ -336,6 +344,28 @@ function Messagerie() {
     setActifId(null); chargerListe();
   };
 
+  const lancerVisio = async () => {
+    if (!actif || lancement) return;
+    setLancement(true);
+    const erreur = await rejoindreVisio(async () => {
+      const r = await fetch(`/api/messagerie/canaux/${actif.id}/visio`, { method: "POST" });
+      const j = await r.json();
+      if (!r.ok) { toast.error(j.error || "Visio impossible"); return null; }
+      collerEnBas.current = true;
+      setMessages((ms) => fusionner(ms, [j.message]));
+      return j.acces;
+    }, setVisio);
+    if (erreur) toast.error(erreur);
+    setLancement(false);
+  };
+  const rejoindre = async (m: Message) => {
+    const erreur = await rejoindreVisio(async () => {
+      const r = await fetch(`/api/messagerie/visio?message=${m.id}`);
+      return r.ok ? (await r.json()).acces : null;
+    }, setVisio);
+    if (erreur) toast.error(erreur);
+  };
+
   const visibles = useMemo(() => {
     const q = recherche.trim().toLowerCase();
     return q ? messages.filter((m) => m.contenu.toLowerCase().includes(q) || m.auteurNom.toLowerCase().includes(q)) : messages;
@@ -398,6 +428,9 @@ function Messagerie() {
                 <Search className="absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
                 <input value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Rechercher ici" className="w-44 rounded-lg border border-border bg-card py-1.5 pl-7 pr-2 text-xs text-foreground" />
               </div>
+              <button onClick={lancerVisio} disabled={lancement} className="inline-flex items-center gap-1.5 rounded-lg bg-[#006B3F] px-2.5 py-1.5 text-xs font-semibold text-[#FFFFFF] disabled:opacity-50" title={actif.type === "CLIENT" ? "Lancer une visio avec le client" : "Lancer une visio"}>
+                {lancement ? <Loader2 className="h-4 w-4 animate-spin" /> : <Video className="h-4 w-4" />}<span className="hidden sm:inline">Visio</span>
+              </button>
               {actif.type === "CLIENT" && actif.clientId && <a href={`/clients/${actif.clientId}`} className="rounded-lg border border-border px-2 py-1.5 text-xs font-semibold hover:border-primary">Fiche client</a>}
               {(actif.createdById === moi?.id || moi?.role === "ADMIN" || actif.type === "DIRECT") && actif.nom !== "général" && (
                 <button onClick={archiver} className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted" title="Archiver"><Archive className="h-4 w-4" /></button>
@@ -416,7 +449,7 @@ function Messagerie() {
                   {(i === 0 || jour(visibles[i - 1].createdAt) !== jour(m.createdAt)) && (
                     <div className="my-3 flex items-center gap-3 px-4"><div className="h-px flex-1 bg-border" /><span className="text-[11px] font-semibold capitalize text-muted-foreground">{jour(m.createdAt)}</span><div className="h-px flex-1 bg-border" /></div>
                   )}
-                  <LigneMessage m={m} precedent={visibles[i - 1]} moi={moi?.id ?? ""} equipe={equipe} onFil={ouvrirFil} onMaj={majMessage} />
+                  <LigneMessage m={m} precedent={visibles[i - 1]} moi={moi?.id ?? ""} equipe={equipe} onFil={ouvrirFil} onMaj={majMessage} onVisio={rejoindre} />
                 </div>
               ))}
               <div ref={bas} />
@@ -448,6 +481,7 @@ function Messagerie() {
         </aside>
       )}
 
+      {visio && <FenetreVisio acces={visio} fermer={() => setVisio(null)} />}
       {creation && <NouvelleConversation type={creation} equipe={equipe} moi={moi?.id ?? ""} fermer={() => setCreation(null)} ouvrir={(id) => { setCreation(null); chargerListe().then(() => setActifId(id)); }} />}
     </div>
   );

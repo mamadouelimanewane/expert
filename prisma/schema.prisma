@@ -2583,6 +2583,7 @@ model MessageCanal {
   mentionsIds   String[]  @db.ObjectId
   piecesJointes Json? // [{ documentId, nom, mimeType, taille }]
   interne       Boolean   @default(false) // note interne : jamais visible du client
+  visio         Json? // { salle, mode } : réunion Jitsi lancée depuis la conversation
   reactions     Json? // { "👍": [userId] }
   modifieAt     DateTime?
   supprimeAt    DateTime?

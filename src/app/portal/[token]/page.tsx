@@ -4,8 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import {
   Camera, FileText, Loader2, XCircle, Send, CheckCircle2, Clock, Calendar, MessageCircle,
-  TrendingUp, TrendingDown, Inbox, Briefcase, Shield, PenLine, Home, Paperclip,
+  TrendingUp, TrendingDown, Inbox, Briefcase, Shield, PenLine, Home, Paperclip, Video,
 } from "lucide-react";
+import { FenetreVisio, rejoindreVisio, type AccesVisio } from "@/components/visio/FenetreVisio";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Portail client par segment (TPE, PME, grande entreprise).
@@ -394,7 +395,8 @@ function Documents({ documents }: { documents: Donnees["client"]["documents"] })
 }
 
 function Messagerie({ token, accent }: { token: string; accent: string }) {
-  type Msg = { id: string; sender: string; auteur?: string; text: string; time: string; at?: string; supprime?: boolean; piecesJointes?: { nom: string; taille: number; url: string }[] };
+  type Msg = { id: string; sender: string; auteur?: string; text: string; time: string; at?: string; supprime?: boolean; visio?: boolean; piecesJointes?: { nom: string; taille: number; url: string }[] };
+  const [visio, setVisio] = useState<AccesVisio | null>(null);
   const [messages, setMessages] = useState<Msg[] | null>(null);
   const [texte, setTexte] = useState("");
   const [fichier, setFichier] = useState<File | null>(null);
@@ -441,6 +443,14 @@ function Messagerie({ token, accent }: { token: string; accent: string }) {
           <div key={x.id} className={`max-w-[85%] rounded-xl px-3 py-2 text-sm ${x.sender === "client" ? "ml-auto text-[#FFFFFF]" : "bg-[#F1F5F9] text-[#0F172A]"}`} style={x.sender === "client" ? { background: accent } : undefined}>
             {x.sender !== "client" && x.auteur && <p className="text-[11px] font-bold opacity-80">{x.auteur}</p>}
             <p className={`whitespace-pre-wrap ${x.supprime ? "italic opacity-70" : ""}`}>{x.text}</p>
+            {x.visio && (
+              <button onClick={async () => {
+                const e = await rejoindreVisio(async () => { const r = await fetch(`/api/portal/visio?message=${x.id}`, { headers: { "x-portal-token": token } }); return r.ok ? (await r.json()).acces : null; }, setVisio);
+                if (e) setErreur(e);
+              }} className="mt-2 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-[#FFFFFF]" style={{ background: accent }}>
+                <Video className="w-4 h-4" />Rejoindre la visio
+              </button>
+            )}
             {(x.piecesJointes ?? []).map((p) => (
               <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className="mt-1 flex items-center gap-1.5 text-xs font-semibold underline"><FileText className="w-3.5 h-3.5" />{p.nom}</a>
             ))}
@@ -450,6 +460,7 @@ function Messagerie({ token, accent }: { token: string; accent: string }) {
         <div ref={bas} />
       </div>
       {erreur && <p className="mt-2 text-sm text-[#B91C1C]">{erreur}</p>}
+      {visio && <FenetreVisio acces={visio} fermer={() => setVisio(null)} />}
       {fichier && <p className="mt-2 flex items-center gap-2 text-xs text-[#334155]"><FileText className="w-3.5 h-3.5" />{fichier.name}<button onClick={() => { setFichier(null); if (champFichier.current) champFichier.current.value = ""; }}><XCircle className="w-3.5 h-3.5" /></button></p>}
       <div className="mt-3 flex gap-2">
         <input ref={champFichier} type="file" className="hidden" onChange={(e) => setFichier(e.target.files?.[0] ?? null)} />

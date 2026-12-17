@@ -123,6 +123,7 @@ type Auteur = { type: "STAFF"; id: string; nom: string } | { type: "CLIENT"; nom
 export async function publierMessage(opts: {
   cabinetId: string; canal: CanalBrut; auteur: Auteur; contenu: string;
   parentId?: string | null; interne?: boolean; piecesJointes?: PieceJointe[];
+  visio?: { salle: string; mode: string } | null;
 }) {
   const { cabinetId, canal, auteur, contenu } = opts;
   const membres = await equipe(cabinetId);
@@ -140,6 +141,8 @@ export async function publierMessage(opts: {
       auteurNom: auteur.nom, contenu, parentId, mentionsIds: mentionnes, interne,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       piecesJointes: (opts.piecesJointes?.length ? opts.piecesJointes : undefined) as any,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      visio: (opts.visio ?? undefined) as any,
     },
   });
   await Promise.all([
@@ -180,6 +183,7 @@ export async function publierMessage(opts: {
 export function formaterMessage(m: {
   id: string; auteurType: string; auteurId: string | null; auteurNom: string; contenu: string; parentId: string | null; nbReponses: number;
   mentionsIds: string[]; piecesJointes: unknown; interne: boolean; reactions: unknown; modifieAt: Date | null; supprimeAt: Date | null; createdAt: Date;
+  visio?: unknown;
 }) {
   const supprime = !!m.supprimeAt;
   return {
@@ -189,5 +193,6 @@ export function formaterMessage(m: {
     piecesJointes: supprime ? [] : (Array.isArray(m.piecesJointes) ? (m.piecesJointes as PieceJointe[]) : []),
     reactions: (m.reactions && typeof m.reactions === "object" ? m.reactions : {}) as Record<string, string[]>,
     modifie: !!m.modifieAt, createdAt: m.createdAt.toISOString(),
+    visio: !supprime && m.visio && typeof m.visio === "object" ? { salle: String((m.visio as { salle?: unknown }).salle ?? "") } : null,
   };
 }

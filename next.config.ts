@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { permissionsPolicy } from "./src/lib/csp";
 
 const securityHeaders = [
   // Empêche l'indexation et le suivi par les moteurs
@@ -10,7 +11,7 @@ const securityHeaders = [
   // Politique de référent stricte
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   // Désactive les fonctionnalités navigateur inutiles
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+  { key: "Permissions-Policy", value: permissionsPolicy() },
   // Force HTTPS pendant 1 an
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
   // La Content-Security-Policy est posée par le middleware (src/middleware.ts,
