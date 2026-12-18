@@ -21,7 +21,7 @@ export const PARCOURS: Parcours[] = [
         objectif: "Savoir où se trouve chaque grand domaine et ouvrir n'importe quel écran sans le chercher.",
         etapes: ["La barre latérale range les outils en douze modules, du pilotage du cabinet à la plateforme.", "La section de l'écran ouvert remonte en tête de la barre ; le champ de filtre ne garde que les rubriques qui correspondent.", "La recherche (⌘K sur Mac, Ctrl+K sur PC) trouve un écran, un client, une mission, une facture ou un document.", "Chaque rubrique ouvre un sous-menu en haut de l'écran avec ses pages voisines."],
         exercice: { consigne: "Ouvrez la recherche avec Ctrl+K, tapez « relevés » et ouvrez « Relevés bancaires des dossiers ». Revenez par la barre latérale.", lien: "/comptabilite/releves-bancaires" },
-        aRetenir: ["Ctrl+K (ou ⌘K) ouvre tout.", "Le plan de l'application liste les 379 écrans."] },
+        aRetenir: ["Ctrl+K (ou ⌘K) ouvre tout.", "Le plan de l'application liste tous les écrans."] },
       { id: "pp-2", titre: "Les rôles et ce que chacun peut faire", minutes: 8,
         objectif: "Savoir qui peut valider, qui peut régler le cabinet et ce que voit un client.",
         etapes: ["L'administrateur règle le cabinet : utilisateurs, niveau d'IA, clés d'API, identité légale.", "L'expert et le collaborateur saisissent, valident et envoient.", "L'assistant consulte et prépare.", "Le client ne voit que son propre espace, par un lien personnel ; le salarié, son espace salarié."],
