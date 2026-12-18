@@ -14,7 +14,7 @@ export type Gravite = "BLOQUANT" | "A_JUSTIFIER" | "INFO";
 export type Controle = { id: string; titre: string; gravite: Gravite; ok: boolean; detail: string; comptes?: string[] };
 
 const somme = (s: Solde[], ...prefixes: string[]) => s.filter((x) => prefixes.some((p) => x.compte.startsWith(p))).reduce((t, x) => t + x.solde, 0);
-const f = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} FCFA`;
+const f = (n: number) => `${(Math.round(n) || 0).toLocaleString("fr-FR")} FCFA`;
 
 /** Soldes par compte à partir des écritures (jusqu'à la date d'arrêté incluse). */
 export function balanceDepuisEcritures(lignes: { date: string; montant: number; debitCompte: string; creditCompte: string }[], dateArrete: string): { soldes: Solde[]; totalDebit: number; totalCredit: number } {
