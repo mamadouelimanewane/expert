@@ -2,8 +2,10 @@ import type { NextAuthOptions } from "next-auth";
 import { getServerSession } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
-import prisma from "./prisma";
+import prisma, { prismaSystem } from "./prisma";
 import { isCabinetActif } from "./tenant";
+import { DUREE_SESSION_HEURES, ROLES_2FA_OBLIGATOIRE } from "./securite/regles";
+import { effacerEchecs, journaliser, noterEchec, verifierSecondFacteur, verrouRestant } from "./securite/connexion";
 
 // Empreinte bcrypt d'une valeur qui n'est le mot de passe d'aucun compte :
 // elle sert uniquement a faire travailler bcrypt lorsque l'adresse saisie
@@ -17,9 +19,10 @@ export const authOptions: NextAuthOptions = {
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Mot de passe", type: "password" },
+        code: { label: "Code de vérification", type: "text" },
         _hp: { label: "Phone", type: "text" }, // honeypot
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         // ── MODE TEST PHASE (ACTIF) ──────────────────────────────────────────
         // Pendant la phase de test : tout email et mot de passe non vides sont
         // acceptés directement pour permettre aux testeurs d'entrer sans contrainte.
@@ -76,10 +79,20 @@ export const authOptions: NextAuthOptions = {
         // connexion. Le hachage est de plus toujours execute, pour ne pas
         // laisser le temps de reponse trahir l'existence du compte.
         const ECHEC = "Identifiants incorrects ou compte inactif";
+        const enTetes = (req?.headers ?? {}) as Record<string, string | undefined>;
+        const ip = (enTetes["x-forwarded-for"] || "").split(",")[0].trim() || enTetes["x-real-ip"] || null;
+
+        // Verrouillage progressif (ISO 27001 8.5) : appliqué à toute adresse,
+        // inscrite ou non, pour ne rien révéler sur l'existence d'un compte.
+        if ((await verrouRestant(emailNormalise)) > 0) {
+          await bcrypt.compare(credentials.password, EMPREINTE_LEURRE);
+          throw new Error("VERROUILLE");
+        }
         const empreinte = user?.password ?? EMPREINTE_LEURRE;
         const motDePasseValide = await bcrypt.compare(credentials.password, empreinte);
 
         if (!user || !user.isActive || !motDePasseValide) {
+          await noterEchec(emailNormalise, ip, user?.cabinetId ?? null, user?.id ?? null);
           throw new Error(ECHEC);
         }
 
@@ -90,7 +103,22 @@ export const authOptions: NextAuthOptions = {
         const cabinet = await prisma.cabinet.findUnique({ where: { id: user.cabinetId } });
         if (!cabinet || !isCabinetActif(cabinet as any)) throw new Error(ECHEC);
 
+        // Double authentification : le mot de passe seul ne suffit plus.
+        if (user.totpActif) {
+          const code = (credentials as { code?: string }).code?.trim();
+          if (!code) throw new Error("CODE_REQUIS");
+          if (!(await verifierSecondFacteur(user as any, code, ip))) {
+            await noterEchec(emailNormalise, ip, user.cabinetId, user.id);
+            await journaliser("2FA_ECHEC", emailNormalise, { ip, cabinetId: user.cabinetId, userId: user.id });
+            throw new Error("CODE_INVALIDE");
+          }
+        }
+        await effacerEchecs(emailNormalise);
+        await journaliser("CONNEXION", emailNormalise, { ip, cabinetId: user.cabinetId, userId: user.id });
+        await prismaSystem.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } }).catch(() => {});
+
         return {
+          a2faManquante: ROLES_2FA_OBLIGATOIRE.includes(user.role) && !user.totpActif,
           id: user.id,
           email: user.email,
           name: `${user.firstName} ${user.lastName}`,
@@ -102,10 +130,15 @@ export const authOptions: NextAuthOptions = {
   ],
   session: {
     strategy: "jwt",
+    // Une journée de travail, au lieu des 30 jours par défaut (ISO 27001 8.5).
+    maxAge: DUREE_SESSION_HEURES * 60 * 60,
   },
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
+      // L'écran d'activation lève l'obligation dès que la double authentification est active.
+      if (trigger === "update" && (session as { a2faActivee?: boolean } | undefined)?.a2faActivee) token.a2faManquante = false;
       if (user) {
+        token.a2faManquante = Boolean((user as any).a2faManquante);
         token.id = user.id;
         token.role = (user as any).role;
         token.cabinetId = (user as any).cabinetId ?? null;

@@ -1,3 +1,4 @@
+import { redirectionDoubleAuth } from "@/lib/securite/regles";
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
@@ -275,6 +276,15 @@ export default withAuth(
         }
         break;
       }
+    }
+
+    // ── 2 bis. DOUBLE AUTHENTIFICATION OBLIGATOIRE POUR LES ADMINISTRATEURS ──
+    const doubleAuth = redirectionDoubleAuth(token as { a2faManquante?: unknown } | null, pathname);
+    if (doubleAuth === "api") {
+      return addSecurityHeaders(NextResponse.json({ error: "Activez la double authentification pour continuer." }, { status: 403 }), nonce);
+    }
+    if (doubleAuth === "page") {
+      return addSecurityHeaders(NextResponse.redirect(new URL("/settings/double-authentification", req.url)), nonce);
     }
 
     // ── 3. LOGIQUE AUTHENTIFICATION EXISTANTE ──────────────────────────────

@@ -377,7 +377,7 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
         { label: "Formateurs", href: "/training/instructors" }, { label: "Communauté", href: "/training/community" },
     ],
     "/settings": [
-        { label: "Paramètres", href: "/settings" }, { label: "Administration", href: "/settings/admin" }, { label: "Sécurité", href: "/settings/security" },
+        { label: "Paramètres", href: "/settings" }, { label: "Administration", href: "/settings/admin" }, { label: "Sécurité", href: "/settings/security" }, { label: "Double authentification", href: "/settings/double-authentification" }, { label: "Journal des connexions", href: "/settings/journal-connexions" },
         { label: "IA : niveau et crédits", href: "/settings/ai" }, { label: "Clés API", href: "/settings/api-keys" },
     ],
     "/documentation": [

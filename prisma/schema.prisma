@@ -100,6 +100,13 @@ model User {
   costRate    Float?
   isActive    Boolean   @default(true)
   lastLoginAt DateTime?
+  // Double authentification (ISO 27001 5.17, 8.5) : secret chiffré AES-GCM,
+  // dernier pas accepté (anti-rejeu), empreintes des codes de secours.
+  totpSecret       String?
+  totpActif        Boolean   @default(false)
+  totpDernierPas   Int?
+  totpCodesSecours String[]  @default([])
+  totpActiveAt     DateTime?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
@@ -3230,4 +3237,27 @@ model ResultatQuizAcademie {
 
   @@index([cabinetId, userId])
   @@map("resultats_quiz_academie")
+}
+
+
+// Compteur d'échecs de connexion par adresse (empreinte, jamais l'adresse en clair).
+model TentativeConnexion {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  cle          String    @unique
+  echecs       Int       @default(0)
+  verrouJusqua DateTime?
+  derniereAt   DateTime  @default(now())
+}
+
+// Journal des événements de sécurité (connexions, verrouillages, double authentification).
+model EvenementSecurite {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  userId    String?  @db.ObjectId
+  type      String   // CONNEXION, ECHEC, VERROU, 2FA_ACTIVEE, 2FA_DESACTIVEE, 2FA_ECHEC, CODE_SECOURS
+  adresse   String   // masquée
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([cabinetId, createdAt])
 }

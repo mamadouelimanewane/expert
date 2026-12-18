@@ -70,7 +70,7 @@ export default function SettingsPage() {
 
                 {/* Content Area */}
                 <div className="lg:col-span-3 space-y-6">
-                    <div className="apix-card min-h-[300px] sm:h-[400px] lg:h-[500px]">
+                    <div className="apix-card min-h-[300px]">
                         {activeTab === "général" && (
                             <div className="space-y-8">
                                 <h3 className="text-xl font-bold text-foreground border-b border-border/50 pb-4">Préférences Générales</h3>
@@ -80,6 +80,20 @@ export default function SettingsPage() {
                                         <span className="block text-sm text-muted-foreground">Raison sociale, NINEA, RCCM, adresse : mentions imprimées sur vos factures.</span>
                                     </span>
                                     <span className="text-sm font-bold text-primary shrink-0">Renseigner →</span>
+                                </Link>
+                                <Link href="/settings/double-authentification" className="flex items-center justify-between gap-4 rounded-xl border border-border p-4 hover:bg-muted/40 transition-colors">
+                                    <span>
+                                        <span className="block font-bold text-foreground">Double authentification</span>
+                                        <span className="block text-sm text-muted-foreground">Un code sur votre téléphone en plus du mot de passe. Obligatoire pour les administrateurs.</span>
+                                    </span>
+                                    <span className="text-sm font-bold text-primary shrink-0">Gérer →</span>
+                                </Link>
+                                <Link href="/settings/journal-connexions" className="flex items-center justify-between gap-4 rounded-xl border border-border p-4 hover:bg-muted/40 transition-colors">
+                                    <span>
+                                        <span className="block font-bold text-foreground">Journal des connexions</span>
+                                        <span className="block text-sm text-muted-foreground">Connexions, échecs, verrouillages et double authentification des comptes du cabinet.</span>
+                                    </span>
+                                    <span className="text-sm font-bold text-primary shrink-0">Consulter →</span>
                                 </Link>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="space-y-2">

@@ -3,13 +3,14 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import prisma, { prismaSystem } from "@/lib/prisma";
 import { AuthService } from "@/lib/auth";
+import { controlerMotDePasse } from "@/lib/securite/regles";
 
 const createUserSchema = z.object({
   firstName: z.string().trim().min(1, "Prénom requis"),
   lastName: z.string().trim().min(1, "Nom requis"),
   email: z.string().trim().email("Email invalide"),
   role: z.enum(["ADMIN", "EXPERT", "COLLABORATOR", "ASSISTANT", "CLIENT"]).default("COLLABORATOR"),
-  password: z.string().min(6, "Mot de passe de 6 caractères minimum"),
+  password: z.string(),
 });
 
 // Liste et création des comptes collaborateurs réels du cabinet (modèle User).
@@ -61,12 +62,17 @@ export async function POST(req: Request) {
     }
 
     const emailLower = parsed.data.email.toLowerCase();
+    // Politique de mots de passe du cabinet (ISO 27001 5.17).
+    const manquements = controlerMotDePasse(parsed.data.password, { email: emailLower });
+    if (manquements.length) {
+      return NextResponse.json({ error: `Mot de passe trop faible : ${manquements.join(" ; ")}.` }, { status: 400 });
+    }
     const existant = await prismaSystem.user.findUnique({ where: { email: emailLower } });
     if (existant) {
       return NextResponse.json({ error: "Un compte existe déjà avec cet email." }, { status: 409 });
     }
 
-    const passwordHash = await bcrypt.hash(parsed.data.password, 10);
+    const passwordHash = await bcrypt.hash(parsed.data.password, 12);
     const cabinetId = /^[0-9a-fA-F]{24}$/.test(session.cabinetId ?? "")
       ? session.cabinetId
       : "6b0c47e2a15805b0c7c69809";

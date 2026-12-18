@@ -20,6 +20,9 @@ function LoginContent() {
     const [error, setError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
+    // Second facteur : le champ apparaît quand le compte a la double authentification.
+    const [code, setCode] = useState("");
+    const [demandeCode, setDemandeCode] = useState(false);
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -37,15 +40,25 @@ function LoginContent() {
             redirect: false,
             email,
             password,
+            code,
             _hp: honeypot,
         });
 
         if (res?.error) {
-            setError(
-                res.error === "CredentialsSignin"
-                    ? "Email ou mot de passe incorrect."
-                    : "Connexion impossible pour le moment. Réessayez dans un instant."
-            );
+            if (res.error === "CODE_REQUIS") {
+                setDemandeCode(true);
+                setError("");
+            } else {
+                setError(
+                    res.error === "CredentialsSignin"
+                        ? "Email ou mot de passe incorrect."
+                        : res.error === "CODE_INVALIDE"
+                            ? "Code de vérification incorrect. Saisissez le code actuel de votre application, ou un code de secours."
+                            : res.error === "VERROUILLE"
+                                ? "Trop de tentatives : connexion suspendue quelques minutes. Réessayez plus tard."
+                                : "Email ou mot de passe incorrect."
+                );
+            }
             setIsLoading(false);
         } else {
             const emailLower = email.trim().toLowerCase();
@@ -206,6 +219,28 @@ function LoginContent() {
                             </button>
                         </div>
                     </div>
+
+                    {demandeCode && (
+                        <div style={{ marginBottom: "1.75rem" }}>
+                            <label htmlFor="code-2fa" style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "0.5rem", fontWeight: 500, fontSize: "0.875rem" }}>
+                                <ShieldCheck size={16} style={{ color: "#006B3F" }} />
+                                Code de vérification
+                            </label>
+                            <input
+                                id="code-2fa"
+                                name="code"
+                                autoFocus
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
+                                value={code}
+                                onChange={(e) => setCode(e.target.value.replace(/[^0-9A-Fa-f-]/g, "").slice(0, 11))}
+                                placeholder="123456"
+                                required
+                                style={{ width: "100%", padding: "0.85rem", border: "1px solid #cbd5e1", borderRadius: "10px", fontSize: "1.25rem", letterSpacing: "0.3em", textAlign: "center", boxSizing: "border-box" }}
+                            />
+                            <p style={{ fontSize: "0.8rem", color: "#64748b", marginTop: "0.4rem" }}>Le code à 6 chiffres de votre application d’authentification. Téléphone perdu : saisissez un code de secours.</p>
+                        </div>
+                    )}
 
                     {/* Bouton connexion */}
                     <button
