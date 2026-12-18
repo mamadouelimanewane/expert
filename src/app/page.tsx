@@ -7,6 +7,7 @@ import { ArrowRight, LayoutGrid } from "lucide-react";
 import { TOUS_LES_ECRANS } from "@/lib/navigation/routes";
 import { Nouveautes } from "@/components/home/Nouveautes";
 import { ModulesShowcase } from "@/components/home/ModulesShowcase";
+import { ApercuOutils } from "@/components/home/ApercuOutils";
 
 interface PreviewTab {
   id: string;
@@ -185,6 +186,9 @@ export default function HomePage() {
             <a href="#modules" className="hover:text-[#18181B] transition-colors">
               Modules
             </a>
+            <Link href="/outils" className="hover:text-[#18181B] transition-colors">
+              Les outils
+            </Link>
             <a href="#nouveautes" className="hover:text-[#18181B] transition-colors">
               Nouveautés
             </a>
@@ -379,6 +383,9 @@ export default function HomePage() {
         {/* Boîtes de présentation des 12 grands modules */}
         <ModulesShowcase />
 
+        {/* Tous les outils, module par module */}
+        <ApercuOutils />
+
         {/* Derniers modules ajoutés */}
         <Nouveautes />
 
@@ -462,6 +469,9 @@ export default function HomePage() {
             </Link>
             <Link href="/cockpit" className="hover:text-white transition-colors">
               Espace PME
+            </Link>
+            <Link href="/outils" className="hover:text-white transition-colors">
+              Tous les outils
             </Link>
             <Link href="/tarifs" className="hover:text-white transition-colors">
               Tarifs

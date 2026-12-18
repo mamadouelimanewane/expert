@@ -12,6 +12,7 @@ const LIENS = [
   { href: "/#modules", label: "Modules" },
   { href: "/tarifs", label: "Tarifs" },
   { href: "/partenaires", label: "Cabinets partenaires" },
+  { href: "/outils", label: "Les outils" },
   { href: "/securite", label: "Sécurité" },
   { href: "/comptabilite/migration", label: "Migration" },
 ];

@@ -13,6 +13,7 @@ export function isTenantPublicPath(pathname: string): boolean {
     pathname === "/tarifs" ||
     pathname === "/partenaires" ||
     pathname === "/securite" ||
+    pathname === "/outils" ||
     pathname === "/cabinet-indisponible" ||
     // Serveur MCP : authentifié par clé d'API (le cabinet vient de la clé), sans session.
     pathname === "/api/mcp" ||
