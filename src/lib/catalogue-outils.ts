@@ -76,6 +76,11 @@ export const MODULES_OUTILS: ModuleOutils[] = [
         "nom": "Onboarding des clients",
         "sert": "La création d'un nouveau dossier client en trois étapes, vigilance comprise.",
         "usage": "Suivez les étapes : identité, contacts, vérifications."
+      },
+      {
+        "nom": "Boîte mail de l'équipe",
+        "sert": "Les e-mails des clients arrivent rattachés à leur dossier, classés (pièces, fiscal, honoraires, rendez-vous, juridique) et signalés s'ils sont urgents.",
+        "usage": "Attribuez chaque message à un collaborateur et suivez-le jusqu'à « traité » : plus aucun e-mail ne se perd dans une boîte personnelle."
       }
     ]
   },
@@ -123,6 +128,11 @@ export const MODULES_OUTILS: ModuleOutils[] = [
         "nom": "Encours et budgets",
         "sert": "Le travail fait et pas encore facturé, classé par ancienneté, et les missions dont le budget se consomme plus vite que le temps.",
         "usage": "Filtrez « À facturer » ou « Avec alerte », puis cliquez sur « Facturer » : la facture est préparée en brouillon et les heures sortent de l'encours."
+      },
+      {
+        "nom": "Signature électronique",
+        "sert": "Fait signer lettres de mission, états financiers et procès-verbaux à distance, avec un code de vérification envoyé par e-mail au signataire.",
+        "usage": "Choisissez le document du dossier, indiquez le signataire et envoyez : le document est scellé, et chaque signature garde son dossier de preuve."
       }
     ]
   },
@@ -217,6 +227,11 @@ export const MODULES_OUTILS: ModuleOutils[] = [
         "nom": "Rapport Santé PDF",
         "sert": "Un score de santé du dossier, calculé sur les données réellement enregistrées, et un rapport PDF à remettre au client.",
         "usage": "Générez le rapport avant un entretien annuel ou une demande de financement."
+      },
+      {
+        "nom": "Relevés bancaires des dossiers",
+        "sert": "Transforme le relevé exporté de la banque (MT940, Excel ou CSV) en écritures proposées et justifiées, en reprenant les imputations déjà validées par le cabinet.",
+        "usage": "Déposez le relevé, vérifiez l'aperçu et le contrôle des soldes, importez : un relevé déposé deux fois n'ajoute rien."
       }
     ]
   },
@@ -281,6 +296,11 @@ export const MODULES_OUTILS: ModuleOutils[] = [
         "nom": "Bibliothèque OHADA",
         "sert": "Les textes, la jurisprudence et les clauses types du cabinet, avec leur statut de validité.",
         "usage": "Cherchez un article ou une clause, et réutilisez-la dans vos actes."
+      },
+      {
+        "nom": "Assistant fiscal sourcé",
+        "sert": "Répond aux questions fiscales et juridiques uniquement à partir des textes de la base du cabinet, en citant le passage exact de chaque affirmation.",
+        "usage": "Déposez vos textes de référence (CGI, Actes uniformes, conventions, circulaires), puis posez la question : sans texte pertinent, l'assistant le dit."
       }
     ]
   },
@@ -323,6 +343,21 @@ export const MODULES_OUTILS: ModuleOutils[] = [
         "nom": "Gouvernance & AG",
         "sert": "Le secrétariat juridique conforme à l'AUSCGIE : assemblées, procès-verbaux, carte des risques de gouvernance.",
         "usage": "Préparez convocations et procès-verbaux de l'AG annuelle à partir des comptes du dossier."
+      },
+      {
+        "nom": "Confirmations externes",
+        "sert": "Envoie les demandes de confirmation aux banques, clients, fournisseurs et avocats ; chaque tiers répond en ligne et sa réponse arrive directement au cabinet, scellée.",
+        "usage": "Listez les tiers et la date d'arrêté ; le solde attendu est calculé à partir des écritures, les relances partent toutes seules."
+      },
+      {
+        "nom": "Pièces liées aux écritures",
+        "sert": "Relie chaque écriture importante au document qui la justifie et rapproche le montant de la pièce du montant comptabilisé.",
+        "usage": "Choisissez un compte et un exercice, reliez les pièces : la couverture et les écarts s'affichent aussitôt."
+      },
+      {
+        "nom": "Contrôle des états et annexes",
+        "sert": "Passe la balance au crible avant signature (équilibre, soldes anormaux, comptes d'attente, amortissements, TVA, charges sociales) et liste les informations d'annexe exigées.",
+        "usage": "Choisissez le dossier et la date d'arrêté, traitez les points bloquants, cochez chaque information d'annexe rédigée."
       }
     ]
   },
@@ -377,6 +412,11 @@ export const MODULES_OUTILS: ModuleOutils[] = [
         "nom": "Simulateur Zone Franche",
         "sert": "Le calcul des avantages fiscaux et douaniers d'une implantation en zone franche en Afrique de l'Ouest et du Centre.",
         "usage": "Renseignez l'activité et les volumes ; comparez avec le régime de droit commun."
+      },
+      {
+        "nom": "Prévisions à trois états",
+        "sert": "Compte de résultat, trésorerie et bilan prévisionnels reliés, mois par mois, avec scénarios « et si » (embauche, investissement, emprunt, délai client).",
+        "usage": "Partez de la base tirée des écritures, modifiez les hypothèses, enregistrez plusieurs scénarios et comparez-les avec le client."
       }
     ]
   },
@@ -481,4 +521,4 @@ export const MODULES_OUTILS: ModuleOutils[] = [
   }
 ];
 
-export const NOMBRE_OUTILS = 78;
+export const NOMBRE_OUTILS = 86;

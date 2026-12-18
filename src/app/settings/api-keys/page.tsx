@@ -26,6 +26,7 @@ export default function ApiKeysPage() {
   const [copied, setCopied] = useState<string | null>(null);
   const [newKey, setNewKey] = useState<string | null>(null);
   const [newKeyLabel, setNewKeyLabel] = useState("");
+  const [ecriture, setEcriture] = useState(false);
   const [creating, setCreating] = useState(false);
   const [expandedEndpoint, setExpandedEndpoint] = useState<number | null>(0);
   const [webhookUrl, setWebhookUrl] = useState("");
@@ -60,7 +61,7 @@ export default function ApiKeysPage() {
     if (!newKeyLabel.trim()) return;
     setCreating(true);
     try {
-      const res = await fetch("/api/settings/api-keys", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ label: newKeyLabel }) });
+      const res = await fetch("/api/settings/api-keys", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ label: newKeyLabel, scopes: ecriture ? ["lecture", "ecritures:ecrire"] : ["lecture"] }) });
       const data = await res.json();
       if (res.ok) { setNewKey(data.plaintextKey); setNewKeyLabel(""); load(); }
     } finally {
@@ -92,6 +93,7 @@ export default function ApiKeysPage() {
         </div>
         <div>
           <h1 className="page-title">Developer Hub & API</h1>
+          <a href="/developpeurs" className="text-sm font-semibold underline">Documentation de l&apos;API publique v1 →</a>
           <p className="page-subtitle">Clés API et webhooks pour connecter vos outils à Cabinet 360.</p>
         </div>
       </div>
@@ -122,6 +124,10 @@ export default function ApiKeysPage() {
               onChange={(e) => setNewKeyLabel(e.target.value)}
               className="px-4 py-2.5 bg-slate-800 border border-white/10 rounded-xl text-sm text-white placeholder:text-slate-500"
             />
+            <label className="flex items-center gap-2 text-xs text-slate-300">
+              <input type="checkbox" checked={ecriture} onChange={(e) => setEcriture(e.target.checked)} />
+              Autoriser le dépôt d&apos;écritures (en attente de validation)
+            </label>
             <button
               onClick={handleGenerateKey}
               disabled={creating || !newKeyLabel.trim()}

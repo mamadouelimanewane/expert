@@ -81,7 +81,7 @@ describe("sectionParChemin — écrans hors menu", () => {
     });
     it("couvre chaque écran de l'application (hors portail, login, hub)", () => {
         const ecrans = pages(join(process.cwd(), "src/app"))
-            .filter((p) => !p.startsWith("/api") && !p.startsWith("/portal") && !["/", "/login", "/bi", "/tarifs", "/partenaires", "/securite", "/outils"].includes(p))
+            .filter((p) => !p.startsWith("/api") && !p.startsWith("/portal") && !p.startsWith("/externe") && !["/developpeurs", "/", "/login", "/bi", "/tarifs", "/partenaires", "/securite", "/outils"].includes(p))
             .map((p) => p.replace(/\/\[[^\]]+\]/g, "/x"));
         const orphelins = ecrans.filter((p) => !hrefActif(MENU_COMPLET_HREFS, p) && !sectionParChemin(p));
         expect(ecrans.length).toBeGreaterThan(150);

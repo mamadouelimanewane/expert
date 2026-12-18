@@ -4,10 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import {
   Camera, FileText, Loader2, XCircle, Send, CheckCircle2, Clock, Calendar, MessageCircle,
-  TrendingUp, TrendingDown, Inbox, Briefcase, Shield, PenLine, Home, Paperclip, Video, ListChecks,
+  TrendingUp, TrendingDown, Inbox, Briefcase, Shield, PenLine, Home, Paperclip, Video, ListChecks, Receipt,
 } from "lucide-react";
 import { FenetreVisio, rejoindreVisio, type AccesVisio } from "@/components/visio/FenetreVisio";
 import { DemandesPortail } from "@/components/portail/DemandesPortail";
+import { FacturesPortail } from "@/components/portail/FacturesPortail";
+import { AssistantPortail, InstallerPortail } from "@/components/portail/InstallerPortail";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Portail client par segment (TPE, PME, grande entreprise).
@@ -40,7 +42,7 @@ const dateFr = (d: string) => new Date(d.length === 10 ? `${d}T00:00:00Z` : d).t
 const ACCENT: Record<Segment, string> = { TPE: "#C2410C", PME: "#006B3F", GRANDE_ENTREPRISE: "#1E3A5F" };
 const NOM_SEGMENT: Record<Segment, string> = { TPE: "Espace commerçant", PME: "Espace PME", GRANDE_ENTREPRISE: "Espace entreprise" };
 
-type Onglet = "accueil" | "pieces" | "demandes" | "saisie" | "echeances" | "documents" | "messagerie";
+type Onglet = "accueil" | "pieces" | "demandes" | "factures" | "saisie" | "echeances" | "documents" | "messagerie";
 
 export default function PortailClient() {
   const token = String(useParams()?.token ?? "");
@@ -48,10 +50,12 @@ export default function PortailClient() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [onglet, setOnglet] = useState<Onglet>("accueil");
   const [demandesAFaire, setDemandesAFaire] = useState(0);
+  const [facturesAPayer, setFacturesAPayer] = useState(0);
 
   const charger = useCallback(() => {
     fetch(`/api/portal/${token}`).then((r) => r.json()).then((j) => (j.error ? setErreur(j.error) : setD(j))).catch(() => setErreur("Impossible de charger le portail."));
     fetch(`/api/portal/demandes?token=${encodeURIComponent(token)}`).then((r) => r.json()).then((j) => setDemandesAFaire((j.demandes ?? []).filter((x: { statut: string }) => x.statut === "ENVOYEE" || x.statut === "A_REVOIR").length)).catch(() => {});
+    fetch(`/api/portal/factures?token=${encodeURIComponent(token)}`).then((r) => r.json()).then((j) => setFacturesAPayer((j.factures ?? []).filter((x: { status: string }) => x.status !== "PAID").length)).catch(() => {});
   }, [token]);
   useEffect(() => { if (token) charger(); }, [token, charger]);
 
@@ -82,6 +86,7 @@ export default function PortailClient() {
     { id: "accueil", libelle: L.accueil, icone: Home, visible: true },
     { id: "pieces", libelle: tpe ? "Mes reçus" : L.pieces, icone: Inbox, visible: m.has("pieces_demandees") || m.has("depot_pieces"), badge: piecesDemandees.length },
     { id: "demandes", libelle: "Demandes", icone: ListChecks, visible: m.has("pieces_demandees"), badge: demandesAFaire },
+    { id: "factures", libelle: "Honoraires", icone: Receipt, visible: true, badge: facturesAPayer },
     { id: "saisie", libelle: tpe ? "Mon cahier" : "Saisie", icone: PenLine, visible: m.has("saisie") },
     { id: "echeances", libelle: "Échéances", icone: Calendar, visible: m.has("echeances") },
     { id: "documents", libelle: L.documents, icone: FileText, visible: m.has("documents") },
@@ -106,6 +111,7 @@ export default function PortailClient() {
         </div>
       </header>
 
+      <InstallerPortail token={token} accent={accent} />
       <nav className="max-w-5xl mx-auto px-5 mt-4 flex gap-1 overflow-x-auto">
         {onglets.filter((o) => o.visible).map((o) => (
           <button key={o.id} onClick={() => setOnglet(o.id)}
@@ -121,8 +127,10 @@ export default function PortailClient() {
         {onglet === "accueil" && (
           <Accueil d={d} accent={accent} aller={setOnglet} />
         )}
+        {onglet === "accueil" && portail.segment !== "TPE" && <AssistantPortail token={token} />}
         {onglet === "pieces" && <Pieces token={token} d={d} accent={accent} rafraichir={charger} />}
         {onglet === "demandes" && <DemandesPortail token={token} accent={accent} onChange={setDemandesAFaire} />}
+        {onglet === "factures" && <FacturesPortail token={token} accent={accent} onChange={setFacturesAPayer} />}
         {onglet === "saisie" && <Saisie token={token} tpe={tpe} accent={accent} lignes={client.tpeJournals} rafraichir={charger} />}
         {onglet === "echeances" && <Echeances declarations={client.declarations} />}
         {onglet === "documents" && <Documents documents={client.documents} />}
@@ -241,8 +249,10 @@ function Pieces({ token, d, accent, rafraichir }: { token: string; d: Donnees; a
   const [messages, setMessages] = useState<string[]>([]);
   const cible = useRef<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const photo = useRef<HTMLInputElement>(null);
 
   const choisir = (pieceId: string | null) => { cible.current = pieceId; input.current?.click(); };
+  const photographier = () => { cible.current = null; photo.current?.click(); };
 
   const envoyer = async (fichiers: FileList | null) => {
     if (!fichiers?.length) return;
@@ -262,12 +272,14 @@ function Pieces({ token, d, accent, rafraichir }: { token: string; d: Donnees; a
     setMessages(res);
     setEnvoi(null);
     if (input.current) input.current.value = "";
+    if (photo.current) photo.current.value = "";
     rafraichir();
   };
 
   return (
     <>
       <input ref={input} type="file" accept="image/*,application/pdf" capture={tpe ? "environment" : undefined} multiple={!tpe} className="hidden" onChange={(e) => envoyer(e.target.files)} />
+      <input ref={photo} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => envoyer(e.target.files)} />
       {m.has("depot_pieces") && (
         <div className={carte}>
           <h3 className={titre}><Camera className="w-4 h-4" style={{ color: accent }} />{d.portail.libelles.deposer}</h3>
@@ -275,6 +287,11 @@ function Pieces({ token, d, accent, rafraichir }: { token: string; d: Donnees; a
           <button disabled={!!envoi} onClick={() => choisir(null)} className="mt-3 inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold text-[#FFFFFF] disabled:opacity-50" style={{ background: accent }}>
             {envoi === "libre" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}{tpe ? "Prendre une photo" : "Choisir des fichiers"}
           </button>
+          {!tpe && (
+            <button disabled={!!envoi} onClick={photographier} className="mt-3 ml-2 inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-bold disabled:opacity-50" style={{ borderColor: accent, color: accent }}>
+              <Camera className="w-4 h-4" />Photographier un document
+            </button>
+          )}
         </div>
       )}
       {messages.length > 0 && <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-3 text-sm space-y-1">{messages.map((x, i) => <p key={i} className={x.startsWith("✓") ? "text-[#047857]" : "text-[#B91C1C]"}>{x}</p>)}</div>}

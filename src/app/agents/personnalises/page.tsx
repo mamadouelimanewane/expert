@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, Play, Trash2, Wand2 } from "lucide-react";
 import { toast } from "@/lib/toast";
+import { BIBLIOTHEQUE_AGENTS, DOMAINES_AGENTS } from "@/lib/agents/bibliotheque";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Agents personnalisés : le cabinet écrit ses propres agents en langage
@@ -16,12 +17,6 @@ type Sortie = { clientId: string | null; dossier: string; texte: string };
 const nomClient = (c: Client) => c.companyName || [c.firstName, c.lastName].filter(Boolean).join(" ") || "Client";
 const PORTEES = { DOSSIER: "Un dossier à la fois", PORTEFEUILLE: "Tous les dossiers actifs (25 au plus par passage)", CABINET: "Vue d'ensemble du cabinet" };
 
-const MODELES = [
-  { nom: "Contrôle TVA du mois", portee: "DOSSIER", consignes: "Vérifie la cohérence de la TVA du dernier mois : chiffre d'affaires du mois, charges, déclarations TVA en attente ou en retard. Signale toute incohérence entre l'activité et les déclarations, et les justificatifs à réclamer." },
-  { nom: "Lettre de fin d'exercice au client", portee: "DOSSIER", consignes: "Rédige un courrier au dirigeant pour préparer la clôture annuelle : rappelle les demandes encore ouvertes, les pièces à fournir (inventaire, relevés au 31/12, factures non parvenues), les échéances fiscales à venir. Ton courtois et concret." },
-  { nom: "Revue des dossiers à risque", portee: "CABINET", consignes: "Classe les dossiers qui demandent une attention cette semaine : déclarations proches ou en retard, demandes en retard, honoraires impayés, écritures à valider. Pour chacun, propose la prochaine action et qui devrait s'en charger." },
-  { nom: "Opportunités de mission", portee: "PORTEFEUILLE", consignes: "Pour ce dossier, repère les opportunités de mission complémentaire justifiées par les chiffres (paie si charges de personnel sans mission paie, conseil si résultat en baisse, prévisionnel si croissance forte…). Ne propose rien que le contexte ne justifie pas." },
-] as const;
 
 export default function AgentsPersonnalisesPage() {
   const [clients, setClients] = useState<Client[]>([]);
@@ -74,9 +69,14 @@ export default function AgentsPersonnalisesPage() {
       </div>
 
       <div className="apix-card space-y-3 p-5">
-        <div className="flex flex-wrap gap-2">
-          <span className="text-xs text-muted-foreground">Partir d&apos;un modèle :</span>
-          {MODELES.map((m) => <button key={m.nom} onClick={() => { setNom(m.nom); setConsignes(m.consignes); setPortee(m.portee); }} className="rounded-full border px-3 py-1 text-xs hover:bg-muted">{m.nom}</button>)}
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-muted-foreground">Bibliothèque : {BIBLIOTHEQUE_AGENTS.length} agents prêts à l&apos;emploi — choisissez-en un, adaptez les consignes, créez.</p>
+          {DOMAINES_AGENTS.map((dom) => (
+            <div key={dom} className="flex flex-wrap items-center gap-2">
+              <span className="w-28 text-xs font-bold text-muted-foreground">{dom}</span>
+              {BIBLIOTHEQUE_AGENTS.filter((m) => m.domaine === dom).map((m) => <button key={m.nom} onClick={() => { setNom(m.nom); setConsignes(m.consignes); setPortee(m.portee); setFrequence(m.frequence); }} className={`rounded-full border px-3 py-1 text-xs hover:bg-muted ${nom === m.nom ? "border-primary font-semibold" : ""}`}>{m.nom}</button>)}
+            </div>
+          ))}
         </div>
         <div className="flex flex-wrap gap-3">
           <label className="flex-1 text-sm">Nom<br /><input value={nom} onChange={(e) => setNom(e.target.value)} className="mt-1 w-full rounded-lg border bg-background px-3 py-2" /></label>

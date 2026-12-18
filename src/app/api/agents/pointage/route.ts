@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refusAgents } from "@/lib/agents/acces";
 import { prismaSystem } from "@/lib/prisma";
 import { requireWriteAccess } from "@/lib/api-auth";
 import { isObjectId } from "@/lib/tenant-security";
@@ -11,6 +12,8 @@ export const maxDuration = 60;
 export async function POST(req: Request) {
   const { session, denied } = await requireWriteAccess();
   if (denied) return denied;
+  const refus = await refusAgents(session.cabinetId);
+  if (refus) return refus;
   const b = await req.json().catch(() => null) as { clientId?: string; exercice?: string; seuil?: number; taille?: number; demander?: { libelle: string; date: string; montant: number }[] } | null;
   const clientId = b?.clientId ?? "";
   if (!session.cabinetId || !isObjectId(clientId)) return NextResponse.json({ error: "clientId requis." }, { status: 400 });

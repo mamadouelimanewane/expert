@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refusAgents } from "@/lib/agents/acces";
 import { prismaSystem } from "@/lib/prisma";
 import { requireStaff, requireWriteAccess } from "@/lib/api-auth";
 
@@ -19,6 +20,8 @@ export async function GET() {
 export async function POST(req: Request) {
   const { session, denied } = await requireWriteAccess();
   if (denied) return denied;
+  const refus = await refusAgents(session.cabinetId);
+  if (refus) return refus;
   const b = await req.json().catch(() => null) as Record<string, unknown> | null;
   const nom = String(b?.nom ?? "").trim().slice(0, 80);
   const consignes = String(b?.consignes ?? "").trim().slice(0, 6000);

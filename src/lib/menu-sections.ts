@@ -37,7 +37,7 @@ export const SECTION_PAR_PREFIXE: [string, string][] = [
     ["/annuaire", "CLIENTS & RELATION"], ["/demandes", "CLIENTS & RELATION"], ["/onboarding", "CLIENTS & RELATION"],
     // Missions & honoraires
     ["/time-entry", "MISSIONS & HONORAIRES"], ["/missions", "MISSIONS & HONORAIRES"], ["/prospects", "MISSIONS & HONORAIRES"], ["/commercial", "MISSIONS & HONORAIRES"],
-    ["/appels-offres", "MISSIONS & HONORAIRES"], ["/signature", "MISSIONS & HONORAIRES"],
+    ["/appels-offres", "MISSIONS & HONORAIRES"], ["/signature", "MISSIONS & HONORAIRES"], ["/signatures", "MISSIONS & HONORAIRES"],
     // Agents ia
     ["/agents", "AGENTS IA"], ["/collegue-ia", "AGENTS IA"], ["/nexus", "AGENTS IA"], ["/nexus-legal", "AGENTS IA"],
     ["/nexus-go", "AGENTS IA"], ["/assistant", "AGENTS IA"], ["/data/nexus-link", "AGENTS IA"],
@@ -64,7 +64,7 @@ export const SECTION_PAR_PREFIXE: [string, string][] = [
     ["/corporate", "GRANDES ENTREPRISES & GROUPES"], ["/comptabilite/consolidation", "GRANDES ENTREPRISES & GROUPES"], ["/consolidation", "GRANDES ENTREPRISES & GROUPES"],
     // Conseil & stratégie
     ["/benchmarking", "CONSEIL & STRATÉGIE"], ["/strategy", "CONSEIL & STRATÉGIE"], ["/analysis", "CONSEIL & STRATÉGIE"], ["/valorisation", "CONSEIL & STRATÉGIE"],
-    ["/advisory", "CONSEIL & STRATÉGIE"], ["/credit-insights", "CONSEIL & STRATÉGIE"],
+    ["/advisory", "CONSEIL & STRATÉGIE"], ["/conseil", "CONSEIL & STRATÉGIE"], ["/credit-insights", "CONSEIL & STRATÉGIE"],
     // Tpe, mobile money & fintech
     ["/fintech", "TPE, MOBILE MONEY & FINTECH"], ["/douanes", "TPE, MOBILE MONEY & FINTECH"], ["/accompagnement", "TPE, MOBILE MONEY & FINTECH"], ["/recouvrement", "TPE, MOBILE MONEY & FINTECH"],
     ["/comptabilite/tpe-dashboard", "TPE, MOBILE MONEY & FINTECH"], ["/comptabilite/tpe-processing", "TPE, MOBILE MONEY & FINTECH"], ["/comptabilite/informel", "TPE, MOBILE MONEY & FINTECH"], ["/dashboard/whatsapp-bot", "TPE, MOBILE MONEY & FINTECH"],
@@ -266,11 +266,12 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
         { label: "Assistant IA Feuilles de Travail", href: "/audit/ai-reasoning" },
         { label: "Immobilisations", href: "/audit/fixed-assets" },
         { label: "Risques IA", href: "/audit/ia-risks" }, { label: "Kit de préparation", href: "/audit/prep-kit" },
-        { label: "Circularisation ISA 505", href: "/audit/circularisation" },
+        { label: "Confirmations externes (ISA 505)", href: "/audit/circularisation" },
+        { label: "Contrôle des états et annexes", href: "/audit/controle-etats" },
         { label: "Rapports CAC (ISA 700)", href: "/audit/rapport-cac" },
         { label: "Conventions Réglementées (Art. 438)", href: "/audit/conventions-reglementees" },
         { label: "Audit Forensique Rémunérations Dirigeants", href: "/audit/remunerations-dirigeants" },
-        { label: "Snip-to-Source (PAF)", href: "/audit/snip-to-source" },
+        { label: "Pièces liées aux écritures", href: "/audit/snip-to-source" },
         { label: "Audit Forensique JET ISA 240", href: "/audit/forensique-jet" },
         { label: "Tie-Out Anti-Altération", href: "/audit/tie-out" },
     ],

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refusAgents } from "@/lib/agents/acces";
 import { prismaSystem } from "@/lib/prisma";
 import { requireStaff, requireWriteAccess } from "@/lib/api-auth";
 import { santePortefeuille } from "@/lib/agents/serveur-agents";
@@ -18,6 +19,8 @@ export async function GET() {
 export async function POST(req: Request) {
   const { session, denied } = await requireWriteAccess();
   if (denied) return denied;
+  const refus = await refusAgents(session.cabinetId);
+  if (refus) return refus;
   const b = await req.json().catch(() => null) as { periode?: string } | null;
   const periode = b?.periode ?? "";
   if (!session.cabinetId || !/^\d{4}-(0[1-9]|1[0-2])$/.test(periode)) return NextResponse.json({ error: "periode (AAAA-MM) requise." }, { status: 400 });

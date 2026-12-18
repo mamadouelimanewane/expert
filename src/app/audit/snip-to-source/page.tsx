@@ -1,216 +1,116 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import {
-  type LiaisonEcritureSource,
-  type DossierPisteAuditFiable,
-} from "@/lib/ohada/snip-to-source-paf";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { CheckCircle2, Link2, Loader2, Paperclip, Trash2, AlertTriangle, HelpCircle } from "lucide-react";
+import { toast } from "@/lib/toast";
 
-export default function SnipToSourcePage() {
-  const [lignes] = useState<LiaisonEcritureSource[]>([]);
-  const [selectedLigne, setSelectedLigne] = useState<LiaisonEcritureSource | null>(null);
-  const [dossier] = useState<DossierPisteAuditFiable | null>(null);
+// Chaque chiffre relié à sa pièce : pour un compte et une période, les
+// écritures les plus importantes sont rattachées au document qui les justifie ;
+// le montant de la pièce (lu par l'OCR ou saisi) est rapproché du montant
+// comptabilisé. Le dossier de travail garde la trace de chaque lien.
+
+type Ecriture = { id: string; date: string; libelle: string; montant: number; sens: "D" | "C"; status: string };
+type Lien = { id: string; ecritureId: string | null; libelle: string; montantEcriture: number; montantPiece: number | null; statut: "CONCORDANT" | "ECART" | "A_VERIFIER"; document: string; url: string; note: string | null };
+type Doc = { id: string; originalName: string | null; fileName: string };
+const f = (n: number | null) => (n == null ? "—" : Math.round(n).toLocaleString("fr-FR"));
+const ICONE = { CONCORDANT: <CheckCircle2 size={14} className="text-[#065F46]" />, ECART: <AlertTriangle size={14} className="text-[#B91C1C]" />, A_VERIFIER: <HelpCircle size={14} className="text-[#B45309]" /> };
+
+function Contenu() {
+  const sp = useSearchParams();
+  const [clients, setClients] = useState<{ id: string; nom: string }[]>([]);
+  const [clientId, setClientId] = useState(sp.get("clientId") ?? "");
+  const [compte, setCompte] = useState(sp.get("compte") ?? "6");
+  const [periode, setPeriode] = useState((sp.get("periode") ?? String(new Date().getFullYear() - 1)).slice(0, 4));
+  const [ecritures, setEcritures] = useState<Ecriture[]>([]);
+  const [liens, setLiens] = useState<Lien[]>([]);
+  const [stats, setStats] = useState({ total: 0, concordants: 0, ecarts: 0 });
+  const [docs, setDocs] = useState<Doc[]>([]);
+  const [choix, setChoix] = useState<Record<string, { documentId: string; montant: string }>>({});
+  const [chargement, setChargement] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/clients?limit=300&isActive=true").then((r) => r.json())
+      .then((x) => setClients((x.clients ?? []).map((c: { id: string; companyName?: string; firstName?: string; lastName?: string }) => ({ id: c.id, nom: c.companyName || `${c.firstName ?? ""} ${c.lastName ?? ""}`.trim() })))).catch(() => {});
+  }, []);
+  const charger = useCallback(async () => {
+    if (!clientId || compte.length < 1 || !/^\d{4}$/.test(periode)) return;
+    setChargement(true);
+    try {
+      const compteRequete = compte.length >= 2 ? compte : `${compte}0`.slice(0, 2);
+      const [e, l, dd] = await Promise.all([
+        fetch(`/api/comptabilite/ecritures-compte?clientId=${clientId}&compte=${compteRequete}&periode=${periode}`).then((r) => r.json()),
+        fetch(`/api/audit/preuves?clientId=${clientId}&compte=${compte}`).then((r) => r.json()),
+        fetch(`/api/documents?clientId=${clientId}`).then((r) => r.json()),
+      ]);
+      setEcritures(e.ecritures ?? []); setLiens(l.liens ?? []); setStats(l.stats ?? { total: 0, concordants: 0, ecarts: 0 }); setDocs(dd.documents ?? []);
+    } finally { setChargement(false); }
+  }, [clientId, compte, periode]);
+  useEffect(() => { charger(); }, [charger]);
+
+  const relier = async (e: Ecriture) => {
+    const c = choix[e.id];
+    if (!c?.documentId) { toast.warning("Choisissez la pièce."); return; }
+    const r = await fetch("/api/audit/preuves", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+      clientId, compte: compte.length >= 2 ? compte : `${compte}0`, ecritureId: e.id, dateEcriture: e.date.slice(0, 10), libelle: e.libelle, montantEcriture: e.montant, documentId: c.documentId,
+      montantPiece: c.montant ? Number(c.montant.replace(/\s/g, "").replace(",", ".")) : null,
+    }) });
+    const d = await r.json();
+    if (!r.ok) { toast.error(d.error); return; }
+    toast.success(d.statut === "CONCORDANT" ? "Pièce reliée : montants concordants." : d.statut === "ECART" ? "Pièce reliée : écart de montant à analyser." : "Pièce reliée : montant de la pièce à vérifier.");
+    charger();
+  };
+  const retirer = async (id: string) => { await fetch(`/api/audit/preuves?id=${id}`, { method: "DELETE" }); charger(); };
+
+  const parEcriture = new Map<string, Lien[]>();
+  for (const l of liens) if (l.ecritureId) parEcriture.set(l.ecritureId, [...(parEcriture.get(l.ecritureId) ?? []), l]);
+  const couverture = ecritures.length ? Math.round((ecritures.filter((e) => parEcriture.has(e.id)).length / ecritures.length) * 100) : 0;
+  const champ = "rounded-lg border border-border bg-background px-2 py-1.5 text-sm";
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-10 space-y-8">
-      {/* En-tête */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-6">
-        <div>
-          <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-amber-400 font-semibold mb-1">
-            <span>Piste d&apos;audit documentée</span>
-            <span>•</span>
-            <span>Revue manuelle des justificatifs</span>
-          </div>
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
-            Traçabilité des écritures et de leurs justificatifs
-          </h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Rattachez les écritures et pièces réelles du dossier après leur chargement dans la production comptable et la GED.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Link
-            href="/audit/dossier-complet"
-            className="text-xs px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
-          >
-            ← Dossier CAC ISA 230
-          </Link>
-          <Link
-            href="/audit/forensique-jet"
-            className="text-xs px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
-          >
-            Audit Forensique JET →
-          </Link>
-        </div>
+    <div className="p-6 space-y-6 max-w-7xl mx-auto">
+      <div>
+        <h1 className="page-title flex items-center gap-2"><Link2 /> Chaque chiffre relié à sa pièce</h1>
+        <p className="page-subtitle">Choisissez un compte : ses écritures les plus importantes s&apos;affichent, chacune peut être reliée au document qui la justifie. Le montant de la pièce (lu automatiquement sur les factures ou saisi) est rapproché du montant comptabilisé.</p>
       </div>
-
-      {/* KPI Cards */}
-      {dossier && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-            <span className="text-xs text-slate-400 block mb-1">Taux de Couverture PAF</span>
-            <span className="text-2xl font-bold text-amber-400">
-              {dossier.tauxCouverturePAF_pct}%
-            </span>
-            <span className="text-[10px] text-slate-500 block">
-              {dossier.lignesJustifiees} / {dossier.totalLignesGrandLivre} lignes justifiées
-            </span>
-          </div>
-          <div className="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-            <span className="text-xs text-slate-400 block mb-1">Montant Vérifié Exact</span>
-            <span className="text-2xl font-bold text-emerald-400">
-              {dossier.montantTotalVerifie_XOF.toLocaleString("fr-FR")}
-            </span>
-            <span className="text-[10px] text-slate-500 block">XOF validés par Snip</span>
-          </div>
-          <div className="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-            <span className="text-xs text-slate-400 block mb-1">Écarts Constatés</span>
-            <span className={`text-2xl font-bold ${dossier.lignesEnEcart > 0 ? "text-rose-400" : "text-emerald-400"}`}>
-              {dossier.lignesEnEcart}
-            </span>
-            <span className="text-[10px] text-slate-500 block">Divergence montant</span>
-          </div>
-          <div className="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-            <span className="text-xs text-slate-400 block mb-1">Pièces Manquantes</span>
-            <span className={`text-2xl font-bold ${dossier.lignesSansJustificatif > 0 ? "text-rose-400" : "text-emerald-400"}`}>
-              {dossier.lignesSansJustificatif}
-            </span>
-            <span className="text-[10px] text-slate-500 block">Défaut de justificatif</span>
-          </div>
-        </div>
-      )}
-
-      {/* Split View : Liste des Écritures (Gauche) vs Document Viewer Snip (Droite) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Table des Écritures */}
-        <div className="lg:col-span-6 bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
-              Grand Livre & Écritures à Justifier
-            </h2>
-            <span className="text-xs text-slate-500">{lignes.length} écriture(s)</span>
-          </div>
-
-          <div className="space-y-2">
-            {lignes.map((lig) => {
-              const isSelected = selectedLigne?.idEcriture === lig.idEcriture;
-              const hasDoc = !!lig.documentSource && !!lig.snip;
-              const hasEcart = hasDoc && lig.montantEcriture_XOF !== lig.snip?.valeurNumerique_XOF;
-
-              return (
-                <div
-                  key={lig.idEcriture}
-                  onClick={() => setSelectedLigne(lig)}
-                  className={`p-3.5 rounded-xl border transition cursor-pointer text-xs space-y-1.5 ${
-                    isSelected
-                      ? "bg-amber-500/10 border-amber-500/50 shadow-md shadow-amber-950/20"
-                      : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-amber-400">{lig.compteNumero}</span>
-                      <span className="text-slate-300 font-medium">{lig.compteLibelle}</span>
-                    </div>
-                    <span className="font-mono font-bold text-white">
-                      {lig.montantEcriture_XOF.toLocaleString("fr-FR")} XOF
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between text-[11px] text-slate-500">
-                    <span>
-                      {lig.dateEcriture} • Journal {lig.journalCode} • {lig.sens}
-                    </span>
-                    <span
-                      className={`font-semibold ${
-                        !hasDoc
-                          ? "text-rose-400"
-                          : hasEcart
-                          ? "text-orange-400"
-                          : "text-emerald-400"
-                      }`}
-                    >
-                      {!hasDoc
-                        ? "⚠ Pièce manquante"
-                        : hasEcart
-                        ? "⚠ Écart détecté"
-                        : "✓ Snip vérifié"}
-                    </span>
-                  </div>
+      <div className="apix-card p-4 flex flex-wrap items-center gap-3">
+        <select value={clientId} onChange={(e) => setClientId(e.target.value)} className={`${champ} min-w-64`}><option value="">Dossier…</option>{clients.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}</select>
+        <label className="text-sm flex items-center gap-2">Compte <input value={compte} onChange={(e) => setCompte(e.target.value.replace(/\D/g, "").slice(0, 10))} className={`${champ} w-28`} /></label>
+        <label className="text-sm flex items-center gap-2">Exercice <input value={periode} onChange={(e) => setPeriode(e.target.value.replace(/\D/g, "").slice(0, 4))} className={`${champ} w-20`} /></label>
+        {chargement && <Loader2 className="animate-spin" size={18} />}
+      </div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[["Écritures affichées", String(ecritures.length)], ["Couverture par pièces", `${couverture} %`], ["Liens concordants", `${stats.concordants} / ${stats.total}`], ["Écarts de montant", String(stats.ecarts)]].map(([k, v]) => <div key={k} className="apix-card p-4"><p className="text-[11px] font-bold uppercase text-muted-foreground">{k}</p><p className="mt-1 text-lg font-bold">{v}</p></div>)}
+      </div>
+      <div className="apix-card overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead><tr className="border-b border-border text-left text-xs text-muted-foreground"><th className="p-2">Date</th><th className="p-2">Libellé</th><th className="p-2 text-right">Montant</th><th className="p-2">Pièces reliées</th><th className="p-2">Relier une pièce</th></tr></thead>
+          <tbody>{ecritures.map((e) => (
+            <tr key={e.id} className="border-b border-border align-top">
+              <td className="p-2 whitespace-nowrap">{e.date.slice(0, 10)}</td>
+              <td className="p-2">{e.libelle}{e.status === "PENDING" && <span className="ml-1 text-xs text-muted-foreground">(à valider)</span>}</td>
+              <td className="p-2 text-right tabular-nums">{e.sens === "C" ? "−" : ""}{f(e.montant)}</td>
+              <td className="p-2 text-xs">{(parEcriture.get(e.id) ?? []).map((l) => (
+                <div key={l.id} className="flex items-center gap-1">{ICONE[l.statut]}<a href={l.url} target="_blank" rel="noreferrer" className="underline truncate max-w-48">{l.document}</a><span className="text-muted-foreground">{f(l.montantPiece)}</span><button onClick={() => retirer(l.id)} className="text-[#991B1B]"><Trash2 size={12} /></button></div>
+              ))}</td>
+              <td className="p-2">
+                <div className="flex flex-wrap items-center gap-1">
+                  <select value={choix[e.id]?.documentId ?? ""} onChange={(x) => setChoix({ ...choix, [e.id]: { documentId: x.target.value, montant: choix[e.id]?.montant ?? "" } })} className={`${champ} max-w-48`}>
+                    <option value="">Pièce…</option>{docs.map((d) => <option key={d.id} value={d.id}>{d.originalName || d.fileName}</option>)}
+                  </select>
+                  <input placeholder="montant pièce" value={choix[e.id]?.montant ?? ""} onChange={(x) => setChoix({ ...choix, [e.id]: { documentId: choix[e.id]?.documentId ?? "", montant: x.target.value } })} className={`${champ} w-28`} />
+                  <button onClick={() => relier(e)} className="p-1.5 rounded hover:bg-muted" title="Relier"><Paperclip size={15} /></button>
                 </div>
-              );
-            })}
-            {lignes.length === 0 && <p className="rounded-lg border border-dashed border-slate-700 p-6 text-center text-xs text-slate-400">Aucune écriture chargée. Les exemples ont été retirés ; seules les données du dossier peuvent alimenter cette piste d&apos;audit.</p>}
-          </div>
-        </div>
-
-        {/* Visualiseur de Document Snip */}
-        <div className="lg:col-span-6 bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-amber-400">
-              Métadonnées et extrait déclarés
-            </h2>
-            <span className="text-xs text-slate-400">
-              {selectedLigne?.documentSource ? selectedLigne.documentSource.nomFichier : "Aucune pièce liée"}
-            </span>
-          </div>
-
-          {selectedLigne?.documentSource && selectedLigne.snip ? (
-            <div className="space-y-4">
-              {/* Carte Document Métadonnées */}
-              <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 text-xs space-y-1">
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Émetteur :</span>
-                  <span className="font-bold text-slate-200">{selectedLigne.documentSource.emetteur}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Date de la pièce :</span>
-                  <span className="text-slate-200">{selectedLigne.documentSource.datePiece}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Type de document :</span>
-                  <span className="text-slate-200">{selectedLigne.documentSource.typeDocument}</span>
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-xs text-amber-100 space-y-2">
-                <p className="font-semibold">Extrait documentaire saisi pour revue — aperçu original non disponible dans cette version.</p>
-                <p>{selectedLigne.snip.texteExtrait}</p>
-                <p>Page {selectedLigne.snip.pageNumero} · Montant rapproché : {selectedLigne.snip.valeurNumerique_XOF.toLocaleString("fr-FR")} XOF</p>
-                <p className="text-amber-200/70">Cette comparaison ne constitue ni une certification électronique, ni une preuve d’intégrité cryptographique.</p>
-              </div>
-
-              {/* Statut de concordance */}
-              <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 flex justify-between items-center text-xs">
-                <span className="text-slate-400">Statut de la vérification :</span>
-                <span
-                  className={`font-bold ${
-                    selectedLigne.montantEcriture_XOF === selectedLigne.snip.valeurNumerique_XOF
-                      ? "text-emerald-400"
-                      : "text-rose-400"
-                  }`}
-                >
-                  {selectedLigne.montantEcriture_XOF === selectedLigne.snip.valeurNumerique_XOF
-                    ? "✓ Concordance parfaite (Écart = 0 XOF)"
-                    : `⚠ Écart de ${Math.abs(
-                        selectedLigne.montantEcriture_XOF - selectedLigne.snip.valeurNumerique_XOF
-                      ).toLocaleString("fr-FR")} XOF`}
-                </span>
-              </div>
-            </div>
-          ) : (
-            <div className="p-12 text-center text-slate-500 space-y-3 bg-slate-950/40 rounded-xl border border-dashed border-slate-800">
-              <span className="text-3xl block">📁</span>
-              <p className="text-sm font-semibold text-rose-400">Aucune pièce justificative rattachée</p>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                L&apos;absence de pièce doit être évaluée par le professionnel selon le dossier ; elle ne permet pas, seule, de conclure à une violation.
-              </p>
-              <Link href="/documents" className="text-xs px-3 py-2 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">Ouvrir la GED</Link>
-            </div>
-          )}
-        </div>
+              </td>
+            </tr>))}
+            {!ecritures.length && <tr><td colSpan={5} className="p-6 text-center text-muted-foreground">{clientId ? "Aucune écriture sur ce compte et cet exercice." : "Choisissez un dossier."}</td></tr>}
+          </tbody>
+        </table>
       </div>
     </div>
   );
+}
+
+export default function SnipToSourcePage() {
+  return <Suspense fallback={<Loader2 className="m-6 animate-spin" />}><Contenu /></Suspense>;
 }

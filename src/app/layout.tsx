@@ -54,6 +54,7 @@ export default function RootLayout({
         <html lang="fr" className="light">
           <head>
             <link rel="manifest" href="/manifest.json" />
+            <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
           </head>
           <body className={`${inter.variable} font-sans antialiased text-foreground bg-background`}>
             <ServiceWorkerRegistration />

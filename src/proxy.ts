@@ -94,6 +94,8 @@ const NO_SESSION_API_PREFIXES = [
   "/api/portal",
   "/api/payments/webhook",
   "/api/webhooks",
+  "/api/externe",      // Signataires et tiers circularisés : jeton de la demande
+  "/api/v1",           // API publique : clé d'API, contrôlée dans chaque route
   "/api/saas/subscribe", // Création session Wave — appelée depuis la landing page publique
   "/api/saas/webhook",   // Confirmation paiement Wave abonnements SaaS
 ];
@@ -317,6 +319,8 @@ export default withAuth(
           pathname === "/partenaires" ||
           pathname === "/securite" ||
           pathname === "/outils" ||
+          pathname === "/developpeurs" ||
+          pathname.startsWith("/externe/") ||
           pathname === "/onboarding/digital" ||
           pathname === "/api/health" ||
           pathname.startsWith("/api/auth")

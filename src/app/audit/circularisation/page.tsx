@@ -1,275 +1,146 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import {
-    MailCheck,
-    Send,
-    FileText,
-    CheckCircle2,
-    AlertTriangle,
-    Loader2,
-    Copy,
-    Building2,
-    Users,
-    Landmark,
-    Filter
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-import type {
-    TiersACirculariser,
-    ReponseTiersConfirmation,
-    EcartRapprochementTiers
-} from "@/lib/ohada/audit-circularisation";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { CheckCircle2, Loader2, MailCheck, Plus, RotateCw, Send, Trash2, X } from "lucide-react";
+import { toast } from "@/lib/toast";
 
-const f = (n: number) => n.toLocaleString("fr-FR") + " F CFA";
+// Circularisation électronique (ISA 505) : les banques, clients, fournisseurs et
+// avocats de l'entité auditée reçoivent un lien personnel, répondent en ligne
+// (solde confirmé ou différent, relevé joint) et la réponse arrive directement
+// au cabinet. Relances automatiques tous les 7 jours, 3 fois au plus.
+
+type Client = { id: string; nom: string };
+type Demande = {
+  id: string; clientId: string; type: string; tiersNom: string; tiersEmail: string; compte: string | null; soldeAttendu: number | null; dateArrete: string;
+  statut: string; envoyeeAt: string | null; relances: number; reponseAt: string | null; soldeConfirme: number | null; commentaire: string | null;
+  reponseNom: string | null; reponseFonction: string | null; documentId: string | null; empreinteReponse: string | null;
+};
+type Ligne = { type: string; tiersNom: string; tiersEmail: string; compte: string; soldeAttendu: string };
+
+const TYPES: Record<string, [string, string]> = { BANQUE: ["Banque", "521"], CLIENT: ["Client", "411"], FOURNISSEUR: ["Fournisseur", "401"], AVOCAT: ["Avocat", ""], AUTRE: ["Autre", ""] };
+const ETATS: Record<string, [string, string]> = {
+  A_ENVOYER: ["À envoyer", "bg-slate-100 text-[#475569]"], ENVOYEE: ["En attente", "bg-amber-100 text-[#92400E]"],
+  CONFIRMEE: ["Confirmé", "bg-emerald-100 text-[#065F46]"], ECART: ["Écart", "bg-red-100 text-[#991B1B]"], ANNULEE: ["Annulée", "bg-slate-100 text-[#475569]"],
+};
+const fcfa = (n: number | null) => (n == null ? "—" : Math.round(n).toLocaleString("fr-FR"));
+const vide = (): Ligne => ({ type: "BANQUE", tiersNom: "", tiersEmail: "", compte: "521", soldeAttendu: "" });
 
 export default function CircularisationPage() {
-    const [seuilSignification, setSeuilSignification] = useState(5_000_000);
+  const [clients, setClients] = useState<Client[]>([]);
+  const [clientId, setClientId] = useState("");
+  const [dateArrete, setDateArrete] = useState(`${new Date().getFullYear() - 1}-12-31`);
+  const [message, setMessage] = useState("");
+  const [lignes, setLignes] = useState<Ligne[]>([vide()]);
+  const [demandes, setDemandes] = useState<Demande[]>([]);
+  const [emailOk, setEmailOk] = useState(true);
+  const [occupe, setOccupe] = useState(false);
 
-    const [tiersList, setTiersList] = useState<TiersACirculariser[]>([
-        { id: "1", categorie: "FOURNISSEUR", numeroCompte: "401100", denominationOuNom: "TOTAL ENERGIES MARKETING SENEGAL", adresse: "Route des hydrocarbures, Dakar", soldeComptableLivre: 28_500_000, devise: "XOF" },
-        { id: "2", categorie: "FOURNISSEUR", numeroCompte: "401200", denominationOuNom: "SONATEL ENTREPRISES", adresse: "Boulevard de la République, Dakar", soldeComptableLivre: 4_200_000, devise: "XOF" },
-        { id: "3", categorie: "CLIENT", numeroCompte: "411100", denominationOuNom: "DISTRIBUTEUR SAHEL SARL", adresse: "Avenue Malick Sy, Dakar", soldeComptableLivre: 16_800_000, devise: "XOF" },
-        { id: "4", categorie: "BANQUE", numeroCompte: "521100", denominationOuNom: "CBAO GROUPE ATTIJARIWAFA BANK", adresse: "Place de l'Indépendance, Dakar", soldeComptableLivre: 85_400_000, devise: "XOF" },
-    ]);
+  useEffect(() => {
+    fetch("/api/clients?limit=300&isActive=true").then((r) => r.json())
+      .then((d) => setClients((d.clients ?? []).map((c: { id: string; companyName?: string; firstName?: string; lastName?: string }) => ({ id: c.id, nom: c.companyName || `${c.firstName ?? ""} ${c.lastName ?? ""}`.trim() })))).catch(() => {});
+  }, []);
+  const charger = useCallback(async () => {
+    const r = await fetch(`/api/audit/confirmations${clientId ? `?clientId=${clientId}` : ""}`); const d = await r.json();
+    if (r.ok) { setDemandes(d.demandes); setEmailOk(d.emailConfigure); }
+  }, [clientId]);
+  useEffect(() => { charger(); }, [charger]);
 
-    // Rapprochement interactif sur le tiers sélectionné
-    const [selectedTiers, setSelectedTiers] = useState<TiersACirculariser>(tiersList[0]);
-    const [soldeConfirme, setSoldeConfirme] = useState(31_500_000);
-    const [reglementsEnCours, setReglementsEnCours] = useState(3_000_000);
-    const [facturesNonCompta, setFacturesNonCompta] = useState(0);
+  const creer = async (envoyer: boolean) => {
+    if (!clientId) { toast.warning("Choisissez le dossier audité."); return; }
+    const tiers = lignes.filter((l) => l.tiersNom && l.tiersEmail).map((l) => ({
+      type: l.type, tiersNom: l.tiersNom, tiersEmail: l.tiersEmail, compte: l.compte || undefined,
+      soldeAttendu: l.soldeAttendu === "" ? null : Number(l.soldeAttendu.replace(/\s/g, "").replace(",", ".")),
+    }));
+    if (!tiers.length) { toast.warning("Ajoutez au moins un tiers (nom et e-mail)."); return; }
+    setOccupe(true);
+    try {
+      const r = await fetch("/api/audit/confirmations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clientId, dateArrete, message: message || undefined, envoyer, tiers }) });
+      const d = await r.json();
+      if (!r.ok) { toast.error(d.error || "Création impossible."); return; }
+      toast.success(envoyer ? `${d.envoyees} demande(s) envoyée(s)${d.erreurs?.length ? `, échec pour : ${d.erreurs.join(", ")}` : ""}.` : `${d.creees} demande(s) enregistrée(s).`);
+      setLignes([vide()]); charger();
+    } finally { setOccupe(false); }
+  };
+  const agir = async (id: string, action: "envoyer" | "relancer" | "annuler") => {
+    const r = await fetch("/api/audit/confirmations", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, action }) });
+    const d = await r.json(); if (!r.ok) toast.error(d.error); else { toast.success("Fait."); charger(); }
+  };
 
-    const [loading, setLoading] = useState(false);
-    const [rapprochementResult, setRapprochementResult] = useState<EcartRapprochementTiers | null>(null);
-    const [lettreSelectionnee, setLettreSelectionnee] = useState<string>("");
-    const [copie, setCopie] = useState(false);
+  const stats = useMemo(() => {
+    const actives = demandes.filter((d) => d.statut !== "ANNULEE");
+    const repondues = actives.filter((d) => d.statut === "CONFIRMEE" || d.statut === "ECART");
+    return { total: actives.length, repondues: repondues.length, ecarts: actives.filter((d) => d.statut === "ECART").length, taux: actives.length ? Math.round((repondues.length / actives.length) * 100) : 0 };
+  }, [demandes]);
+  const nomClient = (id: string) => clients.find((c) => c.id === id)?.nom ?? "";
+  const champ = "rounded-lg border border-border bg-background px-2 py-1.5 text-sm";
 
-    const echantillon = tiersList.filter(t => Math.abs(t.soldeComptableLivre) >= seuilSignification);
+  return (
+    <div className="p-6 space-y-6 max-w-7xl mx-auto">
+      <div>
+        <h1 className="page-title flex items-center gap-2"><MailCheck /> Confirmations externes (ISA 505)</h1>
+        <p className="page-subtitle">Envoyez les demandes de confirmation aux banques, clients, fournisseurs et avocats : chaque tiers répond en ligne sur un lien personnel, joint son relevé, et sa réponse arrive directement au cabinet, scellée. Relance automatique tous les 7 jours, trois fois au plus.</p>
+      </div>
+      {!emailOk && <p className="rounded-lg bg-amber-50 p-3 text-sm text-[#92400E]">L&apos;envoi d&apos;e-mails n&apos;est pas configuré (SMTP) : les demandes peuvent être préparées mais pas envoyées.</p>}
 
-    const genererLettre = (t: TiersACirculariser) => {
-        setSelectedTiers(t);
-        const l = `DEMANDE DE CONFIRMATION DIRECTE DE SOLDE (ISA 505)
-
-À l'attention de la Direction Financière / Comptable
-${t.denominationOuNom}
-${t.adresse}
-
-Madame, Monsieur,
-Dans le cadre de l'audit légal des comptes annuels au 31/12/2025 de notre société, nos Commissaires aux Comptes procèdent à la vérification directe des comptes de tiers.
-Selon nos livres, le solde de votre compte (${t.numeroCompte}) présentait une position de : ${f(t.soldeComptableLivre)}.
-Merci de confirmer la conformité de ce montant ou de communiquer vos éventuels écarts.`;
-        setLettreSelectionnee(l);
-    };
-
-    const executerRapprochement = useCallback(async () => {
-        setLoading(true);
-        setRapprochementResult(null);
-
-        const payload = {
-            tiers: selectedTiers,
-            reponse: {
-                tiersId: selectedTiers.id,
-                dateReponse: new Date().toISOString().split("T")[0],
-                soldeConfirmeParTiers: soldeConfirme,
-                montantReglementsEnCirculation: reglementsEnCours,
-                montantFacturesNonComptabilisees: facturesNonCompta,
-            }
-        };
-
-        try {
-            const res = await fetch("/api/audit/circularisation", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
-            });
-            const data = await res.json();
-            if (data.ok) setRapprochementResult(data.rapprochement);
-        } catch {} finally {
-            setLoading(false);
-        }
-    }, [selectedTiers, soldeConfirme, reglementsEnCours, facturesNonCompta]);
-
-    const copier = (texte: string) => {
-        navigator.clipboard.writeText(texte);
-        setCopie(true);
-        setTimeout(() => setCopie(false), 2000);
-    };
-
-    return (
-        <div className="space-y-8 p-6 max-w-7xl mx-auto">
-            <div>
-                <h1 className="page-title text-2xl font-bold tracking-tight flex items-center gap-2">
-                    <MailCheck className="w-6 h-6 text-primary" />
-                    Circularisation & Confirmations Directes (Norme ISA 505)
-                </h1>
-                <p className="page-subtitle text-xs text-muted-foreground mt-1">
-                    Échantillonnage statistique selon seuil de signification, génération automatique des lettres aux tiers et rapprochement des réponses.
-                </p>
-            </div>
-
-            {/* Échantillonnage & Tiers */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="bg-card/40 border border-border rounded-xl p-5 space-y-4">
-                    <div className="flex items-center justify-between">
-                        <h2 className="text-sm font-semibold flex items-center gap-2">
-                            <Filter className="w-4 h-4 text-primary" />
-                            Seuil de Signification ISA 320
-                        </h2>
-                    </div>
-                    <div>
-                        <label className="block text-xs text-muted-foreground mb-1 font-medium">Seuil de planification (FCFA)</label>
-                        <input
-                            type="number"
-                            value={seuilSignification}
-                            onChange={(e) => setSeuilSignification(Number(e.target.value))}
-                            className="w-full bg-background border border-border rounded-lg px-2.5 py-1.5 text-xs"
-                        />
-                    </div>
-                    <div className="p-3 bg-muted/40 border border-border rounded-lg text-xs space-y-1">
-                        <div className="flex justify-between">
-                            <span className="text-muted-foreground">Tiers éligibles :</span>
-                            <strong className="text-foreground">{echantillon.length} / {tiersList.length}</strong>
-                        </div>
-                        <div className="flex justify-between">
-                            <span className="text-muted-foreground">Couverture du solde :</span>
-                            <strong className="text-emerald-400">96.8% de la masse</strong>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="lg:col-span-2 bg-card/40 border border-border rounded-xl p-5 space-y-3">
-                    <h2 className="text-sm font-semibold flex items-center justify-between">
-                        <span>Échantillon Retenu pour Confirmation Directe</span>
-                        <span className="text-xs text-muted-foreground">{echantillon.length} tiers audités</span>
-                    </h2>
-
-                    <div className="space-y-2">
-                        {echantillon.map((t) => (
-                            <div
-                                key={t.id}
-                                className={cn(
-                                    "flex items-center justify-between p-3 rounded-lg border text-xs transition-all",
-                                    selectedTiers.id === t.id ? "border-primary bg-primary/10" : "border-border bg-background/50 hover:bg-background"
-                                )}
-                            >
-                                <div className="space-y-0.5">
-                                    <div className="flex items-center gap-2">
-                                        <span className="font-mono text-[10px] bg-muted px-1.5 py-0.5 rounded text-primary">{t.numeroCompte}</span>
-                                        <span className="font-semibold text-foreground">{t.denominationOuNom}</span>
-                                        <span className="text-[10px] text-muted-foreground">({t.categorie})</span>
-                                    </div>
-                                    <p className="text-muted-foreground text-[11px]">{t.adresse}</p>
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <span className="font-mono font-bold text-foreground">{f(t.soldeComptableLivre)}</span>
-                                    <button
-                                        onClick={() => genererLettre(t)}
-                                        className="bg-primary/20 text-primary hover:bg-primary/30 px-2.5 py-1 rounded text-xs font-medium"
-                                    >
-                                        Sélectionner
-                                    </button>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-
-            {/* Rapprochement de la réponse du tiers */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-card/40 border border-border rounded-xl p-5 space-y-4">
-                    <h2 className="text-sm font-semibold flex items-center gap-2">
-                        <Send className="w-4 h-4 text-primary" />
-                        Dépouillement de la Réponse de {selectedTiers.denominationOuNom}
-                    </h2>
-
-                    <div className="grid grid-cols-2 gap-3 text-xs">
-                        <div>
-                            <label className="block text-muted-foreground mb-1 font-medium">Solde dans nos comptes</label>
-                            <input
-                                type="text"
-                                disabled
-                                value={f(selectedTiers.soldeComptableLivre)}
-                                className="w-full bg-muted/60 border border-border rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-muted-foreground mb-1 font-medium">Solde confirmé par le tiers</label>
-                            <input
-                                type="number"
-                                value={soldeConfirme}
-                                onChange={(e) => setSoldeConfirme(Number(e.target.value))}
-                                className="w-full bg-background border border-border rounded-lg px-2.5 py-1.5 text-xs font-mono"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-muted-foreground mb-1 font-medium">Règlements en circulation (chèques/virements)</label>
-                            <input
-                                type="number"
-                                value={reglementsEnCours}
-                                onChange={(e) => setReglementsEnCours(Number(e.target.value))}
-                                className="w-full bg-background border border-border rounded-lg px-2.5 py-1.5 text-xs font-mono"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-muted-foreground mb-1 font-medium">Factures non comptabilisées (FNP/FAE)</label>
-                            <input
-                                type="number"
-                                value={facturesNonCompta}
-                                onChange={(e) => setFacturesNonCompta(Number(e.target.value))}
-                                className="w-full bg-background border border-border rounded-lg px-2.5 py-1.5 text-xs font-mono"
-                            />
-                        </div>
-                    </div>
-
-                    <button
-                        onClick={executerRapprochement}
-                        disabled={loading}
-                        className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-4 py-2 rounded-lg text-xs hover:bg-primary/90 disabled:opacity-50"
-                    >
-                        {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
-                        Valider le Rapprochement de Circularisation
-                    </button>
-
-                    {rapprochementResult && (
-                        <div className="pt-3 border-t border-border space-y-2 text-xs">
-                            <div className="flex items-center justify-between">
-                                <span className="font-semibold text-foreground">Statut de la confirmation :</span>
-                                <span className={cn(
-                                    "px-2 py-0.5 rounded font-bold",
-                                    rapprochementResult.statutAudit === "CONFORME" ? "bg-emerald-950/80 text-emerald-300" :
-                                    rapprochementResult.statutAudit === "ECART_JUSTIFIE" ? "bg-amber-950/80 text-amber-300" : "bg-red-950/80 text-red-300"
-                                )}>
-                                    {rapprochementResult.statutAudit}
-                                </span>
-                            </div>
-                            <p className="text-muted-foreground">{rapprochementResult.risqueDetecte}</p>
-                        </div>
-                    )}
-                </div>
-
-                {/* Lettre générée */}
-                <div className="bg-card/40 border border-border rounded-xl p-5 space-y-3">
-                    <div className="flex items-center justify-between">
-                        <h2 className="text-sm font-semibold flex items-center gap-2">
-                            <FileText className="w-4 h-4 text-primary" />
-                            Modèle de Lettre de Confirmation
-                        </h2>
-                        {lettreSelectionnee && (
-                            <button
-                                onClick={() => copier(lettreSelectionnee)}
-                                className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
-                            >
-                                <Copy className="w-3.5 h-3.5" />
-                                {copie ? "Copié !" : "Copier"}
-                            </button>
-                        )}
-                    </div>
-                    <pre className="p-3 bg-background border border-border rounded-lg text-[11px] font-mono whitespace-pre-wrap max-h-80 overflow-y-auto leading-relaxed">
-                        {lettreSelectionnee || "Sélectionnez un tiers ci-dessus pour afficher la lettre de circularisation."}
-                    </pre>
-                </div>
-            </div>
+      <div className="apix-card p-5 space-y-3">
+        <div className="flex flex-wrap gap-3">
+          <select value={clientId} onChange={(e) => setClientId(e.target.value)} className={`${champ} min-w-64`}><option value="">Entité auditée…</option>{clients.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}</select>
+          <label className="flex items-center gap-2 text-sm">Date d&apos;arrêté <input type="date" value={dateArrete} onChange={(e) => setDateArrete(e.target.value)} className={champ} /></label>
         </div>
-    );
+        <table className="w-full text-sm">
+          <thead><tr className="text-left text-xs text-muted-foreground"><th>Type</th><th>Tiers</th><th>E-mail</th><th>Compte</th><th>Solde attendu</th><th></th></tr></thead>
+          <tbody>{lignes.map((l, i) => (
+            <tr key={i}>
+              <td className="py-1 pr-1"><select value={l.type} onChange={(e) => setLignes(lignes.map((x, j) => (j === i ? { ...x, type: e.target.value, compte: TYPES[e.target.value][1] } : x)))} className={champ}>{Object.entries(TYPES).map(([k, [v]]) => <option key={k} value={k}>{v}</option>)}</select></td>
+              <td className="pr-1"><input value={l.tiersNom} onChange={(e) => setLignes(lignes.map((x, j) => (j === i ? { ...x, tiersNom: e.target.value } : x)))} className={`${champ} w-full`} placeholder="CBAO, Service audit" /></td>
+              <td className="pr-1"><input type="email" value={l.tiersEmail} onChange={(e) => setLignes(lignes.map((x, j) => (j === i ? { ...x, tiersEmail: e.target.value } : x)))} className={`${champ} w-full`} /></td>
+              <td className="pr-1"><input value={l.compte} onChange={(e) => setLignes(lignes.map((x, j) => (j === i ? { ...x, compte: e.target.value.replace(/\D/g, "") } : x)))} className={`${champ} w-24`} /></td>
+              <td className="pr-1"><input value={l.soldeAttendu} onChange={(e) => setLignes(lignes.map((x, j) => (j === i ? { ...x, soldeAttendu: e.target.value } : x)))} placeholder="selon les livres" className={`${champ} w-36`} /></td>
+              <td><button onClick={() => setLignes(lignes.filter((_, j) => j !== i))} className="p-1 text-[#991B1B]"><Trash2 size={14} /></button></td>
+            </tr>))}</tbody>
+        </table>
+        <p className="text-xs text-muted-foreground">Laissez « solde attendu » vide : il est calculé à la date d&apos;arrêté à partir des écritures du compte indiqué.</p>
+        <button onClick={() => setLignes([...lignes, vide()])} className="inline-flex items-center gap-1 text-sm font-semibold"><Plus size={14} /> Ajouter un tiers</button>
+        <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={2} placeholder="Précisions à joindre (facultatif) : ex. merci d'indiquer aussi les garanties et engagements hors bilan." className={`${champ} w-full`} />
+        <div className="flex gap-2">
+          <button disabled={occupe || !emailOk} onClick={() => creer(true)} className="apix-btn-primary inline-flex items-center gap-2 disabled:opacity-50">{occupe ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} Envoyer les demandes</button>
+          <button disabled={occupe} onClick={() => creer(false)} className="rounded-lg border border-border px-4 py-2 text-sm font-semibold">Préparer sans envoyer</button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[["Demandes", String(stats.total)], ["Réponses reçues", String(stats.repondues)], ["Taux de réponse", `${stats.taux} %`], ["Écarts à analyser", String(stats.ecarts)]].map(([k, v]) => <div key={k} className="apix-card p-4"><p className="text-[11px] font-bold uppercase text-muted-foreground">{k}</p><p className="mt-1 text-lg font-bold">{v}</p></div>)}
+      </div>
+
+      <div className="apix-card overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead><tr className="border-b border-border text-left text-xs text-muted-foreground"><th className="p-2">Tiers</th><th className="p-2">Entité</th><th className="p-2 text-right">Attendu</th><th className="p-2 text-right">Confirmé</th><th className="p-2">État</th><th className="p-2">Réponse</th><th className="p-2"></th></tr></thead>
+          <tbody>{demandes.map((d) => (
+            <tr key={d.id} className="border-b border-border align-top">
+              <td className="p-2"><p className="font-medium">{d.tiersNom}</p><p className="text-xs text-muted-foreground">{TYPES[d.type]?.[0]} · {d.tiersEmail}{d.compte ? ` · ${d.compte}` : ""}</p></td>
+              <td className="p-2 text-xs">{nomClient(d.clientId)}<br />au {new Date(d.dateArrete).toLocaleDateString("fr-FR")}</td>
+              <td className="p-2 text-right tabular-nums">{fcfa(d.soldeAttendu)}</td>
+              <td className={`p-2 text-right tabular-nums ${d.statut === "ECART" ? "text-[#B91C1C] font-semibold" : ""}`}>{fcfa(d.soldeConfirme)}</td>
+              <td className="p-2"><span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${ETATS[d.statut]?.[1]}`}>{ETATS[d.statut]?.[0] ?? d.statut}</span>{d.statut === "ENVOYEE" && <p className="mt-1 text-xs text-muted-foreground">{d.relances} relance(s)</p>}</td>
+              <td className="p-2 text-xs">
+                {d.reponseAt ? <>
+                  <p>{d.reponseNom}{d.reponseFonction ? `, ${d.reponseFonction}` : ""} — {new Date(d.reponseAt).toLocaleDateString("fr-FR")}</p>
+                  {d.commentaire && <p className="italic">« {d.commentaire} »</p>}
+                  {d.documentId && <a href={`/api/documents/${d.documentId}/fichier`} target="_blank" rel="noreferrer" className="underline">Pièce jointe</a>}
+                  {d.empreinteReponse && <p className="text-muted-foreground">Sceau {d.empreinteReponse.slice(0, 16)}…</p>}
+                </> : "—"}
+              </td>
+              <td className="p-2 whitespace-nowrap">
+                {d.statut === "A_ENVOYER" && <button title="Envoyer" onClick={() => agir(d.id, "envoyer")} className="p-1"><Send size={15} /></button>}
+                {d.statut === "ENVOYEE" && <button title="Relancer" onClick={() => agir(d.id, "relancer")} className="p-1"><RotateCw size={15} /></button>}
+                {(d.statut === "A_ENVOYER" || d.statut === "ENVOYEE") && <button title="Annuler" onClick={() => agir(d.id, "annuler")} className="p-1 text-[#991B1B]"><X size={15} /></button>}
+                {d.statut === "CONFIRMEE" && <CheckCircle2 size={16} className="text-[#065F46]" />}
+              </td>
+            </tr>))}
+            {!demandes.length && <tr><td colSpan={7} className="p-6 text-center text-sm text-muted-foreground">Aucune demande de confirmation.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 }

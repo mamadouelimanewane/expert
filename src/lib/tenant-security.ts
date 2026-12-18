@@ -14,7 +14,13 @@ export function isTenantPublicPath(pathname: string): boolean {
     pathname === "/partenaires" ||
     pathname === "/securite" ||
     pathname === "/outils" ||
+    pathname === "/developpeurs" ||
     pathname === "/cabinet-indisponible" ||
+    // Pages et API des tiers externes (signataires, banques et clients circularisés) : jeton de 64 caractères.
+    pathname.startsWith("/externe/") ||
+    pathname.startsWith("/api/externe/") ||
+    // API publique v1 : authentifiée par clé d'API (le cabinet vient de la clé).
+    pathname.startsWith("/api/v1/") ||
     // Serveur MCP : authentifié par clé d'API (le cabinet vient de la clé), sans session.
     pathname === "/api/mcp" ||
     // Notifications Versus : jeton secret + contre-vérification du statut auprès de Versus.

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refusAgents } from "@/lib/agents/acces";
 import { prismaSystem } from "@/lib/prisma";
 import { requireStaff, requireWriteAccess } from "@/lib/api-auth";
 import { isObjectId } from "@/lib/tenant-security";
@@ -28,6 +29,8 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const { session, denied } = await requireWriteAccess();
   if (denied) return denied;
+  const refus = await refusAgents(session.cabinetId);
+  if (refus) return refus;
   const body = await req.json().catch(() => null) as { action?: string; clientId?: string; periode?: string; synthese?: boolean; propositions?: EcritureProposee[] } | null;
   const clientId = body?.clientId ?? "";
   const periode = body?.periode ?? "";

@@ -861,6 +861,15 @@ model Communication {
   clientId String?  @db.ObjectId
   read     Boolean  @default(false)
   tags     String[]
+  /// Boîte d'équipe : à traiter, en cours, traité (absent = à traiter)
+  statut       String?
+  /// Catégorie proposée par le tri (pièce, fiscal, facture, rendez-vous, autre)
+  categorie    String?
+  urgence      Boolean?
+  assigneAId   String?   @db.ObjectId
+  traiteAt     DateTime?
+  /// Identifiant du message d'origine (dédoublonnage des e-mails entrants)
+  messageId    String?
 
   @@map("communications")
   @@index([cabinetId])
@@ -3005,4 +3014,158 @@ model AgentPersonnalise {
 
   @@index([cabinetId])
   @@map("agents_personnalises")
+}
+
+
+// ============================================
+// SIGNATURE ÉLECTRONIQUE AVEC CODE DE VÉRIFICATION
+// ============================================
+model DemandeSignature {
+  id                 String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId          String?   @db.ObjectId
+  clientId           String?   @db.ObjectId
+  documentId         String?   @db.ObjectId
+  titre              String
+  objet              String    @default("AUTRE") // LETTRE_MISSION, LIASSE, PROPOSITION, PV, AUTRE
+  /// Texte signé quand il n'y a pas de fichier
+  texte              String?
+  /// SHA-256 du fichier ou du texte au moment de l'envoi
+  empreinteDocument  String
+  signataireNom      String
+  signataireEmail    String
+  signataireTelephone String?
+  token              String    @unique
+  codeHash           String?
+  codeExpireAt       DateTime?
+  codeEssais         Int       @default(0)
+  codesEnvoyes       Int       @default(0)
+  statut             String    @default("ENVOYEE") // ENVOYEE, SIGNEE, REFUSEE, ANNULEE
+  expireAt           DateTime
+  ouverteAt          DateTime?
+  signeeAt           DateTime?
+  nomSaisi           String?
+  ip                 String?
+  userAgent          String?
+  motifRefus         String?
+  preuve             Json?
+  creeParId          String?   @db.ObjectId
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([cabinetId])
+  @@index([cabinetId, clientId])
+  @@map("demandes_signature")
+}
+
+// ============================================
+// RELEVÉS BANCAIRES DES DOSSIERS
+// ============================================
+model LigneReleveBancaire {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId    String?  @db.ObjectId
+  clientId     String   @db.ObjectId
+  compteBanque String
+  banque       String
+  empreinte    String
+  date         DateTime
+  libelle      String
+  montant      Float
+  sens         String   // IN, OUT
+  createdAt    DateTime @default(now())
+
+  @@unique([cabinetId, clientId, empreinte])
+  @@index([cabinetId, clientId])
+  @@map("lignes_releves_bancaires")
+}
+
+// ============================================
+// PRÉVISIONS À TROIS ÉTATS
+// ============================================
+model ScenarioPrevision {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?  @db.ObjectId
+  clientId    String   @db.ObjectId
+  nom         String
+  hypotheses  Json
+  syntheses   Json?
+  creeParId   String?  @db.ObjectId
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([cabinetId, clientId])
+  @@map("scenarios_prevision")
+}
+
+// ============================================
+// AUDIT : CONFIRMATIONS EXTERNES ET PIÈCES LIÉES
+// ============================================
+model DemandeConfirmation {
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId       String?   @db.ObjectId
+  clientId        String    @db.ObjectId
+  type            String    // BANQUE, CLIENT, FOURNISSEUR, AVOCAT, AUTRE
+  tiersNom        String
+  tiersEmail      String
+  compte          String?
+  soldeAttendu    Float?
+  dateArrete      DateTime
+  message         String?
+  token           String    @unique
+  statut          String    @default("A_ENVOYER") // A_ENVOYER, ENVOYEE, CONFIRMEE, ECART, ANNULEE
+  envoyeeAt       DateTime?
+  relances        Int       @default(0)
+  derniereRelanceAt DateTime?
+  reponseAt       DateTime?
+  soldeConfirme   Float?
+  commentaire     String?
+  reponseNom      String?
+  reponseFonction String?
+  reponseIp       String?
+  documentId      String?   @db.ObjectId
+  empreinteReponse String?
+  creeParId       String?   @db.ObjectId
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([cabinetId, clientId])
+  @@map("demandes_confirmation")
+}
+
+model LienPreuve {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId       String?  @db.ObjectId
+  clientId        String   @db.ObjectId
+  compte          String
+  ecritureId      String?  @db.ObjectId
+  dateEcriture    String?
+  libelle         String
+  montantEcriture Float
+  documentId      String   @db.ObjectId
+  montantPiece    Float?
+  statut          String   // CONCORDANT, ECART, A_VERIFIER
+  note            String?
+  creeParId       String?  @db.ObjectId
+  createdAt       DateTime @default(now())
+
+  @@index([cabinetId, clientId, compte])
+  @@map("liens_preuve")
+}
+
+// ============================================
+// ASSISTANT FISCAL SOURCÉ : TEXTES DU CABINET
+// ============================================
+model TexteReference {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId  String?  @db.ObjectId
+  titre      String
+  source     String   // CGI, OHADA, CONVENTION, CIRCULAIRE, DOCTRINE, AUTRE
+  reference  String?
+  contenu    String
+  url        String?
+  creeParId  String?  @db.ObjectId
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([cabinetId])
+  @@map("textes_reference")
 }

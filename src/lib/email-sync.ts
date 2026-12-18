@@ -66,7 +66,8 @@ export async function syncInbox(limit = 20): Promise<{ synced: number; skipped: 
             content: bodyText.slice(0, 5000),
             date: message.envelope?.date || new Date(),
             read: false,
-            tags: [`imap-uid-${message.uid}`],
+            tags: [`imap-uid-${message.uid}`, ...(fromAddress?.address ? [`de:${fromAddress.address.toLowerCase()}`] : [])],
+            messageId: parsed?.messageId ?? null,
           },
         });
         synced++;

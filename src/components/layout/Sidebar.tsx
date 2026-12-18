@@ -55,7 +55,14 @@ import {
     FileInput,
     Layers,
     BarChart3,
-    Wand2
+    Wand2,
+    Mail,
+    PenLine,
+    Banknote,
+    BookOpenCheck,
+    MailCheck,
+    Link2,
+    LineChart
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { hrefActif, ordonnerMenu, sousMenuPour, entreeSousMenuActive } from "@/lib/menu-sections";
@@ -87,6 +94,7 @@ const menuItems: MenuItem[] = [
     { icon: Users, label: "Clients (CRM 360°)", href: "/clients" },
     { icon: MessageSquare, label: "Messagerie", href: "/messagerie" },
     { icon: ListChecks, label: "Demandes aux clients", href: "/demandes" },
+    { icon: Mail, label: "Boîte mail de l'équipe", href: "/emails" },
     { icon: Users, label: "Portail TPE / Client", href: "/portal/tpe-client" },
     { icon: UserCheck, label: "Onboarding des clients", href: "/onboarding" },
 
@@ -97,6 +105,7 @@ const menuItems: MenuItem[] = [
     { icon: Gavel, label: "Appels d'offres", href: "/appels-offres" },
     { icon: FileSignature, label: "Propositions en ligne", href: "/commercial/propositions-en-ligne" },
     { icon: FileText, label: "Lettres de Mission", href: "/lettres-mission" },
+    { icon: PenLine, label: "Signature électronique", href: "/signatures" },
     { icon: Receipt, label: "Facturation & Honoraires", href: "/billing" },
     { icon: Coins, label: "Encours et budgets", href: "/cabinet/encours" },
 
@@ -117,6 +126,7 @@ const menuItems: MenuItem[] = [
     { icon: BrainCircuit, label: "Revue des imputations", href: "/comptabilite/revue-imputations" },
     { icon: Sparkles, label: "Revue analytique IA", href: "/comptabilite/revue-analytique" },
     { icon: ArrowRightLeft, label: "Banque & Lettrage", href: "/banking" },
+    { icon: Banknote, label: "Relevés bancaires des dossiers", href: "/comptabilite/releves-bancaires" },
     { icon: FolderPlus, label: "GED Intelligente", href: "/documents" },
     { icon: Gauge, label: "Rapport Santé PDF", href: "/comptabilite/health-report" },
 
@@ -129,6 +139,7 @@ const menuItems: MenuItem[] = [
     { header: "FISCALITÉ, PAIE & SOCIAL" },
     { icon: CalendarDays, label: "Fiscalité & Simulateur", href: "/fiscalite" },
     { icon: ShieldAlert, label: "Sentinelle fiscale", href: "/fiscalite/sentinelle" },
+    { icon: BookOpenCheck, label: "Assistant fiscal sourcé", href: "/fiscalite/assistant-source" },
     { icon: FileInput, label: "Factures électroniques reçues", href: "/fiscalite/efacture-reception" },
     { icon: Radar, label: "Radar Fiscal IA", href: "/strategy/radar" },
     { icon: Calculator, label: "Paie & Social (SN)", href: "/payroll" },
@@ -139,6 +150,9 @@ const menuItems: MenuItem[] = [
     { icon: ShieldCheck, label: "Commissariat aux comptes", href: "/cac" },
     { icon: ShieldCheck, label: "Audit Légal IA", href: "/audit-legal" },
     { icon: Radar, label: "Score de risque des écritures", href: "/audit/score-risque" },
+    { icon: MailCheck, label: "Confirmations externes", href: "/audit/circularisation" },
+    { icon: Link2, label: "Pièces liées aux écritures", href: "/audit/snip-to-source" },
+    { icon: ClipboardCheck, label: "Contrôle des états et annexes", href: "/audit/controle-etats" },
     { icon: ScanLine, label: "Inventaires physiques", href: "/inventaire" },
     { icon: UserCheck, label: "KYC & LCB-FT", href: "/compliance/kyc-screening" },
     { icon: Gavel, label: "Gouvernance & AG", href: "/governance" },
@@ -151,6 +165,7 @@ const menuItems: MenuItem[] = [
 
     { header: "CONSEIL & STRATÉGIE" },
     { icon: BarChart3, label: "Benchmark sectoriel", href: "/cabinet/benchmark-sectoriel" },
+    { icon: LineChart, label: "Prévisions à trois états", href: "/conseil/previsions" },
     { icon: Rocket, label: "Business Plan & Stratégie", href: "/strategy/business-plan" },
     { icon: TrendingUp, label: "Valorisation & M&A", href: "/investment" },
     { icon: Scale, label: "Simulateur Zone Franche", href: "/strategy/zone-franche" },

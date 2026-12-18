@@ -4,7 +4,7 @@
 // FICHIER GÉNÉRÉ — ne pas modifier à la main.
 // Régénérer avec : npm run routes:generate
 //
-// La barre latérale ne peut pas exposer les 371 écrans sans devenir
+// La barre latérale ne peut pas exposer les 377 écrans sans devenir
 // illisible : elle en présente une sélection. Cet inventaire alimente la page
 // « Plan de l'application » (/plan), qui rend chacun d'eux atteignable.
 //
@@ -306,6 +306,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/audit/circularisation",
                 "label": "Circularisation"
+            },
+            {
+                "href": "/audit/controle-etats",
+                "label": "Controle Etats"
             },
             {
                 "href": "/audit/conventions-reglementees",
@@ -727,6 +731,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
                 "label": "Rapprochement ia"
             },
             {
+                "href": "/comptabilite/releves-bancaires",
+                "label": "Releves Bancaires"
+            },
+            {
                 "href": "/comptabilite/reporting",
                 "label": "Reporting"
             },
@@ -839,6 +847,15 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
         ]
     },
     {
+        "nom": "Conseil",
+        "pages": [
+            {
+                "href": "/conseil/previsions",
+                "label": "Previsions"
+            }
+        ]
+    },
+    {
         "nom": "Corporate",
         "pages": [
             {
@@ -916,6 +933,15 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/expenses",
                 "label": "Dépenses"
+            }
+        ]
+    },
+    {
+        "nom": "Developpeurs",
+        "pages": [
+            {
+                "href": "/developpeurs",
+                "label": "Developpeurs"
             }
         ]
     },
@@ -1170,6 +1196,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
     {
         "nom": "Fiscalité",
         "pages": [
+            {
+                "href": "/fiscalite/assistant-source",
+                "label": "Assistant Source"
+            },
             {
                 "href": "/fiscalite/attestation-brs",
                 "label": "Attestation Brs"
@@ -1881,6 +1911,15 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/signature",
                 "label": "Signature"
+            }
+        ]
+    },
+    {
+        "nom": "Signatures",
+        "pages": [
+            {
+                "href": "/signatures",
+                "label": "Signatures"
             }
         ]
     },

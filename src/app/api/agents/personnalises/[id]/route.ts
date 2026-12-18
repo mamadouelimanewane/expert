@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refusAgents } from "@/lib/agents/acces";
 import { prismaSystem } from "@/lib/prisma";
 import { requireWriteAccess } from "@/lib/api-auth";
 import { isObjectId } from "@/lib/tenant-security";
@@ -12,6 +13,8 @@ type Params = { params: Promise<{ id: string }> };
 export async function POST(req: Request, { params }: Params) {
   const { session, denied } = await requireWriteAccess();
   if (denied) return denied;
+  const refus = await refusAgents(session.cabinetId);
+  if (refus) return refus;
   const { id } = await params;
   if (!session.cabinetId || !isObjectId(id)) return NextResponse.json({ error: "Identifiant invalide." }, { status: 400 });
   const b = await req.json().catch(() => null) as { clientId?: string } | null;

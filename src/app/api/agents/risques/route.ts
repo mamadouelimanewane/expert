@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refusAgents } from "@/lib/agents/acces";
 import { requireWriteAccess } from "@/lib/api-auth";
 import { isObjectId } from "@/lib/tenant-security";
 import { CreditsIAEpuises } from "@/lib/ia/compteur";
@@ -10,6 +11,8 @@ export const maxDuration = 90;
 export async function POST(req: Request) {
   const { session, denied } = await requireWriteAccess();
   if (denied) return denied;
+  const refus = await refusAgents(session.cabinetId);
+  if (refus) return refus;
   const b = await req.json().catch(() => null) as { clientId?: string; exercice?: string } | null;
   if (!session.cabinetId || !isObjectId(b?.clientId ?? "")) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
   const exercice = /^\d{4}$/.test(b?.exercice ?? "") ? b!.exercice! : String(new Date().getFullYear() - 1);
