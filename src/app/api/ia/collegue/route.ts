@@ -41,7 +41,7 @@ export async function POST(req: Request) {
   }
   const historique = (b?.historique ?? []).slice(-6).map((h) => `${h.role === "assistant" ? "Collègue IA" : "Collaborateur"} : ${String(h.texte).slice(0, 1500)}`).join("\n");
   try {
-    const reponse = await completer(SYSTEME, `Contexte (JSON) :\n${JSON.stringify(contexte)}\n\n${historique ? `Échange précédent :\n${historique}\n\n` : ""}Demande : ${question}`, { maxTokens: 1500, fonction: `collegue-${mode}`, qualite: mode === "rdv" ? "elevee" : "standard", masquer });
+    const reponse = await completer(SYSTEME, `Contexte (JSON) :\n${JSON.stringify(contexte)}\n\n${historique ? `Échange précédent :\n${historique}\n\n` : ""}Demande : ${question}`, { maxTokens: 1500, reglesCabinet: true, fonction: `collegue-${mode}`, qualite: mode === "rdv" ? "elevee" : "standard", masquer });
     return NextResponse.json({ reponse: reponse.trim() });
   } catch (e) {
     if (e instanceof CreditsIAEpuises) return NextResponse.json({ error: e.message }, { status: 402 });

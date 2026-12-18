@@ -65,7 +65,7 @@ export default function AgentsPersonnalisesPage() {
     <div className="space-y-6 p-6">
       <div>
         <h1 className="page-title flex items-center gap-2"><Wand2 className="h-6 w-6" /> Agents personnalisés</h1>
-        <p className="page-subtitle">Écrivez un agent comme vous briefez un collaborateur. Il lit le dossier (écritures, échéances, demandes, réunions, messages) et rend son travail ; rien n&apos;est modifié sans vous.</p>
+        <p className="page-subtitle">Écrivez un agent comme vous briefez un collaborateur. Il lit le dossier (écritures, échéances, demandes, réunions, messages) et rend son travail ; rien n&apos;est modifié sans vous. Tous les agents appliquent aussi les <a href="/settings/ai" className="underline">règles permanentes du cabinet</a>.</p>
       </div>
 
       <div className="apix-card space-y-3 p-5">

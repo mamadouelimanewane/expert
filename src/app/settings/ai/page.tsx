@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BrainCircuit, Loader2, CheckCircle2, ShoppingCart, ShieldCheck } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { ReglesCabinet } from "@/components/ia/ReglesCabinet";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Intelligence artificielle : niveau choisi par le cabinet, crédits du mois,
@@ -164,6 +165,8 @@ export default function ParametresIA() {
           </table>
         </div>
       )}
+
+      <ReglesCabinet />
 
       {d.peutConfirmer && <p className="text-[11px] text-muted-foreground">Visible des opérateurs seulement — calcul des crédits : coût réel facturé par le fournisseur × {d.hypotheses.tauxUsdXof} FCFA par dollar × {d.hypotheses.marge}.</p>}
     </div>

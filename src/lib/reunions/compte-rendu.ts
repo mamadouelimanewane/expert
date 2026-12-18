@@ -23,7 +23,7 @@ export async function genererCompteRendu(p: { titre: string; date: string; clien
 Réponds UNIQUEMENT en JSON : {"resume": "5 lignes max", "decisions": [], "actions": [{"titre": "", "responsable": "CABINET" | "CLIENT", "echeance": "AAAA-MM-JJ" | null}], "pointsDeVigilance": [], "aDemanderAuClient": []}.
 N'invente rien : une décision ou une échéance absente de la transcription n'apparaît pas. Dates au format AAAA-MM-JJ, en déduisant l'année de la date de réunion.`,
     `Réunion : ${p.titre} — ${p.date}${p.client ? ` — client : ${p.client}` : ""}\n\nTranscription / notes :\n${p.transcription.slice(0, 60_000)}`,
-    { maxTokens: 2500, json: true, fonction: "compte-rendu-reunion", qualite: "standard", masquer: p.client ? [p.client] : [] },
+    { maxTokens: 2500, json: true, reglesCabinet: true, fonction: "compte-rendu-reunion", qualite: "standard", masquer: p.client ? [p.client] : [] },
   );
   const texte = brut.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "");
   return CompteRenduSchema.parse(JSON.parse(texte));

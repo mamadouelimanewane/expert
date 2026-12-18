@@ -62,7 +62,8 @@ import {
     BookOpenCheck,
     MailCheck,
     Link2,
-    LineChart
+    LineChart,
+    UserCircle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { hrefActif, ordonnerMenu, sousMenuPour, entreeSousMenuActive } from "@/lib/menu-sections";
@@ -83,6 +84,7 @@ type SearchResult = { id: string; type: "CLIENT" | "MISSION" | "FACTURE" | "DOCU
 const menuItems: MenuItem[] = [
     { header: "PILOTAGE DU CABINET" },
     { icon: Bell, label: "Boîte de réception", href: "/inbox" },
+    { icon: Smartphone, label: "Ma journée (mobile)", href: "/mobile" },
     { icon: LayoutGrid, label: "Hub des modules", href: "/bi" },
     { icon: Globe, label: "Cockpit EMOA", href: "/regionalisation" },
     { icon: Calendar, label: "Agenda partagé", href: "/agenda" },
@@ -143,6 +145,7 @@ const menuItems: MenuItem[] = [
     { icon: FileInput, label: "Factures électroniques reçues", href: "/fiscalite/efacture-reception" },
     { icon: Radar, label: "Radar Fiscal IA", href: "/strategy/radar" },
     { icon: Calculator, label: "Paie & Social (SN)", href: "/payroll" },
+    { icon: UserCircle, label: "Espace salarié", href: "/payroll/espace-salaries" },
     { icon: Library, label: "Bibliothèque OHADA", href: "/library" },
 
     { header: "AUDIT & COMMISSARIAT AUX COMPTES" },

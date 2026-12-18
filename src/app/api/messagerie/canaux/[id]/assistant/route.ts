@@ -89,7 +89,7 @@ export async function POST(request: Request, { params }: Params) {
 
   try {
     if (action === "tache") {
-      const texte = await completer(CONSIGNES.tache, contexte, { json: true, maxTokens: 800, fonction: "messagerie-tache", qualite: "standard", masquer });
+      const texte = await completer(CONSIGNES.tache, contexte, { json: true, maxTokens: 800, reglesCabinet: true, fonction: "messagerie-tache", qualite: "standard", masquer });
       const lu = TacheSchema.safeParse(JSON.parse(texte));
       if (!lu.success) return NextResponse.json({ error: "Proposition de tâche incomplète : réessayez." }, { status: 502 });
       const missions = await prismaSystem.mission.findMany({
@@ -100,7 +100,7 @@ export async function POST(request: Request, { params }: Params) {
     }
     const texte = await completer(CONSIGNES[action], contexte, {
       maxTokens: action === "resumer" ? 700 : 600,
-      fonction: action === "resumer" ? "messagerie-resume" : "messagerie-reponse",
+      reglesCabinet: true, fonction: action === "resumer" ? "messagerie-resume" : "messagerie-reponse",
       qualite: action === "resumer" ? "standard" : "elevee",
       masquer,
     });

@@ -37,7 +37,7 @@ export async function redigerRevue(p: { client: string; activite: string | null;
     cycles: p.resultat.cycles.map((c) => ({ id: c.id, nom: c.nom, totalN: c.totalN, totalN1: c.totalN1, comptesSignificatifs: c.comptesSignificatifs })),
   };
   const texte = await completer(CONSIGNE, JSON.stringify(donnees), {
-    json: true, maxTokens: 6000, fonction: "revue-analytique", qualite: "elevee", masquer: p.client ? [p.client] : [],
+    json: true, maxTokens: 6000, reglesCabinet: true, fonction: "revue-analytique", qualite: "elevee", masquer: p.client ? [p.client] : [],
   });
   const lu = RedactionSchema.safeParse(JSON.parse(texte));
   if (!lu.success) throw new Error("Réponse de l'IA incomplète : relancez la rédaction.");

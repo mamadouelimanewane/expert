@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Bot, CalendarCheck, ListTodo, Loader2, Mail, Send } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { RetenirRegle } from "@/components/ia/ReglesCabinet";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Collègue IA : un assistant qui connaît les dossiers du cabinet (écritures,
@@ -83,6 +84,7 @@ export default function CollegueIAPage() {
         <input value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={clientId ? "Ex. Pourquoi les charges ont-elles augmenté en novembre ?" : "Ex. Quelles déclarations tombent cette semaine ?"} className="flex-1 rounded-xl border bg-background px-4 py-3 text-sm" />
         <button disabled={occupe || !question.trim()} className="apix-btn-primary flex items-center gap-2"><Send className="h-4 w-4" />Envoyer</button>
       </form>
+      <RetenirRegle />
     </div>
   );
 }

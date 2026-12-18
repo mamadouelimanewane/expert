@@ -149,3 +149,23 @@ describe("assistant fiscal sourcé et boîte d'équipe", () => {
     expect(planDonneAccesAgents("PRO")).toBe(false);
   });
 });
+
+import { ajouterRegle, avecConsignes } from "@/lib/ia/consignes";
+import { cumulsAttestation } from "@/lib/payroll/espace-salarie";
+
+describe("règles du cabinet et espace salarié", () => {
+  it("ajoute une règle sans doublon et l'injecte dans le prompt", () => {
+    const a = ajouterRegle(null, "Toujours vouvoyer le client.");
+    expect(a).toBe("- Toujours vouvoyer le client.");
+    expect(ajouterRegle(a, "toujours vouvoyer le client.")).toBe(a);
+    expect(avecConsignes("SYS", a)).toContain("Règles permanentes du cabinet");
+    expect(avecConsignes("SYS", null)).toBe("SYS");
+  });
+  it("cumule les 12 derniers bulletins pour le relevé de salaires", () => {
+    const b = Array.from({ length: 14 }, (_, i) => ({ periode: `M${i + 1}`, brut: 200000, net: 150000, creeLe: `2026-${String(Math.min(i + 1, 12)).padStart(2, "0")}-0${(i % 9) + 1}` }));
+    const c = cumulsAttestation(b);
+    expect(c.nombre).toBe(12);
+    expect(c.net).toBe(1_800_000);
+    expect(c.netMoyen).toBe(150000);
+  });
+});

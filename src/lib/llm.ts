@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { avecConsignes, consignesDuCabinet } from "@/lib/ia/consignes";
 import prisma from "./prisma";
 import { contexteIA, enregistrerConsommation, MESSAGE_SECOURS_REFUSE, niveauDuCabinet, secoursAutorise, verifierCredits } from "./ia/compteur";
 import { MODELE_DEEPSEEK, MODELES_ANTHROPIC, masquerNoms, niveauEffectif, type NiveauIA, type QualiteTache } from "./ia/tarification";
@@ -110,6 +111,8 @@ export interface OptionsCompletion {
   masquer?: string[];
   /** Cabinet à facturer hors requête (tâche planifiée) : sinon lu dans les en-têtes de la requête. */
   contexte?: { cabinetId: string | null; userId: string | null };
+  /** Ajoute au prompt système les règles permanentes du cabinet (agents, collègue IA). */
+  reglesCabinet?: boolean;
 }
 
 let clientAnthropic: Anthropic | null = null;
@@ -130,6 +133,7 @@ export async function completer(systeme: string, utilisateur: string, options: O
   await verifierCredits(ctx.cabinetId);
   const niveau: NiveauIA = niveauEffectif(options.qualite ?? "elevee", await niveauDuCabinet(ctx.cabinetId));
   const fonction = options.fonction ?? "assistant";
+  if (options.reglesCabinet) systeme = avecConsignes(systeme, await consignesDuCabinet(ctx.cabinetId));
 
   const viaDeepSeek = async () => {
     if (!(await secoursAutorise(ctx.cabinetId))) throw new Error(MESSAGE_SECOURS_REFUSE);

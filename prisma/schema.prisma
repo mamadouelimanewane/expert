@@ -69,6 +69,8 @@ model Cabinet {
   users               User[]
 
   @@map("cabinets")
+  /// Règles permanentes du cabinet, appliquées par tous les agents et le collègue IA
+  consignesIA         String?
 }
 
 // ============================================
@@ -1153,6 +1155,11 @@ model Employee {
   banque            String?
   iban              String? // IBAN ou RIB
   numeroMobileMoney String?
+
+  /// Espace salarié : lien personnel (64 caractères), désactivable par le cabinet
+  espaceToken       String?
+  espaceActif       Boolean?
+  espaceOuvertAt    DateTime?
 
   // Relations
   clientId String @db.ObjectId
@@ -3168,4 +3175,28 @@ model TexteReference {
 
   @@index([cabinetId])
   @@map("textes_reference")
+}
+
+
+// ============================================
+// ESPACE SALARIÉ : DEMANDES À L'EMPLOYEUR / AU CABINET
+// ============================================
+model DemandeSalarie {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?   @db.ObjectId
+  clientId    String    @db.ObjectId
+  employeeId  String    @db.ObjectId
+  type        String    // CONGE, ATTESTATION, CORRECTION, AVANCE, AUTRE
+  message     String
+  du          String?
+  au          String?
+  statut      String    @default("OUVERTE") // OUVERTE, TRAITEE, REFUSEE
+  reponse     String?
+  traiteeAt   DateTime?
+  traiteeParId String?  @db.ObjectId
+  createdAt   DateTime  @default(now())
+
+  @@index([cabinetId, clientId])
+  @@index([employeeId])
+  @@map("demandes_salaries")
 }

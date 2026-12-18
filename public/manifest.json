@@ -1,8 +1,8 @@
 {
   "name": "Cabinet 360",
   "short_name": "Cab360",
-  "description": "Plateforme d'Expertise Comptable 3.0",
-  "start_url": "/dashboard/executive",
+  "description": "Cabinet 360 — l'espace de travail du cabinet d'expertise comptable",
+  "start_url": "/mobile",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#006B3F",
@@ -16,6 +16,27 @@
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
-  ]
+  ],
+  "shortcuts": [
+    {
+      "name": "Scanner une pièce",
+      "url": "/mobile"
+    },
+    {
+      "name": "Boîte mail de l'équipe",
+      "url": "/emails"
+    },
+    {
+      "name": "Collègue IA",
+      "url": "/collegue-ia"
+    }
+  ],
+  "lang": "fr"
 }

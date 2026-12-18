@@ -64,7 +64,7 @@ export async function POST(req: Request) {
 
   try {
     const texte = await completer(CONSIGNE, JSON.stringify(donnees), {
-      json: true, maxTokens: 4000, fonction: "imputation-suggestion", qualite: "standard", masquer: nom ? [nom] : [],
+      json: true, maxTokens: 4000, reglesCabinet: true, fonction: "imputation-suggestion", qualite: "standard", masquer: nom ? [nom] : [],
     });
     const lu = Reponse.safeParse(JSON.parse(texte));
     if (!lu.success) return NextResponse.json({ error: "Réponse de l'IA incomplète : réessayez." }, { status: 502 });

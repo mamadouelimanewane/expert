@@ -44,6 +44,11 @@ export const MODULES_OUTILS: ModuleOutils[] = [
         "nom": "Rapport mensuel",
         "sert": "Le rapport de pilotage du mois : facturation, encaissements, charge de l'équipe et dérives budgétaires.",
         "usage": "À lire en réunion d'associés chaque début de mois."
+      },
+      {
+        "nom": "Ma journée (application mobile)",
+        "sert": "L'application des collaborateurs sur téléphone : ce qui presse, les e-mails à traiter, les rendez-vous du jour et le scan d'une pièce directement dans le dossier du client.",
+        "usage": "Installez-la depuis le téléphone (bouton « Installer » ou « Sur l'écran d'accueil ») : l'icône ouvre directement votre journée."
       }
     ]
   },
@@ -185,6 +190,11 @@ export const MODULES_OUTILS: ModuleOutils[] = [
         "nom": "IA : niveau et crédits",
         "sert": "Le niveau d'IA du cabinet (Économique, Équilibré, Premium), les crédits du mois, la consommation par fonction et l'achat de packs.",
         "usage": "L'administrateur choisit le niveau ; tout le monde voit le solde. Commandez un pack si les crédits inclus ne suffisent pas."
+      },
+      {
+        "nom": "Règles permanentes du cabinet",
+        "sert": "Vos méthodes, seuils, conventions d'imputation et façons d'écrire aux clients, appliqués par tous les agents et le collègue IA à chaque réponse.",
+        "usage": "Écrivez-les une fois dans IA : niveau et crédits, ou retenez une règle d'un clic depuis le collègue IA."
       }
     ]
   },
@@ -301,6 +311,11 @@ export const MODULES_OUTILS: ModuleOutils[] = [
         "nom": "Assistant fiscal sourcé",
         "sert": "Répond aux questions fiscales et juridiques uniquement à partir des textes de la base du cabinet, en citant le passage exact de chaque affirmation.",
         "usage": "Déposez vos textes de référence (CGI, Actes uniformes, conventions, circulaires), puis posez la question : sans texte pertinent, l'assistant le dit."
+      },
+      {
+        "nom": "Espace salarié",
+        "sert": "Chaque salarié reçoit un lien personnel : ses bulletins validés, un relevé de salaires imprimable et ses demandes (congé, attestation, correction, avance).",
+        "usage": "Ouvrez l'accès des salariés d'un dossier, envoyez le lien par e-mail ou WhatsApp, et traitez leurs demandes au même endroit."
       }
     ]
   },
@@ -521,4 +536,4 @@ export const MODULES_OUTILS: ModuleOutils[] = [
   }
 ];
 
-export const NOMBRE_OUTILS = 86;
+export const NOMBRE_OUTILS = 89;

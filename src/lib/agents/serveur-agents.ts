@@ -135,7 +135,7 @@ export async function lancerRisquesAudit(p: { cabinetId: string; clientId: strin
 Réponds UNIQUEMENT en JSON : {"synthese": "3 lignes", "risques": [{"risque": "", "cycle": "", "assertions": ["Exhaustivité" | "Réalité" | "Évaluation" | "Séparation des exercices" | "Classement" | "Droits et obligations" | "Présentation"], "niveau": "ELEVE" | "MOYEN" | "FAIBLE", "indices": "quels chiffres du contexte fondent ce risque", "procedures": ["procédures d'audit en réponse"]}], "risqueFraude": "présomption de risque de fraude sur les produits et contournement des contrôles par la direction : appréciation"}.
 Entre 4 et 10 risques. Chaque risque cite un indice précis du contexte ; n'invente aucun chiffre. L'auditeur reste seul juge.`,
     JSON.stringify(indices),
-    { maxTokens: 3000, json: true, fonction: "agent-risques-audit", qualite: "elevee", masquer: [ctx.nomClient], contexte: { cabinetId: p.cabinetId, userId: p.userId ?? null } },
+    { maxTokens: 3000, json: true, reglesCabinet: true, fonction: "agent-risques-audit", qualite: "elevee", masquer: [ctx.nomClient], contexte: { cabinetId: p.cabinetId, userId: p.userId ?? null } },
   );
   const risques = RisquesSchema.parse(JSON.parse(brut.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "")));
   const resultat = { exercice: p.exercice, client: ctx.nomClient, ...risques, ecrituresAnalysees: ecritures.length };
@@ -158,7 +158,7 @@ Règles : appuie-toi uniquement sur le contexte JSON fourni ; n'invente aucun ch
     if (!ctx) return;
     const dossier = clientId ? (ctx as { nomClient: string }).nomClient : "Cabinet";
     try {
-      const texte = await completer(systeme, `Contexte (JSON) :\n${JSON.stringify(ctx)}`, { maxTokens: 1500, fonction: `agent-perso-${agent.id.slice(-6)}`, qualite: "standard", masquer: clientId ? [dossier] : [], contexte: { cabinetId: p.cabinetId, userId: p.userId ?? null } });
+      const texte = await completer(systeme, `Contexte (JSON) :\n${JSON.stringify(ctx)}`, { maxTokens: 1500, reglesCabinet: true, fonction: `agent-perso-${agent.id.slice(-6)}`, qualite: "standard", masquer: clientId ? [dossier] : [], contexte: { cabinetId: p.cabinetId, userId: p.userId ?? null } });
       sorties.push({ clientId, dossier, texte: texte.trim() });
     } catch (e) {
       sorties.push({ clientId, dossier, texte: `Échec : ${e instanceof Error ? e.message : "erreur"}` });
