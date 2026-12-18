@@ -3200,3 +3200,34 @@ model DemandeSalarie {
   @@index([employeeId])
   @@map("demandes_salaries")
 }
+
+
+// ============================================
+// ACADÉMIE CABINET 360 : PROGRESSION ET QUIZ
+// ============================================
+model ProgressionAcademie {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId  String?  @db.ObjectId
+  userId     String   @db.ObjectId
+  leconId    String
+  parcoursId String
+  termineAt  DateTime @default(now())
+
+  @@unique([userId, leconId])
+  @@index([cabinetId])
+  @@map("progressions_academie")
+}
+
+model ResultatQuizAcademie {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId  String?  @db.ObjectId
+  userId     String   @db.ObjectId
+  parcoursId String
+  score      Int
+  reussi     Boolean
+  reponses   Json
+  createdAt  DateTime @default(now())
+
+  @@index([cabinetId, userId])
+  @@map("resultats_quiz_academie")
+}

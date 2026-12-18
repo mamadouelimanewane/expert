@@ -531,9 +531,14 @@ export const MODULES_OUTILS: ModuleOutils[] = [
         "nom": "Plan de l'application",
         "sert": "L'inventaire complet des 370 écrans, classés par rubrique, avec une recherche.",
         "usage": "Retrouvez n'importe quel écran par son nom, ici ou avec la recherche rapide (⌘K / Ctrl+K)."
+      },
+      {
+        "nom": "Académie Cabinet 360",
+        "sert": "Dix parcours de formation à l'application, trente leçons avec exercice dans les vrais écrans, un quiz par parcours et un certificat d'utilisateur.",
+        "usage": "Chacun suit son avancement ; l'associé voit celui de l'équipe. Commencez par « Premiers pas », puis les parcours de votre métier."
       }
     ]
   }
 ];
 
-export const NOMBRE_OUTILS = 89;
+export const NOMBRE_OUTILS = 90;

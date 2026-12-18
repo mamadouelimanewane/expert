@@ -63,7 +63,8 @@ import {
     MailCheck,
     Link2,
     LineChart,
-    UserCircle
+    UserCircle,
+    GraduationCap
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { hrefActif, ordonnerMenu, sousMenuPour, entreeSousMenuActive } from "@/lib/menu-sections";
@@ -189,6 +190,7 @@ const menuItems: MenuItem[] = [
     { header: "PLATEFORME, SÉCURITÉ & MIGRATION" },
     { icon: RefreshCw, label: "Migration (azô, Sage, Odoo)", href: "/comptabilite/migration" },
     { icon: FileDigit, label: "Developer Hub & API", href: "/settings/api-keys" },
+    { icon: GraduationCap, label: "Académie Cabinet 360", href: "/academie" },
     { icon: ShieldCheck, label: "Sécurité et confidentialité", href: "/securite" },
     { icon: Coins, label: "Tarifs", href: "/tarifs" },
     { icon: Users, label: "Programme partenaire", href: "/partenaires" },
