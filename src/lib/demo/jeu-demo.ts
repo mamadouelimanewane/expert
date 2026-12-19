@@ -92,4 +92,15 @@ export function ecrituresClient(c: ClientDemo, annee: number, r: () => number): 
   return L;
 }
 
+/** Association tenue en SYCEBNL : ressources en subventions (713) et dons (7041), sans TVA. */
+export function ecrituresAssociation(c: ClientDemo, annee: number, r: () => number): LigneEcriture[] {
+  return ecrituresClient(c, annee, r)
+    .filter((l) => l.credit[0] !== "4431")
+    .map((l, i) => l.credit[0] === "706"
+      ? { ...l, libelle: i % 2 ? l.libelle.replace("Facture de vente", "Dons reçus") : l.libelle.replace("Facture de vente", "Subvention reçue"), debit: ["521", "Banques"] as [string, string], credit: (i % 2 ? ["7041", "Dons"] : ["713", "Subventions d'exploitation des organismes nationaux et internationaux"]) as [string, string] }
+      : l.credit[0] === "411" ? null : l.debit[0] === "411" ? null : l)
+    .filter((l): l is LigneEcriture => l !== null)
+    .map((l) => l.credit[0] === "101" ? { ...l, libelle: "Dotation initiale", credit: ["101", "Dotation non consomptible sans droit de reprise"] as [string, string] } : l);
+}
+
 export const libellePeriode = (date: string) => date.slice(0, 7);

@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
 import { prismaSystem } from "@/lib/prisma";
 import { TENANT_PRISMA_MODELS } from "@/lib/tenant-models";
-import { CLIENTS, DOMAINE_DEMO, EQUIPE, NOM_DEMO, SLUG_DEMO, ecrituresClient, hasard, libellePeriode } from "./jeu-demo";
+import { CLIENTS, DOMAINE_DEMO, EQUIPE, NOM_DEMO, SLUG_DEMO, ecrituresAssociation, ecrituresClient, hasard, libellePeriode } from "./jeu-demo";
 import { creerJeton, lienDefinition } from "@/lib/securite/jetons-compte";
 
 type Delegue = { deleteMany: (a: unknown) => Promise<{ count: number }> };
@@ -52,7 +52,7 @@ export async function installerDemo(presentateur: { email: string; firstName: st
   for (const [i, c] of CLIENTS.entries()) {
     const slug = c.nom.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "").slice(0, 18);
     const client = await prismaSystem.client.create({ data: { cabinetId, type: c.type, companyName: c.nom, email: `contact@${slug}.example`, phone: `+221 77 000 ${String(1000 + i).slice(-4)}`, city: c.ville, fiscalRegime: c.regime, address: `${c.ville}, Sénégal`, referentiel: c.type === "ASSOCIATION" ? "SYCEBNL" : "SYSCOHADA" } });
-    const lignes = ecrituresClient(c, annee, r);
+    const lignes = c.type === "ASSOCIATION" ? ecrituresAssociation(c, annee, r) : ecrituresClient(c, annee, r);
     let projetDemo: string | null = null;
     if (c.type === "ASSOCIATION") {
       // Projet fictif financé par un bailleur fictif, avec son budget et des dons au registre.

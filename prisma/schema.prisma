@@ -3343,3 +3343,19 @@ model DonRecu {
 
   @@index([cabinetId, clientId, numero])
 }
+
+// Fiche fiscale et juridique d'une entité à but non lucratif (une par client).
+model FicheEbnl {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId        String?   @db.ObjectId
+  clientId         String    @unique @db.ObjectId
+  statut           String    @default("ASSOCIATION_DECLAREE") // ASSOCIATION_DECLAREE | ONG_AGREEE | RUP | FONDATION_RUP | AUTRE
+  dateDeclaration  DateTime?
+  dateAgrement     DateTime?
+  numeroAgrement   String?
+  arreteDons       Boolean   @default(false)
+  programmeDebut   DateTime?
+  programmeFin     DateTime?
+  activitesLucratives Boolean @default(false)
+  updatedAt        DateTime  @updatedAt
+}

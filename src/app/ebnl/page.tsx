@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Download, HandCoins, HeartHandshake, Plus, Printer, Save } from "lucide-react";
 import { toast } from "@/lib/toast";
+import { EtatsEbnl } from "@/components/ebnl/EtatsEbnl";
+import { FiscaliteEbnl } from "@/components/ebnl/FiscaliteEbnl";
 
 type Client = { id: string; nom: string; type: string; referentiel: string };
 type Ligne = { rubrique: string; libelle: string; montant: number };
@@ -18,7 +20,7 @@ const json = (u: string, o?: RequestInit) => fetch(u, { ...o, headers: { "Conten
 export default function EbnlPage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [clientId, setClientId] = useState("");
-  const [onglet, setOnglet] = useState<"projets" | "dons">("projets");
+  const [onglet, setOnglet] = useState<"projets" | "dons" | "etats" | "fiscalite">("projets");
   const [projets, setProjets] = useState<Projet[]>([]);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [dons, setDons] = useState<{ dons: Don[]; alertes: { niveau: string; message: string }[]; total: number } | null>(null);
@@ -74,7 +76,7 @@ export default function EbnlPage() {
             <button onClick={() => basculer(client.referentiel === "SYCEBNL" ? "SYSCOHADA" : "SYCEBNL")} className="ml-2 rounded-lg border border-border px-3 py-1.5 text-xs">{client.referentiel === "SYCEBNL" ? "Repasser en SYSCOHADA" : "Passer ce client en SYCEBNL"}</button>
           </div>
         )}
-        {client && <div className="ml-auto flex gap-2">{(["projets", "dons"] as const).map((o) => <button key={o} onClick={() => setOnglet(o)} className={`rounded-lg px-3 py-2 text-sm font-semibold ${onglet === o ? "bg-primary text-[#FFFFFF]" : "border border-border"}`}>{o === "projets" ? "Projets et budgets" : "Registre des donateurs"}</button>)}</div>}
+        {client && <div className="ml-auto flex gap-2">{(["projets", "dons", "etats", "fiscalite"] as const).map((o) => <button key={o} onClick={() => setOnglet(o)} className={`rounded-lg px-3 py-2 text-sm font-semibold ${onglet === o ? "bg-primary text-[#FFFFFF]" : "border border-border"}`}>{{ projets: "Projets et budgets", dons: "Registre des donateurs", etats: "États financiers", fiscalite: "Fiscalité" }[o]}</button>)}</div>}
       </div>
 
       {client && onglet === "projets" && (
@@ -154,6 +156,9 @@ export default function EbnlPage() {
         </div>
       )}
 
+      {client && onglet === "etats" && <EtatsEbnl clientId={clientId} />}
+      {client && onglet === "fiscalite" && <FiscaliteEbnl clientId={clientId} />}
+
       {client && onglet === "dons" && (
         <div className="space-y-4">
           {dons?.alertes.length ? <div className="apix-card border-amber-300 bg-amber-50 p-4 text-sm text-[#78350F]"><p className="mb-1 flex items-center gap-1 font-semibold"><AlertTriangle size={15} /> Points de vigilance</p><ul className="list-disc pl-5">{dons.alertes.map((a, i) => <li key={i}>{a.niveau === "ELEVE" ? <b>Élevé : </b> : "Moyen : "}{a.message}</li>)}</ul></div> : null}
@@ -173,8 +178,8 @@ export default function EbnlPage() {
           </div>
           <div className="apix-card overflow-x-auto p-4">
             <div className="mb-3 flex items-center justify-between"><p className="font-semibold">Registre des donateurs · {dons?.dons.length ?? 0} ligne(s) · {f(dons?.total ?? 0)} FCFA</p><a href={`/api/ebnl/dons?clientId=${clientId}&format=csv`} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs"><Download size={13} /> Exporter (Excel)</a></div>
-            <table className="w-full text-sm"><thead><tr className="border-b border-border text-left text-xs text-muted-foreground"><th className="p-2">N°</th><th className="p-2">Date</th><th className="p-2">Donateur</th><th className="p-2">Origine</th><th className="p-2">Nature</th><th className="p-2 text-right">Montant</th><th className="p-2">Affectation</th></tr></thead>
-              <tbody>{dons?.dons.map((d) => <tr key={d.id} className="border-b border-border"><td className="p-2">{d.numero}</td><td className="p-2">{new Date(d.date).toLocaleDateString("fr-FR")}</td><td className="p-2">{d.donateur}</td><td className="p-2">{d.origine === "ETRANGERE" ? "Étrangère" : "Locale"}</td><td className="p-2">{d.nature.toLowerCase()}</td><td className="p-2 text-right">{f(d.montant)} {d.devise}</td><td className="p-2">{d.affecte ? "Affecté" : "Libre"}</td></tr>)}</tbody></table>
+            <table className="w-full text-sm"><thead><tr className="border-b border-border text-left text-xs text-muted-foreground"><th className="p-2">N°</th><th className="p-2">Date</th><th className="p-2">Donateur</th><th className="p-2">Origine</th><th className="p-2">Nature</th><th className="p-2 text-right">Montant</th><th className="p-2">Affectation</th><th className="p-2"></th></tr></thead>
+              <tbody>{dons?.dons.map((d) => <tr key={d.id} className="border-b border-border"><td className="p-2">{d.numero}</td><td className="p-2">{new Date(d.date).toLocaleDateString("fr-FR")}</td><td className="p-2">{d.donateur}</td><td className="p-2">{d.origine === "ETRANGERE" ? "Étrangère" : "Locale"}</td><td className="p-2">{d.nature.toLowerCase()}</td><td className="p-2 text-right">{f(d.montant)} {d.devise}</td><td className="p-2">{d.affecte ? "Affecté" : "Libre"}</td><td className="p-2"><a href={`/ebnl/recu/${d.id}`} target="_blank" className="text-xs font-semibold text-primary underline">Reçu</a></td></tr>)}</tbody></table>
             <p className="mt-3 text-xs text-muted-foreground">Le registre est numéroté sans interruption : une erreur se corrige par une nouvelle ligne, jamais par une suppression. Les règles fiscales propres aux associations et ONG (exonérations, reçus fiscaux) sont à confirmer avec le cabinet.</p>
           </div>
         </div>
