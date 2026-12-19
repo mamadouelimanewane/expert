@@ -66,7 +66,8 @@ import {
     LineChart,
     UserCircle,
     GraduationCap,
-    MonitorPlay
+    MonitorPlay,
+    HeartHandshake
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { hrefActif, ordonnerMenu, sousMenuPour, entreeSousMenuActive } from "@/lib/menu-sections";
@@ -132,6 +133,7 @@ const menuItems: MenuItem[] = [
     { icon: Sparkles, label: "Revue analytique IA", href: "/comptabilite/revue-analytique" },
     { icon: ArrowRightLeft, label: "Banque & Lettrage", href: "/banking" },
     { icon: Banknote, label: "Relevés bancaires des dossiers", href: "/comptabilite/releves-bancaires" },
+    { icon: HeartHandshake, label: "Associations & ONG (SYCEBNL)", href: "/ebnl" },
     { icon: FolderPlus, label: "GED Intelligente", href: "/documents" },
     { icon: Gauge, label: "Rapport Santé PDF", href: "/comptabilite/health-report" },
 

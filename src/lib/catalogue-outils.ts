@@ -242,6 +242,11 @@ export const MODULES_OUTILS: ModuleOutils[] = [
         "nom": "Relevés bancaires des dossiers",
         "sert": "Transforme le relevé exporté de la banque (MT940, Excel ou CSV) en écritures proposées et justifiées, en reprenant les imputations déjà validées par le cabinet.",
         "usage": "Déposez le relevé, vérifiez l'aperçu et le contrôle des soldes, importez : un relevé déposé deux fois n'ajoute rien."
+      },
+      {
+        "nom": "Associations & ONG (SYCEBNL)",
+        "sert": "Tenir les associations, ONG, fondations et projets selon le système comptable OHADA des entités à but non lucratif : projets et conventions, budget contre réalisé par rubrique, fonds affectés, registre des donateurs.",
+        "usage": "Passez le client en SYCEBNL, créez ses projets avec leur budget, rattachez les dépenses aux rubriques et inscrivez chaque don au registre ; le rapport au bailleur s'imprime depuis le projet."
       }
     ]
   },
@@ -541,4 +546,4 @@ export const MODULES_OUTILS: ModuleOutils[] = [
   }
 ];
 
-export const NOMBRE_OUTILS = 90;
+export const NOMBRE_OUTILS = 91;

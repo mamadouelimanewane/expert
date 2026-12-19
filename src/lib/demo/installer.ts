@@ -51,9 +51,21 @@ export async function installerDemo(presentateur: { email: string; firstName: st
   let nEcritures = 0, nFactures = 0;
   for (const [i, c] of CLIENTS.entries()) {
     const slug = c.nom.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "").slice(0, 18);
-    const client = await prismaSystem.client.create({ data: { cabinetId, type: c.type, companyName: c.nom, email: `contact@${slug}.example`, phone: `+221 77 000 ${String(1000 + i).slice(-4)}`, city: c.ville, fiscalRegime: c.regime, address: `${c.ville}, Sénégal` } });
+    const client = await prismaSystem.client.create({ data: { cabinetId, type: c.type, companyName: c.nom, email: `contact@${slug}.example`, phone: `+221 77 000 ${String(1000 + i).slice(-4)}`, city: c.ville, fiscalRegime: c.regime, address: `${c.ville}, Sénégal`, referentiel: c.type === "ASSOCIATION" ? "SYCEBNL" : "SYSCOHADA" } });
     const lignes = ecrituresClient(c, annee, r);
-    await prismaSystem.tpeJournal.createMany({ data: lignes.map((l) => ({ cabinetId, clientId: client.id, periode: libellePeriode(l.date), businessName: c.nom, date: l.date, libelle: l.libelle, entree: l.montant, sortie: l.montant, montant: l.montant, debitCompte: l.debit[0], debitIntitule: l.debit[1], creditCompte: l.credit[0], creditIntitule: l.credit[1], status: "APPROVED", source: "DEMONSTRATION", confidenceScore: 1, approvedAt: new Date(), approvedById: ibrahima.id })) });
+    let projetDemo: string | null = null;
+    if (c.type === "ASSOCIATION") {
+      // Projet fictif financé par un bailleur fictif, avec son budget et des dons au registre.
+      const p = await prismaSystem.projetFinance.create({ data: { cabinetId, clientId: client.id, code: `PRJ-EAU-${annee}`, intitule: "Accès à l'eau potable — Casamance (fictif)", bailleur: "Fondation Horizon Solidaire (fictive)", devise: "EUR", tauxChange: 655.957, montantConvention: 150_000, dateDebut: new Date(Date.UTC(annee, 0, 1)), dateFin: new Date(Date.UTC(annee + 1, 11, 31)), lignes: [{ rubrique: "PERS", libelle: "Personnel du projet", montant: Math.round(c.ca * 0.15) }, { rubrique: "ACT", libelle: "Forages et activités", montant: Math.round(c.ca * 0.35) }, { rubrique: "FONC", libelle: "Fonctionnement", montant: Math.round(c.ca * 0.08) }, { rubrique: "DEPL", libelle: "Déplacements", montant: Math.round(c.ca * 0.03) }] } });
+      projetDemo = p.id;
+      const dons = [
+        { donateur: "Fondation Horizon Solidaire (fictive)", qualite: "PERSONNE_MORALE", origine: "ETRANGERE", nature: "VIREMENT", montant: 50_000, devise: "EUR", projetId: p.id },
+        { donateur: "Amicale des ressortissants (fictive)", qualite: "PERSONNE_MORALE", origine: "LOCALE", nature: "MOBILE", montant: 750_000, devise: "XOF", projetId: null },
+        { donateur: "Donateur particulier (fictif)", qualite: "PERSONNE_PHYSIQUE", origine: "LOCALE", nature: "ESPECES", montant: 1_500_000, devise: "XOF", projetId: null },
+      ];
+      for (const [k, d] of dons.entries()) await prismaSystem.donRecu.create({ data: { ...d, cabinetId, clientId: client.id, numero: k + 1, date: new Date(Date.UTC(annee, k * 3, 10)), affecte: !!d.projetId } });
+    }
+    await prismaSystem.tpeJournal.createMany({ data: lignes.map((l) => ({ cabinetId, clientId: client.id, periode: libellePeriode(l.date), businessName: c.nom, date: l.date, libelle: l.libelle, entree: l.montant, sortie: l.montant, montant: l.montant, debitCompte: l.debit[0], debitIntitule: l.debit[1], creditCompte: l.credit[0], creditIntitule: l.credit[1], status: "APPROVED", source: "DEMONSTRATION", confidenceScore: 1, approvedAt: new Date(), approvedById: ibrahima.id, ...(projetDemo && l.debit[0].startsWith("66") ? { projetId: projetDemo, rubrique: "PERS" } : projetDemo && /^62|^60/.test(l.debit[0]) ? { projetId: projetDemo, rubrique: "FONC" } : {}) })) });
     nEcritures += lignes.length;
 
     const debut = new Date(Date.UTC(annee, 0, 2));

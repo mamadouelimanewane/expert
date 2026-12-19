@@ -201,6 +201,8 @@ model Client {
 
   // Fiscal
   fiscalRegime FiscalRegime @default(REEL_NORMAL)
+  /// Référentiel comptable : SYSCOHADA (entreprises) ou SYCEBNL (associations, ONG, fondations, projets)
+  referentiel  String       @default("SYSCOHADA")
   sector       String? // Secteur d'activité
   country      String       @default("CI") // CI, SN, CM, etc.
 
@@ -1080,6 +1082,10 @@ model TpeJournal {
   rejectionReason String?
   reversedFromId String? @db.ObjectId
   reversalReason String?
+
+  // Entités à but non lucratif : rattachement analytique à un projet / une rubrique budgétaire
+  projetId  String? @db.ObjectId
+  rubrique  String?
 
   // Relations
   clientId String @db.ObjectId
@@ -3290,4 +3296,50 @@ model ErreurApplication {
 
   @@index([empreinte])
   @@index([createdAt])
+}
+
+
+// ── Entités à but non lucratif (SYCEBNL) ──────────────────────────────────
+// Projet ou convention de financement d'un client association / ONG.
+model ProjetFinance {
+  id                String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId         String?   @db.ObjectId
+  clientId          String    @db.ObjectId
+  code              String
+  intitule          String
+  bailleur          String
+  devise            String    @default("XOF")
+  tauxChange        Float     @default(1)   // 1 unité de la devise = n FCFA (taux de la convention)
+  montantConvention Float     @default(0)   // dans la devise de la convention
+  dateDebut         DateTime?
+  dateFin           DateTime?
+  statut            String    @default("EN_COURS") // EN_COURS | CLOTURE
+  fraisGestionPct   Float     @default(0)   // part des coûts communs admise par le bailleur
+  lignes            Json      @default("[]") // [{ rubrique, libelle, montant }] budget en FCFA
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([cabinetId, clientId])
+}
+
+// Registre des donateurs (SYCEBNL, art. 17) : chaque don ou contribution reçue.
+model DonRecu {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?  @db.ObjectId
+  clientId    String   @db.ObjectId
+  numero      Int
+  date        DateTime
+  donateur    String
+  qualite     String   @default("PERSONNE_PHYSIQUE") // PERSONNE_PHYSIQUE | PERSONNE_MORALE | ANONYME
+  origine     String   @default("LOCALE")            // LOCALE | ETRANGERE
+  nature      String   @default("VIREMENT")          // ESPECES | VIREMENT | CHEQUE | MOBILE | NATURE
+  montant     Float
+  devise      String   @default("XOF")
+  affecte     Boolean  @default(false)
+  projetId    String?  @db.ObjectId
+  objet       String?
+  justificatif String?
+  createdAt   DateTime @default(now())
+
+  @@index([cabinetId, clientId, numero])
 }
