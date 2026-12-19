@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { codeForme } from "@/lib/formes/catalogue";
 import { randomBytes } from "node:crypto";
 import { prismaSystem } from "@/lib/prisma";
 import { TENANT_PRISMA_MODELS } from "@/lib/tenant-models";
@@ -51,7 +52,7 @@ export async function installerDemo(presentateur: { email: string; firstName: st
   let nEcritures = 0, nFactures = 0;
   for (const [i, c] of CLIENTS.entries()) {
     const slug = c.nom.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "").slice(0, 18);
-    const client = await prismaSystem.client.create({ data: { cabinetId, type: c.type, companyName: c.nom, email: `contact@${slug}.example`, phone: `+221 77 000 ${String(1000 + i).slice(-4)}`, city: c.ville, fiscalRegime: c.regime, address: `${c.ville}, Sénégal`, referentiel: c.type === "ASSOCIATION" ? "SYCEBNL" : "SYSCOHADA" } });
+    const client = await prismaSystem.client.create({ data: { cabinetId, type: c.type, companyName: c.nom, email: `contact@${slug}.example`, phone: `+221 77 000 ${String(1000 + i).slice(-4)}`, city: c.ville, fiscalRegime: c.regime, address: `${c.ville}, Sénégal`, referentiel: c.type === "ASSOCIATION" ? "SYCEBNL" : "SYSCOHADA", formeJuridique: c.type === "ASSOCIATION" ? "ASSOCIATION" : codeForme(c.nom.split(" ").pop()) } });
     const lignes = c.type === "ASSOCIATION" ? ecrituresAssociation(c, annee, r) : ecrituresClient(c, annee, r);
     let projetDemo: string | null = null;
     if (c.type === "ASSOCIATION") {
@@ -101,7 +102,7 @@ export async function installerDemo(presentateur: { email: string; firstName: st
       }
     }
   }
-  const nPublics = await installerSecteurPublic(cabinetId, annee);
+  const nPublics = await installerSecteurPublic(cabinetId, annee) + await installerFormes(cabinetId, annee);
   const jeton = await creerJeton(pres.id, "INVITATION");
   return { cabinetId, clients: CLIENTS.length + nPublics, equipe: equipe.length, ecritures: nEcritures, factures: nFactures, lienPresentateur: lienDefinition(jeton), presentateur: emailPres };
 }
@@ -142,4 +143,20 @@ async function installerSecteurPublic(cabinetId: string, annee: number) {
     await prismaSystem.mouvementMatiere.create({ data: { cabinetId, clientId: agence.id, articleId: art.id, date: new Date(Date.UTC(annee, mois, 10)), sens, quantite: q, valeurUnitaire: v, affectation: aff, piece: `${sens === "ENTREE" ? "BE" : "BS"}-${mois + 1}` } });
   }
   return 2;
+}
+
+
+/** Un GIE, une coopérative et un entreprenant fictifs, avec leurs registres. */
+async function installerFormes(cabinetId: string, annee: number) {
+  const client = (companyName: string, formeJuridique: string, phone: string, city: string, extra: Record<string, unknown> = {}) => prismaSystem.client.create({ data: { cabinetId, type: "ENTREPRISE", companyName, formeJuridique, email: `contact@${formeJuridique.toLowerCase()}-demo.example`, phone, city, address: `${city}, Sénégal`, ...extra } });
+  const gie = await client("GIE des Transformatrices de Mbour (fictif)", "GIE", "+221 77 000 9003", "Mbour");
+  for (const [nom, quotePart] of [["Aïssatou Ndiaye (fictive)", 40], ["Coumba Sarr (fictive)", 35], ["Ndèye Fall (fictive)", 25]] as const) await prismaSystem.membreEntite.create({ data: { cabinetId, clientId: gie.id, nom, quotePart, dateEntree: new Date(Date.UTC(annee - 3, 0, 15)) } });
+  const coop = await client("Coopérative Rizicole du Walo (fictive)", "SCOOPS", "+221 77 000 9004", "Richard-Toll");
+  for (const [nom, parts, lib] of [["Moussa Diallo (fictif)", 20, 20], ["Abdou Ba (fictif)", 15, 10], ["Fatou Sow (fictive)", 10, 10], ["Groupement de Ndombo (fictif)", 30, 30]] as const) await prismaSystem.membreEntite.create({ data: { cabinetId, clientId: coop.id, nom, qualite: nom.startsWith("Groupement") ? "PERSONNE_MORALE" : "PERSONNE_PHYSIQUE", parts, valeurPart: 10_000, partsLiberees: lib, dateEntree: new Date(Date.UTC(annee - 2, 2, 1)) } });
+  const ent = await client("Alimentation Khady Diop (fictive)", "ENTREPRENANT", "+221 77 000 9005", "Pikine", { fiscalRegime: "CGU", activiteCgu: "NEGOCE", type: "PARTICULIER", firstName: "Khady", lastName: "Diop" });
+  for (let mois = 0; mois < 11; mois++) {
+    await prismaSystem.mouvementEntreprenant.create({ data: { cabinetId, clientId: ent.id, date: new Date(Date.UTC(annee, mois, 28)), sens: "RECETTE", libelle: "Ventes du mois", montant: 3_200_000 + mois * 60_000, mode: mois % 2 ? "MOBILE" : "ESPECES" } });
+    await prismaSystem.mouvementEntreprenant.create({ data: { cabinetId, clientId: ent.id, date: new Date(Date.UTC(annee, mois, 5)), sens: "ACHAT", libelle: "Achat de marchandises", montant: 2_500_000 + mois * 40_000, mode: "ESPECES", piece: `F-${mois + 1}` } });
+  }
+  return 3;
 }

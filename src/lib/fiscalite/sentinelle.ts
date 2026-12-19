@@ -25,7 +25,7 @@ export const SEUIL_CGU_SERVICES = 25_000_000;
 
 export type DonneesSentinelle = {
   aujourdHui: Date;
-  regime: "REEL_NORMAL" | "REEL_SIMPLIFIE" | "CME" | "MICRO_ENTREPRISE";
+  regime: "REEL_NORMAL" | "REEL_SIMPLIFIE" | "CME" | "MICRO_ENTREPRISE" | "CGU";
   pays: string;
   activiteServices: boolean;
   /** Ventes comptabilisées par mois AAAA-MM (comptes 70x, hors écritures rejetées). */
@@ -70,7 +70,7 @@ export function analyserDossier(d: DonneesSentinelle): AlerteFiscale[] {
   }
 
   // 2. Seuil de la CGU (Sénégal) pour les régimes forfaitaires.
-  const forfaitaire = d.regime === "CME" || d.regime === "MICRO_ENTREPRISE";
+  const forfaitaire = d.regime === "CME" || d.regime === "MICRO_ENTREPRISE" || d.regime === "CGU";
   if (forfaitaire && d.pays === "SN") {
     const ca = mois.reduce((s, m) => s + (d.ventesParMois[m] ?? 0), 0);
     const seuil = d.activiteServices ? SEUIL_CGU_SERVICES : SEUIL_CGU_BIENS;

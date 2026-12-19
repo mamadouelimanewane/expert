@@ -67,7 +67,8 @@ import {
     UserCircle,
     GraduationCap,
     MonitorPlay,
-    HeartHandshake
+    HeartHandshake,
+    Building2
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { hrefActif, ordonnerMenu, sousMenuPour, entreeSousMenuActive } from "@/lib/menu-sections";
@@ -135,6 +136,7 @@ const menuItems: MenuItem[] = [
     { icon: Banknote, label: "Relevés bancaires des dossiers", href: "/comptabilite/releves-bancaires" },
     { icon: HeartHandshake, label: "Associations & ONG (SYCEBNL)", href: "/ebnl" },
     { icon: Landmark, label: "Secteur public & entreprises publiques", href: "/secteur-public" },
+    { icon: Building2, label: "Formes juridiques, GIE & coopératives", href: "/formes-juridiques" },
     { icon: FolderPlus, label: "GED Intelligente", href: "/documents" },
     { icon: Gauge, label: "Rapport Santé PDF", href: "/comptabilite/health-report" },
 

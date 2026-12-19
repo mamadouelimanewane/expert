@@ -38,7 +38,7 @@ type AuditTrail = {
     limits: string[];
 };
 
-const REGIMES: Record<string, string> = { REEL_NORMAL: "Réel normal", REEL_SIMPLIFIE: "Réel simplifié", CME: "CME", MICRO_ENTREPRISE: "Micro-entreprise" };
+const REGIMES: Record<string, string> = { REEL_NORMAL: "Réel normal", REEL_SIMPLIFIE: "Réel simplifié", CME: "CME", MICRO_ENTREPRISE: "Micro-entreprise", CGU: "Contribution globale unique (CGU)" };
 const STATUT_MISSION: Record<string, { label: string; cls: string }> = {
     DRAFT: { label: "Brouillon", cls: "bg-slate-100 text-slate-600" },
     IN_PROGRESS: { label: "En cours", cls: "bg-blue-100 text-blue-700" },

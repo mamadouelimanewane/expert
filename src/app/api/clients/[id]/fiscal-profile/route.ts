@@ -32,7 +32,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
             clientData.country = body.country.toUpperCase();
         }
         if (body.fiscalRegime !== undefined) {
-            if (!['REEL_NORMAL', 'REEL_SIMPLIFIE', 'CME', 'MICRO_ENTREPRISE'].includes(body.fiscalRegime)) return NextResponse.json({ error: 'Régime fiscal invalide' }, { status: 400 });
+            if (!['REEL_NORMAL', 'REEL_SIMPLIFIE', 'CME', 'MICRO_ENTREPRISE', 'CGU'].includes(body.fiscalRegime)) return NextResponse.json({ error: 'Régime fiscal invalide' }, { status: 400 });
             clientData.fiscalRegime = body.fiscalRegime;
         }
         if (body.sector !== undefined) {

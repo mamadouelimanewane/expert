@@ -2,7 +2,7 @@
 export type UserRole = typeof UserRole[keyof typeof UserRole];
 export const ClientType = { ENTREPRISE:"ENTREPRISE", PARTICULIER:"PARTICULIER", ASSOCIATION:"ASSOCIATION" } as const;
 export type ClientType = typeof ClientType[keyof typeof ClientType];
-export const FiscalRegime = { REEL_NORMAL:"REEL_NORMAL", REEL_SIMPLIFIE:"REEL_SIMPLIFIE", CME:"CME", MICRO_ENTREPRISE:"MICRO_ENTREPRISE" } as const;
+export const FiscalRegime = { REEL_NORMAL:"REEL_NORMAL", REEL_SIMPLIFIE:"REEL_SIMPLIFIE", CME:"CME", MICRO_ENTREPRISE:"MICRO_ENTREPRISE", CGU:"CGU" } as const;
 export type FiscalRegime = typeof FiscalRegime[keyof typeof FiscalRegime];
 export const MissionStatus = { DRAFT:"DRAFT", IN_PROGRESS:"IN_PROGRESS", PENDING_REVIEW:"PENDING_REVIEW", COMPLETED:"COMPLETED", CANCELLED:"CANCELLED" } as const;
 export type MissionStatus = typeof MissionStatus[keyof typeof MissionStatus];

@@ -254,6 +254,11 @@ export const MODULES_OUTILS: ModuleOutils[] = [
         "usage": "Indiquez la catégorie du client et sa tutelle, remplissez la fiche de gouvernance, inscrivez les recommandations reçues ; pour un établissement ou une agence, saisissez le budget puis suivez chaque dépense de l'engagement au paiement."
       },
       {
+        "nom": "Formes juridiques, GIE & coopératives",
+        "sert": "Faire piloter chaque dossier par sa forme juridique : référentiel, imposition (option pour l'IS des GIE et sociétés de personnes), obligations ; registre des membres et des parts, répartition du résultat d'un GIE, ristournes d'une coopérative, registre de l'entreprenant et CGU, délai d'une succursale.",
+        "usage": "Choisissez le client et sa forme juridique : les onglets utiles apparaissent. Inscrivez les membres, calculez puis validez l'affectation du résultat ; pour un entreprenant, tenez le registre des recettes et des achats et suivez la CGU et son seuil."
+      },
+      {
         "nom": "Secteur public & entreprises publiques",
         "sert": "Suivre les établissements publics, agences, sociétés nationales et sociétés à participation publique majoritaire : gouvernance selon la loi 2022-08, recommandations des organes de contrôle, programme du commissaire aux comptes, exécution du budget en comptabilité publique et comptabilité des matières.",
         "usage": "Indiquez la catégorie du client et sa tutelle, remplissez la fiche de gouvernance, inscrivez les recommandations reçues ; pour un établissement ou une agence, saisissez le budget puis suivez chaque dépense de l'engagement au paiement."

@@ -2,6 +2,7 @@
 
 import { SectionOng } from "@/components/home/SectionOng";
 import { SectionSecteurPublic } from "@/components/home/SectionSecteurPublic";
+import { SectionFormes } from "@/components/home/SectionFormes";
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -394,6 +395,7 @@ export default function HomePage() {
         {/* Associations, ONG et projets de développement (SYCEBNL) */}
         <SectionOng />
         <SectionSecteurPublic />
+        <SectionFormes />
 
         {/* Reprise des dossiers tenus sur un autre logiciel */}
         <section className="px-5 sm:px-8 py-10 bg-[#FAF9F7] border-t border-stone-200">

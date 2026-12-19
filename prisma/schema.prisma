@@ -179,6 +179,8 @@ enum FiscalRegime {
   REEL_SIMPLIFIE
   CME
   MICRO_ENTREPRISE
+  /// Sénégal : contribution globale unique (CGI, art. 134 et suivants)
+  CGU
 }
 
 model Client {
@@ -256,6 +258,14 @@ model Client {
   portailConfig   Json?
   // Commissariat aux comptes : forme juridique, effectif déclaré, CAC déjà nommé par un confrère
   formeJuridique  String?
+  /// Sociétés de personnes, GIE, SCI, SCP, SUARL à associé personne physique : option pour l'IS (CGI, art. 4)
+  optionIS        Boolean   @default(false)
+  dateOptionIS    DateTime?
+  /// CGU : NEGOCE (livraisons de biens) ou SERVICES
+  activiteCgu     String?
+  /// Succursale : société mère et date de création
+  maisonMere      String?
+  dateCreation    DateTime?
   effectifDeclare Int?
   cacExterne      String?
 
@@ -3492,4 +3502,57 @@ model MouvementMatiere {
   createdAt     DateTime @default(now())
 
   @@index([cabinetId, clientId, articleId])
+}
+
+
+// ── Formes juridiques : membres, associés et coopérateurs ─────────────────────
+// GIE (quote-part), coopératives (parts sociales), sociétés de personnes, SCI, SCP.
+model MembreEntite {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId     String?   @db.ObjectId
+  clientId      String    @db.ObjectId
+  nom           String
+  qualite       String    @default("PERSONNE_PHYSIQUE") // PERSONNE_PHYSIQUE | PERSONNE_MORALE
+  ninea         String?
+  quotePart     Float     @default(0) // % du résultat (GIE, sociétés de personnes)
+  parts         Int       @default(0) // nombre de parts sociales
+  valeurPart    Float     @default(0)
+  partsLiberees Int       @default(0)
+  dateEntree    DateTime?
+  dateSortie    DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([cabinetId, clientId])
+}
+
+// Affectation du résultat d'un exercice (répartition GIE, ristournes coopératives), figée une fois validée.
+model AffectationResultat {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId  String?  @db.ObjectId
+  clientId   String   @db.ObjectId
+  exercice   Int
+  mode       String   // QUOTE_PART | RISTOURNE
+  resultat   Float
+  details    Json
+  validee    Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([clientId, exercice])
+}
+
+// Registre des recettes et des achats de l'entreprenant (AUDCG) et base de la CGU.
+model MouvementEntreprenant {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String   @db.ObjectId
+  date      DateTime
+  sens      String   // RECETTE | ACHAT
+  libelle   String
+  montant   Float
+  mode      String   @default("ESPECES") // ESPECES | MOBILE | BANQUE | CHEQUE
+  piece     String?
+  createdAt DateTime @default(now())
+
+  @@index([cabinetId, clientId, date])
 }
