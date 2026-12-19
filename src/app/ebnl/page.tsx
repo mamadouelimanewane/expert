@@ -7,8 +7,8 @@ import { EtatsEbnl } from "@/components/ebnl/EtatsEbnl";
 import { FiscaliteEbnl } from "@/components/ebnl/FiscaliteEbnl";
 
 type Client = { id: string; nom: string; type: string; referentiel: string };
-type Ligne = { rubrique: string; libelle: string; montant: number };
-type Projet = { id: string; code: string; intitule: string; bailleur: string; devise: string; tauxChange: number; montantConvention: number; statut: string; lignes: Ligne[]; dateDebut: string | null; dateFin: string | null };
+type Ligne = { rubrique: string; libelle: string; montant: number; engage?: number };
+type Projet = { id: string; code: string; intitule: string; bailleur: string; devise: string; tauxChange: number; montantConvention: number; statut: string; lignes: Ligne[]; compteTresorerie?: string | null; dateDebut: string | null; dateFin: string | null };
 type Suivi = { suivi: { rubrique: string; libelle: string; budget: number; realise: number; reste: number; taux: number; depassement: boolean }[]; horsBudget: { rubrique: string; montant: number }[]; total: { budget: number; realise: number; reste: number; taux: number } };
 type Ecr = { id: string; date: string; libelle: string; montant: number; debitCompte: string; debitIntitule: string; rubrique?: string | null };
 type Detail = { projet: Projet; suivi: Suivi; fonds: { recus: number; employes: number; aReporter: number }; ecritures: Ecr[]; aAffecter: Ecr[]; enDevise: { budget: number; realise: number } };
@@ -44,7 +44,7 @@ export default function EbnlPage() {
   };
   const enregistrerBudget = async () => {
     if (!detail) return;
-    try { await json(`/api/ebnl/projets/${detail.projet.id}`, { method: "PATCH", body: JSON.stringify({ lignes: detail.projet.lignes }) }); toast.success("Budget enregistré"); ouvrir(detail.projet.id); } catch (e) { toast.error((e as Error).message); }
+    try { await json(`/api/ebnl/projets/${detail.projet.id}`, { method: "PATCH", body: JSON.stringify({ lignes: detail.projet.lignes, compteTresorerie: detail.projet.compteTresorerie ?? null }) }); toast.success("Budget enregistré"); ouvrir(detail.projet.id); } catch (e) { toast.error((e as Error).message); }
   };
   const affecter = async () => {
     if (!detail || !choix.size) return;
@@ -53,7 +53,7 @@ export default function EbnlPage() {
   const ajouterDon = async () => {
     try { await json("/api/ebnl/dons", { method: "POST", body: JSON.stringify({ clientId, ...don, montant: Number(don.montant), projetId: don.projetId || null }) }); setDon({ ...don, donateur: "", montant: "", objet: "" }); chargerDons(); toast.success("Don inscrit au registre"); } catch (e) { toast.error((e as Error).message); }
   };
-  const setLigne = (i: number, k: keyof Ligne, v: string) => detail && setDetail({ ...detail, projet: { ...detail.projet, lignes: detail.projet.lignes.map((l, j) => (j === i ? { ...l, [k]: k === "montant" ? Number(v) || 0 : v } : l)) } });
+  const setLigne = (i: number, k: keyof Ligne, v: string) => detail && setDetail({ ...detail, projet: { ...detail.projet, lignes: detail.projet.lignes.map((l, j) => (j === i ? { ...l, [k]: k === "montant" || k === "engage" ? Number(v) || 0 : v } : l)) } });
 
   const champ = "rounded-lg border border-border bg-background px-3 py-2 text-sm";
   return (
@@ -116,18 +116,21 @@ export default function EbnlPage() {
                 <div className="apix-card overflow-x-auto p-5">
                   <p className="mb-3 font-semibold">Budget contre réalisé, par rubrique</p>
                   <table className="w-full text-sm">
-                    <thead><tr className="border-b border-border text-left text-xs text-muted-foreground"><th className="p-2">Code</th><th className="p-2">Rubrique</th><th className="p-2 text-right">Budget (F)</th><th className="p-2 text-right">Réalisé</th><th className="p-2 text-right">Reste</th><th className="p-2 text-right">Taux</th></tr></thead>
+                    <thead><tr className="border-b border-border text-left text-xs text-muted-foreground"><th className="p-2">Code</th><th className="p-2">Rubrique</th><th className="p-2 text-right">Budget (F)</th><th className="p-2 text-right">Engagé non payé</th><th className="p-2 text-right">Réalisé</th><th className="p-2 text-right">Reste</th><th className="p-2 text-right">Taux</th></tr></thead>
                     <tbody>{detail.projet.lignes.map((l, i) => { const s = detail.suivi.suivi.find((x) => x.rubrique === l.rubrique); return (
                       <tr key={i} className="border-b border-border">
                         <td className="p-2"><input value={l.rubrique} onChange={(e) => setLigne(i, "rubrique", e.target.value.toUpperCase())} className={`${champ} w-24`} /></td>
                         <td className="p-2"><input value={l.libelle} onChange={(e) => setLigne(i, "libelle", e.target.value)} className={`${champ} w-full`} /></td>
                         <td className="p-2 text-right"><input value={l.montant || ""} onChange={(e) => setLigne(i, "montant", e.target.value)} className={`${champ} w-32 text-right`} /></td>
+                        <td className="p-2 text-right"><input value={l.engage || ""} onChange={(e) => setLigne(i, "engage", e.target.value)} placeholder="0" className={`${champ} w-28 text-right`} aria-label={`Engagements non payés ${l.rubrique}`} /></td>
                         <td className="p-2 text-right">{f(s?.realise ?? 0)}</td>
                         <td className={`p-2 text-right ${s?.depassement ? "font-bold text-[#B91C1C]" : ""}`}>{f(s?.reste ?? l.montant)}</td>
                         <td className="p-2 text-right">{s?.depassement ? <span className="text-[#B91C1C]">Dépassé · {Math.round((s?.taux ?? 0) * 100)} %</span> : `${Math.round((s?.taux ?? 0) * 100)} %`}</td>
                       </tr>); })}</tbody>
                   </table>
                   {detail.suivi.horsBudget.length > 0 && <p className="mt-3 flex items-center gap-1 text-xs text-[#B45309]"><AlertTriangle size={13} /> Dépenses rattachées hors des rubriques du budget : {detail.suivi.horsBudget.map((h) => `${h.rubrique} (${f(h.montant)} F)`).join(", ")}.</p>}
+                  <label className="mt-3 flex flex-wrap items-center gap-2 text-xs">Compte bancaire dédié au projet (pour le contrôle des fonds disponibles)
+                    <input value={detail.projet.compteTresorerie ?? ""} onChange={(e) => setDetail({ ...detail, projet: { ...detail.projet, compteTresorerie: e.target.value.trim() } })} placeholder="ex. 5211" className={`${champ} w-28`} /></label>
                   <div className="mt-3 flex gap-2">
                     <button onClick={() => detail && setDetail({ ...detail, projet: { ...detail.projet, lignes: [...detail.projet.lignes, { rubrique: "", libelle: "", montant: 0 }] } })} className="rounded-lg border border-border px-3 py-1.5 text-xs">Ajouter une rubrique</button>
                     <button onClick={enregistrerBudget} className="apix-btn-primary inline-flex items-center gap-1 text-xs"><Save size={13} /> Enregistrer le budget</button>

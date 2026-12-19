@@ -3328,6 +3328,8 @@ model ProjetFinance {
   dateFin           DateTime?
   statut            String    @default("EN_COURS") // EN_COURS | CLOTURE
   fraisGestionPct   Float     @default(0)   // part des coûts communs admise par le bailleur
+  /// Compte bancaire dédié au projet (ex. 5211) : sert au contrôle des fonds disponibles et à la réconciliation
+  compteTresorerie  String?
   lignes            Json      @default("[]") // [{ rubrique, libelle, montant }] budget en FCFA
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
@@ -3555,4 +3557,18 @@ model MouvementEntreprenant {
   createdAt DateTime @default(now())
 
   @@index([cabinetId, clientId, date])
+}
+
+
+// Notes annexes SYCEBNL rédigées (notes 1 à 4, 5C, 5H, 18B, 29B, 34…) : un texte par note et par exercice.
+model NoteAnnexeEbnl {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String   @db.ObjectId
+  exercice  Int
+  numero    String
+  texte     String
+  updatedAt DateTime @updatedAt
+
+  @@unique([clientId, exercice, numero])
 }

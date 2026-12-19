@@ -3,7 +3,7 @@ import { ArrowRight, BookOpenCheck, FolderKanban, HandCoins, Landmark, Receipt, 
 
 // Section d'accueil : associations, ONG, fondations et projets de développement (SYCEBNL).
 const POINTS = [
-  { icone: BookOpenCheck, titre: "Le référentiel SYCEBNL", texte: "Plan de comptes des entités à but non lucratif, bilan et compte de résultat des associations, et l'indication du système applicable (normal ou minimal de trésorerie)." },
+  { icone: BookOpenCheck, titre: "Le référentiel SYCEBNL", texte: "Plan de comptes des entités à but non lucratif ; bilan, compte de résultat, tableau des flux de trésorerie et 35 notes annexes ; états des projets de développement ; système applicable (normal ou minimal)." },
   { icone: FolderKanban, titre: "Projets et bailleurs", texte: "Chaque convention de financement avec son bailleur, sa devise et son budget ; les dépenses rattachées rubrique par rubrique, avec alerte de dépassement." },
   { icone: Landmark, titre: "Fonds affectés", texte: "Ce qui a été reçu pour un projet, ce qui a été dépensé et le solde à reporter, suivis sans tableur." },
   { icone: HandCoins, titre: "Registre des donateurs", texte: "Le registre exigé par le texte, numéroté sans interruption, exportable vers Excel, avec un reçu imprimable pour chaque don." },
