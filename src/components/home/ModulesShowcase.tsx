@@ -496,8 +496,8 @@ const MODULES: Module[] = [
   {
     num: "05",
     title: "Production comptable",
-    summary: "Production et révision, imputations apprises du cabinet, revue analytique rédigée par l'IA, banque et lettrage, GED intelligente.",
-    screens: ["Production & révision", "Revue des imputations", "Revue analytique IA"],
+    summary: "Production et révision, imputations apprises du cabinet, revue analytique rédigée par l'IA, banque et lettrage, GED intelligente, associations et ONG en SYCEBNL.",
+    screens: ["Production & révision", "Revue des imputations", "Associations & ONG (SYCEBNL)"],
     href: "/comptabilite/production",
     cta: "Ouvrir la production",
     base: "#14532D",
@@ -507,7 +507,7 @@ const MODULES: Module[] = [
   {
     num: "06",
     title: "Clôture & états financiers",
-    summary: "Clôture mensuelle et annuelle, liasse fiscale et états financiers SYSCOHADA révisé, prêts à déposer.",
+    summary: "Clôture mensuelle et annuelle, liasse fiscale et états financiers SYSCOHADA révisé ou SYCEBNL pour les associations et ONG.",
     screens: ["Clôture mensuelle", "Liasse fiscale", "États financiers"],
     href: "/comptabilite/cloture-mensuelle",
     cta: "Ouvrir la clôture",

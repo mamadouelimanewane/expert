@@ -104,7 +104,7 @@ export const PARCOURS: Parcours[] = [
   },
   {
     id: "production", numero: 4, titre: "Production comptable", couleur: "#14532D", pourQui: "Collaborateurs comptables",
-    resume: "Transformer relevés, pièces et mobile money en écritures justes, et laisser l'application apprendre vos imputations.",
+    resume: "Transformer relevés, pièces et mobile money en écritures justes, laisser l'application apprendre vos imputations, et tenir les associations et ONG en SYCEBNL.",
     lecons: [
       { id: "pr-1", titre: "Relevés bancaires : du MT940 aux écritures", minutes: 12,
         objectif: "Importer un relevé bancaire sans saisie.",
@@ -121,12 +121,18 @@ export const PARCOURS: Parcours[] = [
         etapes: ["Revue des imputations : les écritures en attente, avec leur indice et leur justification.", "Validez, ou corrigez le compte puis validez.", "Chaque validation enseigne au dossier : le même libellé sera imputé pareil au prochain import.", "Les règles permanentes du cabinet complètent cette mémoire pour les agents IA."],
         exercice: { consigne: "Corrigez puis validez une écriture importée, réimportez un mouvement de même libellé et constatez.", lien: "/comptabilite/revue-imputations" },
         aRetenir: ["L'indice est la force de la règle, jamais une preuve."] },
+      { id: "pr-4", titre: "Associations et ONG : le SYCEBNL", minutes: 15,
+        objectif: "Tenir une association, une ONG ou un projet selon le système comptable OHADA des entités à but non lucratif.",
+        etapes: ["Associations et ONG (SYCEBNL) : choisissez le client et passez-le en SYCEBNL.", "Créez ses projets et conventions : bailleur, devise, taux, budget par rubrique.", "Rattachez les dépenses aux rubriques : comptes et montants ne changent pas.", "Inscrivez chaque don au registre des donateurs, imprimez le reçu.", "Onglet États financiers : bilan, compte de résultat et système applicable ; onglet Fiscalité : agrément, TVA, dons déductibles."],
+        exercice: { consigne: "Sur l'association du dossier de test, créez un projet, rattachez deux dépenses et inscrivez un don.", lien: "/ebnl" },
+        aRetenir: ["Le registre des donateurs est numéroté sans interruption : une erreur se corrige par une nouvelle ligne.", "Au-delà de 30 millions FCFA de subventions, dons et legs par an, le système normal est obligatoire."] },
     ],
     quiz: [
       { question: "Quel contrôle s'affiche à l'import d'un MT940 ?", options: ["Le contrôle de la TVA", "Solde d'ouverture + mouvements = solde de clôture", "Le contrôle du NINEA", "Aucun"], bonne: 1, explication: "Le relevé est vérifié par ses soldes." },
       { question: "Que se passe-t-il si le même relevé est importé deux fois ?", options: ["Les écritures sont doublées", "Rien n'est ajouté la seconde fois", "L'import est bloqué pour le mois", "Le relevé est supprimé"], bonne: 1, explication: "Chaque ligne a une empreinte ; les doublons sont ignorés." },
       { question: "Un dépôt d'espèces sur Wave est imputé en…", options: ["Vente", "Virement de fonds", "Charge", "Capital"], bonne: 1, explication: "Ce n'est pas une vente : virement de fonds (585)." },
       { question: "Que fait l'application quand vous corrigez et validez une imputation ?", options: ["Rien de plus", "Elle retient le libellé pour l'imputer pareil la prochaine fois sur ce dossier", "Elle prévient le client", "Elle bloque le dossier"], bonne: 1, explication: "C'est la mémoire d'imputation du dossier." },
+      { question: "Quel référentiel s'applique à une ONG ou une association dans l'espace OHADA ?", options: ["Le SYSCOHADA révisé", "Le SYCEBNL", "Aucun", "Le plan comptable du pays du bailleur"], bonne: 1, explication: "Depuis le 1er janvier 2024, les entités à but non lucratif relèvent du SYCEBNL." },
       { question: "L'indice affiché à côté d'une écriture est…", options: ["Une preuve", "La force de la règle appliquée", "Le montant de TVA", "La note du client"], bonne: 1, explication: "Un indice, jamais une preuve : la pièce fait foi." },
     ],
   },

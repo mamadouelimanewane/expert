@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionOng } from "@/components/home/SectionOng";
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -389,6 +390,9 @@ export default function HomePage() {
         {/* Derniers modules ajoutés */}
         <Nouveautes />
 
+        {/* Associations, ONG et projets de développement (SYCEBNL) */}
+        <SectionOng />
+
         {/* Reprise des dossiers tenus sur un autre logiciel */}
         <section className="px-5 sm:px-8 py-10 bg-[#FAF9F7] border-t border-stone-200">
           <div className="max-w-5xl mx-auto rounded-xl border border-stone-200 bg-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -427,7 +431,7 @@ export default function HomePage() {
                 Déployé pour les cabinets des 17 États membres
               </h2>
               <p className="text-xs text-stone-600 leading-relaxed">
-                Conforme AUDCIF, Acte Uniforme AUSCGIE, normes d&apos;audit ISA / ISRE 2400 et obligations e-Facture UEMOA &amp; CEMAC.
+                Référentiels SYSCOHADA révisé et SYCEBNL (associations et ONG), Acte uniforme AUSCGIE, normes d&apos;audit ISA / ISRE 2400 et facture électronique UEMOA &amp; CEMAC.
               </p>
             </div>
 
