@@ -88,6 +88,13 @@ export default function SettingsPage() {
                                     </span>
                                     <span className="text-sm font-bold text-primary shrink-0">Gérer →</span>
                                 </Link>
+                                <a href="/api/cabinet/export-complet" download className="flex items-center justify-between gap-4 rounded-xl border border-border p-4 hover:bg-muted/40 transition-colors">
+                                    <span>
+                                        <span className="block font-bold text-foreground">Exporter toutes les données du cabinet</span>
+                                        <span className="block text-sm text-muted-foreground">Un fichier avec toutes les tables de votre cabinet (administrateur). Vos données restent les vôtres.</span>
+                                    </span>
+                                    <span className="text-sm font-bold text-primary shrink-0">Télécharger →</span>
+                                </a>
                                 <Link href="/settings/journal-connexions" className="flex items-center justify-between gap-4 rounded-xl border border-border p-4 hover:bg-muted/40 transition-colors">
                                     <span>
                                         <span className="block font-bold text-foreground">Journal des connexions</span>

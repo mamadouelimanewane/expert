@@ -64,6 +64,9 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
                 {l.label}
               </Link>
             ))}
+            <Link href="/conditions" className="hover:text-[#FFFFFF] transition-colors">Conditions</Link>
+            <Link href="/confidentialite" className="hover:text-[#FFFFFF] transition-colors">Confidentialité</Link>
+            <Link href="/mentions-legales" className="hover:text-[#FFFFFF] transition-colors">Mentions légales</Link>
           </div>
         </div>
       </footer>

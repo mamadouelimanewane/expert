@@ -5,8 +5,8 @@ import Link from "next/link";
 import { History, ShieldAlert, ShieldCheck } from "lucide-react";
 
 type D = { resume: { connexions: number; echecs: number; verrouillages: number; codesSecours: number }; evenements: { id: string; type: string; adresse: string; ip: string | null; createdAt: string }[]; comptes: { id: string; nom: string; role: string; doubleAuth: boolean; derniereConnexion: string | null }[] };
-const LIBELLES: Record<string, string> = { CONNEXION: "Connexion réussie", ECHEC: "Échec de connexion", VERROU: "Compte verrouillé (trop d'échecs)", "2FA_ECHEC": "Code de vérification faux", "2FA_ACTIVEE": "Double authentification activée", "2FA_DESACTIVEE": "Double authentification désactivée", CODE_SECOURS: "Code de secours utilisé" };
-const ALERTE = new Set(["VERROU", "2FA_ECHEC", "2FA_DESACTIVEE", "CODE_SECOURS"]);
+const LIBELLES: Record<string, string> = { CONNEXION: "Connexion réussie", ECHEC: "Échec de connexion", VERROU: "Compte verrouillé (trop d'échecs)", "2FA_ECHEC": "Code de vérification faux", "2FA_ACTIVEE": "Double authentification activée", "2FA_DESACTIVEE": "Double authentification désactivée", CODE_SECOURS: "Code de secours utilisé", "2FA_REINITIALISEE": "Double authentification réinitialisée par l'administrateur", INVITATION_ENVOYEE: "Invitation envoyée", INVITATION_ACCEPTEE: "Invitation acceptée", MOT_DE_PASSE_CHANGE: "Mot de passe changé par lien" };
+const ALERTE = new Set(["VERROU", "2FA_ECHEC", "2FA_DESACTIVEE", "CODE_SECOURS", "2FA_REINITIALISEE"]);
 
 export default function JournalConnexionsPage() {
   const [d, setD] = useState<D | null>(null);

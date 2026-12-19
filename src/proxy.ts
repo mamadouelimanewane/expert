@@ -1,4 +1,5 @@
 import { redirectionDoubleAuth } from "@/lib/securite/regles";
+import { API_PUBLIQUES_COMPTE, estPagePubliqueCompte } from "@/lib/pages-publiques";
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
@@ -99,6 +100,7 @@ const NO_SESSION_API_PREFIXES = [
   "/api/v1",           // API publique : clé d'API, contrôlée dans chaque route
   "/api/saas/subscribe", // Création session Wave — appelée depuis la landing page publique
   "/api/saas/webhook",   // Confirmation paiement Wave abonnements SaaS
+  ...API_PUBLIQUES_COMPTE, // Mot de passe oublié, invitation, remontée d'erreurs
 ];
 
 function isNoSessionApiRoute(pathname: string): boolean {
@@ -330,6 +332,7 @@ export default withAuth(
           pathname === "/securite" ||
           pathname === "/outils" ||
           pathname === "/developpeurs" ||
+          estPagePubliqueCompte(pathname) ||
           pathname.startsWith("/externe/") ||
           pathname === "/onboarding/digital" ||
           pathname === "/api/health" ||

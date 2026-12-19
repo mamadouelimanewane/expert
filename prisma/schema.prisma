@@ -62,6 +62,8 @@ model Cabinet {
   creditsIABonus      Int        @default(0)
   /// false : jamais d'IA de secours hors Anthropic (DeepSeek), même en panne
   iaSecoursAutorise   Boolean    @default(true)
+  /// true : aucune fonction d'IA pour ce cabinet (choix de l'administrateur)
+  iaDesactivee        Boolean    @default(false)
   createdAt           DateTime   @default(now())
   updatedAt           DateTime   @updatedAt
 
@@ -3260,4 +3262,32 @@ model EvenementSecurite {
   createdAt DateTime @default(now())
 
   @@index([cabinetId, createdAt])
+}
+
+
+// Lien à usage unique : mot de passe oublié (30 min) ou invitation d'un collaborateur (7 jours).
+model JetonCompte {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String    @db.ObjectId
+  type      String    // REINITIALISATION | INVITATION
+  empreinte String    @unique
+  expireAt  DateTime
+  utiliseAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// Erreurs remontées par les navigateurs et le serveur (sans données de cabinet).
+model ErreurApplication {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  message   String
+  chemin    String?
+  pile      String?
+  empreinte String   // regroupe les occurrences d'une même erreur
+  navigateur String?
+  createdAt DateTime @default(now())
+
+  @@index([empreinte])
+  @@index([createdAt])
 }

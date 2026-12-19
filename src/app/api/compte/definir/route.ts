@@ -1,0 +1,31 @@
+import { NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
+import { prismaSystem } from "@/lib/prisma";
+import { jetonValide } from "@/lib/securite/jetons-compte";
+import { controlerMotDePasse } from "@/lib/securite/regles";
+import { effacerEchecs, journaliser } from "@/lib/securite/connexion";
+
+// Vérifie un lien (GET) puis enregistre le mot de passe choisi (POST).
+export async function GET(req: Request) {
+  const jeton = new URL(req.url).searchParams.get("jeton") ?? "";
+  const j = await jetonValide(jeton);
+  if (!j) return NextResponse.json({ valide: false }, { status: 404 });
+  const u = await prismaSystem.user.findUnique({ where: { id: j.userId }, select: { firstName: true, email: true } });
+  return NextResponse.json({ valide: true, type: j.type, prenom: u?.firstName ?? "", email: u?.email ?? "" });
+}
+
+export async function POST(req: Request) {
+  const { jeton, motDePasse } = (await req.json().catch(() => ({}))) as { jeton?: string; motDePasse?: string };
+  const j = await jetonValide(jeton ?? "");
+  if (!j) return NextResponse.json({ error: "Ce lien n'est plus valable. Demandez-en un nouveau." }, { status: 410 });
+  const u = await prismaSystem.user.findUnique({ where: { id: j.userId } });
+  if (!u) return NextResponse.json({ error: "Compte introuvable." }, { status: 404 });
+  const manquements = controlerMotDePasse(motDePasse ?? "", { email: u.email, nom: u.lastName });
+  if (manquements.length) return NextResponse.json({ error: `Mot de passe trop faible : ${manquements.join(" ; ")}.` }, { status: 400 });
+  const utilise = await prismaSystem.jetonCompte.updateMany({ where: { id: j.id, utiliseAt: null }, data: { utiliseAt: new Date() } });
+  if (utilise.count !== 1) return NextResponse.json({ error: "Ce lien vient d'être utilisé." }, { status: 410 });
+  await prismaSystem.user.update({ where: { id: u.id }, data: { password: await bcrypt.hash(motDePasse!, 12), isActive: true } });
+  await effacerEchecs(u.email);
+  await journaliser(j.type === "INVITATION" ? "INVITATION_ACCEPTEE" : "MOT_DE_PASSE_CHANGE", u.email, { cabinetId: u.cabinetId, userId: u.id });
+  return NextResponse.json({ ok: true, email: u.email });
+}

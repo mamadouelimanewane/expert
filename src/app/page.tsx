@@ -482,8 +482,17 @@ export default function HomePage() {
             <Link href="/documentation" className="hover:text-white transition-colors">
               Documentation
             </Link>
-            <Link href="/admin/saas" className="hover:text-white transition-colors">
-              Admin SaaS
+            <Link href="/securite" className="hover:text-white transition-colors">
+              Sécurité
+            </Link>
+            <Link href="/conditions" className="hover:text-white transition-colors">
+              Conditions
+            </Link>
+            <Link href="/confidentialite" className="hover:text-white transition-colors">
+              Confidentialité
+            </Link>
+            <Link href="/mentions-legales" className="hover:text-white transition-colors">
+              Mentions légales
             </Link>
           </div>
         </div>

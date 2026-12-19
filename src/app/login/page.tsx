@@ -270,6 +270,12 @@ function LoginContent() {
                     </button>
                 </form>
 
+                <div style={{ marginTop: "1rem", textAlign: "center" }}>
+                    <Link href="/mot-de-passe-oublie" style={{ fontSize: "0.875rem", color: "#006B3F", fontWeight: 600 }}>
+                        Mot de passe oublié ?
+                    </Link>
+                </div>
+
                 {/* Lien vers landing */}
                 <div style={{ marginTop: "1.5rem", textAlign: "center" }}>
                     <Link href="/" style={{ fontSize: "0.8rem", color: "#006B3F", textDecoration: "none", fontWeight: 600 }}>
@@ -282,6 +288,9 @@ function LoginContent() {
                     <ShieldCheck size={13} style={{ color: "#006B3F", flexShrink: 0 }} />
                     <span>Connexion chiffrée TLS • Accès réservé aux collaborateurs du cabinet</span>
                 </div>
+                <p style={{ marginTop: "0.75rem", fontSize: "0.72rem", color: "#94a3b8", textAlign: "center" }}>
+                    <Link href="/conditions" style={{ color: "#64748b" }}>Conditions</Link> · <Link href="/confidentialite" style={{ color: "#64748b" }}>Confidentialité</Link> · <Link href="/mentions-legales" style={{ color: "#64748b" }}>Mentions légales</Link>
+                </p>
             </div>
         </div>
     );

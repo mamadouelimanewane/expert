@@ -1,0 +1,37 @@
+import { NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
+import { randomBytes } from "node:crypto";
+import { z } from "zod";
+import { prismaSystem } from "@/lib/prisma";
+import { requireStaff } from "@/lib/api-auth";
+import { creerJeton, envoyerLien, lienDefinition } from "@/lib/securite/jetons-compte";
+import { journaliser } from "@/lib/securite/connexion";
+
+// Invitation d'un collaborateur : personne d'autre que lui ne connaît son mot de passe.
+const schema = z.object({
+  firstName: z.string().trim().min(1, "Prénom requis"),
+  lastName: z.string().trim().min(1, "Nom requis"),
+  email: z.string().trim().email("Adresse e-mail invalide"),
+  role: z.enum(["ADMIN", "EXPERT", "COLLABORATOR", "ASSISTANT"]).default("COLLABORATOR"),
+});
+
+export async function POST(req: Request) {
+  const { session, denied } = await requireStaff();
+  if (denied) return denied;
+  if (session.role !== "ADMIN") return NextResponse.json({ error: "Réservé à l'administrateur du cabinet." }, { status: 403 });
+  const p = schema.safeParse(await req.json().catch(() => ({})));
+  if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
+  const email = p.data.email.toLowerCase();
+  const existant = await prismaSystem.user.findUnique({ where: { email }, select: { id: true, cabinetId: true, isActive: true, firstName: true } });
+  if (existant && (existant.cabinetId !== session.cabinetId || existant.isActive)) return NextResponse.json({ error: "Un compte existe déjà avec cette adresse." }, { status: 409 });
+  const cabinet = await prismaSystem.cabinet.findUnique({ where: { id: session.cabinetId ?? "" }, select: { nom: true } });
+  const user = existant ?? await prismaSystem.user.create({
+    data: { ...p.data, email, cabinetId: session.cabinetId, isActive: false, password: await bcrypt.hash(randomBytes(24).toString("base64url"), 12) },
+  });
+  const jeton = await creerJeton(user.id, "INVITATION");
+  let envoye = true;
+  try { await envoyerLien(email, p.data.firstName, jeton, "INVITATION", cabinet?.nom); } catch { envoye = false; }
+  await journaliser("INVITATION_ENVOYEE", email, { cabinetId: session.cabinetId, userId: session.id });
+  // Sans messagerie configurée, l'administrateur transmet lui-même le lien.
+  return NextResponse.json({ ok: true, envoye, lien: envoye ? undefined : lienDefinition(jeton) });
+}

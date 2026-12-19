@@ -1800,3 +1800,4 @@ button:disabled, [aria-disabled="true"] {
 [class*="shadow-primary/"] {
   box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--primary) 45%, transparent);
 }
+html.mode-presentation { font-size: 112.5%; }

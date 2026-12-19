@@ -13,6 +13,13 @@ import {
  * Les quotas ne bloquent que si IA_QUOTAS=actif ; sinon on mesure seulement.
  */
 
+export class IADesactivee extends Error {
+  constructor() {
+    super("L'intelligence artificielle est désactivée pour ce cabinet. L'administrateur peut la réactiver dans Paramètres › IA : niveau et crédits.");
+    this.name = "IADesactivee";
+  }
+}
+
 export class CreditsIAEpuises extends Error {
   constructor() {
     super("Crédits IA épuisés pour ce mois. Achetez un pack dans Paramètres › Intelligence artificielle, ou passez au niveau Économique.");
@@ -65,11 +72,12 @@ export type EtatCredits = {
   quotasActifs: boolean;
   niveau: NiveauIA;
   secoursAutorise: boolean;
+  iaDesactivee: boolean;
 };
 
 export async function etatCredits(cabinetId: string): Promise<EtatCredits> {
   const [cabinet, collaborateurs, conso] = await Promise.all([
-    prismaSystem.cabinet.findUnique({ where: { id: cabinetId }, select: { plan: true, creditsIABonus: true, niveauIA: true, iaSecoursAutorise: true } }),
+    prismaSystem.cabinet.findUnique({ where: { id: cabinetId }, select: { plan: true, creditsIABonus: true, niveauIA: true, iaSecoursAutorise: true, iaDesactivee: true } }),
     prismaSystem.user.count({ where: { cabinetId, role: { not: "CLIENT" } } }),
     prismaSystem.usageIA.aggregate({
       where: { cabinetId, createdAt: { gte: debutDuMois() } },
@@ -86,12 +94,17 @@ export async function etatCredits(cabinetId: string): Promise<EtatCredits> {
     quotasActifs: quotasActifs(),
     niveau: estNiveau(cabinet?.niveauIA) ? cabinet!.niveauIA as NiveauIA : "equilibre",
     secoursAutorise: cabinet?.iaSecoursAutorise !== false,
+    iaDesactivee: cabinet?.iaDesactivee === true,
   };
 }
 
 /** Refuse l'appel quand les quotas sont actifs et le solde à zéro. */
 export async function verifierCredits(cabinetId: string | null) {
-  if (!cabinetId || !quotasActifs()) return;
+  if (!cabinetId) return;
+  // Choix de l'administrateur : aucune donnée du cabinet n'est envoyée à un moteur d'IA.
+  const c = await prismaSystem.cabinet.findUnique({ where: { id: cabinetId }, select: { iaDesactivee: true } });
+  if (c?.iaDesactivee) throw new IADesactivee();
+  if (!quotasActifs()) return;
   const etat = await etatCredits(cabinetId);
   if (etat.solde <= 0) throw new CreditsIAEpuises();
 }

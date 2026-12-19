@@ -4,7 +4,7 @@
 // FICHIER GÉNÉRÉ — ne pas modifier à la main.
 // Régénérer avec : npm run routes:generate
 //
-// La barre latérale ne peut pas exposer les 384 écrans sans devenir
+// La barre latérale ne peut pas exposer les 391 écrans sans devenir
 // illisible : elle en présente une sélection. Cet inventaire alimente la page
 // « Plan de l'application » (/plan), qui rend chacun d'eux atteignable.
 //
@@ -95,6 +95,15 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
         ]
     },
     {
+        "nom": "Accord Traitement",
+        "pages": [
+            {
+                "href": "/accord-traitement",
+                "label": "Accord Traitement"
+            }
+        ]
+    },
+    {
         "nom": "Accueil",
         "pages": [
             {
@@ -106,6 +115,14 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
     {
         "nom": "Admin",
         "pages": [
+            {
+                "href": "/admin/demo",
+                "label": "Demo"
+            },
+            {
+                "href": "/admin/erreurs",
+                "label": "Erreurs"
+            },
             {
                 "href": "/admin/saas",
                 "label": "Saas"
@@ -806,6 +823,24 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
         ]
     },
     {
+        "nom": "Conditions",
+        "pages": [
+            {
+                "href": "/conditions",
+                "label": "Conditions"
+            }
+        ]
+    },
+    {
+        "nom": "Confidentialite",
+        "pages": [
+            {
+                "href": "/confidentialite",
+                "label": "Confidentialite"
+            }
+        ]
+    },
+    {
         "nom": "Conformite",
         "pages": [
             {
@@ -1487,6 +1522,15 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
         ]
     },
     {
+        "nom": "Mentions Legales",
+        "pages": [
+            {
+                "href": "/mentions-legales",
+                "label": "Mentions Legales"
+            }
+        ]
+    },
+    {
         "nom": "Messagerie",
         "pages": [
             {
@@ -1563,6 +1607,15 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/mobile-money/rapprochement",
                 "label": "Rapprochement"
+            }
+        ]
+    },
+    {
+        "nom": "Mot de Passe Oublie",
+        "pages": [
+            {
+                "href": "/mot-de-passe-oublie",
+                "label": "Mot de Passe Oublie"
             }
         ]
     },

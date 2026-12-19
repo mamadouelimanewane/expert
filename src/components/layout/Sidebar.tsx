@@ -1,5 +1,6 @@
 "use client";
 
+import { ecrirePresentation, filtrerPresentation, lirePresentation } from "@/lib/presentation";
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -64,7 +65,8 @@ import {
     Link2,
     LineChart,
     UserCircle,
-    GraduationCap
+    GraduationCap,
+    MonitorPlay
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { hrefActif, ordonnerMenu, sousMenuPour, entreeSousMenuActive } from "@/lib/menu-sections";
@@ -212,6 +214,8 @@ export function Sidebar() {
         return "DOSSIER";
     });
     const { data: session } = useSession();
+    const [presentation, setPresentation] = useState(false);
+    useEffect(() => { const a = lirePresentation(); setPresentation(a); ecrirePresentation(a); }, []);
 
     // Close sidebar on navigation (mobile)
     useEffect(() => {
@@ -251,8 +255,9 @@ export function Sidebar() {
     // Entrée active (href le plus long qui préfixe l'URL) et menu ordonné :
     // la section de l'écran ouvert en tête, filtre tolérant aux accents.
     // Logique dans src/lib/menu-sections.ts, couverte par les tests.
-    const activeHref = hrefActif(menuItems, pathname);
-    const { visibles: visibleItems, enTeteActif } = ordonnerMenu(menuItems, activeHref, filter, pathname);
+    const itemsDuMenu = presentation ? filtrerPresentation(menuItems) : menuItems;
+    const activeHref = hrefActif(itemsDuMenu, pathname);
+    const { visibles: visibleItems, enTeteActif } = ordonnerMenu(itemsDuMenu, activeHref, filter, pathname);
 
     // Sous-menu contextuel : les écrans du module en cours, affichés sous
     // l'entrée active (ou sous l'en-tête de section si le module n'a pas
@@ -476,6 +481,14 @@ export function Sidebar() {
                             <p className="text-[9px] text-muted-foreground truncate leading-tight opacity-80">{session?.user?.email || ""}</p>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
+                            <button
+                                onClick={() => { const a = !presentation; setPresentation(a); ecrirePresentation(a); }}
+                                className={`p-1.5 rounded-lg transition-colors ${presentation ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-primary hover:bg-primary/10"}`}
+                                title={presentation ? "Quitter le mode présentation" : "Mode présentation : menu de la démonstration, texte agrandi"}
+                                aria-pressed={presentation}
+                            >
+                                <MonitorPlay className="w-4 h-4" />
+                            </button>
                             <Link
                                 href="/settings"
                                 className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"

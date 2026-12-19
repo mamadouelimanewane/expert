@@ -1,3 +1,4 @@
+import { estApiPubliqueCompte, estPagePubliqueCompte } from "./pages-publiques";
 /** Shared fail-closed rules for routes that depend on tenant-owned data. */
 
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
@@ -16,6 +17,8 @@ export function isTenantPublicPath(pathname: string): boolean {
     pathname === "/outils" ||
     pathname === "/developpeurs" ||
     pathname === "/cabinet-indisponible" ||
+    estPagePubliqueCompte(pathname) ||
+    estApiPubliqueCompte(pathname) ||
     // Pages et API des tiers externes (signataires, banques et clients circularisés) : jeton de 64 caractères.
     pathname.startsWith("/externe/") ||
     pathname.startsWith("/api/externe/") ||

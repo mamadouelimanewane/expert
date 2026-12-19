@@ -77,7 +77,7 @@ export default function UsersSettingsPage() {
     const [invLastName, setInvLastName] = useState("");
     const [invEmail, setInvEmail] = useState("");
     const [invRole, setInvRole] = useState<"EXPERT" | "COLLABORATOR" | "ASSISTANT" | "ADMIN">("COLLABORATOR");
-    const [invPassword, setInvPassword] = useState("Cabinet360@2026");
+    const [lienInvitation, setLienInvitation] = useState<string | null>(null);
     const [inviting, setInviting] = useState(false);
 
     const mapperUser = (u: any): UserAccount => ({
@@ -145,28 +145,25 @@ export default function UsersSettingsPage() {
         setInviting(true);
         setUsersError(null);
         try {
-            const r = await fetch("/api/admin/users", {
+            // Invitation : le collaborateur choisit lui-même son mot de passe.
+            const r = await fetch("/api/admin/users/inviter", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    firstName: invFirstName,
-                    lastName: invLastName,
-                    email: invEmail,
-                    role: invRole,
-                    password: invPassword,
-                }),
+                body: JSON.stringify({ firstName: invFirstName, lastName: invLastName, email: invEmail, role: invRole }),
             });
             const data = await r.json();
             if (!r.ok) {
                 setUsersError(data.error || "Invitation impossible.");
                 return;
             }
-            setUsers((prev) => [mapperUser(data.user), ...prev]);
+            const liste = await fetch("/api/admin/users").then((x) => x.json()).catch(() => null);
+            if (liste?.users) setUsers(liste.users.map(mapperUser));
             setShowInvite(false);
             setInvFirstName("");
             setInvLastName("");
             setInvEmail("");
-            afficherFeedback(`Compte collaborateur créé pour ${data.user.email}.`);
+            setLienInvitation(data.envoye ? null : data.lien);
+            afficherFeedback(data.envoye ? `Invitation envoyée à ${invEmail}.` : `Invitation créée : transmettez le lien ci-dessous à ${invEmail}.`);
         } catch {
             setUsersError("Erreur réseau lors de la création.");
         } finally {
@@ -176,6 +173,12 @@ export default function UsersSettingsPage() {
 
     return (
         <div className="space-y-6">
+            {lienInvitation && (
+                <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-[#78350F]">
+                    <p className="font-semibold">L&apos;envoi d&apos;e-mails n&apos;est pas configuré : transmettez ce lien au collaborateur (valable 7 jours, une seule utilisation).</p>
+                    <div className="mt-2 flex items-center gap-2"><code className="break-all rounded bg-white px-2 py-1 text-xs">{lienInvitation}</code><button type="button" onClick={() => { navigator.clipboard.writeText(lienInvitation); }} className="rounded border border-amber-300 px-2 py-1 text-xs">Copier</button><button type="button" onClick={() => setLienInvitation(null)} className="text-xs underline">Fermer</button></div>
+                </div>
+            )}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
                     <h2 className="page-title flex items-center gap-3">
@@ -312,6 +315,20 @@ export default function UsersSettingsPage() {
                                                 <Power className="w-3.5 h-3.5" />
                                                 {user.isActive ? "Suspendre" : "Activer"}
                                             </button>
+                                            <button
+                                                type="button"
+                                                disabled={busyUserId === user.id}
+                                                onClick={async () => {
+                                                    if (!confirm(`Réinitialiser la double authentification de ${user.name} ? À utiliser s'il a perdu son téléphone : il la réactivera à sa prochaine connexion.`)) return;
+                                                    const r = await fetch(`/api/admin/users/${user.id}/double-auth`, { method: "DELETE" });
+                                                    const d = await r.json();
+                                                    if (r.ok) afficherFeedback(`Double authentification de ${user.name} réinitialisée.`); else setUsersError(d.error);
+                                                }}
+                                                className="ml-1 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-border text-muted-foreground hover:bg-muted transition"
+                                                title="Téléphone perdu : réinitialiser la double authentification"
+                                            >
+                                                Réinit. 2FA
+                                            </button>
                                         </td>
                                     </tr>
                                 ))}
@@ -427,16 +444,13 @@ export default function UsersSettingsPage() {
                                     <option value="ADMIN">Administrateur</option>
                                 </select>
                             </div>
-                            <div>
-                                <label className="text-xs font-semibold text-muted-foreground block mb-1">Mot de passe initial</label>
-                                <input type="text" required minLength={6} value={invPassword} onChange={(e) => setInvPassword(e.target.value)} className="w-full px-3 py-2 text-sm rounded-xl border border-border bg-background text-foreground font-mono" />
-                            </div>
+                            <p className="text-xs text-muted-foreground md:col-span-2">Le collaborateur reçoit un lien valable 7 jours pour choisir lui-même son mot de passe : personne d&apos;autre ne le connaît.</p>
                         </div>
 
                         <div className="flex justify-end gap-2 pt-2">
                             <button type="button" onClick={() => setShowInvite(false)} className="px-4 py-2 rounded-xl text-xs font-semibold text-muted-foreground hover:bg-muted">Annuler</button>
                             <button type="submit" disabled={inviting} className="px-5 py-2 rounded-xl text-xs font-bold bg-[#003d3d] hover:bg-[#002b2b] text-white" style={{ color: "#ffffff" }}>
-                                {inviting ? "Création..." : "Créer le compte"}
+                                {inviting ? "Envoi..." : "Envoyer l\u2019invitation"}
                             </button>
                         </div>
                     </form>

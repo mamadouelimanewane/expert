@@ -1,5 +1,6 @@
 "use client";
 
+import { estPagePubliqueCompte } from "@/lib/pages-publiques";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { Sidebar } from "./Sidebar";
@@ -22,7 +23,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     // Routes that should NOT have the sidebar (Marketing, Login, Landing, Client Portal, Hub)
     // /bi reprend la presentation du hub de reference (apix-pap.vercel.app),
     // qui n'a pas de barre laterale sur cette vue.
-    const isPublicRoute = pathname === "/" || pathname === "/login" || pathname === "/tarifs" || pathname === "/partenaires" || pathname === "/securite" || pathname === "/outils" || pathname === "/developpeurs" || pathname.startsWith("/externe/") || pathname === "/bi" || pathname.startsWith("/portal");
+    const isPublicRoute = pathname === "/" || pathname === "/login" || pathname === "/tarifs" || pathname === "/partenaires" || pathname === "/securite" || pathname === "/outils" || pathname === "/developpeurs" || estPagePubliqueCompte(pathname) || pathname.startsWith("/externe/") || pathname === "/bi" || pathname.startsWith("/portal");
 
     // If we're on a public route, just render children
     if (isPublicRoute) {

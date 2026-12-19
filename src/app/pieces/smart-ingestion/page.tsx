@@ -96,6 +96,9 @@ export default function SmartIngestionPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 p-4 md:p-8">
+      <div className="max-w-7xl mx-auto mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-[#78350F]">
+        <b>Simulateur.</b> Cet écran montre les règles d&apos;analyse sur un texte saisi à la main. Pour traiter de vraies pièces (photo, PDF, WhatsApp), utilisez <a href="/scan" className="font-semibold underline">Numériser une pièce</a> ou le portail client.
+      </div>
       {/* Header */}
       <div className="max-w-7xl mx-auto mb-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

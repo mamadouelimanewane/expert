@@ -14,7 +14,7 @@ import { ReglesCabinet } from "@/components/ia/ReglesCabinet";
 
 type Niveau = "economique" | "equilibre" | "premium";
 type Donnees = {
-  etat: { formule: string; collaborateurs: number; inclus: number; consommesInclus: number; bonus: number; solde: number; quotasActifs: boolean; niveau: Niveau; secoursAutorise: boolean };
+  etat: { formule: string; collaborateurs: number; inclus: number; consommesInclus: number; bonus: number; solde: number; quotasActifs: boolean; niveau: Niveau; secoursAutorise: boolean; iaDesactivee?: boolean };
   moteur: { provider: string | null; model: string | null; configured: boolean };
   niveaux: { id: Niveau; nom: string; description: string }[];
   packs: { id: string; nom: string; credits: number; prix: number }[];
@@ -94,6 +94,10 @@ export default function ParametresIA() {
           <label className="mt-3 flex items-start gap-2 text-xs">
             <input type="checkbox" checked={e.secoursAutorise} disabled={occupe === "secours"} onChange={(ev) => envoyer("PUT", { secoursAutorise: ev.target.checked }, "secours", ev.target.checked ? "IA de secours autorisée" : "IA de secours désactivée")} className="mt-0.5" />
             <span>Autoriser l&apos;IA de secours (DeepSeek). Décochez pour que les données de vos clients ne soient jamais traitées par ce fournisseur.</span>
+          </label>
+          <label className="mt-3 flex items-start gap-2 text-xs">
+            <input type="checkbox" checked={!!e.iaDesactivee} disabled={occupe === "coupure"} onChange={(ev) => envoyer("PUT", { iaDesactivee: ev.target.checked }, "coupure", ev.target.checked ? "IA désactivée pour le cabinet" : "IA réactivée")} className="mt-0.5" />
+            <span><b>Désactiver toute l&apos;IA pour le cabinet.</b> Aucune donnée n&apos;est alors envoyée à un moteur d&apos;IA ; les fonctions d&apos;IA affichent un message au lieu de répondre.</span>
           </label>
         </div>
       </div>
