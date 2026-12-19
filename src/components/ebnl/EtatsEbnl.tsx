@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Printer } from "lucide-react";
 import { NotesAnnexes } from "./NotesAnnexes";
 import { EtatsProjet } from "./EtatsProjet";
+import { SmtEbnl } from "./SmtEbnl";
 
 type L = { ref: string; libelle: string; brut?: number; amort?: number; net: number; total: boolean };
 type D = { client: string; referentiel: string; annee: number; nbEcritures: number; bilan: { actif: L[]; passif: L[]; ecart: number }; compteDeResultat: L[]; smt: { ressources: number; seuil: number; eligible: boolean }; tft?: { lignes: { ref: string; libelle: string; montant: number; total: boolean; detail: { compte: string; montant: number }[] }[]; tresorerieBilan: number; ecartBilan: number; ouvertureDepuis: string }; error?: string };
@@ -13,6 +14,7 @@ const f = (n?: number) => (n === undefined ? "" : Math.round(n).toLocaleString("
 export function EtatsEbnl({ clientId }: { clientId: string }) {
   const [annee, setAnnee] = useState(new Date().getFullYear() - (new Date().getMonth() < 3 ? 1 : 0));
   const [d, setD] = useState<D | null>(null);
+  const [voirSmt, setVoirSmt] = useState(false);
   useEffect(() => { setD(null); fetch(`/api/ebnl/etats?clientId=${clientId}&annee=${annee}`).then((r) => r.json()).then(setD).catch(() => {}); }, [clientId, annee]);
   const ligne = (l: L, actif = false) => (
     <tr key={l.ref} className={`border-b border-border ${l.total ? "bg-muted/50 font-bold" : ""}`}>
@@ -50,6 +52,7 @@ export function EtatsEbnl({ clientId }: { clientId: string }) {
           </div>}
           <NotesAnnexes clientId={clientId} annee={annee} />
           <EtatsProjet clientId={clientId} annee={annee} />
+          {(d.smt.eligible || voirSmt) ? <SmtEbnl clientId={clientId} annee={annee} /> : <button onClick={() => setVoirSmt(true)} className="rounded-lg border border-border px-3 py-1.5 text-xs print:hidden">Afficher aussi les états du système minimal de trésorerie</button>}
           <p className="text-xs text-muted-foreground">Modèles du SYCEBNL pour les associations et ordres professionnels (tableaux de correspondance du texte). Le tableau des flux de trésorerie, les notes annexes et les états propres aux projets de développement (emplois-ressources, exécution budgétaire) restent à produire ; faites valider la présentation par l&apos;expert-comptable signataire avant toute publication.</p>
         </>
       )}

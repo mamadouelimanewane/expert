@@ -3572,3 +3572,22 @@ model NoteAnnexeEbnl {
 
   @@unique([clientId, exercice, numero])
 }
+
+// Système minimal de trésorerie (SYCEBNL, chapitre 4) : inventaire de fin d'exercice tenu hors journal.
+// immobilisations : [{ designation, montant, dateAcquisition, dureeAns, dateSortie?, prixCession? }]
+// stocks : [{ reference, designation, quantite, prixUnitaire }] (stock final de l'exercice)
+// creances / dettes : [{ nom, montant }] au 31 décembre ; dotations : [{ nom, nationalite, nature, montant, droitEntree }]
+model InventaireSmt {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId       String?  @db.ObjectId
+  clientId        String   @db.ObjectId
+  exercice        Int
+  immobilisations Json     @default("[]")
+  stocks          Json     @default("[]")
+  creances        Json     @default("[]")
+  dettes          Json     @default("[]")
+  dotations       Json     @default("[]")
+  updatedAt       DateTime @updatedAt
+
+  @@unique([clientId, exercice])
+}
