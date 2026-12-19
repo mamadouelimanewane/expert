@@ -10,6 +10,7 @@ import { ArrowRight } from "lucide-react";
 
 const LIENS = [
   { href: "/#modules", label: "Modules" },
+  { href: "/#clients", label: "Tous vos clients" },
   { href: "/tarifs", label: "Tarifs" },
   { href: "/partenaires", label: "Cabinets partenaires" },
   { href: "/outils", label: "Les outils" },

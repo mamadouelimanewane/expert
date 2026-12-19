@@ -496,8 +496,8 @@ const MODULES: Module[] = [
   {
     num: "05",
     title: "Production comptable",
-    summary: "Production et révision, imputations apprises du cabinet, revue analytique rédigée par l'IA, banque et lettrage, GED intelligente, associations et ONG en SYCEBNL.",
-    screens: ["Production & révision", "Revue des imputations", "Associations & ONG (SYCEBNL)"],
+    summary: "Production et révision, imputations apprises du cabinet, revue analytique rédigée par l'IA, banque et lettrage ; associations et ONG en SYCEBNL, entités publiques en comptabilité publique, GIE, coopératives et entreprenants selon leur forme.",
+    screens: ["Production & révision", "Associations & ONG (SYCEBNL)", "Secteur public", "GIE, coopératives & CGU"],
     href: "/comptabilite/production",
     cta: "Ouvrir la production",
     base: "#14532D",
@@ -507,7 +507,7 @@ const MODULES: Module[] = [
   {
     num: "06",
     title: "Clôture & états financiers",
-    summary: "Clôture mensuelle et annuelle, liasse fiscale et états financiers SYSCOHADA révisé ou SYCEBNL pour les associations et ONG.",
+    summary: "Clôture mensuelle et annuelle, liasse fiscale, états financiers SYSCOHADA révisé ou SYCEBNL, exécution budgétaire des établissements publics, répartition du résultat des GIE et ristournes des coopératives.",
     screens: ["Clôture mensuelle", "Liasse fiscale", "États financiers"],
     href: "/comptabilite/cloture-mensuelle",
     cta: "Ouvrir la clôture",
@@ -518,7 +518,7 @@ const MODULES: Module[] = [
   {
     num: "07",
     title: "Fiscalité, paie & social",
-    summary: "Échéancier et simulateurs fiscaux, sentinelle fiscale, facture électronique UBL, paie et déclarations IPRES et CSS.",
+    summary: "Échéancier et simulateurs fiscaux, sentinelle fiscale, contribution globale unique des entreprenants, facture électronique UBL, paie et déclarations IPRES et CSS.",
     screens: ["Sentinelle fiscale", "Facture électronique", "Paie & social"],
     href: "/fiscalite",
     cta: "Ouvrir la fiscalité",
@@ -529,7 +529,7 @@ const MODULES: Module[] = [
   {
     num: "08",
     title: "Audit & commissariat aux comptes",
-    summary: "Mandats de CAC, score de risque de 100 % des écritures, échantillonnage, inventaires sur mobile, KYC et LCB-FT.",
+    summary: "Mandats de CAC, score de risque de 100 % des écritures, échantillonnage, inventaires sur mobile, KYC et LCB-FT, programme propre aux entités publiques et suivi des recommandations des organes de contrôle.",
     screens: ["Score de risque", "Commissariat aux comptes", "Inventaires"],
     href: "/audit",
     cta: "Ouvrir l'audit",

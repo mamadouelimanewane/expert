@@ -1,11 +1,14 @@
 import Link from "next/link";
-import { ArrowRight, Bot, CalendarCheck, FileCode2, FileSignature, Layers, ListChecks, Radar, Sparkles, Wand2 } from "lucide-react";
+import { ArrowRight, Bot, Building2, CalendarCheck, FileCode2, FileSignature, HeartHandshake, Landmark, Layers, ListChecks, Radar, Sparkles, Wand2 } from "lucide-react";
 
 // Fonctions ajoutées en décembre 2026 (agents IA), présentées sur la page d'accueil avec
 // un lien vers l'écran correspondant. Couleurs en hexadécimal explicite : la
 // page d'accueil ne doit pas dépendre du thème de l'application.
 
 const NOUVEAUTES = [
+  { icone: HeartHandshake, titre: "Associations et ONG", texte: "Le SYCEBNL : projets et bailleurs, fonds affectés, registre des donateurs, états financiers et fiscalité des ONG au Sénégal.", href: "/ebnl", couleur: "#006B3F" },
+  { icone: Landmark, titre: "Secteur public", texte: "Gouvernance selon la loi 2022-08, recommandations des organes de contrôle, budget en comptabilité publique, comptabilité des matières.", href: "/secteur-public", couleur: "#1E3A5F" },
+  { icone: Building2, titre: "GIE, coopératives, entreprenants", texte: "La forme juridique pilote le dossier : membres et quotes-parts, ristournes, registre de l'entreprenant et CGU.", href: "/formes-juridiques", couleur: "#9A4A0B" },
   { icone: Bot, titre: "Une équipe d'agents IA", texte: "Les agents passent sur tous vos dossiers : ils contrôlent, préparent et relancent. Ils proposent ; votre équipe valide.", href: "/agents", couleur: "#18181B" },
   { icone: CalendarCheck, titre: "Agent de clôture mensuelle", texte: "Chaque mois, ce qui bloque, les charges à payer et les dotations à passer, les écarts à faire expliquer — sur tous les dossiers.", href: "/comptabilite/agent-cloture", couleur: "#006B3F" },
   { icone: ListChecks, titre: "Demandes aux clients", texte: "Une liste vivante : le client répond depuis son espace, chaque réponse est contrôlée, les relances partent seules.", href: "/demandes", couleur: "#0E7490" },
@@ -23,8 +26,8 @@ export function Nouveautes() {
       <div className="max-w-5xl mx-auto">
         <div className="max-w-2xl mb-7">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#006B3F]">Nouveau</p>
-          <h2 id="nouveautes-titre" className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-[#18181B]">Des agents IA qui travaillent avec votre équipe</h2>
-          <p className="mt-2 text-sm text-stone-600 leading-relaxed">Les dernières nouveautés de Cabinet 360 : des agents qui préparent la clôture, l'audit et la relation client, du cabinet individuel au groupe consolidé.</p>
+          <h2 id="nouveautes-titre" className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-[#18181B]">Tous vos clients, et des agents IA avec votre équipe</h2>
+          <p className="mt-2 text-sm text-stone-600 leading-relaxed">Les dernières nouveautés de Cabinet 360 : les associations, les entités publiques, les GIE, les coopératives et les entreprenants tenus selon leurs règles, et des agents qui préparent la clôture, l'audit et la relation client.</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {NOUVEAUTES.map((n) => (

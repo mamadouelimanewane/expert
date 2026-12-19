@@ -5,7 +5,7 @@ export const CLE_PRESENTATION = "c360-mode-presentation";
 export const ECRANS_PRESENTATION = [
   "/dashboard", "/clients", "/missions", "/signatures", "/billing", "/comptabilite/releves-bancaires", "/comptabilite/production",
   "/scan", "/audit/controle-etats", "/audit/snip-to-source", "/audit/circularisation", "/fiscalite/assistant-source",
-  "/payroll", "/conseil/previsions", "/agents", "/settings/journal-connexions", "/academie",
+  "/payroll", "/conseil/previsions", "/agents", "/ebnl", "/secteur-public", "/formes-juridiques", "/settings/journal-connexions", "/academie",
 ];
 
 type Entree = { header?: string; href?: string };

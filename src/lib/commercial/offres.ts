@@ -69,6 +69,7 @@ export const NIVEAUX_PAYANTS: Offre[] = [
       "Pièces envoyées par WhatsApp ou en photo, lues par l'IA",
       "Relevés Wave et Orange Money transformés en écritures",
       "Statut d'entreprenant et états simplifiés",
+      "Livre des recettes, registre des achats et CGU calculée",
       "Espace partagé avec l'expert-comptable",
       `${CREDITS_IA_PAR_NIVEAU.essentiel.toLocaleString("fr-FR")} crédits IA par mois`,
     ],
@@ -84,6 +85,7 @@ export const NIVEAUX_PAYANTS: Offre[] = [
     inclus: [
       "Tout Essentiel",
       "Production, révision, clôture, liasse et états financiers",
+      "Associations et ONG (SYCEBNL), entités publiques, GIE et coopératives",
       "Fiscalité, sentinelle fiscale, facture électronique, paie IPRES et CSS",
       "Facturation, relances des impayés et trésorerie",
       "Missions, temps, honoraires, lettres de mission et propositions en ligne",

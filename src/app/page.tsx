@@ -192,6 +192,9 @@ export default function HomePage() {
             <Link href="/outils" className="hover:text-[#18181B] transition-colors">
               Les outils
             </Link>
+            <a href="#clients" className="hover:text-[#18181B] transition-colors">
+              Tous vos clients
+            </a>
             <a href="#nouveautes" className="hover:text-[#18181B] transition-colors">
               Nouveautés
             </a>
@@ -236,7 +239,7 @@ export default function HomePage() {
               La comptabilité OHADA et la trésorerie, enfin automatisées.
             </h1>
             <p className="text-base text-stone-600 max-w-xl mx-auto leading-relaxed">
-              Tenue automatisée, liasses SYSCOHADA, commissariat aux comptes, réponse aux appels d&apos;offres et encaissements Wave / Orange Money dans un espace unifié pour le cabinet et ses clients.
+              Tenue automatisée, liasses SYSCOHADA, commissariat aux comptes, réponse aux appels d&apos;offres et encaissements Wave / Orange Money dans un espace unifié pour le cabinet et tous ses clients : sociétés, GIE, coopératives, entreprenants, associations et ONG, entités publiques.
             </p>
 
             <form
@@ -393,6 +396,18 @@ export default function HomePage() {
         <Nouveautes />
 
         {/* Associations, ONG et projets de développement (SYCEBNL) */}
+        <section id="clients" className="px-5 sm:px-8 pt-12 pb-2 bg-white border-t border-stone-200 scroll-mt-20" aria-labelledby="clients-titre">
+          <div className="max-w-6xl mx-auto">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#006B3F]">Tous les clients d&apos;un cabinet</p>
+            <h2 id="clients-titre" className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-[#18181B]">Chaque client tenu selon ses propres règles</h2>
+            <p className="mt-3 max-w-3xl text-sm sm:text-base text-stone-600 leading-relaxed">Un portefeuille réel mêle sociétés commerciales, associations et ONG, établissements et entreprises publics, GIE, coopératives et petits entrepreneurs. Cabinet 360 applique à chacun son référentiel, son régime fiscal et ses obligations.</p>
+            <div className="mt-5 flex flex-wrap gap-2 text-sm">
+              <a href="#ong" className="rounded-full border border-stone-300 px-4 py-1.5 font-medium text-[#18181B] hover:border-[#006B3F] hover:text-[#006B3F]">Associations et ONG (SYCEBNL)</a>
+              <a href="#secteur-public" className="rounded-full border border-stone-300 px-4 py-1.5 font-medium text-[#18181B] hover:border-[#006B3F] hover:text-[#006B3F]">Secteur public et entreprises publiques</a>
+              <a href="#formes" className="rounded-full border border-stone-300 px-4 py-1.5 font-medium text-[#18181B] hover:border-[#006B3F] hover:text-[#006B3F]">GIE, coopératives, entreprenants</a>
+            </div>
+          </div>
+        </section>
         <SectionOng />
         <SectionSecteurPublic />
         <SectionFormes />
@@ -435,7 +450,7 @@ export default function HomePage() {
                 Déployé pour les cabinets des 17 États membres
               </h2>
               <p className="text-xs text-stone-600 leading-relaxed">
-                Référentiels SYSCOHADA révisé et SYCEBNL (associations et ONG), Acte uniforme AUSCGIE, normes d&apos;audit ISA / ISRE 2400 et facture électronique UEMOA &amp; CEMAC.
+                Référentiels SYSCOHADA révisé et SYCEBNL (associations et ONG), Actes uniformes sur les sociétés commerciales et le GIE et sur les sociétés coopératives, comptabilité publique UEMOA et loi sénégalaise sur le secteur parapublic, normes d&apos;audit ISA / ISRE 2400 et facture électronique UEMOA &amp; CEMAC.
               </p>
             </div>
 
