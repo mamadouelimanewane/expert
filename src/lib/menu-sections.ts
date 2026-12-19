@@ -43,7 +43,7 @@ export const SECTION_PAR_PREFIXE: [string, string][] = [
     ["/nexus-go", "AGENTS IA"], ["/assistant", "AGENTS IA"], ["/data/nexus-link", "AGENTS IA"],
     // Production comptable
     ["/cockpit", "PRODUCTION COMPTABLE"], ["/tresorerie", "PRODUCTION COMPTABLE"], ["/banque", "PRODUCTION COMPTABLE"], ["/pieces", "PRODUCTION COMPTABLE"],
-    ["/comptabilite", "PRODUCTION COMPTABLE"], ["/ebnl", "PRODUCTION COMPTABLE"], ["/production", "PRODUCTION COMPTABLE"], ["/fec-export", "PRODUCTION COMPTABLE"], ["/analytique", "PRODUCTION COMPTABLE"],
+    ["/comptabilite", "PRODUCTION COMPTABLE"], ["/ebnl", "PRODUCTION COMPTABLE"], ["/secteur-public", "PRODUCTION COMPTABLE"], ["/production", "PRODUCTION COMPTABLE"], ["/fec-export", "PRODUCTION COMPTABLE"], ["/analytique", "PRODUCTION COMPTABLE"],
     ["/scan", "PRODUCTION COMPTABLE"], ["/ingest", "PRODUCTION COMPTABLE"], ["/bank-reconciliation", "PRODUCTION COMPTABLE"], ["/reporting", "PRODUCTION COMPTABLE"],
     ["/simulator", "PRODUCTION COMPTABLE"], ["/industries", "PRODUCTION COMPTABLE"], ["/data", "PRODUCTION COMPTABLE"], ["/data-center", "PRODUCTION COMPTABLE"],
     ["/diagnostic", "PRODUCTION COMPTABLE"],

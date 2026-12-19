@@ -101,6 +101,45 @@ export async function installerDemo(presentateur: { email: string; firstName: st
       }
     }
   }
+  const nPublics = await installerSecteurPublic(cabinetId, annee);
   const jeton = await creerJeton(pres.id, "INVITATION");
-  return { cabinetId, clients: CLIENTS.length, equipe: equipe.length, ecritures: nEcritures, factures: nFactures, lienPresentateur: lienDefinition(jeton), presentateur: emailPres };
+  return { cabinetId, clients: CLIENTS.length + nPublics, equipe: equipe.length, ecritures: nEcritures, factures: nFactures, lienPresentateur: lienDefinition(jeton), presentateur: emailPres };
+}
+
+
+/** Deux entités publiques fictives : une agence (comptabilité publique) et une société nationale. */
+async function installerSecteurPublic(cabinetId: string, annee: number) {
+  const agence = await prismaSystem.client.create({ data: { cabinetId, type: "ENTREPRISE", companyName: "Agence de Promotion de l'Artisanat Local (fictive)", email: "contact@apal.example", phone: "+221 77 000 9001", city: "Dakar", address: "Dakar, Sénégal", secteurPublic: "AGENCE", tutelle: "Ministère de l'Artisanat (fictif)" } });
+  const societe = await prismaSystem.client.create({ data: { cabinetId, type: "ENTREPRISE", companyName: "Société Nationale des Eaux du Littoral (fictive)", email: "contact@snel.example", phone: "+221 77 000 9002", city: "Thiès", address: "Thiès, Sénégal", secteurPublic: "SOCIETE_NATIONALE", tutelle: "Ministère de l'Hydraulique (fictif)" } });
+  const base = { cabinetId, controleGestion: true };
+  await prismaSystem.gouvernancePublique.create({ data: { ...base, clientId: agence.id, statutsConformes: false, organeDeliberant: true, administrateursIndependants: 0, representantsSalaries: 1, comiteAudit: true, comiteRemuneration: false, commissaireAuxComptes: "Teranga Conseil & Audit (démonstration)", controleInterne: true, auditInterne: false, contratPerformance: false } });
+  await prismaSystem.gouvernancePublique.create({ data: { ...base, clientId: societe.id, statutsConformes: true, dateMiseConformite: new Date(Date.UTC(annee - 1, 5, 30)), organeDeliberant: true, administrateursIndependants: 2, representantsSalaries: 1, comiteAudit: true, comiteRemuneration: true, commissaireAuxComptes: "Teranga Conseil & Audit (démonstration)", controleInterne: true, auditInterne: true, contratPerformance: true } });
+  for (const [clientId, organe, mois, objet, pv] of [[agence.id, "CONSEIL", 2, "Arrêté des comptes de l'exercice précédent", true], [agence.id, "CONSEIL", 10, "Budget de l'exercice suivant", false], [societe.id, "CONSEIL", 3, "Arrêté des comptes", true], [societe.id, "COMITE_AUDIT", 2, "Revue des états financiers avec le commissaire aux comptes", true], [societe.id, "ASSEMBLEE", 5, "Approbation des comptes", true]] as const) {
+    await prismaSystem.reunionGouvernance.create({ data: { cabinetId, clientId, organe, date: new Date(Date.UTC(annee, mois, 15)), objet, pvSigne: pv } });
+  }
+  const recos = [
+    { clientId: agence.id, source: "CONTROLEUR_FINANCIER", constat: "Engagements passés sans bon de commande préalable.", recommandation: "Subordonner toute dépense à un engagement visé.", echeance: new Date(Date.UTC(annee, 2, 31)), statut: "OUVERTE" },
+    { clientId: agence.id, source: "CAC", constat: "Inventaire physique des matières non réalisé en fin d'exercice.", recommandation: "Organiser l'inventaire annuel et rapprocher les fiches de stock.", echeance: new Date(Date.UTC(annee, 11, 31)), statut: "EN_COURS" },
+    { clientId: societe.id, source: "COUR_DES_COMPTES", constat: "Créances anciennes sur l'État non confirmées.", recommandation: "Obtenir une confirmation contradictoire des dettes croisées.", echeance: new Date(Date.UTC(annee, 5, 30)), statut: "MISE_EN_OEUVRE" },
+    { clientId: societe.id, source: "AUDIT_INTERNE", constat: "Procédure de passation des marchés incomplète.", recommandation: "Mettre à jour le manuel de procédures.", echeance: new Date(Date.UTC(annee, 8, 30)), statut: "OUVERTE" },
+  ];
+  for (const r of recos) await prismaSystem.recommandationControle.create({ data: { ...r, cabinetId, exercice: annee, dateEmission: new Date(Date.UTC(annee, 0, 20)) } });
+  // Budget de l'agence : deux lignes de dépenses, une de recettes, quelques opérations à différentes phases.
+  const ligne = (nature: string, code: string, libelle: string, creditInitial: number) => prismaSystem.ligneBudgetPublic.create({ data: { cabinetId, clientId: agence.id, exercice: annee, nature, code, libelle, creditInitial } });
+  const fonct = await ligne("DEPENSE", "60", "Achats et fournitures", 45_000_000);
+  const pers = await ligne("DEPENSE", "66", "Charges de personnel", 120_000_000);
+  const subv = await ligne("RECETTE", "71", "Subvention de fonctionnement de l'État", 180_000_000);
+  const ops = [
+    { ligneId: fonct.id, nature: "DEPENSE", numero: 1, tiers: "Papeterie du Plateau (fictive)", objet: "Fournitures de bureau", engage: 3_500_000, liquide: 3_500_000, ordonnance: 3_500_000, visaComptable: true, paye: 3_500_000 },
+    { ligneId: fonct.id, nature: "DEPENSE", numero: 2, tiers: "Informatique Ouest (fictive)", objet: "Ordinateurs pour les artisans formateurs", engage: 12_000_000, liquide: 12_000_000, ordonnance: 12_000_000, visaComptable: false, paye: 0 },
+    { ligneId: pers.id, nature: "DEPENSE", numero: 3, tiers: "Personnel de l'agence", objet: "Salaires du premier trimestre", engage: 30_000_000, liquide: 30_000_000, ordonnance: 30_000_000, visaComptable: true, paye: 30_000_000 },
+    { ligneId: fonct.id, nature: "DEPENSE", numero: 4, tiers: "Atelier Couture Sokhna", objet: "Tenues pour le salon de l'artisanat", engage: 2_400_000, liquide: 0, ordonnance: 0, visaComptable: false, paye: 0 },
+    { ligneId: subv.id, nature: "RECETTE", numero: 1, tiers: "Trésor public", objet: "Subvention — premier semestre", engage: 90_000_000, liquide: 90_000_000, ordonnance: 90_000_000, visaComptable: true, paye: 60_000_000 },
+  ];
+  for (const o of ops) await prismaSystem.operationBudgetPublic.create({ data: { ...o, cabinetId, clientId: agence.id, exercice: annee } });
+  const art = await prismaSystem.articleMatiere.create({ data: { cabinetId, clientId: agence.id, code: "FB-001", designation: "Ramettes de papier A4", categorie: "CONSOMMABLE", unite: "ramette" } });
+  for (const [mois, sens, q, v, aff] of [[0, "ENTREE", 200, 3500, null], [2, "SORTIE", 60, 0, "Direction"], [5, "ENTREE", 100, 3800, null], [8, "SORTIE", 90, 0, "Service formation"]] as const) {
+    await prismaSystem.mouvementMatiere.create({ data: { cabinetId, clientId: agence.id, articleId: art.id, date: new Date(Date.UTC(annee, mois, 10)), sens, quantite: q, valeurUnitaire: v, affectation: aff, piece: `${sens === "ENTREE" ? "BE" : "BS"}-${mois + 1}` } });
+  }
+  return 2;
 }

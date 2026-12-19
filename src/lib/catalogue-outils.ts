@@ -247,6 +247,16 @@ export const MODULES_OUTILS: ModuleOutils[] = [
         "nom": "Associations & ONG (SYCEBNL)",
         "sert": "Tenir les associations, ONG, fondations et projets selon le système comptable OHADA des entités à but non lucratif : projets et conventions, budget contre réalisé par rubrique, fonds affectés, registre des donateurs.",
         "usage": "Passez le client en SYCEBNL, créez ses projets avec leur budget, rattachez les dépenses aux rubriques et inscrivez chaque don au registre ; le rapport au bailleur s'imprime depuis le projet."
+      },
+      {
+        "nom": "Secteur public & entreprises publiques",
+        "sert": "Suivre les établissements publics, agences, sociétés nationales et sociétés à participation publique majoritaire : gouvernance selon la loi 2022-08, recommandations des organes de contrôle, programme du commissaire aux comptes, exécution du budget en comptabilité publique et comptabilité des matières.",
+        "usage": "Indiquez la catégorie du client et sa tutelle, remplissez la fiche de gouvernance, inscrivez les recommandations reçues ; pour un établissement ou une agence, saisissez le budget puis suivez chaque dépense de l'engagement au paiement."
+      },
+      {
+        "nom": "Secteur public & entreprises publiques",
+        "sert": "Suivre les établissements publics, agences, sociétés nationales et sociétés à participation publique majoritaire : gouvernance selon la loi 2022-08, recommandations des organes de contrôle, programme du commissaire aux comptes, exécution du budget en comptabilité publique et comptabilité des matières.",
+        "usage": "Indiquez la catégorie du client et sa tutelle, remplissez la fiche de gouvernance, inscrivez les recommandations reçues ; pour un établissement ou une agence, saisissez le budget puis suivez chaque dépense de l'engagement au paiement."
       }
     ]
   },

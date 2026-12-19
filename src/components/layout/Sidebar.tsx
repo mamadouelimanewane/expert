@@ -134,6 +134,7 @@ const menuItems: MenuItem[] = [
     { icon: ArrowRightLeft, label: "Banque & Lettrage", href: "/banking" },
     { icon: Banknote, label: "Relevés bancaires des dossiers", href: "/comptabilite/releves-bancaires" },
     { icon: HeartHandshake, label: "Associations & ONG (SYCEBNL)", href: "/ebnl" },
+    { icon: Landmark, label: "Secteur public & entreprises publiques", href: "/secteur-public" },
     { icon: FolderPlus, label: "GED Intelligente", href: "/documents" },
     { icon: Gauge, label: "Rapport Santé PDF", href: "/comptabilite/health-report" },
 

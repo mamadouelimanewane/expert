@@ -203,6 +203,9 @@ model Client {
   fiscalRegime FiscalRegime @default(REEL_NORMAL)
   /// Référentiel comptable : SYSCOHADA (entreprises) ou SYCEBNL (associations, ONG, fondations, projets)
   referentiel  String       @default("SYSCOHADA")
+  /// Secteur public : SOCIETE_NATIONALE | SPPM (participation publique majoritaire) | EPA | EPIC | AGENCE ; vide = privé
+  secteurPublic String?
+  tutelle       String?
   sector       String? // Secteur d'activité
   country      String       @default("CI") // CI, SN, CM, etc.
 
@@ -3358,4 +3361,135 @@ model FicheEbnl {
   programmeFin     DateTime?
   activitesLucratives Boolean @default(false)
   updatedAt        DateTime  @updatedAt
+}
+
+
+// ── Secteur public (loi d'orientation n° 2022-08 du 19 avril 2022) ─────────
+// Gouvernance d'une entité du secteur parapublic (une fiche par client).
+model GouvernancePublique {
+  id                       String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId                String?   @db.ObjectId
+  clientId                 String    @unique @db.ObjectId
+  statutsConformes         Boolean   @default(false)
+  dateMiseConformite       DateTime?
+  organeDeliberant         Boolean   @default(false)
+  administrateursIndependants Int    @default(0)
+  representantsSalaries    Int       @default(0)
+  comiteAudit              Boolean   @default(false)
+  comiteRemuneration       Boolean   @default(false)
+  commissaireAuxComptes    String?
+  controleInterne          Boolean   @default(false)
+  controleGestion          Boolean   @default(false)
+  auditInterne             Boolean   @default(false)
+  contratPerformance       Boolean   @default(false)
+  notes                    String?
+  updatedAt                DateTime  @updatedAt
+}
+
+model ReunionGouvernance {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String   @db.ObjectId
+  organe    String   // CONSEIL | COMITE_AUDIT | COMITE_REMUNERATION | ASSEMBLEE
+  date      DateTime
+  objet     String
+  pvSigne   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([cabinetId, clientId])
+}
+
+// Recommandations des organes de contrôle, suivies jusqu'à leur clôture.
+model RecommandationControle {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId      String?   @db.ObjectId
+  clientId       String    @db.ObjectId
+  source         String    // CAC | CONTROLEUR_FINANCIER | CONTROLEUR_ETAT | AUDIT_INTERNE | CONTROLE_GESTION | COUR_DES_COMPTES | IGE | AUTRE
+  exercice       Int
+  dateEmission   DateTime
+  constat        String
+  recommandation String
+  responsable    String?
+  echeance       DateTime?
+  statut         String    @default("OUVERTE") // OUVERTE | EN_COURS | MISE_EN_OEUVRE | ABANDONNEE
+  suivi          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([cabinetId, clientId])
+}
+
+// Comptabilité publique : budget de l'établissement, par ligne.
+model LigneBudgetPublic {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId     String?  @db.ObjectId
+  clientId      String   @db.ObjectId
+  exercice      Int
+  nature        String   // DEPENSE | RECETTE
+  code          String
+  libelle       String
+  creditInitial Float    @default(0)
+  modifications Float    @default(0) // virements, budget rectificatif (+/-)
+  createdAt     DateTime @default(now())
+
+  @@index([cabinetId, clientId, exercice])
+}
+
+// Une dépense (engagement → liquidation → ordonnancement → paiement) ou une recette (titre → recouvrement).
+model OperationBudgetPublic {
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId       String?   @db.ObjectId
+  clientId        String    @db.ObjectId
+  exercice        Int
+  ligneId         String    @db.ObjectId
+  nature          String    // DEPENSE | RECETTE
+  numero          Int
+  tiers           String
+  objet           String
+  engage          Float     @default(0)
+  engageLe        DateTime?
+  liquide         Float     @default(0)
+  liquideLe       DateTime?
+  ordonnance      Float     @default(0)
+  ordonnanceLe    DateTime?
+  visaComptable   Boolean   @default(false)
+  visaLe          DateTime?
+  motifRejet      String?
+  paye            Float     @default(0) // recette : montant recouvré
+  payeLe          DateTime?
+  piece           String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([cabinetId, clientId, exercice])
+}
+
+// Comptabilité des matières.
+model ArticleMatiere {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?  @db.ObjectId
+  clientId    String   @db.ObjectId
+  code        String
+  designation String
+  categorie   String   @default("CONSOMMABLE") // CONSOMMABLE | DURABLE
+  unite       String   @default("unité")
+  createdAt   DateTime @default(now())
+
+  @@index([cabinetId, clientId])
+}
+
+model MouvementMatiere {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId     String?  @db.ObjectId
+  clientId      String   @db.ObjectId
+  articleId     String   @db.ObjectId
+  date          DateTime
+  sens          String   // ENTREE | SORTIE
+  quantite      Float
+  valeurUnitaire Float   @default(0)
+  piece         String?
+  affectation   String?  // service ou bénéficiaire (sortie)
+  createdAt     DateTime @default(now())
+
+  @@index([cabinetId, clientId, articleId])
 }
