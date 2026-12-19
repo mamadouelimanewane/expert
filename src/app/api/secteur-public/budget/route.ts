@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { refusSiArrete } from "@/lib/public/arrete";
 import { execution, executionCsv, phase } from "@/lib/public/budget";
 
 // Budget d'un établissement public ou d'une agence : lignes, opérations et situation d'exécution.
@@ -32,6 +33,8 @@ export async function POST(req: Request) {
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   const client = await prisma.client.findFirst({ where: { id: p.data.clientId }, select: { id: true } });
   if (!client) return NextResponse.json({ error: "Client introuvable." }, { status: 404 });
+  const arrete = await refusSiArrete(p.data.clientId, p.data.exercice);
+  if (arrete) return arrete;
   const doublon = await prisma.ligneBudgetPublic.findFirst({ where: { clientId: p.data.clientId, exercice: p.data.exercice, nature: p.data.nature, code: p.data.code }, select: { id: true } });
   if (doublon) return NextResponse.json({ error: "Cette ligne existe déjà pour l'exercice." }, { status: 409 });
   const ligne = await prisma.ligneBudgetPublic.create({ data: { ...p.data, cabinetId: session.cabinetId } });

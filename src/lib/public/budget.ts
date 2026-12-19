@@ -116,3 +116,45 @@ export function executionCsv(ex: ReturnType<typeof execution>) {
   for (const l of ex.lignes) t.push([l.nature === "RECETTE" ? "Recette" : "Dépense", l.code, l.libelle, l.ouverts, l.engage, l.liquide, l.ordonnance, l.paye, l.disponible, l.resteAPayer, l.taux].map(cel).join(";"));
   return t.join("\n");
 }
+
+// ── Comptes de fin d'exercice ────────────────────────────────────────────────
+// Séparation des ordonnateurs et des comptables : l'ordonnateur rend le compte administratif (exécution de ses
+// engagements, mandats et titres), l'agent comptable le compte de gestion (prises en charge, paiements,
+// recouvrements, trésorerie). Les deux doivent concorder ; la Cour des comptes les rapproche.
+
+/** Compte administratif de l'ordonnateur. */
+export function compteAdministratif(lignes: LigneBudget[], operations: Operation[]) {
+  const ex = execution(lignes, operations);
+  const dep = ex.lignes.filter((l) => l.nature === "DEPENSE").map((l) => ({ code: l.code, libelle: l.libelle, previsions: l.ouverts, engagements: l.engage, mandats: l.ordonnance, resteAMandater: arr(l.engage - l.ordonnance), creditsNonEngages: l.disponible, taux: l.ouverts ? Math.round((l.ordonnance / l.ouverts) * 1000) / 10 : 0 }));
+  const rec = ex.lignes.filter((l) => l.nature === "RECETTE").map((l) => ({ code: l.code, libelle: l.libelle, previsions: l.ouverts, titres: l.ordonnance, ecart: arr(l.ordonnance - l.ouverts), taux: l.ouverts ? Math.round((l.ordonnance / l.ouverts) * 1000) / 10 : 0 }));
+  const t = <T,>(l: T[], k: keyof T) => arr(l.reduce((s, x) => s + (Number(x[k]) || 0), 0));
+  const totalDep = { previsions: t(dep, "previsions"), engagements: t(dep, "engagements"), mandats: t(dep, "mandats"), resteAMandater: t(dep, "resteAMandater"), creditsNonEngages: t(dep, "creditsNonEngages") };
+  const totalRec = { previsions: t(rec, "previsions"), titres: t(rec, "titres"), ecart: t(rec, "ecart") };
+  return { depenses: dep, recettes: rec, totalDepenses: totalDep, totalRecettes: totalRec, resultatBudgetaire: totalRec.titres - totalDep.mandats };
+}
+
+/** Compte de gestion de l'agent comptable, avec la situation de trésorerie. */
+export function compteDeGestion(lignes: LigneBudget[], operations: Operation[], tresorerieDebut: number) {
+  const parLigne = (nature: string) => lignes.filter((l) => l.nature === nature).map((l) => {
+    const ops = operations.filter((o) => o.ligneId === l.id);
+    const prisEnCharge = arr(ops.filter((o) => o.visaComptable).reduce((s, o) => s + o.ordonnance, 0));
+    const regle = arr(ops.reduce((s, o) => s + o.paye, 0));
+    return { code: l.code, libelle: l.libelle, prisEnCharge, regle, reste: prisEnCharge - regle };
+  });
+  const dep = parLigne("DEPENSE"), rec = parLigne("RECETTE");
+  const t = (l: { prisEnCharge: number; regle: number; reste: number }[]) => ({ prisEnCharge: l.reduce((s, x) => s + x.prisEnCharge, 0), regle: l.reduce((s, x) => s + x.regle, 0), reste: l.reduce((s, x) => s + x.reste, 0) });
+  const td = t(dep), tr = t(rec);
+  const rejets = operations.filter((o) => o.motifRejet).length;
+  return {
+    depenses: dep, recettes: rec, totalDepenses: td, totalRecettes: tr, rejets,
+    tresorerie: { debut: arr(tresorerieDebut), encaissements: tr.regle, decaissements: td.regle, fin: arr(tresorerieDebut + tr.regle - td.regle) },
+  };
+}
+
+/** Concordance du compte administratif et du compte de gestion, ligne par ligne. */
+export function concordance(ca: ReturnType<typeof compteAdministratif>, cg: ReturnType<typeof compteDeGestion>) {
+  const ecarts: { nature: string; code: string; libelle: string; ordonnateur: number; comptable: number; ecart: number; explication: string }[] = [];
+  for (const d of ca.depenses) { const g = cg.depenses.find((x) => x.code === d.code); const c = g?.prisEnCharge ?? 0; if (d.mandats !== c) ecarts.push({ nature: "Dépense", code: d.code, libelle: d.libelle, ordonnateur: d.mandats, comptable: c, ecart: d.mandats - c, explication: "Mandats émis non encore pris en charge (visa en attente)" }); }
+  for (const r of ca.recettes) { const g = cg.recettes.find((x) => x.code === r.code); const c = g?.prisEnCharge ?? 0; if (r.titres !== c) ecarts.push({ nature: "Recette", code: r.code, libelle: r.libelle, ordonnateur: r.titres, comptable: c, ecart: r.titres - c, explication: "Titres émis non encore pris en charge" }); }
+  return { concordant: ecarts.length === 0, ecarts };
+}

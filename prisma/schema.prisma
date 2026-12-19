@@ -3591,3 +3591,16 @@ model InventaireSmt {
 
   @@unique([clientId, exercice])
 }
+
+// Exercice budgétaire d'un établissement public : trésorerie d'ouverture de l'agent comptable et arrêté des comptes.
+model ExerciceBudgetPublic {
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId       String?   @db.ObjectId
+  clientId        String    @db.ObjectId
+  exercice        Int
+  tresorerieDebut Float     @default(0)
+  arreteLe        DateTime?
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([clientId, exercice])
+}

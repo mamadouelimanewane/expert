@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { refusSiArrete } from "@/lib/public/arrete";
 import { controleEtape, appliquerEtape, creditsOuverts, ETAPES_DEPENSE } from "@/lib/public/budget";
 
 const schema = z.object({ etape: z.enum(ETAPES_DEPENSE), montant: z.number().nonnegative().default(0), motif: z.string().max(500).optional() });
@@ -18,6 +19,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (["VISER", "REJETER", "PAYER"].includes(etape) && !["ADMIN", "EXPERT"].includes(session.role)) return NextResponse.json({ error: "Cette étape relève du comptable (rôle expert ou administrateur)." }, { status: 403 });
   const op = await prisma.operationBudgetPublic.findFirst({ where: { id } });
   if (!op) return NextResponse.json({ error: "Opération introuvable." }, { status: 404 });
+  const arrete = await refusSiArrete(op.clientId, op.exercice);
+  if (arrete) return arrete;
   let disponible = 0;
   if (etape === "ENGAGER") {
     const ligne = await prisma.ligneBudgetPublic.findFirst({ where: { id: op.ligneId } });

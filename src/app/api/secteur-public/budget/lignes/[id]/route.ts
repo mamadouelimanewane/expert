@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { refusSiArrete } from "@/lib/public/arrete";
 import { creditsOuverts } from "@/lib/public/budget";
 
 // Modification des crédits d'une ligne (virement, budget rectificatif). Refuse de ramener les crédits sous les engagements.
@@ -11,6 +12,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const b = (await req.json().catch(() => ({}))) as { variation?: number; libelle?: string };
   const ligne = await prisma.ligneBudgetPublic.findFirst({ where: { id } });
   if (!ligne) return NextResponse.json({ error: "Ligne introuvable." }, { status: 404 });
+  const arrete = await refusSiArrete(ligne.clientId, ligne.exercice);
+  if (arrete) return arrete;
   const variation = Number(b.variation) || 0;
   const modifications = Math.round((ligne.modifications + variation) * 100) / 100;
   if (ligne.nature === "DEPENSE" && variation < 0) {

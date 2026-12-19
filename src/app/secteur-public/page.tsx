@@ -10,10 +10,11 @@ import { Gouvernance } from "@/components/secteur-public/Gouvernance";
 import { Controles } from "@/components/secteur-public/Controles";
 import { Budget } from "@/components/secteur-public/Budget";
 import { Matieres } from "@/components/secteur-public/Matieres";
+import { Comptes } from "@/components/secteur-public/Comptes";
 
 type Client = { id: string; nom: string; type: string; secteurPublic: string | null; tutelle: string | null };
-type Onglet = "portefeuille" | "gouvernance" | "controles" | "budget" | "matieres";
-const LIBELLES: Record<Onglet, string> = { portefeuille: "Portefeuille", gouvernance: "Gouvernance", controles: "Contrôles et recommandations", budget: "Budget et exécution", matieres: "Comptabilité des matières" };
+type Onglet = "portefeuille" | "gouvernance" | "controles" | "budget" | "comptes" | "matieres";
+const LIBELLES: Record<Onglet, string> = { portefeuille: "Portefeuille", gouvernance: "Gouvernance", controles: "Contrôles et recommandations", budget: "Budget et exécution", comptes: "Comptes de fin d'exercice", matieres: "Comptabilité des matières" };
 
 export default function SecteurPublicPage() {
   const { data: session } = useSession();
@@ -34,7 +35,7 @@ export default function SecteurPublicPage() {
   };
   const ouvrir = (id: string) => { setClientId(id); setOnglet("gouvernance"); };
   const publicCompta = client?.secteurPublic ? REGIME[client.secteurPublic] === "PUBLIC" : false;
-  const onglets: Onglet[] = client?.secteurPublic ? ["portefeuille", "gouvernance", "controles", ...(publicCompta ? (["budget", "matieres"] as Onglet[]) : (["matieres"] as Onglet[]))] : ["portefeuille"];
+  const onglets: Onglet[] = client?.secteurPublic ? ["portefeuille", "gouvernance", "controles", ...(publicCompta ? (["budget", "comptes", "matieres"] as Onglet[]) : (["matieres"] as Onglet[]))] : ["portefeuille"];
   const actif = onglets.includes(onglet) ? onglet : "portefeuille";
 
   return (
@@ -78,6 +79,7 @@ export default function SecteurPublicPage() {
       {client?.secteurPublic && actif === "gouvernance" && <Gouvernance clientId={client.id} exercice={exercice} nom={client.nom} />}
       {client?.secteurPublic && actif === "controles" && <Controles clientId={client.id} exercice={exercice} />}
       {client?.secteurPublic && actif === "budget" && <Budget clientId={client.id} exercice={exercice} nom={client.nom} role={role} />}
+      {client?.secteurPublic && actif === "comptes" && <Comptes clientId={client.id} exercice={exercice} nom={client.nom} role={role} />}
       {client?.secteurPublic && actif === "matieres" && <Matieres clientId={client.id} nom={client.nom} />}
       {client && !client.secteurPublic && <p className="apix-card p-6 text-sm text-muted-foreground">Choisissez la catégorie de ce client pour ouvrir son dossier d'entité publique.</p>}
     </div>

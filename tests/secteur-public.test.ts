@@ -85,3 +85,31 @@ describe("Secteur public — comptabilité des matières", () => {
     expect(inv.ecarts).toBe(1);
   });
 });
+
+import { compteAdministratif, compteDeGestion, concordance } from "@/lib/public/budget";
+describe("Secteur public — comptes de fin d'exercice", () => {
+  const lignes = [
+    { id: "L1", nature: "DEPENSE", code: "62", libelle: "Services extérieurs", creditInitial: 1000, modifications: 0 },
+    { id: "R1", nature: "RECETTE", code: "71", libelle: "Subvention", creditInitial: 2000, modifications: 0 },
+  ];
+  const ops = [
+    { ligneId: "L1", nature: "DEPENSE", engage: 700, liquide: 700, ordonnance: 500, paye: 300, visaComptable: true },
+    { ligneId: "L1", nature: "DEPENSE", engage: 200, liquide: 200, ordonnance: 200, paye: 0, visaComptable: false },
+    { ligneId: "R1", nature: "RECETTE", engage: 1500, liquide: 1500, ordonnance: 1500, paye: 1200, visaComptable: true },
+    { ligneId: "L1", nature: "DEPENSE", engage: 50, liquide: 50, ordonnance: 0, paye: 0, visaComptable: false, motifRejet: "pièce manquante" },
+  ];
+  it("établit compte administratif, compte de gestion et leur concordance", () => {
+    const ca = compteAdministratif(lignes, ops);
+    expect(ca.depenses[0]).toMatchObject({ previsions: 1000, engagements: 950, mandats: 700, resteAMandater: 250, creditsNonEngages: 50, taux: 70 });
+    expect(ca.recettes[0]).toMatchObject({ previsions: 2000, titres: 1500, ecart: -500 });
+    expect(ca.resultatBudgetaire).toBe(800);
+    const cg = compteDeGestion(lignes, ops, 100);
+    expect(cg.depenses[0]).toMatchObject({ prisEnCharge: 500, regle: 300, reste: 200 });
+    expect(cg.tresorerie).toEqual({ debut: 100, encaissements: 1200, decaissements: 300, fin: 1000 });
+    expect(cg.rejets).toBe(1);
+    const c = concordance(ca, cg);
+    expect(c.concordant).toBe(false);
+    expect(c.ecarts).toHaveLength(1);
+    expect(c.ecarts[0]).toMatchObject({ code: "62", ordonnateur: 700, comptable: 500, ecart: 200 });
+  });
+});
