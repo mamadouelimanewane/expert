@@ -1803,7 +1803,13 @@ button:disabled, [aria-disabled="true"] {
 html.mode-presentation { font-size: 112.5%; }
 
 /* Titres du catalogue lisibles sur leurs bandeaux, dans tous les thèmes. */
-.catalogue-module-heading .catalogue-heading-text { color: #ffffff !important; }
+.catalogue-module-heading, .catalogue-black-link {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+.catalogue-module-heading .catalogue-heading-text,
+.catalogue-black-link span { color: #ffffff !important; }
+.catalogue-black-link:hover { background-color: #222222 !important; }
 
 /* Présentation publique du cabinet */
 .hero-cabinet-overlay {

@@ -52,7 +52,7 @@ export function CatalogueCards() {
       {shown.map(module => {
         const [CategoryIcon, color] = styles[module.index] ?? [Layers3, "#08754d"];
         return <section key={module.title} id={"module-" + (module.index + 1)} className="scroll-mt-5">
-          <div className="catalogue-module-heading mb-4 flex items-start gap-3 rounded-2xl bg-[#17251e] p-4 sm:p-5">
+          <div className="catalogue-module-heading mb-4 flex items-start gap-3 rounded-2xl p-4 sm:p-5">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white" style={{ backgroundColor: color }}><CategoryIcon size={22} /></span>
             <div><p className="catalogue-heading-text text-xs font-bold uppercase tracking-widest">Module {String(module.index + 1).padStart(2, "0")}</p>
               <h2 className="catalogue-heading-text text-2xl font-extrabold">{module.title}</h2>

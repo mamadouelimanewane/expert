@@ -10,8 +10,6 @@ import { CatalogueTrialBanner } from "@/components/public/CatalogueTrialBanner";
 
 export const metadata = { title: "Découvrir les métiers | Cabinet 360" };
 
-const colors = ["#176b87", "#08754d", "#ad5b1b", "#7047a3", "#08754d", "#285ea5", "#ad5b1b", "#7047a3", "#176b87", "#285ea5", "#a14b5d", "#08754d"];
-
 export default async function DiscoverPage() {
   const hasAccess = await hasCatalogueTrial() || Boolean((await getServerSession(authOptions))?.user);
   return (
@@ -50,9 +48,8 @@ export default async function DiscoverPage() {
         <nav aria-label="Accès aux modules" className="mt-6 flex flex-wrap gap-2.5">
           {publicCatalogue.map((module, index) => (
               <a key={module.title} href={"#module-" + (index + 1)}
-              className="rounded-xl border border-black/10 px-4 py-2.5 text-sm font-bold shadow-sm transition hover:brightness-110 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#172820]"
-                style={{ backgroundColor: colors[index], color: "#ffffff" }}>
-              <span style={{ color: "#ffffff" }}>{module.title}</span>
+              className="catalogue-black-link rounded-xl border border-black px-4 py-2.5 text-sm font-bold shadow-sm transition hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black">
+              <span>{String(index + 1).padStart(2, "0")} · {module.title}</span>
             </a>
           ))}
         </nav>
