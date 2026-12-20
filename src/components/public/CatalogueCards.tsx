@@ -53,7 +53,7 @@ export function CatalogueCards() {
         const [CategoryIcon, color] = styles[module.index] ?? [Layers3, "#08754d"];
         return <section key={module.title} id={"module-" + (module.index + 1)} className="scroll-mt-5">
           <div style={{ backgroundColor: "#000000", color: "#ffffff" }} className="catalogue-module-heading mb-4 flex items-start gap-3 rounded-2xl p-4 sm:p-5">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white" style={{ backgroundColor: color }}><CategoryIcon size={22} /></span>
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl" style={{ backgroundColor: color, color: "#ffffff" }}><CategoryIcon size={22} color="#ffffff" /></span>
             <div style={{ color: "#ffffff" }}><p className="catalogue-heading-text text-xs font-bold uppercase tracking-widest" style={{ color: "#ffffff" }}>Module {String(module.index + 1).padStart(2, "0")}</p>
               <h2 className="catalogue-heading-text text-2xl font-extrabold" style={{ color: "#ffffff" }}>{module.title}</h2>
               <p className="catalogue-heading-text mt-1 text-sm" style={{ color: "#ffffff" }}>{module.description}</p></div>
