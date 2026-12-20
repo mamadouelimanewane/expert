@@ -21,15 +21,15 @@ export function ToolboxCatalogue() {
     <h2 id="toolbox-title" className="mt-2 text-3xl font-extrabold text-[#192c25] sm:text-4xl">Les {toolbox.length} outils de Cabinet 360</h2>
     <p className="mt-3 max-w-3xl text-[#405449]">Retrouvez les outils des douze modules, leur description et la façon de les utiliser.</p>
     <nav aria-label="Modules de la boîte à outils" className="my-6 flex flex-wrap gap-2">
-      {groups.map(([id, title], index) => <a key={id} href={"#outils-" + id} className="catalogue-black-link rounded-lg border border-black px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"><span>{String(index + 1).padStart(2, "0")} · {title}</span></a>)}
+      {groups.map(([id, title], index) => <a key={id} href={"#outils-" + id} style={{ backgroundColor: "#000000", color: "#ffffff" }} className="catalogue-black-link rounded-lg border border-black px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"><span style={{ color: "#ffffff" }}>{String(index + 1).padStart(2, "0")} · {title}</span></a>)}
     </nav>
     <div className="space-y-9">{groups.map(([id, title, description], index) => {
       const tools = toolbox.filter(tool => tool.id.startsWith(id + "-"));
       return <section key={id} id={"outils-" + id} className="scroll-mt-5">
-        <header className="catalogue-module-heading flex flex-wrap items-center gap-3 rounded-xl px-5 py-4">
-          <span className="catalogue-heading-text text-2xl font-extrabold">{String(index + 1).padStart(2, "0")}</span>
-          <div className="flex-1"><h3 className="catalogue-heading-text text-xl font-extrabold">{title}</h3><p className="catalogue-heading-text mt-1 text-sm">{description}</p></div>
-          <span className="catalogue-heading-text text-sm font-bold">{tools.length} outils</span>
+        <header style={{ backgroundColor: "#000000", color: "#ffffff" }} className="catalogue-module-heading flex flex-wrap items-center gap-3 rounded-xl px-5 py-4">
+          <span style={{ color: "#ffffff" }} className="catalogue-heading-text text-2xl font-extrabold">{String(index + 1).padStart(2, "0")}</span>
+          <div className="flex-1"><h3 style={{ color: "#ffffff" }} className="catalogue-heading-text text-xl font-extrabold">{title}</h3><p style={{ color: "#ffffff" }} className="catalogue-heading-text mt-1 text-sm">{description}</p></div>
+          <span style={{ color: "#ffffff" }} className="catalogue-heading-text text-sm font-bold">{tools.length} outils</span>
         </header>
         <div className="mt-4 grid gap-4 md:grid-cols-2">{tools.map(tool => <article key={tool.id} id={"outil-" + tool.id} className="scroll-mt-5 rounded-xl border border-[#d9e1dc] bg-white p-5 shadow-sm">
           <h4 className="font-extrabold text-[#192c25]">{tool.title}</h4>

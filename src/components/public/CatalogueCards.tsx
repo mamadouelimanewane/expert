@@ -52,11 +52,11 @@ export function CatalogueCards() {
       {shown.map(module => {
         const [CategoryIcon, color] = styles[module.index] ?? [Layers3, "#08754d"];
         return <section key={module.title} id={"module-" + (module.index + 1)} className="scroll-mt-5">
-          <div className="catalogue-module-heading mb-4 flex items-start gap-3 rounded-2xl p-4 sm:p-5">
+          <div style={{ backgroundColor: "#000000", color: "#ffffff" }} className="catalogue-module-heading mb-4 flex items-start gap-3 rounded-2xl p-4 sm:p-5">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white" style={{ backgroundColor: color }}><CategoryIcon size={22} /></span>
-            <div><p className="catalogue-heading-text text-xs font-bold uppercase tracking-widest">Module {String(module.index + 1).padStart(2, "0")}</p>
-              <h2 className="catalogue-heading-text text-2xl font-extrabold">{module.title}</h2>
-              <p className="catalogue-heading-text mt-1 text-sm">{module.description}</p></div>
+            <div style={{ color: "#ffffff" }}><p className="catalogue-heading-text text-xs font-bold uppercase tracking-widest" style={{ color: "#ffffff" }}>Module {String(module.index + 1).padStart(2, "0")}</p>
+              <h2 className="catalogue-heading-text text-2xl font-extrabold" style={{ color: "#ffffff" }}>{module.title}</h2>
+              <p className="catalogue-heading-text mt-1 text-sm" style={{ color: "#ffffff" }}>{module.description}</p></div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {module.cards.map(card => <article key={card.title} className="rounded-2xl border border-[#d9e1dc] bg-white p-5 shadow-sm">

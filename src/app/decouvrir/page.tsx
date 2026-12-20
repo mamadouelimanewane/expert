@@ -47,9 +47,9 @@ export default async function DiscoverPage() {
         <CatalogueTrialBanner active={hasAccess} position="top" />
         <nav aria-label="Accès aux modules" className="mt-6 flex flex-wrap gap-2.5">
           {publicCatalogue.map((module, index) => (
-              <a key={module.title} href={"#module-" + (index + 1)}
+              <a key={module.title} href={"#module-" + (index + 1)} style={{ backgroundColor: "#000000", color: "#ffffff" }}
               className="catalogue-black-link rounded-xl border border-black px-4 py-2.5 text-sm font-bold shadow-sm transition hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black">
-              <span>{String(index + 1).padStart(2, "0")} · {module.title}</span>
+              <span style={{ color: "#ffffff" }}>{String(index + 1).padStart(2, "0")} · {module.title}</span>
             </a>
           ))}
         </nav>
