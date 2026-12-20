@@ -106,23 +106,23 @@
   /* Slate 50 */
   --card: #1e293b;
   --card-foreground: #f8fafc;
-  --primary: #4f46e5;
+  --primary: #08794f;
   /* Indigo 600 : blanc dessus = 6,3:1 (l'indigo 500 ne faisait que 4,5) */
   --primary-foreground: #ffffff;
   --secondary: #1e293b;
   --secondary-foreground: #f8fafc;
   --muted: #334155;
   --muted-foreground: #94a3b8;
-  --accent: #06b6d4;
+  --accent: #f29400;
   /* Cyan 500 */
   --accent-foreground: #ffffff;
   --border: rgba(255, 255, 255, 0.1);
   --input: #334155;
-  --ring: #6366f1;
+  --ring: #34d399;
   --sidebar-bg: rgba(15, 23, 42, 0.8);
   --sidebar-border: rgba(255, 255, 255, 0.08);
   --sidebar-text: #f8fafc;
-  --sidebar-active-bg: rgba(99, 102, 241, 0.15);
+  --sidebar-active-bg: rgba(52, 211, 153, 0.15);
   --card-bg: linear-gradient(145deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.8) 100%);
   --footer-bg: rgba(15, 23, 42, 0.5);
 }
@@ -924,9 +924,9 @@ body {
   transform: none;
 }
 .dark .sidebar-link.active {
-  background: rgba(99, 102, 241, 0.15) !important;
-  color: #a5b4fc !important; /* indigo 300 : 8:1 sur la barre sombre (500 = 3,4) */
-  border: 1px solid rgba(99, 102, 241, 0.2) !important;
+  background: rgba(52, 211, 153, 0.15) !important;
+  color: #6ee7b7 !important; /* indigo 300 : 8:1 sur la barre sombre (500 = 3,4) */
+  border: 1px solid rgba(52, 211, 153, 0.2) !important;
 }
 .dark .sidebar-active-indicator {
   background-color: #6366f1 !important;
@@ -1677,7 +1677,7 @@ button:disabled, [aria-disabled="true"] {
    sous 4,5 ; même assombrissement qu'en thème clair. */
 .dark .text-slate-500, .dark .text-slate-600, .dark .text-slate-700,
 .dark .dark\:text-slate-500, .dark .dark\:text-slate-600 { color: #a5b0c2 !important; } /* ≥ 4,7:1 sur slate-700 (en-têtes de tableau) */
-.dark .text-primary { color: #a5b4fc !important; }
+.dark .text-primary { color: #6ee7b7 !important; }
 .dark .text-\[var\(--primary\)\] { color: #a5b4fc !important; }
 /* Nuances 600/700 (conçues pour fond clair) sur fond sombre → 400 */
 /* …et les 500 des teintes foncées (rose-500 sur slate-700 = 2,8:1) */
@@ -1801,3 +1801,39 @@ button:disabled, [aria-disabled="true"] {
   box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--primary) 45%, transparent);
 }
 html.mode-presentation { font-size: 112.5%; }
+
+/* Présentation publique du cabinet */
+.hero-cabinet-overlay {
+  background: linear-gradient(90deg, #10281e 0%, rgba(16, 40, 30, .97) 28%, rgba(16, 40, 30, .67) 43%, rgba(16, 40, 30, .08) 67%, rgba(16, 40, 30, .04) 100%);
+  pointer-events: none;
+}
+.hero-cabinet-video {
+  left: 0;
+  width: 100%;
+  object-position: 65% center;
+}
+.public-module-card {
+  animation: public-module-enter .55s ease both;
+  animation-delay: calc(var(--module-index, 0) * 45ms);
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+@keyframes public-module-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.public-module-card:hover { transform: translateY(-4px); }
+@media (max-width: 767px) {
+  .hero-cabinet-video {
+    height: 270px;
+    width: 100%;
+    object-position: center;
+  }
+  .hero-cabinet-overlay {
+    background: linear-gradient(180deg, rgba(12, 35, 24, .08) 0px, rgba(12, 35, 24, .15) 125px, #10281e 270px, #10281e 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-cabinet-video { pointer-events: none; }
+  .public-module-card { animation: none; transition: none; }
+  .public-module-card:hover { transform: none; }
+}

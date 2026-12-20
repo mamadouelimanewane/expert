@@ -76,7 +76,8 @@ export default function ClientDetailPage() {
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [notFound, setNotFound] = useState(false);
-    const [onglet, setOnglet] = useState<"missions" | "factures" | "temps" | "documents" | "lettres" | "paie" | "comptabilite" | "tracabilite">("missions");
+    const [partialError, setPartialError] = useState(false);
+    const [onglet, setOnglet] = useState<"vue" | "missions" | "factures" | "temps" | "documents" | "lettres" | "paie" | "comptabilite" | "tracabilite">("vue");
     const [auditTrail, setAuditTrail] = useState<AuditTrail | null>(null);
     const [auditLoading, setAuditLoading] = useState(false);
     const [auditError, setAuditError] = useState<string | null>(null);
@@ -93,6 +94,8 @@ export default function ClientDetailPage() {
     const charger = useCallback(async () => {
         setLoading(true);
         setLoadError(null);
+        setNotFound(false);
+        setPartialError(false);
         try {
             const rc = await fetch(`/api/clients/${id}`);
             if (rc.status === 404) { setNotFound(true); return; }
@@ -104,22 +107,25 @@ export default function ClientDetailPage() {
                 if (!response.ok) throw new Error(`Chargement indisponible (${response.status}).`);
                 return response.json();
             };
+            let failed = false;
+            const optional = (url: string) => lireJson(url).catch(() => { failed = true; return null; });
             const [rm, ri, rt, rd, rl, rp, rb] = await Promise.all([
-                lireJson(`/api/missions?clientId=${id}`),
-                lireJson(`/api/invoices?status=tous&clientId=${id}&limit=200`),
-                lireJson(`/api/timesheets`),
-                lireJson(`/api/documents?clientId=${id}`),
-                lireJson(`/api/engagement-letters?clientId=${id}`),
-                lireJson(`/api/payroll/periodes?clientId=${id}`),
-                lireJson(`/api/comptabilite/balance?clientId=${id}`),
+                optional(`/api/missions?clientId=${id}`),
+                optional(`/api/invoices?status=tous&clientId=${id}&limit=200`),
+                optional(`/api/timesheets`),
+                optional(`/api/documents?clientId=${id}`),
+                optional(`/api/engagement-letters?clientId=${id}`),
+                optional(`/api/payroll/periodes?clientId=${id}`),
+                optional(`/api/comptabilite/balance?clientId=${id}`),
             ]);
-            setMissions(rm.missions ?? []);
-            setInvoices(ri.invoices ?? []);
-            setTimes((rt.entries ?? []).filter((t: TimeEntry) => t.clientId === id));
-            setDocs(Array.isArray(rd) ? rd : rd.documents ?? []);
-            setLetters(rl.letters ?? []);
-            setPayrollPeriods(rp.periodes ?? []);
-            setBalances(rb.balances ?? []);
+            setMissions(rm?.missions ?? []);
+            setInvoices(ri?.invoices ?? []);
+            setTimes((rt?.entries ?? []).filter((t: TimeEntry) => t.clientId === id));
+            setDocs(Array.isArray(rd) ? rd : rd?.documents ?? []);
+            setLetters(rl?.letters ?? []);
+            setPayrollPeriods(rp?.periodes ?? []);
+            setBalances(rb?.balances ?? []);
+            setPartialError(failed);
         } catch (error) {
             setLoadError(error instanceof Error ? error.message : "Une erreur a empêché le chargement du dossier.");
         } finally {
@@ -127,7 +133,13 @@ export default function ClientDetailPage() {
         }
     }, [id]);
 
-    useEffect(() => { charger(); }, [charger]);
+    useEffect(() => {
+        setAuditTrail(null);
+        setAuditError(null);
+        setPortal(null);
+        setOnglet("vue");
+        void charger();
+    }, [charger]);
 
     const chargerTracabilite = async () => {
         setOnglet("tracabilite");
@@ -314,7 +326,7 @@ export default function ClientDetailPage() {
                     { l: "Facturé", v: fcfa(synthese.facture), i: Receipt },
                     { l: "Encaissé", v: fcfa(synthese.encaisse), i: CheckCircle2 },
                     { l: "En retard", v: fcfa(synthese.enRetard), i: AlertTriangle, alert: synthese.enRetard > 0 },
-                    { l: "Mes heures saisies", v: `${synthese.heures.toLocaleString("fr-FR")} h`, i: Clock },
+                    { l: "Heures du dossier", v: `${synthese.heures.toLocaleString("fr-FR")} h`, i: Clock },
                 ].map((k) => (
                     <div key={k.l} className="apix-card p-4">
                         <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground flex items-center gap-1.5"><k.i className="w-3.5 h-3.5" />{k.l}</p>
@@ -391,15 +403,43 @@ export default function ClientDetailPage() {
 
                 {/* Activité */}
                 <div className="apix-card p-0 lg:col-span-2 overflow-hidden">
-                    <div className="tabs-scroll flex gap-1 p-2 border-b border-border">
-                        {([["missions", "Missions", missions.length], ["factures", "Factures", invoices.length], ["temps", "Temps", times.length], ["documents", "Documents", docs.length], ["lettres", "Lettres de mission", letters.length], ["paie", "Paie", payrollPeriods.length], ["comptabilite", "Comptabilité", balances.length]] as const).map(([k, l, n]) => (
-                            <button key={k} onClick={() => setOnglet(k)} className={cn("px-3.5 py-2 rounded-lg text-sm font-bold transition-colors", onglet === k ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted")}>
-                                {l} <span className={cn("ml-1 text-[11px]", onglet === k ? "opacity-80" : "opacity-60")}>{n}</span>
+                    <div className="tabs-scroll flex gap-1 overflow-x-auto p-2 border-b border-border">
+                        {([["vue", "Vue d’ensemble", null], ["missions", "Missions", missions.length], ["factures", "Factures", invoices.length], ["temps", "Temps", times.length], ["documents", "Documents", docs.length], ["lettres", "Lettres de mission", letters.length], ["paie", "Paie", payrollPeriods.length], ["comptabilite", "Comptabilité", balances.length]] as const).map(([k, l, n]) => (
+                            <button key={k} aria-pressed={onglet === k} onClick={() => setOnglet(k)} className={cn("px-3.5 py-2 rounded-lg text-sm font-bold transition-colors", onglet === k ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted")}>
+                                {l} {n !== null && <span className={cn("ml-1 text-[11px]", onglet === k ? "opacity-80" : "opacity-60")}>{n}</span>}
                             </button>
                         ))}
                         <button onClick={() => void chargerTracabilite()} className={cn("px-3.5 py-2 rounded-lg text-sm font-bold transition-colors", onglet === "tracabilite" ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted")}>Traçabilité {auditTrail && <span className="ml-1 text-[11px] opacity-80">{auditTrail.events.length}</span>}</button>
                     </div>
                     <div className="p-4">
+                        {partialError && <div role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                            Certaines données du dossier sont indisponibles. Les compteurs peuvent être incomplets.
+                            <button onClick={() => void charger()} className="ml-2 font-bold underline">Réessayer</button>
+                        </div>}
+                        {onglet === "vue" && <div className="space-y-5">
+                            <div><p className="text-xs font-bold uppercase tracking-widest text-primary">Synthèse du dossier</p>
+                                <h2 className="mt-1 text-xl font-bold">Activité et suivi</h2>
+                                <p className="mt-1 text-sm text-muted-foreground">Accédez aux travaux et aux pièces de ce client.</p>
+                            </div>
+                            <div className="grid gap-2 sm:grid-cols-2">
+                                {([["missions", "Missions", missions.length], ["documents", "Documents", docs.length], ["factures", "Factures", invoices.length], ["comptabilite", "Balances", balances.length]] as const).map(([key, label, count]) =>
+                                    <button key={key} onClick={() => setOnglet(key)} className="flex items-center justify-between rounded-xl border border-border px-4 py-3 text-left hover:border-primary hover:bg-primary/5">
+                                        <span className="text-sm font-semibold">{label}</span><span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary">{count}</span>
+                                    </button>
+                                )}
+                            </div>
+                            <div>
+                                <h3 className="mb-2 font-bold">Missions en cours</h3>
+                                {missions.filter(m => m.status === "IN_PROGRESS" || m.status === "PENDING_REVIEW").length === 0 ?
+                                    <EmptyState size="compact" icon={Briefcase} title="Aucune mission active" description="Les missions en cours apparaîtront ici." action={{ label: "Nouvelle mission", href: `/missions/new?clientId=${client.id}` }} /> :
+                                    <ul className="divide-y divide-border">{missions.filter(m => m.status === "IN_PROGRESS" || m.status === "PENDING_REVIEW").slice(0, 5).map(m =>
+                                        <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                                            <Link href={`/missions/${m.id}`} className="text-sm font-semibold hover:text-primary">{m.title}</Link>
+                                            <Badge map={STATUT_MISSION} value={m.status} />
+                                        </li>
+                                    )}</ul>}
+                            </div>
+                        </div>}
                         {onglet === "missions" && (missions.length === 0 ? (
                             <EmptyState size="compact" icon={Briefcase} title="Aucune mission" description="Créez la première mission de ce dossier : tenue comptable, audit, paie…" action={{ label: "Nouvelle mission", href: `/missions/new?clientId=${client.id}` }} />
                         ) : (

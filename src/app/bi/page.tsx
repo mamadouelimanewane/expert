@@ -9,8 +9,9 @@ import { TaxDeclaration, Client } from "@prisma/client";
 import { AuditService } from "@/lib/audit";
 import { AuthService } from "@/lib/auth";
 import { HubModules } from "@/components/dashboard/HubModules";
+import { TodayWorkspace } from "@/components/dashboard/TodayWorkspace";
 import { LayoutGrid, ArrowRight } from "lucide-react";
-import { TOUS_LES_ECRANS } from "@/lib/navigation/routes";
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Hub principal du cabinet — c'est la page réelle vers laquelle /login
@@ -63,39 +64,34 @@ export default async function BusinessIntelligencePage() {
   const heure = Number(new Intl.DateTimeFormat("fr-FR", { hour: "numeric", hour12: false, timeZone: TZ }).format(new Date()));
   const salutation = heure < 18 ? "Bonjour" : "Bonsoir";
   const dateDuJour = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: TZ }).format(new Date());
-  const formatHeure = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
 
+
+  const formatHeure = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
   return (
     <div className="p-3 sm:p-6 lg:p-8 space-y-8 sm:space-y-12 animate-in fade-in duration-700 max-w-[1400px] mx-auto">
 
-      {/* Bandeau d'identité — adaptatif mobile / desktop */}
-      <div
-        className="c360-bandeau-colore p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-3xl shadow-xl text-white flex flex-col md:flex-row md:items-center md:justify-between gap-6"
-        style={{
-          background: 'linear-gradient(135deg, #006B3F 0%, #009639 100%)',
-        }}
-      >
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p role="heading" aria-level={1} className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight m-0">
-            CABINET<span style={{ color: '#F29400' }}>360</span>
-          </p>
-          <p className="text-sm sm:text-base lg:text-lg text-emerald-100 mt-2 font-medium">
-            {prenom ? `${salutation} ${prenom}, ` : `${salutation}, `}
-            <span className="capitalize">{dateDuJour}</span>. Que souhaitez-vous faire aujourd&apos;hui ?
-          </p>
+          <p className="text-xs font-bold uppercase tracking-widest text-primary">Cabinet 360 · Accueil</p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">{salutation}{prenom ? ", " + prenom : ""}</h1>
+          <p className="mt-1 text-sm capitalize text-muted-foreground">{dateDuJour}</p>
         </div>
-
-        <Link
-          href="/plan"
-          className="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-[#00f872] hover:bg-[#05e56d] text-[#003d3d] font-extrabold text-base sm:text-lg shadow-xl transition-all transform hover:-translate-y-0.5 shrink-0"
-        >
-          <LayoutGrid className="w-5 h-5" />
-          <span>Tout Voir ({TOUS_LES_ECRANS.length} écrans)</span>
-          <ArrowRight className="w-5 h-5" />
+        <Link href="/plan" className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-bold hover:border-primary">
+          <LayoutGrid size={17} /> Catalogue des écrans <ArrowRight size={16} />
         </Link>
+      </header>
+      <div className="grid items-start gap-5 xl:grid-cols-[1.5fr_1fr]">
+        <TodayWorkspace />
+        <section className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
+          <h2 className="text-xl font-bold">Accès rapides</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Reprendre un travail métier.</p>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
+            {[["Dossiers clients", "/clients"], ["Missions", "/missions"], ["Production comptable", "/comptabilite/production"], ["Fiscalité", "/fiscalite"]].map(([label, href]) =>
+              <Link key={href} href={href} className="flex items-center justify-between gap-3 rounded-xl border border-border px-4 py-3 text-sm font-semibold hover:border-primary hover:bg-primary/5">{label}<ArrowRight size={16} className="text-primary" /></Link>
+            )}
+          </div>
+        </section>
       </div>
-
-      <HubModules />
 
       {/* Live Data Insights & Feeds */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 pt-4 sm:pt-6">
@@ -166,6 +162,10 @@ export default async function BusinessIntelligencePage() {
         </div>
 
       </div>
+      <details className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+        <summary className="cursor-pointer text-lg font-bold">Explorer tous les modules</summary>
+        <div className="mt-5"><HubModules /></div>
+      </details>
     </div>
   );
 }

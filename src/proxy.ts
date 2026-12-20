@@ -326,6 +326,13 @@ export default withAuth(
         if (
           pathname === "/login" ||
           pathname === "/" ||
+          pathname === "/decouvrir" ||
+          pathname === "/abonnement" ||
+          pathname === "/mes-espaces" ||
+          pathname === "/tableau-de-bord-essai" ||
+          pathname.startsWith("/espace/") ||
+          pathname === "/api/catalogue/essai" ||
+          pathname === "/api/catalogue/demande-essai" ||
           pathname === "/cabinet-indisponible" ||
           pathname === "/tarifs" ||
           pathname === "/partenaires" ||

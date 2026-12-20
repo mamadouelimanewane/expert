@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 export interface DossierClientContextItem {
   id: string;
@@ -12,44 +13,9 @@ export interface DossierClientContextItem {
   regimeFiscal: string;
 }
 
-const DOSSIERS_DEFAUT: DossierClientContextItem[] = [
-  {
-    id: "CLI-001",
-    nom: "AGRO-INDUSTRIE DU SUD SA",
-    forme: "SA avec Conseil",
-    pays: "Côte d'Ivoire",
-    drapeau: "🇨🇮",
-    devise: "XOF",
-    regimeFiscal: "Régime Réel Normal",
-  },
-  {
-    id: "CLI-002",
-    nom: "SÉNÉGAL NÉGOCE & LOGISTIQUE",
-    forme: "SARL",
-    pays: "Sénégal",
-    drapeau: "🇸🇳",
-    devise: "XOF",
-    regimeFiscal: "Régime Réel Simplifié",
-  },
-  {
-    id: "CLI-003",
-    nom: "CAMEROUN MINES & ÉNERGIE",
-    forme: "SA avec DG",
-    pays: "Cameroun",
-    drapeau: "🇨🇲",
-    devise: "XAF",
-    regimeFiscal: "Grandes Entreprises (DGE)",
-  },
-  {
-    id: "CLI-004",
-    nom: "CABINET AUDIT & EXPERTISE 360",
-    forme: "SELAS",
-    pays: "UEMOA",
-    drapeau: "🌍",
-    devise: "XOF",
-    regimeFiscal: "Comptabilité Interne Cabinet",
-  },
-];
+const DOSSIER_VIDE: DossierClientContextItem = {
+  id: "", nom: "Aucun dossier sélectionné", forme: "", pays: "", drapeau: "—", devise: "XOF", regimeFiscal: "",
+};
 
 const DRAPEAUX_PAYS: Record<string, string> = {
   SN: "🇸🇳",
@@ -78,8 +44,8 @@ interface ActiveDossierContextValue {
 }
 
 const ActiveDossierContext = createContext<ActiveDossierContextValue>({
-  dossiers: DOSSIERS_DEFAUT,
-  dossierActif: DOSSIERS_DEFAUT[0],
+  dossiers: [],
+  dossierActif: DOSSIER_VIDE,
   setDossierActifById: () => {},
   setDossierActif: () => {},
 });
@@ -87,10 +53,17 @@ const ActiveDossierContext = createContext<ActiveDossierContextValue>({
 const STORAGE_KEY = "c360_active_dossier_id";
 
 export function ActiveDossierProvider({ children }: { children: React.ReactNode }) {
-  const [dossiers, setDossiers] = useState<DossierClientContextItem[]>(DOSSIERS_DEFAUT);
-  const [dossierActif, setDossierActifState] = useState<DossierClientContextItem>(DOSSIERS_DEFAUT[0]);
+  const pathname = usePathname();
+  const [dossiers, setDossiers] = useState<DossierClientContextItem[]>([]);
+  const [dossierActif, setDossierActifState] = useState<DossierClientContextItem>(DOSSIER_VIDE);
 
   useEffect(() => {
+    if (pathname === "/" || pathname === "/login" || pathname === "/decouvrir" || pathname === "/abonnement" || pathname === "/mes-espaces" || pathname === "/tableau-de-bord-essai" || pathname.startsWith("/espace/") || pathname.startsWith("/portal")) {
+      setDossiers([]);
+      setDossierActifState(DOSSIER_VIDE);
+      return;
+    }
+    const controller = new AbortController();
     let savedId: string | null = null;
     try {
       savedId = localStorage.getItem(STORAGE_KEY);
@@ -98,11 +71,11 @@ export function ActiveDossierProvider({ children }: { children: React.ReactNode 
       savedId = null;
     }
 
-    fetch("/api/clients?limit=25")
+    fetch("/api/clients?limit=25", { signal: controller.signal })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         const list = data?.clients;
-        if (!Array.isArray(list) || list.length === 0) return;
+        if (!Array.isArray(list) || list.length === 0) { setDossiers([]); setDossierActifState(DOSSIER_VIDE); return; }
         const mapped: DossierClientContextItem[] = list.map((c: any) => {
           const pays = c.country || "SN";
           const estCemac = ["CM", "GA", "CG", "TD", "CF", "GQ", "Cameroun", "Gabon"].includes(pays);
@@ -121,12 +94,12 @@ export function ActiveDossierProvider({ children }: { children: React.ReactNode 
         setDossierActifState(match || mapped[0]);
       })
       .catch(() => {
-        if (savedId) {
-          const match = DOSSIERS_DEFAUT.find((d) => d.id === savedId);
-          if (match) setDossierActifState(match);
-        }
+        if (controller.signal.aborted) return;
+        setDossiers([]);
+        setDossierActifState(DOSSIER_VIDE);
       });
-  }, []);
+    return () => controller.abort();
+  }, [pathname]);
 
   const setDossierActif = (dossier: DossierClientContextItem) => {
     setDossierActifState(dossier);

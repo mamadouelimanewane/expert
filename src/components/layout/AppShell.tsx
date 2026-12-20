@@ -1,7 +1,7 @@
 "use client";
 
 import { estPagePubliqueCompte } from "@/lib/pages-publiques";
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { Sidebar } from "./Sidebar";
 import { TopNavbar } from "./TopNavbar";
@@ -23,7 +23,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     // Routes that should NOT have the sidebar (Marketing, Login, Landing, Client Portal, Hub)
     // /bi reprend la presentation du hub de reference (apix-pap.vercel.app),
     // qui n'a pas de barre laterale sur cette vue.
-    const isPublicRoute = pathname === "/" || pathname === "/login" || pathname === "/tarifs" || pathname === "/partenaires" || pathname === "/securite" || pathname === "/outils" || pathname === "/developpeurs" || estPagePubliqueCompte(pathname) || pathname.startsWith("/externe/") || pathname === "/bi" || pathname.startsWith("/portal");
+    const isPublicRoute = pathname === "/" || pathname === "/login" || pathname === "/tarifs" || pathname === "/partenaires" || pathname === "/securite" || pathname === "/outils" || pathname === "/developpeurs" || pathname === "/decouvrir" || pathname === "/abonnement" || pathname === "/mes-espaces" || pathname === "/tableau-de-bord-essai" || pathname.startsWith("/espace/") || estPagePubliqueCompte(pathname) || pathname.startsWith("/externe/") || pathname === "/bi" || pathname.startsWith("/portal");
 
     // If we're on a public route, just render children
     if (isPublicRoute) {
@@ -51,7 +51,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <NexusCopilot />
                 </div>
                 <div className="print:hidden">
-                    <Sidebar />
+                    <Suspense fallback={null}><Sidebar /></Suspense>
                 </div>
                 <main className="lg:pl-64 flex-1 min-h-dvh flex flex-col relative pt-16 lg:pt-0 overflow-x-hidden print:pl-0 print:pt-0 print:min-h-0">
                     {/* Top Navigation Bar avec Sélecteur Client & Quick Actions */}

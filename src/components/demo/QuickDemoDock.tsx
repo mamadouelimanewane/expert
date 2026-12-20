@@ -135,12 +135,12 @@ export function QuickDemoDock() {
   const [isOpen, setIsOpen] = useState(false);
 
   // Ne pas afficher sur la landing page publique ou sur l'écran de login
-  if (pathname === "/" || pathname === "/login" || pathname.startsWith("/portal")) {
+  if (pathname === "/" || pathname === "/login" || pathname === "/decouvrir" || pathname === "/abonnement" || pathname === "/mes-espaces" || pathname === "/tableau-de-bord-essai" || pathname.startsWith("/espace/") || pathname.startsWith("/portal")) {
     return null;
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 print:hidden font-sans">
+    <div className="fixed bottom-4 left-4 z-50 max-w-[calc(100vw-6rem)] print:hidden font-sans lg:left-auto lg:right-4 lg:max-w-none">
       {isOpen ? (
         <div className="bg-[#003d3d] border-2 border-[#00f872]/40 text-white rounded-3xl p-5 shadow-2xl max-w-sm w-[90vw] sm:w-80 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
           <div className="flex items-center justify-between pb-3 border-b border-white/10">

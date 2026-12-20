@@ -3,7 +3,8 @@
 import { ecrirePresentation, filtrerPresentation, lirePresentation } from "@/lib/presentation";
 import React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { findWorkspace, workspaceHref } from "@/lib/workspaces";
 import {
     Users,
     Briefcase,
@@ -206,18 +207,28 @@ const menuItems: MenuItem[] = [
 
 export function Sidebar() {
     const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const requestedWorkspace = searchParams.get("espace");
+    const [rememberedWorkspace, setRememberedWorkspace] = useState<string | null>(null);
+    const workspace = findWorkspace(requestedWorkspace || rememberedWorkspace);
+    useEffect(() => {
+        const selected = findWorkspace(requestedWorkspace);
+        if (selected) {
+            sessionStorage.setItem("cabinet360-workspace", selected.slug);
+            setRememberedWorkspace(selected.slug);
+            return;
+        }
+        const saved = findWorkspace(sessionStorage.getItem("cabinet360-workspace"));
+        const belongs = saved?.tools.some(tool => pathname === tool.href || pathname.startsWith(tool.href + "/"));
+        setRememberedWorkspace(belongs && saved ? saved.slug : null);
+        if (!belongs) sessionStorage.removeItem("cabinet360-workspace");
+    }, [pathname, requestedWorkspace]);
     const { theme, setTheme } = useTheme();
     const [isOpen, setIsOpen] = useState(false);
     const [isFabOpen, setIsFabOpen] = useState(false);
     const [filter, setFilter] = useState("");
     const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
     const [searchLoading, setSearchLoading] = useState(false);
-    const [espaceActif, setEspaceActif] = useState<"DOSSIER" | "CABINET">(() => {
-        if (pathname.startsWith("/clients") || pathname.startsWith("/billing") || pathname.startsWith("/missions") || pathname.startsWith("/timesheets") || pathname.startsWith("/supervision") || pathname.startsWith("/bi") || pathname.startsWith("/agenda")) {
-            return "CABINET";
-        }
-        return "DOSSIER";
-    });
     const { data: session } = useSession();
     const [presentation, setPresentation] = useState(false);
     useEffect(() => { const a = lirePresentation(); setPresentation(a); ecrirePresentation(a); }, []);
@@ -283,6 +294,12 @@ export function Sidebar() {
     // l'en-tête de la section active.
     const ancreSousMenu: "lien" | "entete" | null = sousMenu ? (activeHref ? "lien" : enTeteActif ? "entete" : null) : null;
 
+    const sections = visibleItems.reduce<MenuItem[][]>((groups, item) => {
+        if (item.header) groups.push([item]);
+        else groups[groups.length - 1]?.push(item);
+        return groups;
+    }, []);
+
     return (
         <>
             {/* Mobile Header / Toggle */}
@@ -339,7 +356,7 @@ export function Sidebar() {
                 </div>
 
                 {/* Filtre rapide & Bouton Command Palette */}
-                <div className="px-3 pt-3 pb-1 space-y-1.5">
+                {!workspace && <div className="px-3 pt-3 pb-1 space-y-1.5">
                     <button
                         onClick={() => {
                             setIsOpen(false);
@@ -354,33 +371,6 @@ export function Sidebar() {
                         <kbd className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">⌘K</kbd>
                     </button>
                     {/* Dual-Context Toggle : Dossier Client vs Pilotage Cabinet */}
-                    <div className="flex items-center p-0.5 bg-muted/40 rounded-lg text-[11px] font-semibold border border-border/40">
-                        <button
-                            type="button"
-                            onClick={() => setEspaceActif("DOSSIER")}
-                            className={cn(
-                                "flex-1 py-1 px-2 rounded-md transition text-center text-[10px] uppercase tracking-wider",
-                                espaceActif === "DOSSIER"
-                                    ? "bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30 shadow-sm"
-                                    : "text-muted-foreground hover:text-foreground"
-                            )}
-                        >
-                            Dossier Client
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setEspaceActif("CABINET")}
-                            className={cn(
-                                "flex-1 py-1 px-2 rounded-md transition text-center text-[10px] uppercase tracking-wider",
-                                espaceActif === "CABINET"
-                                    ? "bg-primary/20 text-primary font-bold border border-primary/30 shadow-sm"
-                                    : "text-muted-foreground hover:text-foreground"
-                            )}
-                        >
-                            Cabinet 360
-                        </button>
-                    </div>
-
                     <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
                         <input
@@ -399,51 +389,51 @@ export function Sidebar() {
                             </Link>)}
                         </div>}
                     </div>
-                </div>
+                </div>}
 
                 {/* Navigation */}
                 <nav ref={navRef} className="flex-1 px-4 py-2 space-y-1.5 overflow-y-auto custom-scrollbar" aria-label="Navigation principale">
+                    {workspace ? <>
+                        <p className="px-3 pb-2 pt-4 text-xs font-bold uppercase tracking-wider text-primary">Espace métier</p>
+                        <h2 className="px-3 pb-3 text-lg font-bold text-foreground">{workspace.title}</h2>
+                        <Link href={"/espace/" + workspace.slug} className="sidebar-link font-bold"><LayoutGrid className="h-4 w-4" /> Présentation de l’espace</Link>
+                        {workspace.tools.map(tool => <Link key={tool.href} href={workspaceHref(tool.href, workspace.slug)}
+                            aria-current={pathname === tool.href ? "page" : undefined}
+                            className={cn("sidebar-link", pathname === tool.href && "active")}>
+                            <FileText className="h-4 w-4 shrink-0" /><span className="text-xs font-medium">{tool.label}</span>
+                        </Link>)}
+                        <Link href="/mes-espaces" className="sidebar-link mt-5 text-xs"><ArrowRightLeft className="h-4 w-4" /> Mes espaces métier</Link>
+                    </> : <>
                     {visibleItems.length === 0 && (
                         <p className="px-4 py-6 text-xs text-muted-foreground text-center">Aucune entrée ne correspond à « {filter} ».</p>
                     )}
-                    {visibleItems.map((item, idx) => {
-                        // Rendu des en-têtes de section
-                        if (item.header) {
-                            return (
-                                <div key={`header-${idx}`}>
-                                    <div className={cn("sidebar-header mb-2 px-4 py-1", idx === 0 ? "mt-1" : "mt-6")}>
-                                        <h3 className={cn("text-[9px] font-black pointer-events-none uppercase tracking-[0.2em]", item === enTeteActif && "text-primary")}>
-                                            {item.header}
-                                        </h3>
-                                    </div>
-                                    {ancreSousMenu === "entete" && item === enTeteActif && rendreSousMenu()}
-                                </div>
-                            );
-                        }
-
-                        const Icon = item.icon!;
-                        const isActive = item.href === activeHref;
-
-                        return (
-                            <div key={`${item.href}-${idx}`}>
-                            <Link
-                                href={item.href!}
-                                aria-current={isActive && !sousActif ? "page" : undefined}
-                                className={cn(
-                                    "sidebar-link",
-                                    isActive && "active"
-                                )}
-                            >
-                                {isActive && (
-                                    <div className="absolute left-0 top-0 h-full w-1 bg-primary rounded-r-full sidebar-active-indicator" />
-                                )}
-                                <Icon className={cn("w-4 h-4 transition-colors", isActive ? "text-primary" : "group-hover:text-foreground")} />
-                                <span className="font-medium text-xs">{item.label}</span>
-                            </Link>
-                            {ancreSousMenu === "lien" && isActive && rendreSousMenu()}
+                    <Link href="/bi" className="sidebar-link mb-3 font-bold" aria-current={pathname === "/bi" ? "page" : undefined}>
+                        <LayoutGrid className="h-4 w-4 text-primary" /> Accueil du cabinet
+                    </Link>
+                    {sections.map(([header, ...items]) => (
+                        <details key={header.header} open={Boolean(filter.trim()) || header === enTeteActif} className="group rounded-xl">
+                            <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2.5 text-xs font-bold text-muted-foreground hover:bg-muted/50 hover:text-foreground">
+                                {header.header === "PILOTAGE & CABINET" ? "Pilotage et clients" : header.header === "EXPERTISE & PRODUCTION" ? "Production comptable" : header.header === "AUDIT & CONFORMITÉ" ? "Audit et conformité" : header.header === "STRATÉGIE & CONSEIL" ? "Stratégie et conseil" : header.header === "TPE, DOUANES & FINTECH" ? "TPE et services financiers" : header.header === "NEXUS INTELLIGENCE" ? "Assistance et documentation" : "Plateforme et paramètres"}
+                                <span aria-hidden="true" className="text-base leading-none transition-transform group-open:rotate-90">›</span>
+                            </summary>
+                            <div className="space-y-1 pb-2 pl-2">
+                                {ancreSousMenu === "entete" && header === enTeteActif && rendreSousMenu()}
+                                {items.map((item) => {
+                                    const Icon = item.icon!;
+                                    const isActive = item.href === activeHref;
+                                    return <div key={item.href}>
+                                        <Link href={item.href!} aria-current={isActive && !sousActif ? "page" : undefined}
+                                            className={cn("sidebar-link", isActive && "active")}>
+                                            <Icon className="h-4 w-4 shrink-0" />
+                                            <span className="text-xs font-medium">{item.label}</span>
+                                        </Link>
+                                        {ancreSousMenu === "lien" && isActive && rendreSousMenu()}
+                                    </div>;
+                                })}
                             </div>
-                        );
-                    })}
+                        </details>
+                    ))}
+                    </>}
                 </nav>
 
                 {/* Footer / Settings & Theme Swapper */}
@@ -516,14 +506,14 @@ export function Sidebar() {
             {/* Mobile Roaming FAB (Floating Action Button) */}
             {/* Voile sous le menu ouvert : les raccourcis blancs se lisaient
                 mal par-dessus les cartes KPI, et un appui hors menu le ferme. */}
-            {isFabOpen && (
+            {!workspace && isFabOpen && (
                 <div
                     className="lg:hidden fixed inset-0 z-[65] bg-[rgba(15,23,42,0.45)] backdrop-blur-[2px] animate-in fade-in duration-200"
                     aria-hidden="true"
                     onClick={() => setIsFabOpen(false)}
                 />
             )}
-            <div className={cn("lg:hidden fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-[70] flex-col items-end gap-3 pb-safe", isOpen ? "hidden" : "flex")}>
+            {!workspace && <div className={cn("lg:hidden fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-[70] flex-col items-end gap-3 pb-safe", isOpen ? "hidden" : "flex")}>
                 {isFabOpen && (
                     <div className="flex flex-col items-end gap-3 mb-2 animate-in fade-in slide-in-from-bottom-2 duration-300">
                         {/* Ces raccourcis étaient de simples <button> sans action :
@@ -566,7 +556,7 @@ export function Sidebar() {
                 >
                     <Plus className={cn("w-7 h-7 transition-transform", isFabOpen ? "rotate-0" : "rotate-0")} />
                 </button>
-            </div>
+            </div>}
 
         </>
     );

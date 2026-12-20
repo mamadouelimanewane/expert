@@ -167,14 +167,14 @@ export default function NewClientPage() {
                     )}
 
                     {/* Type de Client */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                        <div
+                    <fieldset className="grid grid-cols-1 gap-3 sm:grid-cols-2"><legend className="mb-3 text-sm font-bold text-foreground">Type de client</legend>
+                        <button type="button" aria-pressed={formData.type === "ENTREPRISE"}
                             onClick={() => setFormData({ ...formData, type: "ENTREPRISE" })}
                             className={cn(
                                 "cursor-pointer p-4 rounded-2xl border-2 transition-all flex items-center gap-4 group",
                                 formData.type === "ENTREPRISE"
                                     ? "bg-primary/10 border-primary"
-                                    : "bg-slate-800/50 border-transparent hover:border-slate-700"
+                                    : "bg-muted/40 border-border hover:border-primary"
                             )}
                         >
                             <div className={cn(
@@ -184,34 +184,34 @@ export default function NewClientPage() {
                                 <Building2 className="w-6 h-6" />
                             </div>
                             <div>
-                                <h3 className={cn("font-bold", formData.type === "ENTREPRISE" ? "text-primary" : "text-slate-300")}>Personne Morale</h3>
-                                <p className="text-xs text-slate-500">Société, SA, SARL, SAS...</p>
+                                <span className={cn("font-bold", formData.type === "ENTREPRISE" ? "text-primary" : "text-foreground")}>Personne Morale</span>
+                                <p className="text-xs text-muted-foreground">Société, SA, SARL, SAS...</p>
                             </div>
                             {formData.type === "ENTREPRISE" && <CheckCircle2 className="w-5 h-5 text-primary ml-auto" />}
-                        </div>
+                        </button>
 
-                        <div
+                        <button type="button" aria-pressed={formData.type === "PARTICULIER"}
                             onClick={() => setFormData({ ...formData, type: "PARTICULIER" })}
                             className={cn(
                                 "cursor-pointer p-4 rounded-2xl border-2 transition-all flex items-center gap-4 group",
                                 formData.type === "PARTICULIER"
-                                    ? "bg-cyan-600/10 border-cyan-500"
-                                    : "bg-slate-800/50 border-transparent hover:border-slate-700"
+                                    ? "bg-primary/10 border-primary"
+                                    : "bg-muted/40 border-border hover:border-primary"
                             )}
                         >
                             <div className={cn(
                                 "w-12 h-12 rounded-xl flex items-center justify-center transition-colors",
-                                formData.type === "PARTICULIER" ? "bg-cyan-600 text-white" : "bg-slate-700 text-slate-400"
+                                formData.type === "PARTICULIER" ? "bg-primary text-white" : "bg-slate-700 text-slate-400"
                             )}>
                                 <User className="w-6 h-6" />
                             </div>
                             <div>
-                                <h3 className={cn("font-bold", formData.type === "PARTICULIER" ? "text-cyan-400" : "text-slate-300")}>Personne Physique</h3>
-                                <p className="text-xs text-slate-500">Entrepreneur individuel, Consultant...</p>
+                                <span className={cn("font-bold", formData.type === "PARTICULIER" ? "text-primary" : "text-foreground")}>Personne Physique</span>
+                                <p className="text-xs text-muted-foreground">Entrepreneur individuel, Consultant...</p>
                             </div>
-                            {formData.type === "PARTICULIER" && <CheckCircle2 className="w-5 h-5 text-cyan-500 ml-auto" />}
-                        </div>
-                    </div>
+                            {formData.type === "PARTICULIER" && <CheckCircle2 className="w-5 h-5 text-primary ml-auto" />}
+                        </button>
+                    </fieldset>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {/* Information Identité */}

@@ -11,6 +11,7 @@ import { TOUS_LES_ECRANS } from "@/lib/navigation/routes";
 import { Nouveautes } from "@/components/home/Nouveautes";
 import { ModulesShowcase } from "@/components/home/ModulesShowcase";
 import { ApercuOutils } from "@/components/home/ApercuOutils";
+import { OffersSection } from "@/components/public/OffersSection";
 
 interface PreviewTab {
   id: string;
@@ -466,6 +467,7 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+        <OffersSection />
       </main>
 
       {/* Footer sobre */}

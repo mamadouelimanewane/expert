@@ -7,8 +7,6 @@ import {
   Search,
   ChevronDown,
   Plus,
-  Bell,
-  Building,
   Check,
   ChevronRight,
   ShieldCheck,
@@ -16,7 +14,6 @@ import {
   UserPlus,
   Briefcase,
   FileSpreadsheet,
-  Globe,
 } from "lucide-react";
 import { sectionParChemin } from "@/lib/menu-sections";
 import { TOUS_LES_ECRANS } from "@/lib/navigation/routes";
@@ -41,22 +38,22 @@ export function TopNavbar({ onOpenCommandPalette }: TopNavbarProps) {
     .replace(/\b\w/g, (l) => l.toUpperCase());
 
   return (
-    <header className="sticky top-0 z-40 h-14 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-6 flex items-center justify-between gap-4 transition-all print:hidden">
+    <header className="relative z-40 h-14 bg-card border-b border-border px-4 sm:px-6 flex items-center justify-between gap-4 transition-all lg:sticky lg:top-0 print:hidden">
       {/* 1. Sélecteur de Dossier Client (Client Switcher) & Fil d'Ariane */}
-      <div className="flex items-center gap-3 min-w-0">
+      <div className="hidden min-w-0 items-center gap-3 sm:flex">
         {/* Dropdown Dossier Client */}
         <div className="relative">
           <button
             onClick={() => setIsDossierMenuOpen(!isDossierMenuOpen)}
-            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-left transition max-w-[220px] sm:max-w-[280px]"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-muted hover:bg-primary/10 border border-border text-left transition max-w-[220px] sm:max-w-[280px]"
           >
             <span className="text-base shrink-0">{dossierActif.drapeau}</span>
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-bold text-white truncate leading-tight">
+              <div className="text-xs font-bold text-foreground truncate leading-tight">
                 {dossierActif.nom}
               </div>
-              <div className="text-[10px] text-slate-400 truncate leading-tight">
-                {dossierActif.forme} • {dossierActif.devise}
+              <div className="text-[10px] text-muted-foreground truncate leading-tight">
+                {dossierActif.id ? dossierActif.forme + " · " + dossierActif.devise : "Portefeuille clients"}
               </div>
             </div>
             <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -69,11 +66,12 @@ export function TopNavbar({ onOpenCommandPalette }: TopNavbarProps) {
                 className="fixed inset-0 z-50"
                 onClick={() => setIsDossierMenuOpen(false)}
               />
-              <div className="absolute left-0 top-full mt-1.5 w-72 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-100">
-                <div className="px-2 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              <div className="absolute left-0 top-full mt-1.5 w-72 rounded-xl bg-card border border-border shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-100">
+                <div className="px-2 py-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
                   Changer de Dossier Client (360°)
                 </div>
                 <div className="space-y-1 mt-1 max-h-72 overflow-y-auto">
+                  {dossiers.length === 0 && <p className="p-2 text-xs text-muted-foreground">Aucun dossier disponible.</p>}
                   {dossiers.map((d) => (
                     <button
                       key={d.id}
@@ -119,7 +117,7 @@ export function TopNavbar({ onOpenCommandPalette }: TopNavbarProps) {
         {/* Fil d'Ariane (Breadcrumb) masqué sur petit écran */}
         <div className="hidden md:flex items-center gap-1.5 text-xs text-slate-400">
           <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-          <span className="font-semibold text-slate-300 uppercase tracking-wider text-[10px]">
+          <span className="font-semibold text-muted-foreground uppercase tracking-wider text-[10px]">
             {sectionParente}
           </span>
           {pageTitre && (
@@ -134,11 +132,12 @@ export function TopNavbar({ onOpenCommandPalette }: TopNavbarProps) {
       </div>
 
       {/* 2. Centre / Droite : Command Bar, Actions Rapides & Profil */}
-      <div className="flex items-center gap-2.5">
+      <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
+        <span className="text-sm font-bold text-foreground sm:hidden">Espace cabinet</span>
         {/* Bouton de Recherche Universelle (Omnibar / Command Palette) */}
         <button
           onClick={onOpenCommandPalette}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-slate-200 text-xs transition"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted hover:bg-primary/10 border border-border text-muted-foreground hover:text-foreground text-xs transition"
           title="Rechercher partout (Ctrl+K)"
         >
           <Search className="w-3.5 h-3.5 text-emerald-400" />
@@ -166,15 +165,15 @@ export function TopNavbar({ onOpenCommandPalette }: TopNavbarProps) {
                 className="fixed inset-0 z-50"
                 onClick={() => setIsQuickActionsOpen(false)}
               />
-              <div className="absolute right-0 top-full mt-1.5 w-60 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-100">
-                <div className="px-2 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              <div className="absolute right-0 top-full mt-1.5 w-60 rounded-xl bg-card border border-border shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-100">
+                <div className="px-2 py-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
                   Créations Rapides
                 </div>
                 <div className="space-y-1 mt-1 text-xs">
                   <Link
                     href="/billing/new"
                     onClick={() => setIsQuickActionsOpen(false)}
-                    className="flex items-center gap-2.5 p-2 rounded-lg text-slate-200 hover:bg-slate-800 hover:text-white"
+                    className="flex items-center gap-2.5 p-2 rounded-lg text-foreground hover:bg-primary/10"
                   >
                     <FilePlus className="w-4 h-4 text-emerald-400" />
                     <span>Nouvelle Facture Honoraires</span>
@@ -182,15 +181,15 @@ export function TopNavbar({ onOpenCommandPalette }: TopNavbarProps) {
                   <Link
                     href="/clients/new"
                     onClick={() => setIsQuickActionsOpen(false)}
-                    className="flex items-center gap-2.5 p-2 rounded-lg text-slate-200 hover:bg-slate-800 hover:text-white"
+                    className="flex items-center gap-2.5 p-2 rounded-lg text-foreground hover:bg-primary/10"
                   >
                     <UserPlus className="w-4 h-4 text-blue-400" />
                     <span>Nouveau Dossier Client</span>
                   </Link>
                   <Link
-                    href="/missions"
+                    href="/missions/new"
                     onClick={() => setIsQuickActionsOpen(false)}
-                    className="flex items-center gap-2.5 p-2 rounded-lg text-slate-200 hover:bg-slate-800 hover:text-white"
+                    className="flex items-center gap-2.5 p-2 rounded-lg text-foreground hover:bg-primary/10"
                   >
                     <Briefcase className="w-4 h-4 text-purple-400" />
                     <span>Nouvelle Mission d&apos;Audit</span>
@@ -198,7 +197,7 @@ export function TopNavbar({ onOpenCommandPalette }: TopNavbarProps) {
                   <Link
                     href="/etats-financiers/import"
                     onClick={() => setIsQuickActionsOpen(false)}
-                    className="flex items-center gap-2.5 p-2 rounded-lg text-slate-200 hover:bg-slate-800 hover:text-white"
+                    className="flex items-center gap-2.5 p-2 rounded-lg text-foreground hover:bg-primary/10"
                   >
                     <FileSpreadsheet className="w-4 h-4 text-amber-400" />
                     <span>Import Balance SYSCOHADA</span>

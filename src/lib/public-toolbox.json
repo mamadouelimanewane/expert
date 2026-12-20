@@ -1,0 +1,560 @@
+[
+  {
+    "id": "pilotage-du-cabinet-boite-de-reception",
+    "title": "Boîte de réception",
+    "description": "Rassemble les travaux, validations, revues et anomalies enregistrés dans le cabinet qui attendent une action.",
+    "usage": "Ouvrez-la en début de journée : chaque élément renvoie vers l'écran où il se traite."
+  },
+  {
+    "id": "pilotage-du-cabinet-hub-des-modules",
+    "title": "Hub des modules",
+    "description": "La page d'accueil après connexion : accès à tous les modules et rappel des prochaines échéances fiscales.",
+    "usage": "Servez-vous-en comme d'un tableau de bord de départ."
+  },
+  {
+    "id": "pilotage-du-cabinet-cockpit-emoa",
+    "title": "Cockpit EMOA",
+    "description": "Point d'entrée régional qui relie le portefeuille, les missions, la clôture, les encaissements et les fonctions propres à chaque pays.",
+    "usage": "Utile aux cabinets présents dans plusieurs États : clôture guidée, rapprochements, prévision de trésorerie, conformité et paiements par pays."
+  },
+  {
+    "id": "pilotage-du-cabinet-agenda-partage",
+    "title": "Agenda partagé",
+    "description": "Les réunions et rendez-vous de l'équipe, avec notes et compte rendu de chaque réunion.",
+    "usage": "Créez une réunion, invitez les participants, rédigez le compte rendu dans la fiche."
+  },
+  {
+    "id": "pilotage-du-cabinet-supervision-live",
+    "title": "Supervision Live",
+    "description": "Le fil des actions effectuées dans le cabinet : dossiers, factures, saisies, validations.",
+    "usage": "Pour l'associé ou le chef de mission qui veut savoir qui a fait quoi, et quand."
+  },
+  {
+    "id": "pilotage-du-cabinet-qualite-du-cabinet",
+    "title": "Qualité du cabinet",
+    "description": "Les risques, revues, déficiences et actions correctives du cabinet, suivis dans le temps.",
+    "usage": "Préparez le contrôle qualité de l'Ordre : chaque déficience a son action corrective et son responsable."
+  },
+  {
+    "id": "pilotage-du-cabinet-rapport-mensuel",
+    "title": "Rapport mensuel",
+    "description": "Le rapport de pilotage du mois : facturation, encaissements, charge de l'équipe et dérives budgétaires.",
+    "usage": "À lire en réunion d'associés chaque début de mois."
+  },
+  {
+    "id": "pilotage-du-cabinet-ma-journee-application-mobile",
+    "title": "Ma journée (application mobile)",
+    "description": "L'application des collaborateurs sur téléphone : ce qui presse, les e-mails à traiter, les rendez-vous du jour et le scan d'une pièce directement dans le dossier du client.",
+    "usage": "Installez-la depuis le téléphone (bouton « Installer » ou « Sur l'écran d'accueil ») : l'icône ouvre directement votre journée."
+  },
+  {
+    "id": "clients-relation-clients-crm-360",
+    "title": "Clients (CRM 360°)",
+    "description": "Le portefeuille : une fiche par dossier avec identité légale (NINEA, RCCM, forme juridique, effectif, régime), contacts, missions, factures, documents, portail et conversation.",
+    "usage": "Créez un dossier avec « Nouveau dossier », complétez la forme juridique et l'effectif (ils servent au commissariat aux comptes et à la fiscalité), puis réglez le segment du portail (TPE, PME ou grande entreprise)."
+  },
+  {
+    "id": "clients-relation-messagerie",
+    "title": "Messagerie",
+    "description": "La messagerie du cabinet : canaux d'équipe ouverts ou privés, messages directs, et une conversation par client partagée avec son portail.",
+    "usage": "Écrivez avec @ pour mentionner un collègue, joignez des fichiers, passez en « note interne » pour un commentaire que le client ne verra jamais. Le bouton Visio lance une visioconférence ; le bouton Assistant résume la conversation, propose une réponse ou crée une tâche."
+  },
+  {
+    "id": "clients-relation-demandes-aux-clients",
+    "title": "Demandes aux clients",
+    "description": "La liste de demandes vivante : ce que le cabinet attend de chaque client (pièces, informations), avec échéance, réponse du client, contrôle et relances.",
+    "usage": "Choisissez un client, puis envoyez une demande unique ou tout un modèle de mission (audit légal, clôture annuelle, déclarations fiscales). Le client répond depuis l'onglet « Demandes » de son espace ; validez la réponse ou demandez un complément."
+  },
+  {
+    "id": "clients-relation-portail-tpe-client",
+    "title": "Portail TPE / Client",
+    "description": "Un aperçu de ce que voit un client TPE sur son espace.",
+    "usage": "Montrez-le à un client pour lui expliquer son portail."
+  },
+  {
+    "id": "clients-relation-onboarding-des-clients",
+    "title": "Onboarding des clients",
+    "description": "La création d'un nouveau dossier client en trois étapes, vigilance comprise.",
+    "usage": "Suivez les étapes : identité, contacts, vérifications."
+  },
+  {
+    "id": "clients-relation-boite-mail-de-l-equipe",
+    "title": "Boîte mail de l'équipe",
+    "description": "Les e-mails des clients arrivent rattachés à leur dossier, classés (pièces, fiscal, honoraires, rendez-vous, juridique) et signalés s'ils sont urgents.",
+    "usage": "Attribuez chaque message à un collaborateur et suivez-le jusqu'à « traité » : plus aucun e-mail ne se perd dans une boîte personnelle."
+  },
+  {
+    "id": "missions-honoraires-missions-taches",
+    "title": "Missions & Tâches",
+    "description": "Les missions de chaque dossier, leurs tâches, leur planning, leur budget et leurs avenants.",
+    "usage": "Créez une mission, appliquez le modèle de tâches de son type en un clic, affectez les collaborateurs et suivez boni / mali et rentabilité."
+  },
+  {
+    "id": "missions-honoraires-suivi-des-temps-rentabilite",
+    "title": "Suivi des Temps & Rentabilité",
+    "description": "La saisie des heures par mission et par collaborateur, base de la rentabilité et de la facturation du hors-forfait.",
+    "usage": "Saisissez vos heures chaque jour sur la bonne mission ; le chef de mission les valide."
+  },
+  {
+    "id": "missions-honoraires-opportunites-de-missions",
+    "title": "Opportunités de missions",
+    "description": "Repère dans les données que le cabinet tient déjà les besoins que les clients n'ont pas encore exprimés : commissariat aux comptes, financement, régime fiscal, etc.",
+    "usage": "Chaque opportunité cite les chiffres qui la justifient et l'argument à présenter ; un clic la transforme en mission en brouillon."
+  },
+  {
+    "id": "missions-honoraires-appels-d-offres",
+    "title": "Appels d'offres",
+    "description": "De l'avis à la soumission : décision d'y aller ou non, pièces à jour, offre technique et financière, suivi des résultats.",
+    "usage": "Collez ou déposez l'avis : l'IA en extrait l'acheteur, la date limite, les pièces et les profils. Consultez le score de décision, complétez l'offre financière, faites rédiger l'offre technique puis exportez-la en Word. La « Bibliothèque » conserve attestations, références et CV."
+  },
+  {
+    "id": "missions-honoraires-propositions-en-ligne",
+    "title": "Propositions en ligne",
+    "description": "La proposition commerciale que le client accepte en ligne, et les abonnements de facturation qui en naissent.",
+    "usage": "Composez la proposition à partir du catalogue de prestations, envoyez le lien au client. À l'acceptation, la lettre de mission signée, la mission et les abonnements se créent seuls ; les factures récurrentes arrivent en brouillon à chaque échéance."
+  },
+  {
+    "id": "missions-honoraires-lettres-de-mission",
+    "title": "Lettres de Mission",
+    "description": "La rédaction, l'envoi et la signature des lettres de mission.",
+    "usage": "Partez d'un modèle, complétez honoraires et périmètre, envoyez pour signature et suivez l'état de chaque lettre."
+  },
+  {
+    "id": "missions-honoraires-facturation-honoraires",
+    "title": "Facturation & Honoraires",
+    "description": "Les factures d'honoraires, leurs encaissements et les relances des impayés.",
+    "usage": "Créez une facture : la numérotation est continue et les mentions légales du cabinet (raison sociale, NINEA, RCCM, adresse) sont reprises. Suivez les relances dans l'onglet dédié."
+  },
+  {
+    "id": "missions-honoraires-encours-et-budgets",
+    "title": "Encours et budgets",
+    "description": "Le travail fait et pas encore facturé, classé par ancienneté, et les missions dont le budget se consomme plus vite que le temps.",
+    "usage": "Filtrez « À facturer » ou « Avec alerte », puis cliquez sur « Facturer » : la facture est préparée en brouillon et les heures sortent de l'encours."
+  },
+  {
+    "id": "missions-honoraires-signature-electronique",
+    "title": "Signature électronique",
+    "description": "Fait signer lettres de mission, états financiers et procès-verbaux à distance, avec un code de vérification envoyé par e-mail au signataire.",
+    "usage": "Choisissez le document du dossier, indiquez le signataire et envoyez : le document est scellé, et chaque signature garde son dossier de preuve."
+  },
+  {
+    "id": "agents-ia-equipe-d-agents-ia",
+    "title": "Équipe d'agents IA",
+    "description": "Tous les agents du cabinet au même endroit, la santé de chaque dossier (une note de tenue et ce qui bloque) et le journal de ce que les agents ont fait.",
+    "usage": "Commencez la semaine ici : traitez les dossiers « en retard », puis « à surveiller ». Le bouton de clôture lance l'agent de clôture du mois écoulé sur tous les dossiers."
+  },
+  {
+    "id": "agents-ia-collegue-ia",
+    "title": "Collègue IA",
+    "description": "Un assistant qui connaît vos dossiers : écritures, échéances, demandes, réunions et messages.",
+    "usage": "Choisissez un dossier (ou « tout le cabinet ») et posez votre question, ou utilisez un raccourci : préparer le rendez-vous, faire le point au client, mes priorités."
+  },
+  {
+    "id": "agents-ia-agent-de-cloture-mensuelle",
+    "title": "Agent de clôture mensuelle",
+    "description": "La revue de clôture d'un mois pour un dossier : ce qui bloque, les écritures de fin de mois proposées et les écarts à faire expliquer.",
+    "usage": "Choisissez le dossier et le mois, lancez l'agent (avec ou sans synthèse IA), cochez les écritures à retenir et créez-les en brouillon."
+  },
+  {
+    "id": "agents-ia-agent-de-pointage",
+    "title": "Agent de pointage",
+    "description": "Rapproche un échantillon d'écritures des pièces lues dans la GED : justifiée, avec écart ou sans pièce.",
+    "usage": "Choisissez le dossier, l'exercice, le seuil des éléments clés et la taille de l'échantillon, puis « Pointer ». Un bouton crée les demandes de pièces manquantes au client."
+  },
+  {
+    "id": "agents-ia-agent-risques-d-audit",
+    "title": "Agent risques d'audit",
+    "description": "Propose les risques d'anomalies significatives par assertion et les procédures en réponse, à partir du score des écritures, des ratios et de l'état du dossier.",
+    "usage": "Choisissez le dossier et l'exercice audité, lancez l'analyse et reprenez les risques retenus dans votre planification."
+  },
+  {
+    "id": "agents-ia-agents-personnalises",
+    "title": "Agents personnalisés",
+    "description": "Les agents écrits par le cabinet en langage courant, avec ses méthodes et ses contrôles.",
+    "usage": "Partez d'un modèle ou écrivez vos consignes comme pour un collaborateur, choisissez la portée (un dossier, tout le portefeuille, le cabinet) et le déclenchement (manuel ou mensuel), puis lancez."
+  },
+  {
+    "id": "agents-ia-assistant-ia-expert",
+    "title": "Assistant IA Expert",
+    "description": "Un assistant spécialisé en droit OHADA et en SYSCOHADA : questions, explications, rédaction d'actes.",
+    "usage": "Posez votre question en français, comme à un confrère ; demandez les sources."
+  },
+  {
+    "id": "agents-ia-nexus-go-vocal-ia",
+    "title": "Nexus-Go (Vocal IA)",
+    "description": "L'assistant à la voix, qui connaît le contexte du cabinet : missions actives, clients, obligations.",
+    "usage": "Parlez ou choisissez une question proposée (avancement des missions, calcul de l'IS, obligations LCB-FT…)."
+  },
+  {
+    "id": "agents-ia-ia-niveau-et-credits",
+    "title": "IA : niveau et crédits",
+    "description": "Le niveau d'IA du cabinet (Économique, Équilibré, Premium), les crédits du mois, la consommation par fonction et l'achat de packs.",
+    "usage": "L'administrateur choisit le niveau ; tout le monde voit le solde. Commandez un pack si les crédits inclus ne suffisent pas."
+  },
+  {
+    "id": "agents-ia-regles-permanentes-du-cabinet",
+    "title": "Règles permanentes du cabinet",
+    "description": "Vos méthodes, seuils, conventions d'imputation et façons d'écrire aux clients, appliqués par tous les agents et le collègue IA à chaque réponse.",
+    "usage": "Écrivez-les une fois dans IA : niveau et crédits, ou retenez une règle d'un clic depuis le collègue IA."
+  },
+  {
+    "id": "production-comptable-cockpit-360-client",
+    "title": "Cockpit 360 Client",
+    "description": "La vue d'ensemble d'un dossier : santé financière, actions prioritaires, échéancier fiscal, trésorerie.",
+    "usage": "Ouvrez-le avant un rendez-vous client pour avoir l'essentiel sous les yeux."
+  },
+  {
+    "id": "production-comptable-production-revision",
+    "title": "Production & Révision",
+    "description": "Le poste de travail du collaborateur : dossiers, écritures à traiter, avancement de chaque période.",
+    "usage": "Sélectionnez le dossier et la période, traitez les écritures en attente, puis passez aux contrôles de révision."
+  },
+  {
+    "id": "production-comptable-revue-des-imputations",
+    "title": "Revue des imputations",
+    "description": "La validation ou la correction des écritures proposées ; chaque décision est retenue pour le dossier.",
+    "usage": "Corrigez les comptes directement dans la ligne puis validez. « Proposer avec l'IA » suggère un compte pour les lignes restées en attente (471) ; « Imputations apprises » montre ce que le cabinet a enseigné à l'application et permet d'oublier une règle fausse."
+  },
+  {
+    "id": "production-comptable-revue-analytique-ia",
+    "title": "Revue analytique IA",
+    "description": "La comparaison de deux balances, cycle par cycle, avec commentaires, risques, travaux et questions au client rédigés par l'IA.",
+    "usage": "Choisissez le dossier et les deux balances. « Calculer » donne les chiffres sans IA ; « Calculer et rédiger avec l'IA » ajoute le texte. Corrigez, enregistrez, puis « Marquer comme relue »."
+  },
+  {
+    "id": "production-comptable-banque-lettrage",
+    "title": "Banque & Lettrage",
+    "description": "L'import des relevés bancaires et le lettrage des encaissements avec les factures ouvertes.",
+    "usage": "Importez le relevé, puis associez chaque encaissement à la facture qu'il règle."
+  },
+  {
+    "id": "production-comptable-ged-intelligente",
+    "title": "GED Intelligente",
+    "description": "Toutes les pièces des dossiers : dépôt, lecture par reconnaissance de caractères, classement, recherche, génération de documents.",
+    "usage": "Déposez les documents ; les données utiles sont extraites. Utilisez « Génération » pour produire des documents à partir de modèles."
+  },
+  {
+    "id": "production-comptable-rapport-sante-pdf",
+    "title": "Rapport Santé PDF",
+    "description": "Un score de santé du dossier, calculé sur les données réellement enregistrées, et un rapport PDF à remettre au client.",
+    "usage": "Générez le rapport avant un entretien annuel ou une demande de financement."
+  },
+  {
+    "id": "production-comptable-releves-bancaires-des-dossiers",
+    "title": "Relevés bancaires des dossiers",
+    "description": "Transforme le relevé exporté de la banque (MT940, Excel ou CSV) en écritures proposées et justifiées, en reprenant les imputations déjà validées par le cabinet.",
+    "usage": "Déposez le relevé, vérifiez l'aperçu et le contrôle des soldes, importez : un relevé déposé deux fois n'ajoute rien."
+  },
+  {
+    "id": "production-comptable-associations-ong-sycebnl",
+    "title": "Associations & ONG (SYCEBNL)",
+    "description": "Tenir les associations, ONG, fondations et projets selon le système comptable OHADA des entités à but non lucratif : projets et conventions, budget contre réalisé par rubrique, fonds affectés, registre des donateurs.",
+    "usage": "Passez le client en SYCEBNL, créez ses projets avec leur budget, rattachez les dépenses aux rubriques et inscrivez chaque don au registre ; le rapport au bailleur s'imprime depuis le projet."
+  },
+  {
+    "id": "production-comptable-secteur-public-entreprises-publiques",
+    "title": "Secteur public & entreprises publiques",
+    "description": "Suivre les établissements publics, agences, sociétés nationales et sociétés à participation publique majoritaire : gouvernance selon la loi 2022-08, recommandations des organes de contrôle, programme du commissaire aux comptes, exécution du budget en comptabilité publique et comptabilité des matières.",
+    "usage": "Indiquez la catégorie du client et sa tutelle, remplissez la fiche de gouvernance, inscrivez les recommandations reçues ; pour un établissement ou une agence, saisissez le budget puis suivez chaque dépense de l'engagement au paiement."
+  },
+  {
+    "id": "production-comptable-formes-juridiques-gie-cooperatives",
+    "title": "Formes juridiques, GIE & coopératives",
+    "description": "Faire piloter chaque dossier par sa forme juridique : référentiel, imposition (option pour l'IS des GIE et sociétés de personnes), obligations ; registre des membres et des parts, répartition du résultat d'un GIE, ristournes d'une coopérative, registre de l'entreprenant et CGU, délai d'une succursale.",
+    "usage": "Choisissez le client et sa forme juridique : les onglets utiles apparaissent. Inscrivez les membres, calculez puis validez l'affectation du résultat ; pour un entreprenant, tenez le registre des recettes et des achats et suivez la CGU et son seuil."
+  },
+  {
+    "id": "cloture-etats-financiers-cloture-mensuelle",
+    "title": "Clôture mensuelle",
+    "description": "Le suivi de la clôture de chaque mois et le verrouillage des périodes.",
+    "usage": "Vérifiez les points de contrôle de la période, puis verrouillez-la : plus aucune écriture ni import n'y entre."
+  },
+  {
+    "id": "cloture-etats-financiers-cloture-annuelle",
+    "title": "Clôture annuelle",
+    "description": "La clôture de l'exercice : responsables, pièces justificatives, rapprochements, contrôles et verrouillage des douze périodes.",
+    "usage": "Cochez chaque étape à mesure ; une fois l'exercice verrouillé, aucune écriture ne peut plus y entrer."
+  },
+  {
+    "id": "cloture-etats-financiers-liasse-fiscale-auto",
+    "title": "Liasse Fiscale Auto",
+    "description": "Les états financiers du système normal et la liasse, produits à partir des écritures et de la balance.",
+    "usage": "Vérifiez la correspondance balance → liasse, le bouclage et le validateur de cohérence, puis exportez."
+  },
+  {
+    "id": "cloture-etats-financiers-etats-financiers-syscohada",
+    "title": "États Financiers SYSCOHADA",
+    "description": "Bilan, compte de résultat et tableau des flux de trésorerie du SYSCOHADA révisé.",
+    "usage": "Importez la balance (CSV, Excel ou scan lu par l'IA) dans « Import balance », puis consultez chaque état."
+  },
+  {
+    "id": "fiscalite-paie-social-fiscalite-simulateur",
+    "title": "Fiscalité & Simulateur",
+    "description": "Les obligations fiscales de chaque dossier et les déclarations préparées par le cabinet, avec les simulateurs (IS, TVA, loi de finances…).",
+    "usage": "Consultez les échéances, préparez la déclaration, puis déposez-la sur le portail fiscal officiel."
+  },
+  {
+    "id": "fiscalite-paie-social-sentinelle-fiscale",
+    "title": "Sentinelle fiscale",
+    "description": "Ce qu'un contrôle relèverait dans les dossiers, repéré avant lui : déclarations en retard, seuil de la CGU, ventes sans TVA, encaissements mobile money non comptabilisés, charges sans pièce.",
+    "usage": "Triez par score de risque et traitez d'abord les dossiers en rouge ; chaque alerte indique le chiffre qui la déclenche."
+  },
+  {
+    "id": "fiscalite-paie-social-factures-electroniques-recues",
+    "title": "Factures électroniques reçues",
+    "description": "Lit les factures électroniques au format XML (UBL 2.1) et les transforme en écritures d'achat ou de vente en brouillon.",
+    "usage": "Choisissez le dossier et le sens (achats ou ventes), déposez les fichiers XML, vérifiez la lecture, puis enregistrez."
+  },
+  {
+    "id": "fiscalite-paie-social-radar-fiscal-ia",
+    "title": "Radar Fiscal IA",
+    "description": "L'analyse de l'impact d'un nouveau texte (loi, décret, circulaire) sur le portefeuille du cabinet.",
+    "usage": "Collez le texte repéré : l'IA résume son impact potentiel sur vos dossiers réels."
+  },
+  {
+    "id": "fiscalite-paie-social-paie-social-sn",
+    "title": "Paie & Social (SN)",
+    "description": "Les bulletins de paie, les contrôles d'anomalies, le cadrage avec la comptabilité, les indemnités et les déclarations sociales.",
+    "usage": "Saisissez les éléments variables du mois, lancez le calcul, contrôlez les anomalies, puis éditez les bulletins."
+  },
+  {
+    "id": "fiscalite-paie-social-bibliotheque-ohada",
+    "title": "Bibliothèque OHADA",
+    "description": "Les textes, la jurisprudence et les clauses types du cabinet, avec leur statut de validité.",
+    "usage": "Cherchez un article ou une clause, et réutilisez-la dans vos actes."
+  },
+  {
+    "id": "fiscalite-paie-social-assistant-fiscal-source",
+    "title": "Assistant fiscal sourcé",
+    "description": "Répond aux questions fiscales et juridiques uniquement à partir des textes de la base du cabinet, en citant le passage exact de chaque affirmation.",
+    "usage": "Déposez vos textes de référence (CGI, Actes uniformes, conventions, circulaires), puis posez la question : sans texte pertinent, l'assistant le dit."
+  },
+  {
+    "id": "fiscalite-paie-social-espace-salarie",
+    "title": "Espace salarié",
+    "description": "Chaque salarié reçoit un lien personnel : ses bulletins validés, un relevé de salaires imprimable et ses demandes (congé, attestation, correction, avance).",
+    "usage": "Ouvrez l'accès des salariés d'un dossier, envoyez le lien par e-mail ou WhatsApp, et traitez leurs demandes au même endroit."
+  },
+  {
+    "id": "audit-commissariat-aux-comptes-audit-cac-fec",
+    "title": "Audit & CAC (FEC)",
+    "description": "La détection d'anomalies sur les transactions et les écritures : écritures du dimanche, montants ronds, montants atypiques ; et les outils de la suite CAC (dossier de travail, circularisation, rapports, Benford, JET).",
+    "usage": "Lancez une analyse sur un dossier, examinez chaque alerte et documentez votre conclusion dans le dossier de travail."
+  },
+  {
+    "id": "audit-commissariat-aux-comptes-commissariat-aux-comptes",
+    "title": "Commissariat aux comptes",
+    "description": "Les mandats de CAC du cabinet, leurs échéances, les sociétés tenues d'en nommer un, les seuils de signification et l'échantillonnage.",
+    "usage": "Le détecteur liste les sociétés concernées ; créez le mandat, suivez les dates de l'AG et des rapports, calculez les seuils (ISA 320) et tirez un échantillon."
+  },
+  {
+    "id": "audit-commissariat-aux-comptes-audit-legal-ia",
+    "title": "Audit Légal IA",
+    "description": "La détection des anomalies comptables significatives (caisse créditrice, écritures suspectes) dans le fichier des écritures.",
+    "usage": "Déposez le grand livre (Excel ou CSV) : chaque écriture suspecte est listée avec la règle qui l'a signalée."
+  },
+  {
+    "id": "audit-commissariat-aux-comptes-score-de-risque-des-ecritures",
+    "title": "Score de risque des écritures",
+    "description": "Note 100 % des écritures de l'exercice selon des indicateurs explicables et montre, par cycle, où se concentre le risque.",
+    "usage": "Choisissez le dossier et l'exercice (ou importez un FEC), indiquez si besoin le seuil de signification, puis cliquez sur une ligne de la carte de chaleur pour filtrer."
+  },
+  {
+    "id": "audit-commissariat-aux-comptes-inventaires-physiques",
+    "title": "Inventaires physiques",
+    "description": "Le comptage des immobilisations ou des stocks sur le terrain, depuis un téléphone, même sans réseau, et le rapprochement avec la liste théorique.",
+    "usage": "Créez une campagne, importez la liste théorique, partagez l'écran de comptage aux équipes (scan des codes-barres, photo, état), puis lancez le rapprochement et appliquez les sorties validées."
+  },
+  {
+    "id": "audit-commissariat-aux-comptes-kyc-lcb-ft",
+    "title": "KYC & LCB-FT",
+    "description": "La vigilance sur chaque client : identifiants OHADA, statut de vérification, criblage, bénéficiaires effectifs, carte des risques.",
+    "usage": "Complétez le dossier KYC à l'ouverture de chaque client et revoyez-le à chaque changement important."
+  },
+  {
+    "id": "audit-commissariat-aux-comptes-gouvernance-ag",
+    "title": "Gouvernance & AG",
+    "description": "Le secrétariat juridique conforme à l'AUSCGIE : assemblées, procès-verbaux, carte des risques de gouvernance.",
+    "usage": "Préparez convocations et procès-verbaux de l'AG annuelle à partir des comptes du dossier."
+  },
+  {
+    "id": "audit-commissariat-aux-comptes-confirmations-externes",
+    "title": "Confirmations externes",
+    "description": "Envoie les demandes de confirmation aux banques, clients, fournisseurs et avocats ; chaque tiers répond en ligne et sa réponse arrive directement au cabinet, scellée.",
+    "usage": "Listez les tiers et la date d'arrêté ; le solde attendu est calculé à partir des écritures, les relances partent toutes seules."
+  },
+  {
+    "id": "audit-commissariat-aux-comptes-pieces-liees-aux-ecritures",
+    "title": "Pièces liées aux écritures",
+    "description": "Relie chaque écriture importante au document qui la justifie et rapproche le montant de la pièce du montant comptabilisé.",
+    "usage": "Choisissez un compte et un exercice, reliez les pièces : la couverture et les écarts s'affichent aussitôt."
+  },
+  {
+    "id": "audit-commissariat-aux-comptes-controle-des-etats-et-annexes",
+    "title": "Contrôle des états et annexes",
+    "description": "Passe la balance au crible avant signature (équilibre, soldes anormaux, comptes d'attente, amortissements, TVA, charges sociales) et liste les informations d'annexe exigées.",
+    "usage": "Choisissez le dossier et la date d'arrêté, traitez les points bloquants, cochez chaque information d'annexe rédigée."
+  },
+  {
+    "id": "grandes-entreprises-groupes-consolidation-syscohada",
+    "title": "Consolidation SYSCOHADA",
+    "description": "La consolidation des groupes selon l'AUDCIF : périmètre, balances des entités, éliminations, écart d'acquisition.",
+    "usage": "Créez le groupe et ses entités, importez leurs balances, puis passez les éliminations."
+  },
+  {
+    "id": "grandes-entreprises-groupes-audit-de-groupe-isa-600",
+    "title": "Audit de groupe (ISA 600)",
+    "description": "Le plan d'audit d'un groupe : seuil du groupe, composantes significatives, seuils de composante, étendue des travaux et instructions.",
+    "usage": "Reprenez les composantes d'une consolidation ou saisissez-les, choisissez le référentiel (CA, actif ou résultat), calculez, puis copiez les instructions de chaque composante significative."
+  },
+  {
+    "id": "grandes-entreprises-groupes-comptabilite-analytique",
+    "title": "Comptabilité analytique",
+    "description": "Sections homogènes, clés de répartition et prestations réciproques, calculées sur la balance du client : coût des unités d'œuvre et résultat par activité.",
+    "usage": "Choisissez le dossier, partez d'un modèle (industrie, commerce, services), adaptez sections et clés, puis calculez."
+  },
+  {
+    "id": "grandes-entreprises-groupes-hub-multi-devises",
+    "title": "Hub Multi-Devises",
+    "description": "La gestion du risque de change et la conversion entre devises.",
+    "usage": "Pour les clients qui importent ou exportent hors zone franc."
+  },
+  {
+    "id": "conseil-strategie-benchmark-sectoriel",
+    "title": "Benchmark sectoriel",
+    "description": "Compare un dossier aux autres dossiers du cabinet du même secteur : marge brute, personnel, charges externes, résultat.",
+    "usage": "Choisissez le dossier et l'exercice ; lisez la position du dossier entre le quart inférieur, la médiane et le quart supérieur."
+  },
+  {
+    "id": "conseil-strategie-business-plan-strategie",
+    "title": "Business Plan & Stratégie",
+    "description": "Le business plan et le modèle financier d'un client : analyse du marché, projections financières sur cinq ans, valorisation.",
+    "usage": "Complétez chaque partie avec le dirigeant ; « Rédiger un projet via IA » propose une première version des parties rédigées."
+  },
+  {
+    "id": "conseil-strategie-valorisation-m-a",
+    "title": "Valorisation & M&A",
+    "description": "L'évaluation d'entreprise multicritères et la préparation d'une transmission.",
+    "usage": "Renseignez chiffre d'affaires, résultat et paramètres, puis lancez le calcul : la valeur d'entreprise s'affiche par méthode."
+  },
+  {
+    "id": "conseil-strategie-simulateur-zone-franche",
+    "title": "Simulateur Zone Franche",
+    "description": "Le calcul des avantages fiscaux et douaniers d'une implantation en zone franche en Afrique de l'Ouest et du Centre.",
+    "usage": "Renseignez l'activité et les volumes ; comparez avec le régime de droit commun."
+  },
+  {
+    "id": "conseil-strategie-previsions-a-trois-etats",
+    "title": "Prévisions à trois états",
+    "description": "Compte de résultat, trésorerie et bilan prévisionnels reliés, mois par mois, avec scénarios « et si » (embauche, investissement, emprunt, délai client).",
+    "usage": "Partez de la base tirée des écritures, modifiez les hypothèses, enregistrez plusieurs scénarios et comparez-les avec le client."
+  },
+  {
+    "id": "tpe-mobile-money-fintech-abonnes-tpe",
+    "title": "Abonnés TPE",
+    "description": "Le suivi des abonnés TPE et informels : flux WhatsApp, scores de crédit, attestations.",
+    "usage": "Repérez les abonnés inactifs ou en retard de pièces."
+  },
+  {
+    "id": "tpe-mobile-money-fintech-statut-entreprenant",
+    "title": "Statut Entreprenant",
+    "description": "L'accompagnement des acteurs de l'informel vers le statut d'entreprenant de l'Acte uniforme.",
+    "usage": "Vérifiez l'éligibilité, expliquez les obligations allégées, suivez la formalisation."
+  },
+  {
+    "id": "tpe-mobile-money-fintech-usine-traitement-ia",
+    "title": "Usine Traitement IA",
+    "description": "La transformation des messages et notes vocales WhatsApp des TPE en écritures comptables proposées.",
+    "usage": "Validez ou rejetez chaque écriture proposée."
+  },
+  {
+    "id": "tpe-mobile-money-fintech-hub-whatsapp-bot",
+    "title": "Hub WhatsApp Bot",
+    "description": "Les conversations clients synchronisées par l'API WhatsApp Business.",
+    "usage": "Suivez les échanges et les pièces reçues par WhatsApp."
+  },
+  {
+    "id": "tpe-mobile-money-fintech-mobile-money",
+    "title": "Mobile Money",
+    "description": "L'historique et la synchronisation des flux Wave, Orange Money et MTN MoMo des clients.",
+    "usage": "Consultez les transactions par client et par opérateur."
+  },
+  {
+    "id": "tpe-mobile-money-fintech-import-releve-wave-om",
+    "title": "Import relevé Wave / OM",
+    "description": "L'import du relevé Wave Business ou Orange Money d'une TPE : chaque mouvement devient une écriture proposée et justifiée.",
+    "usage": "Choisissez le client, déposez le fichier exporté, lancez l'import. Les doublons sont ignorés si le relevé est réimporté."
+  },
+  {
+    "id": "tpe-mobile-money-fintech-pieces-a-reclamer",
+    "title": "Pièces à réclamer",
+    "description": "Les paiements sans justificatif, client par client, avec la relance WhatsApp déjà rédigée.",
+    "usage": "Envoyez la relance en un clic ; marquez la pièce reçue, ou laissez le client la déposer sur son portail : la demande est levée d'elle-même."
+  },
+  {
+    "id": "tpe-mobile-money-fintech-hub-paiements-wave-om",
+    "title": "Hub Paiements (Wave/OM)",
+    "description": "L'initiation de paiements Wave, Orange Money et MTN par les API des fournisseurs.",
+    "usage": "Préparez le paiement, vérifiez bénéficiaire et montant, puis confirmez."
+  },
+  {
+    "id": "tpe-mobile-money-fintech-dossier-credit-auto",
+    "title": "Dossier Crédit Auto",
+    "description": "La constitution d'un dossier de financement à partir des données comptables réelles du client.",
+    "usage": "Sélectionnez le client : ratios, historique et pièces sont assemblés pour la banque."
+  },
+  {
+    "id": "tpe-mobile-money-fintech-score-solvabilite-ia",
+    "title": "Score Solvabilité IA",
+    "description": "Un score interne au cabinet, calculé sur les factures, le journal et les encaissements mobile money du client.",
+    "usage": "À utiliser pour orienter un client vers un financement adapté."
+  },
+  {
+    "id": "tpe-mobile-money-fintech-simulateur-douanier",
+    "title": "Simulateur Douanier",
+    "description": "Le calcul des droits et taxes à acquitter à l'importation.",
+    "usage": "Renseignez la marchandise, la valeur et l'origine ; le total des taxes s'affiche avec son détail."
+  },
+  {
+    "id": "plateforme-securite-migration-migration-azo-sage-odoo",
+    "title": "Migration (azô, Sage, Odoo)",
+    "description": "La reprise d'un dossier tenu sous azô, Sage, Odoo ou Excel : l'application reconstitue la balance de clôture et l'intègre au dossier.",
+    "usage": "Déposez l'export des écritures ou le FEC, vérifiez la balance reconstituée, puis validez la reprise."
+  },
+  {
+    "id": "plateforme-securite-migration-developer-hub-api",
+    "title": "Developer Hub & API",
+    "description": "Les clés API et webhooks pour connecter vos outils à Cabinet 360.",
+    "usage": "L'administrateur crée une clé par outil et la révoque dès qu'elle n'est plus utile."
+  },
+  {
+    "id": "plateforme-securite-migration-securite-et-confidentialite",
+    "title": "Sécurité et confidentialité",
+    "description": "La page publique qui explique comment les données des cabinets et de leurs clients sont protégées.",
+    "usage": "À transmettre à un client ou à un associé qui pose la question de la confidentialité."
+  },
+  {
+    "id": "plateforme-securite-migration-tarifs",
+    "title": "Tarifs",
+    "description": "La grille unique : accès gratuit pour les cabinets inscrits à l'Ordre, puis trois niveaux par utilisateur et par mois — Essentiel 5 000, Pro 10 000, Complet avec agents IA 50 000 XOF (connexion IA comprise).",
+    "usage": "À montrer aux clients PME et TPE que vous inscrivez, et à vos associés pour choisir le niveau de chaque utilisateur."
+  },
+  {
+    "id": "plateforme-securite-migration-programme-partenaire",
+    "title": "Programme partenaire",
+    "description": "Le programme qui reverse au cabinet 20 % de l'abonnement de chaque entreprise qu'il inscrit, chaque mois.",
+    "usage": "Utilisez le simulateur pour estimer votre commission selon votre portefeuille."
+  },
+  {
+    "id": "plateforme-securite-migration-plan-de-l-application",
+    "title": "Plan de l'application",
+    "description": "L'inventaire complet des 370 écrans, classés par rubrique, avec une recherche.",
+    "usage": "Retrouvez n'importe quel écran par son nom, ici ou avec la recherche rapide (⌘K / Ctrl+K)."
+  },
+  {
+    "id": "plateforme-securite-migration-academie-cabinet-360",
+    "title": "Académie Cabinet 360",
+    "description": "Dix parcours de formation à l'application, trente leçons avec exercice dans les vrais écrans, un quiz par parcours et un certificat d'utilisateur.",
+    "usage": "Chacun suit son avancement ; l'associé voit celui de l'équipe. Commencez par « Premiers pas », puis les parcours de votre métier."
+  }
+]

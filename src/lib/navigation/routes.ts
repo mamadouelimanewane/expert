@@ -4,7 +4,7 @@
 // FICHIER GÉNÉRÉ — ne pas modifier à la main.
 // Régénérer avec : npm run routes:generate
 //
-// La barre latérale ne peut pas exposer les 394 écrans sans devenir
+// La barre latérale ne peut pas exposer les 398 écrans sans devenir
 // illisible : elle en présente une sélection. Cet inventaire alimente la page
 // « Plan de l'application » (/plan), qui rend chacun d'eux atteignable.
 //
@@ -23,6 +23,15 @@ export type SectionNavigation = {
 };
 
 export const SECTIONS_NAVIGATION: SectionNavigation[] = [
+    {
+        "nom": "Abonnement",
+        "pages": [
+            {
+                "href": "/abonnement",
+                "label": "Abonnement"
+            }
+        ]
+    },
     {
         "nom": "Academie",
         "pages": [
@@ -971,6 +980,15 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
         ]
     },
     {
+        "nom": "Decouvrir",
+        "pages": [
+            {
+                "href": "/decouvrir",
+                "label": "Decouvrir"
+            }
+        ]
+    },
+    {
         "nom": "Demandes",
         "pages": [
             {
@@ -1549,6 +1567,15 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
         ]
     },
     {
+        "nom": "Mes Espaces",
+        "pages": [
+            {
+                "href": "/mes-espaces",
+                "label": "Mes Espaces"
+            }
+        ]
+    },
+    {
         "nom": "Messagerie",
         "pages": [
             {
@@ -2105,6 +2132,15 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/supervision/timeline",
                 "label": "Timeline"
+            }
+        ]
+    },
+    {
+        "nom": "Tableau de Bord Essai",
+        "pages": [
+            {
+                "href": "/tableau-de-bord-essai",
+                "label": "Tableau de Bord Essai"
             }
         ]
     },
