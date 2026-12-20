@@ -1802,6 +1802,9 @@ button:disabled, [aria-disabled="true"] {
 }
 html.mode-presentation { font-size: 112.5%; }
 
+/* Titres du catalogue lisibles sur leurs bandeaux, dans tous les thèmes. */
+.catalogue-module-heading .catalogue-heading-text { color: #ffffff !important; }
+
 /* Présentation publique du cabinet */
 .hero-cabinet-overlay {
   background: linear-gradient(90deg, #10281e 0%, rgba(16, 40, 30, .97) 28%, rgba(16, 40, 30, .67) 43%, rgba(16, 40, 30, .08) 67%, rgba(16, 40, 30, .04) 100%);

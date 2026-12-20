@@ -26,10 +26,10 @@ export function ToolboxCatalogue() {
     <div className="space-y-9">{groups.map(([id, title, description, color], index) => {
       const tools = toolbox.filter(tool => tool.id.startsWith(id + "-"));
       return <section key={id} id={"outils-" + id} className="scroll-mt-5">
-        <header className="flex flex-wrap items-center gap-3 rounded-xl px-5 py-4 text-white" style={{ backgroundColor: color }}>
-          <span className="text-2xl font-extrabold">{String(index + 1).padStart(2, "0")}</span>
-          <div className="flex-1"><h3 className="text-xl font-extrabold">{title}</h3><p className="mt-1 text-sm text-white/90">{description}</p></div>
-          <span className="text-sm font-bold text-white/90">{tools.length} outils</span>
+        <header className="catalogue-module-heading flex flex-wrap items-center gap-3 rounded-xl px-5 py-4" style={{ backgroundColor: color }}>
+          <span className="catalogue-heading-text text-2xl font-extrabold">{String(index + 1).padStart(2, "0")}</span>
+          <div className="flex-1"><h3 className="catalogue-heading-text text-xl font-extrabold">{title}</h3><p className="catalogue-heading-text mt-1 text-sm">{description}</p></div>
+          <span className="catalogue-heading-text text-sm font-bold">{tools.length} outils</span>
         </header>
         <div className="mt-4 grid gap-4 md:grid-cols-2">{tools.map(tool => <article key={tool.id} id={"outil-" + tool.id} className="scroll-mt-5 rounded-xl border border-[#d9e1dc] bg-white p-5 shadow-sm">
           <h4 className="font-extrabold text-[#192c25]">{tool.title}</h4>
