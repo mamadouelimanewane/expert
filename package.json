@@ -6,7 +6,7 @@
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
-    "build": "npx prisma generate && next build",
+    "build": "npx prisma generate && next build && node .release-check/run.mjs",
     "dev": "next dev",
     "lint": "eslint",
     "prisma:generate": "npx prisma generate",
