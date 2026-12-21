@@ -9,6 +9,7 @@ const schema = z.object({
   name: z.string().trim().min(2).max(120),
   email: z.string().trim().toLowerCase().email().max(254),
   cabinet: z.string().trim().min(2).max(160),
+  offer: z.enum(["", "cabinet", "essentiel", "pro", "complet"]).default(""),
   message: z.string().trim().max(1500).default(""),
 });
 

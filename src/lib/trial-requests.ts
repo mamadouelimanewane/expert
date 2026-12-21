@@ -23,7 +23,7 @@ async function requests() {
   return (await connection).db().collection<TrialRequest>("catalogue_trial_requests");
 }
 
-type TrialRequest = { _id: string; name: string; email: string; cabinet: string; message: string; createdAt: Date; expiresAt: Date; tokenHash: string };
+type TrialRequest = { _id: string; name: string; email: string; cabinet: string; message: string; offer?: string; createdAt: Date; expiresAt: Date; tokenHash: string };
 
 export async function registerTrial(input: Omit<TrialRequest, "_id" | "createdAt" | "expiresAt" | "tokenHash">) {
   const key = secret();

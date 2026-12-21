@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { TRIAL_DAYS } from "@/lib/trial-duration";
+import { publicOffers } from "@/lib/public-offers";
 
-export function TrialRequestForm() {
+export function TrialRequestForm({ initialOffer }: { initialOffer?: string }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -28,6 +29,12 @@ export function TrialRequestForm() {
     <label className="block text-sm font-semibold">Votre nom<input name="name" required minLength={2} maxLength={120} autoComplete="name" className={field} /></label>
     <label className="block text-sm font-semibold">E-mail professionnel<input name="email" type="email" required maxLength={254} autoComplete="email" className={field} /></label>
     <label className="block text-sm font-semibold">Nom du cabinet ou de l’entreprise<input name="cabinet" required minLength={2} maxLength={160} autoComplete="organization" className={field} /></label>
+    <label className="block text-sm font-semibold">Offre souhaitée (facultatif)
+      <select name="offer" defaultValue={initialOffer || ""} className={field}>
+        <option value="">À définir</option>
+        {publicOffers.map(offer => <option key={offer.id} value={offer.id}>{offer.name}</option>)}
+      </select>
+    </label>
     <label className="block text-sm font-semibold">Besoins particuliers (facultatif)<textarea name="message" maxLength={1500} rows={3} className={field} /></label>
     <button disabled={loading} type="submit" className="rounded-xl bg-[#006b42] px-5 py-3 font-bold text-white disabled:opacity-60">{loading ? "Enregistrement…" : `Enregistrer ma demande et démarrer les ${TRIAL_DAYS} jours`}</button>
     {error && <p role="alert" className="text-sm text-red-700">{error}</p>}

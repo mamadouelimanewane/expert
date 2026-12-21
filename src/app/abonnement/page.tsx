@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowLeft, Landmark } from "lucide-react";
-import { SubscriptionRequest } from "@/components/public/SubscriptionRequest";
 import { OffersSection } from "@/components/public/OffersSection";
 import { publicOffers } from "@/lib/public-offers";
 import { TrialRequestForm } from "@/components/public/TrialRequestForm";
@@ -11,9 +10,6 @@ export const metadata = { title: "Abonnement | Cabinet 360" };
 export default async function SubscriptionPage({ searchParams }: { searchParams: Promise<{ offre?: string }> }) {
   const selected = (await searchParams).offre;
   const offer = publicOffers.find(item => item.id === selected);
-  const freeRequest = selected === "essai" || selected === "cabinet";
-  const email = process.env.CABINET360_CONTACT_EMAIL?.trim();
-  const contactEmail = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
   return (
     <main className="min-h-screen bg-[#f6f7f5] text-[#192c25]">
       <header className="border-b border-[#dce4de] bg-white">
@@ -27,12 +23,12 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
         <section>
           <p className="text-xs font-bold uppercase tracking-widest text-[#006b42]">Abonnements</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Votre demande{offer ? " · " + offer.name : ""}</h1>
-          <p className="mt-3 leading-7 text-[#506359]">Indiquez votre besoin pour préparer une demande accompagnée. Aucun paiement ne sera effectué sur cette page.</p>
+          <p className="mt-3 leading-7 text-[#506359]">Renseignez vos informations pour démarrer votre essai gratuit de {TRIAL_DAYS} jours et accéder à votre tableau de bord. Aucun paiement ne sera effectué sur cette page.</p>
         </section>
         <section className="rounded-2xl border border-[#dce4de] bg-white p-5 shadow-sm sm:p-7">
-          <h2 className="text-xl font-bold">{freeRequest ? `Demande d’essai gratuit de ${TRIAL_DAYS} jours` : "Demande d’abonnement"}</h2>
+          <h2 className="text-xl font-bold">Démarrer l’essai gratuit de {TRIAL_DAYS} jours</h2>
           <p className="mb-5 mt-1 text-sm text-[#506359]">Les champs marqués obligatoires sont nécessaires à votre demande.</p>
-          {freeRequest ? <TrialRequestForm /> : <SubscriptionRequest key={selected} contactEmail={contactEmail} initialOffer={offer?.name} />}
+          <TrialRequestForm key={selected} initialOffer={offer?.id} />
         </section>
       </div>
     </main>
