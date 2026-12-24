@@ -15,9 +15,16 @@ export async function GET(req: Request) {
   if (!clientId) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
   const exercice = Number(u.searchParams.get("exercice")) || new Date().getFullYear();
   const where = { clientId, exercice, ...(u.searchParams.get("journal") ? { journal: u.searchParams.get("journal")! } : {}), ...(u.searchParams.get("periode") ? { periode: u.searchParams.get("periode")! } : {}), ...(u.searchParams.get("statut") ? { statut: u.searchParams.get("statut")! } : {}) };
-  const ecritures = await prisma.ecritureComptable.findMany({ where, orderBy: [{ date: "desc" }, { numero: "desc" }], take: 500 });
+  const recherche = u.searchParams.get("recherche")?.trim();
+  const page = Math.max(1, Number(u.searchParams.get("page")) || 1), parPage = 200;
+  const whereR = recherche ? { ...where, OR: [{ libelle: { contains: recherche, mode: "insensitive" as const } }, { piece: { contains: recherche, mode: "insensitive" as const } }] } : where;
+  const [ecritures, total, nbBrouillons] = await Promise.all([
+    prisma.ecritureComptable.findMany({ where: whereR, orderBy: [{ date: "desc" }, { numero: "desc" }], skip: (page - 1) * parPage, take: parPage }),
+    prisma.ecritureComptable.count({ where: whereR }),
+    prisma.ecritureComptable.count({ where: { clientId, exercice, statut: "BROUILLON" } }),
+  ]);
   const lignes = await prisma.ligneEcriture.findMany({ where: { ecritureId: { in: ecritures.map((e) => e.id) } } });
-  return NextResponse.json({ ecritures: ecritures.map((e) => ({ ...e, lignes: lignes.filter((l) => l.ecritureId === e.id) })), plusDe500: ecritures.length === 500 });
+  return NextResponse.json({ ecritures: ecritures.map((e) => ({ ...e, lignes: lignes.filter((l) => l.ecritureId === e.id) })), total, nbBrouillons, page, pages: Math.max(1, Math.ceil(total / parPage)) });
 }
 
 export async function POST(req: Request) {

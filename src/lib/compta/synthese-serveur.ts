@@ -7,8 +7,11 @@ export const moisEcoule = (maintenant = new Date()) => { const m = new Date(Date
 
 /** Synthèses du mois pour les dossiers d'un cabinet tenus dans le journal comptable. */
 export async function synthesesDuCabinet(cabinetId: string, mois: string, clientId?: string) {
-  const exercice = Number(mois.slice(0, 4));
-  const dossiers = await prismaSystem.ligneEcriture.findMany({ where: { cabinetId, exercice, validee: true, ...(clientId ? { clientId } : {}) }, select: { clientId: true }, distinct: ["clientId"], take: 1000 });
+  const repere = new Date(Date.UTC(Number(mois.slice(0, 4)), Number(mois.slice(5, 7)), 0));
+  const exercicesDecales = await prismaSystem.exerciceComptable.findMany({ where: { cabinetId, debut: { lte: repere }, fin: { gte: repere } }, select: { clientId: true, code: true } });
+  const exerciceDe = (cid: string) => exercicesDecales.find((x) => x.clientId === cid)?.code ?? repere.getUTCFullYear();
+  const exercice = repere.getUTCFullYear();
+  const dossiers = await prismaSystem.ligneEcriture.findMany({ where: { cabinetId, exercice: { in: [...new Set([exercice, ...exercicesDecales.map((x) => x.code)])] }, validee: true, ...(clientId ? { clientId } : {}) }, select: { clientId: true }, distinct: ["clientId"], take: 1000 });
   if (!dossiers.length) return [];
   const [clients, cabinet, envois] = await Promise.all([
     prismaSystem.client.findMany({ where: { cabinetId, id: { in: dossiers.map((d) => d.clientId) }, isActive: true }, select: { id: true, companyName: true, firstName: true, lastName: true, email: true, portalEnabled: true, portalToken: true } }),
@@ -18,7 +21,7 @@ export async function synthesesDuCabinet(cabinetId: string, mois: string, client
   const nomCabinet = cabinet?.raisonSociale || cabinet?.nom || "Votre cabinet comptable";
   const res = [];
   for (const c of clients) {
-    const lignes = await prismaSystem.ligneEcriture.findMany({ where: { cabinetId, clientId: c.id, exercice, validee: true }, select: { compte: true, debit: true, credit: true, date: true }, take: 200000 });
+    const lignes = await prismaSystem.ligneEcriture.findMany({ where: { cabinetId, clientId: c.id, exercice: exerciceDe(c.id), validee: true }, select: { compte: true, debit: true, credit: true, date: true }, take: 200000 });
     const s = syntheseMensuelle(lignes, mois);
     const nom = c.companyName || `${c.firstName ?? ""} ${c.lastName ?? ""}`.trim() || "Madame, Monsieur";
     const { sujet, texte } = messageSynthese({ nomClient: nom, nomCabinet, s, lienPortail: c.portalEnabled && c.portalToken ? urlPortailClient(c.portalToken) : null });

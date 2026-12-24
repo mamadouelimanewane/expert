@@ -23,9 +23,13 @@ export type SourceBalance =
 
 /** Balance tirée du journal comptable professionnel : lignes validées de l'exercice, jusqu'au mois demandé. */
 export async function balanceJournalComptable(clientId: string, periode: string): Promise<{ balance: CompteBalance[]; ecritures: number; lignes: number; exercice: number } | null> {
-    const exercice = Number(periode.slice(0, 4));
-    if (!exercice) return null;
-    const fin = /^\d{4}-\d{2}$/.test(periode) ? new Date(Date.UTC(exercice, Number(periode.slice(5, 7)), 1)) : null;
+    const annee = Number(periode.slice(0, 4));
+    if (!annee) return null;
+    const fin = /^\d{4}-\d{2}$/.test(periode) ? new Date(Date.UTC(annee, Number(periode.slice(5, 7)), 1)) : null;
+    // Exercice décalé : celui qui contient le dernier jour de la période.
+    const repere = fin ? new Date(fin.getTime() - 86_400_000) : new Date(Date.UTC(annee, 11, 31));
+    const defini = await prisma.exerciceComptable.findFirst({ where: { clientId, debut: { lte: repere }, fin: { gte: repere } }, select: { code: true } });
+    const exercice = defini?.code ?? annee;
     const lignes = await prisma.ligneEcriture.findMany({
         where: { clientId, exercice, validee: true, ...(fin ? { date: { lt: fin } } : {}) },
         select: { compte: true, debit: true, credit: true, ecritureId: true },

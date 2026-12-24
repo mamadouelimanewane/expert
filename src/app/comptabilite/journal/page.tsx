@@ -9,7 +9,7 @@ import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide
 
 type Client = { id: string; name: string };
 type Journal = { code: string; libelle: string };
-type Ligne = { id?: string; compte: string; libelle?: string; debit: number; credit: number; lettrage?: string | null; validee?: boolean; tiersId?: string | null; echeance?: string | null; ventilation?: { sectionId: string; pct: number }[] | null };
+type Ligne = { devise?: string | null; montantDevise?: number | null; cours?: number | null; id?: string; compte: string; libelle?: string; debit: number; credit: number; lettrage?: string | null; validee?: boolean; tiersId?: string | null; echeance?: string | null; ventilation?: { sectionId: string; pct: number }[] | null };
 type TiersRef = { id: string; code: string; nom: string; compteCollectif: string; delaiPaiementJours: number; actif: boolean };
 type Ecriture = { id: string; journal: string; numero: number | null; date: string; periode: string; piece: string | null; libelle: string; statut: string; origine: string; lignes: Ligne[] };
 type Verrou = { periode: string; cloture: boolean };
@@ -28,6 +28,16 @@ export default function JournalComptablePage() {
   const [verrous, setVerrous] = useState<Verrou[]>([]);
   const [tiersListe, setTiersListe] = useState<TiersRef[]>([]);
   const [sectionsListe, setSectionsListe] = useState<Section[]>([]);
+  const [moisExercice, setMoisExercice] = useState<string[]>([]);
+  const [bornesEx, setBornesEx] = useState<{ debut: string; fin: string } | null>(null);
+  const [exercicesDef, setExercicesDef] = useState<{ id: string; code: number; debut: string; fin: string }[]>([]);
+  const [nouvelEx, setNouvelEx] = useState({ debut: "", fin: "" });
+  const [pageEcr, setPageEcr] = useState(1);
+  const [pagesEcr, setPagesEcr] = useState(1);
+  const [totalEcr, setTotalEcr] = useState(0);
+  const [nbBrouillons, setNbBrouillons] = useState(0);
+  const [recherche, setRecherche] = useState("");
+  const [deviseOuverte, setDeviseOuverte] = useState<number | null>(null);
   const [ventilOuverte, setVentilOuverte] = useState<number | null>(null);
   const [ecritures, setEcritures] = useState<Ecriture[]>([]);
   const [message, setMessage] = useState<{ ok: boolean; texte: string } | null>(null);
@@ -84,14 +94,14 @@ export default function JournalComptablePage() {
 
   const charger = useCallback(async () => {
     if (!clientId) return;
-    const [j, e] = await Promise.all([appel(`/api/compta/journaux?clientId=${clientId}`), appel(`/api/compta/ecritures?clientId=${clientId}&exercice=${exercice}`)]);
-    if (j) { setJournaux(j.journaux); setVerrous(j.verrous); }
+    const [j, e] = await Promise.all([appel(`/api/compta/journaux?clientId=${clientId}&exercice=${exercice}`), appel(`/api/compta/ecritures?clientId=${clientId}&exercice=${exercice}&page=${pageEcr}${recherche ? `&recherche=${encodeURIComponent(recherche)}` : ""}`)]);
+    if (j) { setJournaux(j.journaux); setVerrous(j.verrous); setMoisExercice(j.bornes.mois); setBornesEx({ debut: j.bornes.debut, fin: j.bornes.fin }); setExercicesDef(j.exercices); }
     const t = await appel(`/api/compta/tiers?clientId=${clientId}&liste=1`);
     if (t) setTiersListe(t.tiers);
     const a = await appel(`/api/compta/analytique?clientId=${clientId}`);
     if (a) setSectionsListe(a.sections);
-    if (e) setEcritures(e.ecritures);
-  }, [clientId, exercice, appel]);
+    if (e) { setEcritures(e.ecritures); setPagesEcr(e.pages); setTotalEcr(e.total); setNbBrouillons(e.nbBrouillons); }
+  }, [clientId, exercice, appel, pageEcr, recherche]);
   useEffect(() => { void charger(); }, [charger]);
 
   const chargerEtats = useCallback(async (compte = compteGL) => {
@@ -146,7 +156,7 @@ export default function JournalComptablePage() {
 
   const editer = (e: Ecriture) => {
     setEnEdition(e.id); setJournal(e.journal); setDate(e.date.slice(0, 10)); setPiece(e.piece ?? ""); setLibelle(e.libelle);
-    setLignes(e.lignes.map((l) => ({ compte: l.compte, libelle: l.libelle, debit: l.debit, credit: l.credit, tiersId: l.tiersId ?? null, echeance: l.echeance ? String(l.echeance).slice(0, 10) : null, ventilation: l.ventilation ?? null }))); setOnglet("Saisie");
+    setLignes(e.lignes.map((l) => ({ compte: l.compte, libelle: l.libelle, debit: l.debit, credit: l.credit, tiersId: l.tiersId ?? null, echeance: l.echeance ? String(l.echeance).slice(0, 10) : null, ventilation: l.ventilation ?? null, devise: l.devise ?? null, montantDevise: l.montantDevise ?? null, cours: l.cours ?? null }))); setOnglet("Saisie");
   };
 
   const action = async (e: Ecriture, a: "valider" | "contrepasser" | "supprimer") => {
@@ -170,7 +180,7 @@ export default function JournalComptablePage() {
     if (d) void charger();
   };
   const cloturer = async () => {
-    if (!confirm(`Clôturer l'exercice ${exercice} ? Les douze mois seront verrouillés définitivement et les à-nouveaux générés au 1er janvier ${exercice + 1}.`)) return;
+    if (!confirm(`Clôturer l'exercice ${exercice} ? Tous ses mois seront verrouillés définitivement et les à-nouveaux générés au premier jour de l'exercice suivant.`)) return;
     const d = await appel("/api/compta/cloture", { method: "POST", body: JSON.stringify({ clientId, exercice }) });
     if (d) { setMessage({ ok: true, texte: `Exercice clôturé. Résultat : ${fmt(d.resultat) || 0} FCFA ; ${d.lignesANouveaux} ligne(s) d'à-nouveaux.` }); void charger(); }
   };
@@ -220,8 +230,12 @@ export default function JournalComptablePage() {
     if (d) { setMessage({ ok: !d.erreurs.length, texte: `${d.validees} écriture(s) validée(s).${d.erreurs.length ? " " + d.erreurs.join(" ; ") : ""}` }); void charger(); }
   };
 
-  const brouillons = ecritures.filter((e) => e.statut === "BROUILLON").length;
-  const mois = Array.from({ length: 12 }, (_, i) => `${exercice}-${String(i + 1).padStart(2, "0")}`);
+  const brouillons = nbBrouillons;
+  const mois = moisExercice.length ? moisExercice : Array.from({ length: 12 }, (_, i) => `${exercice}-${String(i + 1).padStart(2, "0")}`);
+  const definirExercice = async () => {
+    const d = await appel("/api/compta/exercices", { method: "POST", body: JSON.stringify({ clientId, ...nouvelEx }) });
+    if (d) { setMessage({ ok: true, texte: `Exercice ${d.exercice.code} défini (${d.mois} mois).` }); setNouvelEx({ debut: "", fin: "" }); void charger(); }
+  };
   const champ = "border border-slate-300 rounded px-2 py-1 text-sm";
 
   return (
@@ -282,9 +296,22 @@ export default function JournalComptablePage() {
                   <td><input type="number" min={0} className={`${champ} w-32 text-right`} value={l.credit || ""} onKeyDown={(e) => { if (e.key === "=") { e.preventDefault(); solderLigne(i, "credit"); } }} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, credit: Number(e.target.value), debit: 0 } : x))} /></td>
                   <td className="whitespace-nowrap space-x-1">
                     {/^[67]/.test(l.compte) && sectionsListe.some((x) => x.actif) && <button className={`text-xs underline ${l.ventilation?.length ? "text-emerald-700" : "text-slate-500"}`} onClick={() => setVentilOuverte(ventilOuverte === i ? null : i)}>analytique{l.ventilation?.length ? ` (${l.ventilation.length})` : ""}</button>}
+                    <button className={`text-xs underline ${l.devise ? "text-emerald-700" : "text-slate-500"}`} onClick={() => setDeviseOuverte(deviseOuverte === i ? null : i)}>{l.devise ?? "devise"}</button>
                     {lignes.length > 2 && <button className="text-red-600 text-xs" onClick={() => setLignes(lignes.filter((_, k) => k !== i))}>Retirer</button>}
                   </td>
                 </tr>
+                {deviseOuverte === i && (
+                  <tr><td colSpan={6} className="bg-slate-50 p-2">
+                    <div className="flex flex-wrap gap-2 text-xs items-end">
+                      <label>Devise<br /><select className={champ} value={l.devise ?? ""} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, devise: e.target.value || null, ...(e.target.value === "EUR" ? { cours: 655.957 } : {}), ...(e.target.value ? {} : { montantDevise: null, cours: null }) } : x))}><option value="">FCFA (aucune)</option>{["EUR", "USD", "GBP", "CNY", "NGN", "GHS", "MAD"].map((dv) => <option key={dv}>{dv}</option>)}</select></label>
+                      {l.devise && <>
+                        <label>Montant en {l.devise}<br /><input type="number" min={0} className={`${champ} w-28`} value={l.montantDevise ?? ""} onChange={(e) => { const md = Number(e.target.value); setLignes(lignes.map((x, k) => { if (k !== i) return x; const v = Math.round(md * (x.cours ?? 0) * 100) / 100; return { ...x, montantDevise: md, ...(x.credit > 0 ? { credit: v, debit: 0 } : { debit: v, credit: 0 }) }; })); }} /></label>
+                        <label>Cours (FCFA)<br /><input type="number" min={0} step="0.0001" className={`${champ} w-28`} value={l.cours ?? ""} onChange={(e) => { const c = Number(e.target.value); setLignes(lignes.map((x, k) => { if (k !== i) return x; const v = Math.round((x.montantDevise ?? 0) * c * 100) / 100; return { ...x, cours: c, ...(x.credit > 0 ? { credit: v, debit: 0 } : { debit: v, credit: 0 }) }; })); }} /></label>
+                        <span className="text-slate-500">Contre-valeur reportée au {l.credit > 0 ? "crédit" : "débit"} ; l&apos;euro est à parité fixe (655,957).</span>
+                      </>}
+                    </div>
+                  </td></tr>
+                )}
                 {ventilOuverte === i && (
                   <tr><td colSpan={6} className="bg-slate-50 p-2">
                     <div className="flex flex-wrap gap-3 text-xs items-center">
@@ -310,6 +337,13 @@ export default function JournalComptablePage() {
         </div>
       )}
 
+      {clientId && onglet === "Écritures" && (
+        <div className="flex flex-wrap gap-2 items-center text-sm">
+          <input className={champ} placeholder="Rechercher un libellé ou une pièce" value={recherche} onChange={(e) => { setRecherche(e.target.value); setPageEcr(1); }} />
+          <span className="text-slate-500">{totalEcr} écriture(s)</span>
+          {pagesEcr > 1 && <><button disabled={pageEcr <= 1} className="px-2 py-1 rounded border disabled:opacity-40" onClick={() => setPageEcr(pageEcr - 1)}>‹</button><span>page {pageEcr} / {pagesEcr}</span><button disabled={pageEcr >= pagesEcr} className="px-2 py-1 rounded border disabled:opacity-40" onClick={() => setPageEcr(pageEcr + 1)}>›</button></>}
+        </div>
+      )}
       {clientId && onglet === "Écritures" && brouillons > 0 && (
         <button className="px-3 py-1.5 rounded bg-emerald-600 text-white text-sm" onClick={validerLot}>Valider les {brouillons} brouillon(s) de l&apos;exercice</button>
       )}
@@ -495,6 +529,16 @@ export default function JournalComptablePage() {
                 </div>
               );
             })}
+          </div>
+          <div className="rounded border border-slate-200 p-3 space-y-2 text-sm">
+            <h3 className="font-semibold">Exercice {exercice}{bornesEx && ` : du ${new Date(bornesEx.debut).toLocaleDateString("fr-FR", { timeZone: "UTC" })} au ${new Date(bornesEx.fin).toLocaleDateString("fr-FR", { timeZone: "UTC" })}`}</h3>
+            {exercicesDef.length > 0 && <p className="text-xs text-slate-600">Exercices définis : {exercicesDef.map((x) => `${x.code} (${new Date(x.debut).toLocaleDateString("fr-FR", { timeZone: "UTC" })} – ${new Date(x.fin).toLocaleDateString("fr-FR", { timeZone: "UTC" })})`).join(" · ")}</p>}
+            <div className="flex flex-wrap gap-2 items-end">
+              <label>Début (1er du mois)<br /><input type="date" className={champ} value={nouvelEx.debut} onChange={(e) => setNouvelEx({ ...nouvelEx, debut: e.target.value })} /></label>
+              <label>Fin (dernier jour du mois)<br /><input type="date" className={champ} value={nouvelEx.fin} onChange={(e) => setNouvelEx({ ...nouvelEx, fin: e.target.value })} /></label>
+              <button disabled={!nouvelEx.debut || !nouvelEx.fin} className="px-3 py-1.5 rounded border border-slate-300 disabled:opacity-50" onClick={definirExercice}>Définir un exercice décalé ou de durée particulière</button>
+            </div>
+            <p className="text-xs text-slate-500">Sans définition, l&apos;exercice suit l&apos;année civile. L&apos;exercice porte le numéro de l&apos;année de sa clôture ; un exercice défini se fixe avant la saisie de ses écritures.</p>
           </div>
           <button className="px-3 py-2 rounded bg-red-700 text-white text-sm" onClick={cloturer}>Clôturer l&apos;exercice {exercice}</button>
           <p className="text-xs text-slate-500">La clôture exige que toutes les écritures soient validées. Elle verrouille définitivement les douze mois et reporte les comptes de bilan (classes 1 à 5) au 1er janvier suivant dans le journal AN, résultat en 131 ou 139. Seul un administrateur peut rouvrir une période verrouillée non clôturée.</p>

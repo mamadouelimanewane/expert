@@ -5,6 +5,7 @@ import { requireStaff } from "@/lib/api-auth";
 import { ecritureDotations, ecritureHonoraires, ecriturePaie, ecritureVariationStocks } from "@/lib/compta/generateurs";
 import { bornesExercice, creerEcriture } from "@/lib/compta/serveur";
 import { COLLECTIF_PAR_TYPE, prochainCodeTiers } from "@/lib/compta/tiers";
+import { ecartsDeConversion } from "@/lib/compta/devises";
 
 export const maxDuration = 120;
 
@@ -27,13 +28,16 @@ export async function GET(req: Request) {
     prisma.ligneEcriture.findMany({ where: { clientId, exercice, validee: true, compte: { gte: "31", lt: "39" } }, select: { compte: true, debit: true, credit: true } }),
   ]);
   const dot = ecritureDotations(immos, exercice);
-  const fait = await deja(clientId, [`DOTATIONS:${exercice}`, `STOCKS:${exercice}`, ...periodes.flatMap((p) => [`PAIE:${p.id}`, `PAIE_PAIEMENT:${p.id}`])]);
+  const enDevise = await prisma.ligneEcriture.findMany({ where: { clientId, exercice, validee: true, lettrage: null, devise: { not: null } }, select: { devise: true, montantDevise: true, debit: true, credit: true, compte: true } });
+  const devises = [...new Set(enDevise.filter((l) => /^4[0-7]/.test(l.compte)).map((l) => l.devise!))].map((dv) => ({ devise: dv, lignes: enDevise.filter((l) => l.devise === dv && /^4[0-7]/.test(l.compte)).length }));
+  const fait = await deja(clientId, [`DOTATIONS:${exercice}`, `STOCKS:${exercice}`, `ECARTS:${exercice}`, ...periodes.flatMap((p) => [`PAIE:${p.id}`, `PAIE_PAIEMENT:${p.id}`])]);
   const stockInitial: Record<string, number> = {};
   for (const l of stocks) stockInitial[l.compte] = Math.round(((stockInitial[l.compte] ?? 0) + l.debit - l.credit) * 100) / 100;
   return NextResponse.json({
     dotations: { ...dot, faite: fait.has(`DOTATIONS:${exercice}`), immobilisations: immos.length },
     paie: periodes.map((p) => { const e = ecriturePaie(p.payslips, p.periodName); return { id: p.id, periode: p.periodName, statut: p.status, payee: !!p.paidAt, bulletins: p.payslips.length, totaux: e.totaux, avertissement: e.avertissement, faite: fait.has(`PAIE:${p.id}`), paiementFait: fait.has(`PAIE_PAIEMENT:${p.id}`) }; }),
     stocks: { initial: stockInitial, faite: fait.has(`STOCKS:${exercice}`) },
+    devises: { liste: devises, faite: fait.has(`ECARTS:${exercice}`) },
   });
 }
 
@@ -42,6 +46,7 @@ const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("paie"), clientId: z.string(), periodId: z.string(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
   z.object({ action: z.literal("paiementPaie"), clientId: z.string(), periodId: z.string(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), compteTresorerie: z.string().regex(/^5\d{2,10}$/) }),
   z.object({ action: z.literal("stocks"), clientId: z.string(), exercice: z.number().int(), final: z.record(z.string().regex(/^3[1-8]\d{0,8}$/), z.number().min(0)) }),
+  z.object({ action: z.literal("ecarts"), clientId: z.string(), exercice: z.number().int(), cours: z.record(z.string().regex(/^[A-Z]{3}$/), z.number().positive()) }),
   z.object({ action: z.literal("honoraires"), clientId: z.string(), du: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), au: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
 ]);
 
@@ -80,6 +85,14 @@ export async function POST(req: Request) {
     const lignes = ecritureVariationStocks(initial, b.final, fin.toLocaleDateString("fr-FR", { timeZone: "UTC" }));
     if (!lignes.length) return NextResponse.json({ error: "Aucun stock à constater." }, { status: 400 });
     return repondre(await creerEcriture({ ...base, journal: "OD", date: fin, piece: `STOCK-${b.exercice}`, libelle: `Variation des stocks ${b.exercice}`, lignes, sourceModule: `STOCKS:${b.exercice}` }));
+  }
+  if (b.action === "ecarts") {
+    if ((await deja(b.clientId, [`ECARTS:${b.exercice}`])).size) return NextResponse.json({ error: "Écarts de conversion déjà générés pour cet exercice." }, { status: 409 });
+    const lignes = await prisma.ligneEcriture.findMany({ where: { clientId: b.clientId, exercice: b.exercice, validee: true, lettrage: null, devise: { not: null } }, select: { id: true, compte: true, tiersId: true, debit: true, credit: true, devise: true, montantDevise: true } });
+    const e = ecartsDeConversion(lignes.filter((l) => l.montantDevise).map((l) => ({ ...l, devise: l.devise!, montantDevise: l.montantDevise! })), b.cours);
+    if (!e.lignes.length) return NextResponse.json({ error: "Aucun écart de conversion à constater." }, { status: 400 });
+    const { fin } = await bornesExercice(b.clientId, b.exercice);
+    return repondre(await creerEcriture({ ...base, journal: "OD", date: fin, piece: `ECARTS-${b.exercice}`, libelle: `Écarts de conversion au ${fin.toLocaleDateString("fr-FR", { timeZone: "UTC" })}`, lignes: e.lignes, sourceModule: `ECARTS:${b.exercice}` }), { gainsLatents: e.gainsLatents, pertesLatentes: e.pertesLatentes });
   }
   // Honoraires du cabinet → dossier choisi (celui du cabinet lui-même) : une écriture de vente par facture, tiers créé au besoin.
   const factures = await prisma.invoice.findMany({ where: { status: { in: ["SENT", "OVERDUE", "PAID"] }, issueDate: { gte: new Date(`${b.du}T00:00:00Z`), lte: new Date(`${b.au}T23:59:59Z`) } }, select: { id: true, invoiceNumber: true, subtotal: true, taxAmount: true, total: true, issueDate: true, dueDate: true, paidDate: true, clientId: true, client: { select: { companyName: true, firstName: true, lastName: true } } }, take: 2000 });

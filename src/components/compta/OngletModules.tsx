@@ -4,13 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import { appelApi, champ, fmt, type Message } from "./commun";
 
 type Paie = { id: string; periode: string; statut: string; payee: boolean; bulletins: number; totaux: { brut: number; netCalcule: number; patronales: number }; avertissement: string | null; faite: boolean; paiementFait: boolean };
-type Donnees = { dotations: { total: number; detail: { code: string; label: string; dotation: number; compte: string }[]; anomalies: string[]; faite: boolean; immobilisations: number }; paie: Paie[]; stocks: { initial: Record<string, number>; faite: boolean } };
+type Donnees = { dotations: { total: number; detail: { code: string; label: string; dotation: number; compte: string }[]; anomalies: string[]; faite: boolean; immobilisations: number }; paie: Paie[]; stocks: { initial: Record<string, number>; faite: boolean }; devises: { liste: { devise: string; lignes: number }[]; faite: boolean } };
 
 export default function OngletModules({ clientId, exercice, signaler, surChangement }: { clientId: string; exercice: number; signaler: (m: Message) => void; surChangement: () => void }) {
   const [d, setD] = useState<Donnees | null>(null);
   const [datePaie, setDatePaie] = useState(new Date().toISOString().slice(0, 10));
   const [tresoPaie, setTresoPaie] = useState("521100");
   const [stockFinal, setStockFinal] = useState<{ compte: string; montant: number }[]>([{ compte: "311000", montant: 0 }]);
+  const [cours, setCours] = useState<Record<string, number>>({});
   const [hono, setHono] = useState({ du: `${exercice}-01-01`, au: `${exercice}-12-31` });
 
   const charger = useCallback(async () => { const r = await appelApi(`/api/compta/modules?clientId=${clientId}&exercice=${exercice}`, signaler); if (r) setD(r); }, [clientId, exercice, signaler]);
@@ -71,6 +72,15 @@ export default function OngletModules({ clientId, exercice, signaler, surChangem
           {d.stocks.faite ? <span className="text-xs text-emerald-700">Variation déjà générée.</span> : <button className="px-3 py-1.5 rounded bg-slate-800 text-white text-sm" onClick={() => generer({ action: "stocks", exercice, final: Object.fromEntries(stockFinal.filter((s) => s.compte).map((s) => [s.compte, s.montant])) }, () => "Variation des stocks créée en brouillon.")}>Générer la variation des stocks</button>}
         </div>
       </div>
+
+      {d.devises.liste.length > 0 && (
+        <div className={carte}>
+          <h3 className="font-semibold text-sm">Devises — écarts de conversion de clôture {exercice}</h3>
+          <p className="text-xs text-slate-600">Créances et dettes en devises non soldées : saisissez le cours de clôture de chaque devise (en FCFA). Pertes latentes au 478, gains latents au 479 ; la provision pour perte de change et l&apos;annulation à l&apos;ouverture restent à passer par l&apos;expert.</p>
+          <div className="flex flex-wrap gap-3 text-sm">{d.devises.liste.map((x) => <label key={x.devise}>{x.devise} ({x.lignes} ligne(s))<br /><input type="number" min={0} step="0.0001" className={`${champ} w-32`} value={cours[x.devise] || ""} onChange={(e) => setCours({ ...cours, [x.devise]: Number(e.target.value) })} /></label>)}</div>
+          {d.devises.faite ? <p className="text-xs text-emerald-700">Écarts déjà générés.</p> : <button className="px-3 py-1.5 rounded bg-slate-800 text-white text-sm" onClick={() => generer({ action: "ecarts", exercice, cours: Object.fromEntries(Object.entries(cours).filter(([, v]) => v > 0)) }, (r) => `Écarts créés en brouillon : gains latents ${fmt(Number(r.gainsLatents)) || 0}, pertes latentes ${fmt(Number(r.pertesLatentes)) || 0}.`)}>Générer les écarts de conversion</button>}
+        </div>
+      )}
 
       <div className={carte}>
         <h3 className="font-semibold text-sm">Honoraires du cabinet</h3>
