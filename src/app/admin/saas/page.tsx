@@ -200,6 +200,8 @@ export default function AdminSaasPage() {
           <p className="text-emerald-200 text-sm mt-0.5">Administration Cabinet 360 — Abonnements &amp; Tenants</p>
         </div>
         <div className="flex flex-wrap gap-2.5">
+          <a href="/admin/prospects" className="inline-flex items-center rounded-lg border border-emerald-300 px-4 py-2 text-sm font-bold text-white">Prospects</a>
+          <a href="/admin/erreurs" className="inline-flex items-center rounded-lg border border-emerald-300 px-4 py-2 text-sm font-bold text-white">Erreurs</a>
           <button
             type="button"
             onClick={() => setShowCreate(true)}

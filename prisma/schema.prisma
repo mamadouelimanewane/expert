@@ -3604,3 +3604,26 @@ model ExerciceBudgetPublic {
 
   @@unique([clientId, exercice])
 }
+
+// Demandes d'essai déposées depuis la page Abonnement (collection existante : identifiant = empreinte de l'e-mail).
+model DemandeEssai {
+  id                String    @id @map("_id")
+  name              String
+  email             String
+  cabinet           String
+  message           String
+  offer             String?
+  createdAt         DateTime
+  expiresAt         DateTime
+  tokenHash         String
+  /// Suivi commercial par les opérateurs : NOUVELLE | CONTACTEE | CONVERTIE | ABANDONNEE
+  statut            String?
+  notes             String?
+  emailConfirmeLe   DateTime?
+  jetonConfirmation String?
+  cabinetConvertiId String?   @db.ObjectId
+  convertieLe       DateTime?
+  relanceeLe        DateTime?
+
+  @@map("catalogue_trial_requests")
+}

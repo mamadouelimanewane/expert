@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { MongoServerError } from "mongodb";
 import { z } from "zod";
-import { registerTrial, TRIAL_REQUEST_COOKIE } from "@/lib/trial-requests";
+import { registerTrial, TRIAL_REQUEST_COOKIE, DemandeEnDouble } from "@/lib/trial-requests";
 import { TRIAL_DAYS } from "@/lib/trial-duration";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -28,7 +27,7 @@ export async function POST(request: Request) {
     response.cookies.set(TRIAL_REQUEST_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: TRIAL_DAYS * 86400 });
     return response;
   } catch (error) {
-    if (error instanceof MongoServerError && error.code === 11000) {
+    if (error instanceof DemandeEnDouble || (error as { code?: string })?.code === "P2002") {
       return NextResponse.json({ error: "Une demande existe déjà pour cette adresse. Utilisez le lien de votre navigateur initial ou contactez l’équipe." }, { status: 409 });
     }
     return NextResponse.json({ error: "Enregistrement indisponible. Veuillez réessayer ultérieurement." }, { status: 503 });

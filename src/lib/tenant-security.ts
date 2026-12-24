@@ -23,6 +23,7 @@ export function isTenantPublicPath(pathname: string): boolean {
     pathname.startsWith("/espace/") ||
     pathname === "/api/catalogue/essai" ||
     pathname === "/api/catalogue/demande-essai" ||
+    pathname === "/api/catalogue/confirmer-essai" ||
     pathname === "/cabinet-indisponible" ||
     estPagePubliqueCompte(pathname) ||
     estApiPubliqueCompte(pathname) ||

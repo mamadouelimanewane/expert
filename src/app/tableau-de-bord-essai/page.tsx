@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, CalendarDays, ClipboardList, Landmark, MessageSquare, ShieldCheck } from "lucide-react";
-import { getRegisteredTrial } from "@/lib/trial-requests";
+import { getRegisteredTrial, confirmationExigee } from "@/lib/trial-requests";
 import { workspaces } from "@/lib/workspaces";
 import { publicCatalogue } from "@/lib/public-catalogue";
 import { TRIAL_DAYS } from "@/lib/trial-duration";
@@ -11,6 +11,12 @@ export const metadata = { title: "Poste du collaborateur | Cabinet 360" };
 export default async function TrialDashboard() {
   const trial = await getRegisteredTrial();
   if (!trial) redirect("/abonnement?offre=essai#demande");
+  if (confirmationExigee() && !trial.emailConfirmeLe) {
+    return <main className="grid min-h-screen place-items-center bg-[#f3f6f4] px-4 text-[#172b24]"><div className="max-w-md rounded-2xl border border-[#d5e1d9] bg-white p-8 shadow-sm">
+      <h1 className="text-2xl font-extrabold">Confirmez votre adresse</h1>
+      <p className="mt-3 text-[#52665e]">Un lien de confirmation a été envoyé à <b>{trial.email}</b>. Ouvrez-le pour accéder à votre espace d&apos;essai. Pensez à regarder dans les courriers indésirables.</p>
+      <Link href="/abonnement" className="mt-5 inline-block font-bold text-[#006b42]">Retour à l&apos;abonnement</Link></div></main>;
+  }
   const expiration = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" }).format(trial.expiresAt);
   const priorities = [
     { title: "Préparer les obligations fiscales", detail: "Fiscalité · Exemple de priorité", href: "/decouvrir#module-7", icon: CalendarDays },

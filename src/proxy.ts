@@ -333,6 +333,7 @@ export default withAuth(
           pathname.startsWith("/espace/") ||
           pathname === "/api/catalogue/essai" ||
           pathname === "/api/catalogue/demande-essai" ||
+          pathname === "/api/catalogue/confirmer-essai" ||
           pathname === "/cabinet-indisponible" ||
           pathname === "/tarifs" ||
           pathname === "/partenaires" ||
