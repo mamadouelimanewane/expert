@@ -1,12 +1,9 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireOperateur } from "@/lib/securite/operateur";
 
 export async function POST() {
-  const session = await getServerSession(authOptions);
-  if (!session || (session.user as { role?: string } | undefined)?.role !== "ADMIN") {
-    return NextResponse.json({ error: "Réservé aux administrateurs." }, { status: 403 });
-  }
+  const { denied } = await requireOperateur();
+  if (denied) return denied;
 
   return NextResponse.json(
     {

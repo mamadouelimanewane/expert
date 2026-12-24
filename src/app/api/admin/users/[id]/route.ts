@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { estOperateur } from "@/lib/ia/compteur";
 import { z } from "zod";
 import { prismaSystem } from "@/lib/prisma";
 import { AuthService } from "@/lib/auth";
@@ -44,11 +45,8 @@ export async function PATCH(
     }
 
     // Cloisonnement cabinet : un admin ne modifie que les comptes de son cabinet
-    if (
-      /^[0-9a-fA-F]{24}$/.test(session.cabinetId ?? "") &&
-      cible.cabinetId &&
-      cible.cabinetId !== session.cabinetId
-    ) {
+    // Strict : sans cabinet valide des deux côtés et identique, refus (seul un opérateur de plateforme passe outre).
+    if (!estOperateur(session.email) && (!session.cabinetId || !cible.cabinetId || cible.cabinetId !== session.cabinetId)) {
       return NextResponse.json({ error: "Compte hors périmètre cabinet." }, { status: 403 });
     }
 

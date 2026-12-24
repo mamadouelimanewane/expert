@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
+import { requireOperateur } from "@/lib/securite/operateur";
 import { z } from "zod";
-import { authOptions } from "@/lib/auth";
 import { prismaSystem } from "@/lib/prisma";
 
 // ============================================================
@@ -32,10 +31,8 @@ const LIMITES_PAR_PLAN: Record<"STARTER" | "PRO" | "PREMIUM" | "ENTERPRISE", { d
 };
 
 export async function GET(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session || (session.user as { role?: string } | undefined)?.role !== "ADMIN") {
-    return NextResponse.json({ error: "Réservé aux administrateurs." }, { status: 403 });
-  }
+  const { denied } = await requireOperateur();
+  if (denied) return denied;
 
   const url = new URL(req.url);
   const page = Math.max(1, parseInt(url.searchParams.get("page") || "1", 10));
@@ -78,10 +75,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session || (session.user as { role?: string } | undefined)?.role !== "ADMIN") {
-    return NextResponse.json({ error: "Réservé aux administrateurs." }, { status: 403 });
-  }
+  const { denied } = await requireOperateur();
+  if (denied) return denied;
 
   try {
     const body = await req.json();

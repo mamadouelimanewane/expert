@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
+import { requireOperateur } from "@/lib/securite/operateur";
 import { z } from "zod";
-import { authOptions } from "@/lib/auth";
 import { prismaSystem } from "@/lib/prisma";
 
 const patchCabinetSchema = z.object({
@@ -21,10 +20,8 @@ export async function PATCH(
   req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const session = await getServerSession(authOptions);
-  if (!session || (session.user as { role?: string } | undefined)?.role !== "ADMIN") {
-    return NextResponse.json({ error: "Réservé aux administrateurs." }, { status: 403 });
-  }
+  const { denied } = await requireOperateur();
+  if (denied) return denied;
 
   const { id } = await context.params;
   if (!/^[0-9a-fA-F]{24}$/.test(id)) {

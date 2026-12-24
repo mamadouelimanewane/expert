@@ -12,6 +12,15 @@ import { effacerEchecs, journaliser, noterEchec, verifierSecondFacteur, verrouRe
 // n'existe pas, afin que la reponse prenne le meme temps.
 const EMPREINTE_LEURRE = "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy";
 
+/**
+ * Phase de test : toute adresse ouvre une session sur le cabinet de démonstration.
+ * À la bascule, passer à false ici ET dans src/proxy.ts (IS_TEST_PHASE). Hors phase de test,
+ * aucune session de repli n'est jamais fabriquée : sans session réelle, l'accès est refusé.
+ */
+export const PHASE_TEST = true;
+const CABINET_DEMO = "6b0c47e2a15805b0c7c69809";
+const TESTEUR = { id: "697a1ee3ff1c1106cbf92b01", email: "testeur@cabinet360.com", name: "Testeur Cabinet 360", role: "EXPERT", cabinetId: CABINET_DEMO };
+
 export const authOptions: NextAuthOptions = {
   providers: [
     CredentialsProvider({
@@ -28,7 +37,7 @@ export const authOptions: NextAuthOptions = {
         // acceptés directement pour permettre aux testeurs d'entrer sans contrainte.
         // Après la phase de test : basculer IS_TEST_PHASE à false pour rétablir
         // la sécurité stricte avec vérification en base de données et bcrypt.
-        const IS_TEST_PHASE = true;
+        const IS_TEST_PHASE = PHASE_TEST;
         if (
           (IS_TEST_PHASE || process.env.TEST_MODE === "true") &&
           credentials?.email?.trim() &&
@@ -172,30 +181,19 @@ export class AuthService {
     try {
       const session = await getServerSession(authOptions);
       if (!session?.user) {
-        // En phase test : profil testeur par défaut rattaché au cabinet démo
-        return {
-          id: "697a1ee3ff1c1106cbf92b01",
-          email: "testeur@cabinet360.com",
-          name: "Testeur Cabinet 360",
-          role: "EXPERT",
-          cabinetId: "6b0c47e2a15805b0c7c69809",
-        };
+        // En phase test seulement : profil testeur rattaché au cabinet démo.
+        return PHASE_TEST ? { ...TESTEUR } : null;
       }
       return {
         id: (session.user as any).id as string,
         email: session.user.email as string,
         name: session.user.name as string,
         role: (session.user as any).role as string,
-        cabinetId: ((session.user as any).cabinetId as string | null) ?? "6b0c47e2a15805b0c7c69809",
+        // Hors phase de test, un compte sans cabinet n'est jamais rattaché au cabinet de démonstration.
+        cabinetId: ((session.user as any).cabinetId as string | null) ?? (PHASE_TEST ? CABINET_DEMO : null),
       };
     } catch {
-      return {
-        id: "697a1ee3ff1c1106cbf92b01",
-        email: "testeur@cabinet360.com",
-        name: "Testeur Cabinet 360",
-        role: "EXPERT",
-        cabinetId: "6b0c47e2a15805b0c7c69809",
-      };
+      return PHASE_TEST ? { ...TESTEUR } : null;
     }
   }
 
