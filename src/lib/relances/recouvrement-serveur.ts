@@ -33,7 +33,7 @@ export async function preparerRelance(cabinetId: string, clientId: string, invoi
   if (!c) return null;
   const factures = c.factures.filter((f) => f.echue && (!invoiceIds || invoiceIds.includes(f.id)));
   if (!factures.length) return null;
-  const niveau = Math.max(...factures.map((f) => Math.min(4, Math.max(f.aFaire ?? 0, f.niveauAtteint + 1, 1))));
+  const niveau = Math.max(...factures.map((f) => f.aFaire ?? Math.min(4, Math.max(1, f.niveauAtteint))));
   const { sujet, texte } = messageRecouvrement({ niveau, nomClient: c.nom, nomCabinet: t.nomCabinet, factures: factures as FactureDue[], lienPaiement: c.lienPaiement, maintenant });
   return { client: c, factures, niveau, sujet, texte, lienWhatsApp: c.telephone ? lienWhatsApp(c.telephone, texte) : null };
 }

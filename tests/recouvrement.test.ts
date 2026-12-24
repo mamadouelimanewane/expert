@@ -10,7 +10,9 @@ describe("recouvrement des honoraires", () => {
     expect([0, 1, 15, 30, 60].map(niveauDu)).toEqual([0, 1, 2, 3, 4]);
   });
   it("relance à faire : respecte promesse, délai de 7 jours et niveau déjà atteint", () => {
-    expect(relanceAFaire(f("a", "2027-02-10", 100), undefined, now)).toBe(2);
+    expect(relanceAFaire(f("a", "2027-02-10", 100), undefined, now)).toBe(1);
+    expect(relanceAFaire(f("a", "2026-10-01", 100), undefined, now)).toBe(1);
+    expect(relanceAFaire(f("a", "2026-10-01", 100), { niveau: 2, derniereRelance: d("2027-02-01"), promesseLe: null }, now)).toBe(3);
     expect(relanceAFaire(f("a", "2027-02-10", 100), { niveau: 2, derniereRelance: d("2027-02-20"), promesseLe: null }, now)).toBeNull();
     expect(relanceAFaire(f("a", "2027-02-10", 100), { niveau: 1, derniereRelance: d("2027-02-27"), promesseLe: null }, now)).toBeNull();
     expect(relanceAFaire(f("a", "2027-02-10", 100), { niveau: 1, derniereRelance: null, promesseLe: d("2027-03-05") }, now)).toBeNull();

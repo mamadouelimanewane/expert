@@ -9,7 +9,7 @@ export const joursDeRetard = (due: Date, maintenant: Date) => Math.max(0, Math.f
 export const niveauDu = (jours: number) => (jours >= 60 ? 4 : jours >= 30 ? 3 : jours >= 15 ? 2 : jours >= 1 ? 1 : 0);
 export const LIBELLE_NIVEAU = ["À échoir", "Rappel courtois", "Second rappel", "Relance ferme", "Mise en demeure"];
 
-/** Prochaine relance à faire : niveau dû non encore atteint, pas de promesse en cours, pas de relance depuis 7 jours. */
+/** Prochaine relance à faire : l'étape suivante, sans dépasser le niveau dû, pas de promesse en cours, pas de relance depuis 7 jours. */
 export function relanceAFaire(f: FactureDue, s: Suivi | undefined, maintenant: Date): number | null {
   const jours = joursDeRetard(f.dueDate, maintenant);
   const niveau = niveauDu(jours);
@@ -17,7 +17,8 @@ export function relanceAFaire(f: FactureDue, s: Suivi | undefined, maintenant: D
   if (s?.promesseLe && s.promesseLe.getTime() >= maintenant.getTime() - JOUR) return null;
   if (s?.derniereRelance && maintenant.getTime() - s.derniereRelance.getTime() < 7 * JOUR) return null;
   if (s && s.niveau >= niveau) return null;
-  return niveau;
+  // Gradué : on ne saute pas d'étape, même sur une facture très ancienne jamais relancée.
+  return Math.min(niveau, (s?.niveau ?? 0) + 1);
 }
 
 export function balanceAgee(factures: FactureDue[], maintenant: Date) {
