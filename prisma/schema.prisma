@@ -3629,3 +3629,71 @@ model DemandeEssai {
 
   @@map("catalogue_trial_requests")
 }
+
+// ── Journal comptable professionnel (écritures multi-lignes) ────────────────
+model JournalComptable {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String   @db.ObjectId
+  code      String   // AC, VE, BQ, CA, OD, AN…
+  libelle   String
+  createdAt DateTime @default(now())
+
+  @@unique([clientId, code])
+  @@index([cabinetId, clientId])
+}
+
+model EcritureComptable {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId      String?   @db.ObjectId
+  clientId       String    @db.ObjectId
+  journal        String
+  exercice       Int
+  /// Numéro attribué à la validation, continu par dossier, journal et exercice
+  numero         Int?
+  date           DateTime
+  periode        String    // AAAA-MM
+  piece          String?
+  libelle        String
+  statut         String    @default("BROUILLON") // BROUILLON | VALIDEE
+  valideeLe      DateTime?
+  valideeParId   String?   @db.ObjectId
+  contrepasseeDe String?   @db.ObjectId
+  origine        String?   // SAISIE | REPRISE | A_NOUVEAUX | CONTREPASSATION
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([cabinetId, clientId, exercice, journal])
+  @@index([cabinetId, clientId, periode])
+}
+
+model LigneEcriture {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?   @db.ObjectId
+  clientId    String    @db.ObjectId
+  ecritureId  String    @db.ObjectId
+  exercice    Int
+  date        DateTime
+  compte      String
+  libelle     String
+  debit       Float     @default(0)
+  credit      Float     @default(0)
+  validee     Boolean   @default(false)
+  lettrage    String?
+  lettreeLe   DateTime?
+
+  @@index([cabinetId, clientId, compte, exercice])
+  @@index([ecritureId])
+}
+
+model PeriodeVerrouillee {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId     String?  @db.ObjectId
+  clientId      String   @db.ObjectId
+  periode       String   // AAAA-MM
+  verrouilleeLe DateTime @default(now())
+  parId         String?  @db.ObjectId
+  cloture       Boolean  @default(false) // verrou posé par la clôture de l'exercice : définitif
+
+  @@unique([clientId, periode])
+}

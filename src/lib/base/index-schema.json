@@ -1266,5 +1266,65 @@
    "exercice"
   ],
   "unique": true
+ },
+ {
+  "collection": "JournalComptable",
+  "champs": [
+   "clientId",
+   "code"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "JournalComptable",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "EcritureComptable",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "exercice",
+   "journal"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "EcritureComptable",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "periode"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "LigneEcriture",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "compte",
+   "exercice"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "LigneEcriture",
+  "champs": [
+   "ecritureId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "PeriodeVerrouillee",
+  "champs": [
+   "clientId",
+   "periode"
+  ],
+  "unique": true
  }
 ]

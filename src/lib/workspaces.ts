@@ -22,7 +22,7 @@ const definitions: { slug: string; tools: Tool[] }[] = [
     { label: "Assistant IA", href: "/assistant" }, { label: "Assistant vocal", href: "/nexus-go" },
   ] },
   { slug: "production", tools: [
-    { label: "Production et révision", href: "/comptabilite/production" }, { label: "Banque et lettrage", href: "/banking" },
+    { label: "Production et révision", href: "/comptabilite/production" }, { label: "Journal comptable", href: "/comptabilite/journal" }, { label: "Banque et lettrage", href: "/banking" },
     { label: "Gestion documentaire", href: "/documents" }, { label: "Rapport santé", href: "/comptabilite/health-report" },
     { label: "Associations et ONG", href: "/ebnl" }, { label: "Secteur public", href: "/secteur-public" }, { label: "GIE, coopératives et formes", href: "/formes-juridiques" },
   ] },
