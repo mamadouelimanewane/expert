@@ -24,6 +24,7 @@ const definitions: { slug: string; tools: Tool[] }[] = [
   { slug: "production", tools: [
     { label: "Production et révision", href: "/comptabilite/production" }, { label: "Banque et lettrage", href: "/banking" },
     { label: "Gestion documentaire", href: "/documents" }, { label: "Rapport santé", href: "/comptabilite/health-report" },
+    { label: "Associations et ONG", href: "/ebnl" }, { label: "Secteur public", href: "/secteur-public" }, { label: "GIE, coopératives et formes", href: "/formes-juridiques" },
   ] },
   { slug: "cloture", tools: [
     { label: "Clôture mensuelle", href: "/comptabilite/cloture-mensuelle" }, { label: "Clôture annuelle", href: "/comptabilite/cloture-annuelle" },

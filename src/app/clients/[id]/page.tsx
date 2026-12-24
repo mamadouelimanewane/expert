@@ -2,6 +2,7 @@
 
 import { ConfigPortailClient } from "@/components/clients/ConfigPortailClient";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { CarteIdentite } from "@/components/clients/CarteIdentite";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -24,6 +25,7 @@ type Client = {
     email: string; phone: string; rccm?: string | null; ninea?: string | null; ifu?: string | null; nif?: string | null;
     fiscalRegime: string; sector?: string | null; country: string; address?: string | null; city?: string | null;
     subjectToTva: boolean; isActive: boolean; portalEnabled: boolean; healthScore?: number | null; rating?: string | null; createdAt: string;
+    formeJuridique?: string | null; referentiel?: string | null; secteurPublic?: string | null; tutelle?: string | null; optionIS?: boolean | null;
 };
 type Mission = { id: string; title: string; type: string; status: string; deadline?: string | null; fixedPrice?: number | null };
 type Invoice = { id: string; invoiceNumber: string; total: number; status: string; dueDate: string; clientId: string; paidDate?: string | null };
@@ -300,6 +302,7 @@ export default function ClientDetailPage() {
                         <span>·</span><span className="inline-flex items-center gap-1"><Globe className="w-3.5 h-3.5" />{client.country}</span>
                         {!client.isActive && <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-bold">Archivé</span>}
                     </p>
+                    <div className="mt-3"><CarteIdentite c={client} /></div>
                 </div>
                 <div className="flex flex-wrap gap-2 shrink-0">
                     {!editing ? (

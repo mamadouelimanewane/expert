@@ -10,8 +10,11 @@ export function CabinetHeroVideo() {
     const update = () => {
       const element = video.current;
       if (!element) return;
-      if (preference.matches) element.pause();
-      else void element.play().catch(() => {});
+      // Mode économie de données ou mouvement réduit : l'image fixe suffit, la vidéo n'est jamais téléchargée.
+      const economie = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+      if (preference.matches || economie) { element.pause(); return; }
+      element.preload = "auto";
+      void element.play().catch(() => {});
     };
     update();
     preference.addEventListener("change", update);
@@ -20,7 +23,7 @@ export function CabinetHeroVideo() {
 
   return <>
     <video ref={video} className="hero-cabinet-video absolute inset-0 -z-20 h-full w-full object-cover object-[65%_center]"
-      poster="/media/cabinet-renaissance.webp" muted loop playsInline autoPlay preload="auto" aria-hidden="true">
+      poster="/media/cabinet-renaissance.webp" muted loop playsInline preload="none" aria-hidden="true">
       <source src="/media/cabinet-renaissance.mp4" type="video/mp4" />
     </video>
   </>;
