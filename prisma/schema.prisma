@@ -3659,7 +3659,11 @@ model EcritureComptable {
   valideeLe      DateTime?
   valideeParId   String?   @db.ObjectId
   contrepasseeDe String?   @db.ObjectId
-  origine        String?   // SAISIE | REPRISE | A_NOUVEAUX | CONTREPASSATION
+  origine        String?   // SAISIE | REPRISE | A_NOUVEAUX | CONTREPASSATION | IMPORT | RELEVE | PIECE | MODULE
+  /// Pièce lue (document) à l'origine de l'écriture
+  documentId     String?   @db.ObjectId
+  /// Écriture générée par un module (paie, immobilisations, stocks, facturation) : clé d'idempotence
+  sourceModule   String?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 

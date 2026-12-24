@@ -63,13 +63,13 @@ export async function assurerJournaux(clientId: string, cabinetId: string | null
 export const periodesVerrouillees = async (clientId: string) => (await prisma.periodeVerrouillee.findMany({ where: { clientId }, select: { periode: true } })).map((p) => p.periode);
 
 /** Crée une écriture (brouillon ou validée) après contrôle ; renvoie les anomalies le cas échéant. */
-export async function creerEcriture(p: { clientId: string; cabinetId: string | null; journal: string; date: string | Date; piece?: string | null; libelle: string; lignes: Ligne[]; valider?: boolean; userId?: string; origine?: string; contrepasseeDe?: string | null }): Promise<{ erreurs: string[]; ecriture?: undefined } | { ecriture: { id: string }; erreurs?: undefined }> {
+export async function creerEcriture(p: { clientId: string; cabinetId: string | null; journal: string; date: string | Date; piece?: string | null; libelle: string; lignes: Ligne[]; valider?: boolean; userId?: string; origine?: string; contrepasseeDe?: string | null; documentId?: string | null; sourceModule?: string | null }): Promise<{ erreurs: string[]; ecriture?: undefined } | { ecriture: { id: string }; erreurs?: undefined }> {
   const [journaux, verrous] = await Promise.all([assurerJournaux(p.clientId, p.cabinetId), periodesVerrouillees(p.clientId)]);
   const erreurs = controlerEcriture(p, verrous, journaux.map((j) => j.code));
   if (!erreurs.length) erreurs.push(...(await controlerReferences(p.clientId, p.lignes)));
   if (erreurs.length) return { erreurs };
   const date = new Date(p.date), exercice = await exerciceDeDate(p.clientId, date);
-  const e = await prisma.ecritureComptable.create({ data: { cabinetId: p.cabinetId, clientId: p.clientId, journal: p.journal, exercice, date, periode: periodeDe(date), piece: p.piece || null, libelle: p.libelle.trim(), origine: p.origine ?? "SAISIE", contrepasseeDe: p.contrepasseeDe ?? null } });
+  const e = await prisma.ecritureComptable.create({ data: { cabinetId: p.cabinetId, clientId: p.clientId, journal: p.journal, exercice, date, periode: periodeDe(date), piece: p.piece || null, libelle: p.libelle.trim(), origine: p.origine ?? "SAISIE", contrepasseeDe: p.contrepasseeDe ?? null, documentId: p.documentId ?? null, sourceModule: p.sourceModule ?? null } });
   await prisma.ligneEcriture.createMany({ data: p.lignes.map((l) => donneesLigne(l, { cabinetId: p.cabinetId, clientId: p.clientId, ecritureId: e.id, exercice, date, libelle: p.libelle })) });
   if (p.valider) await validerEcriture(e.id, p.userId);
   return { ecriture: e };

@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { intituleCompte } from "@/lib/compta/plan";
 import OngletTiers from "@/components/compta/OngletTiers";
+import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
 
 type Client = { id: string; name: string };
 type Journal = { code: string; libelle: string };
@@ -34,6 +35,7 @@ export default function JournalComptablePage() {
   const [piece, setPiece] = useState("");
   const [libelle, setLibelle] = useState("");
   const [lignes, setLignes] = useState<Ligne[]>([vide(), vide()]);
+  const [documentId, setDocumentId] = useState<string | null>(null);
 
   // États
   const [compteGL, setCompteGL] = useState("");
@@ -97,19 +99,44 @@ export default function JournalComptablePage() {
   const totC = useMemo(() => lignes.reduce((s, l) => s + (Number(l.credit) || 0), 0), [lignes]);
   const ecart = Math.round((totD - totC) * 100) / 100;
 
-  const reinitialiser = () => { setEnEdition(null); setPiece(""); setLibelle(""); setLignes([vide(), vide()]); };
+  const reinitialiser = () => { setEnEdition(null); setPiece(""); setLibelle(""); setLignes([vide(), vide()]); setDocumentId(null); };
+  const preparer = (p: Preparation) => {
+    setEnEdition(null); setJournal(p.journal); if (p.date) setDate(p.date); setPiece(p.piece ?? ""); setLibelle(p.libelle);
+    setLignes(p.lignes.map((l) => ({ compte: l.compte, libelle: l.libelle, debit: l.debit, credit: l.credit, tiersId: l.tiersId ?? null, echeance: l.echeance ? String(l.echeance).slice(0, 10) : null })));
+    setDocumentId(p.documentId ?? null);
+    setMessage({ ok: true, texte: "Écriture préparée : vérifiez-la, puis enregistrez ou validez." });
+  };
 
   const enregistrer = async (valider: boolean) => {
     setMessage(null);
     const corps = { clientId, journal, date, piece: piece || null, libelle, lignes: lignes.filter((l) => l.compte || l.debit || l.credit).map((l) => ({ ...l, debit: Number(l.debit) || 0, credit: Number(l.credit) || 0 })) };
     const d = enEdition
       ? await appel(`/api/compta/ecritures/${enEdition}`, { method: "PATCH", body: JSON.stringify(corps) })
-      : await appel("/api/compta/ecritures", { method: "POST", body: JSON.stringify({ ...corps, valider }) });
+      : await appel("/api/compta/ecritures", { method: "POST", body: JSON.stringify({ ...corps, valider, documentId }) });
     if (!d) return;
     if (enEdition && valider && !(await appel(`/api/compta/ecritures/${enEdition}`, { method: "POST", body: JSON.stringify({ action: "valider" }) }))) return;
     setMessage({ ok: true, texte: valider ? "Écriture validée et numérotée." : "Brouillon enregistré." });
     reinitialiser(); void charger();
   };
+
+  const raccourcis = useRef<{ enregistrer: (v: boolean) => void; ajouter: () => void; ecart: number; onglet: string }>({ enregistrer: () => {}, ajouter: () => {}, ecart: 0, onglet: "" });
+  useEffect(() => { raccourcis.current = { enregistrer: (v) => { void enregistrer(v); }, ajouter: () => setLignes((ls) => [...ls, vide()]), ecart, onglet }; });
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const r = raccourcis.current;
+      if (r.onglet !== "Saisie" || !(e.ctrlKey || e.metaKey)) return;
+      if (e.key === "Enter") { e.preventDefault(); if (!r.ecart) r.enregistrer(true); }
+      else if (e.key.toLowerCase() === "s") { e.preventDefault(); r.enregistrer(false); }
+      else if (e.key.toLowerCase() === "l") { e.preventDefault(); r.ajouter(); }
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, []);
+  const solderLigne = (i: number, sens: "debit" | "credit") => setLignes((ls) => {
+    const autres = ls.filter((_, k) => k !== i).reduce((s, l) => s + (Number(l.debit) || 0) - (Number(l.credit) || 0), 0);
+    const v = Math.round(Math.abs(autres) * 100) / 100;
+    return ls.map((x, k) => k === i ? { ...x, debit: sens === "debit" ? v : 0, credit: sens === "credit" ? v : 0 } : x);
+  });
 
   const editer = (e: Ecriture) => {
     setEnEdition(e.id); setJournal(e.journal); setDate(e.date.slice(0, 10)); setPiece(e.piece ?? ""); setLibelle(e.libelle);
@@ -217,6 +244,8 @@ export default function JournalComptablePage() {
 
       {clientId && onglet === "Saisie" && (
         <div className="space-y-3">
+          {!enEdition && <SaisieRapide clientId={clientId} tiers={tiersListe} date={date} lignesCourantes={lignes} journalCourant={journal} libelleCourant={libelle} signaler={setMessage} preparer={preparer} />}
+          {documentId && <p className="text-xs text-emerald-700">Écriture rattachée à une pièce lue : la pièce sera marquée comptabilisée.</p>}
           {enEdition && <p className="text-sm text-amber-700">Modification d&apos;un brouillon. <button className="underline" onClick={reinitialiser}>Annuler</button></p>}
           <div className="flex flex-wrap gap-3">
             <label className="text-sm">Journal<br /><select className={champ} value={journal} onChange={(e) => setJournal(e.target.value)}>{journaux.map((j) => <option key={j.code} value={j.code}>{j.code} — {j.libelle}</option>)}</select></label>
@@ -242,8 +271,8 @@ export default function JournalComptablePage() {
                     ) : intituleCompte(l.compte)}
                   </td>
                   <td><input className={`${champ} w-full`} value={l.libelle} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, libelle: e.target.value } : x))} /></td>
-                  <td><input type="number" min={0} className={`${champ} w-32 text-right`} value={l.debit || ""} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, debit: Number(e.target.value), credit: 0 } : x))} /></td>
-                  <td><input type="number" min={0} className={`${champ} w-32 text-right`} value={l.credit || ""} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, credit: Number(e.target.value), debit: 0 } : x))} /></td>
+                  <td><input type="number" min={0} className={`${champ} w-32 text-right`} value={l.debit || ""} onKeyDown={(e) => { if (e.key === "=") { e.preventDefault(); solderLigne(i, "debit"); } }} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, debit: Number(e.target.value), credit: 0 } : x))} /></td>
+                  <td><input type="number" min={0} className={`${champ} w-32 text-right`} value={l.credit || ""} onKeyDown={(e) => { if (e.key === "=") { e.preventDefault(); solderLigne(i, "credit"); } }} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, credit: Number(e.target.value), debit: 0 } : x))} /></td>
                   <td>{lignes.length > 2 && <button className="text-red-600 text-xs" onClick={() => setLignes(lignes.filter((_, k) => k !== i))}>Retirer</button>}</td>
                 </tr>
               ))}

@@ -1,0 +1,106 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { lignesGuidees, JOURNAL_GUIDE, appliquerModele, type TypeGuide, type LigneModele } from "@/lib/compta/saisie-guidee";
+import type { Ligne } from "@/lib/compta/journal";
+import { appelApi, champ, fmt, type Message } from "./commun";
+
+export type Preparation = { journal: string; date?: string | null; piece?: string | null; libelle: string; lignes: Ligne[]; documentId?: string | null };
+type Tiers = { id: string; code: string; nom: string; compteCollectif: string; delaiPaiementJours: number; actif: boolean };
+type Modele = { id: string; nom: string; journal: string; libelle: string; lignes: LigneModele[]; clientId: string | null };
+type Piece = { documentId: string; fichier: string; fournisseur: string | null; date: string | null; piece: string | null; journal: string; libelle: string; tiers: { id: string; nom: string } | null; lignes: Ligne[] };
+
+const GUIDES: [TypeGuide, string][] = [["ACHAT", "Facture d'achat"], ["VENTE", "Facture de vente"], ["REGLEMENT_CLIENT", "Encaissement client"], ["REGLEMENT_FOURNISSEUR", "Paiement fournisseur"], ["DEPENSE_CAISSE", "Dépense de caisse"]];
+
+export default function SaisieRapide({ clientId, tiers, date, lignesCourantes, journalCourant, libelleCourant, signaler, preparer }: { clientId: string; tiers: Tiers[]; date: string; lignesCourantes: Ligne[]; journalCourant: string; libelleCourant: string; signaler: (m: Message) => void; preparer: (p: Preparation) => void }) {
+  const [mode, setMode] = useState<"guide" | "modeles" | "pieces">("guide");
+  const [g, setG] = useState({ type: "ACHAT" as TypeGuide, libelle: "", montant: 0, montantEstHT: false, tauxTVA: 18, compteGestion: "", compteTresorerie: "521100", tiersId: "" });
+  const [modeles, setModeles] = useState<Modele[]>([]);
+  const [modeleId, setModeleId] = useState("");
+  const [montantModele, setMontantModele] = useState(0);
+  const [nomModele, setNomModele] = useState("");
+  const [pieces, setPieces] = useState<Piece[] | null>(null);
+
+  const chargerModeles = useCallback(async () => { const d = await appelApi(`/api/compta/modeles?clientId=${clientId}`, signaler); if (d) setModeles(d.modeles); }, [clientId, signaler]);
+  const chargerPieces = useCallback(async () => { const d = await appelApi(`/api/compta/pieces-lues?clientId=${clientId}`, signaler); if (d) setPieces(d.pieces); }, [clientId, signaler]);
+  useEffect(() => { if (mode === "modeles") void chargerModeles(); if (mode === "pieces") void chargerPieces(); }, [mode, chargerModeles, chargerPieces]);
+
+  const reglement = g.type === "REGLEMENT_CLIENT" || g.type === "REGLEMENT_FOURNISSEUR";
+  const famille = g.type === "VENTE" || g.type === "REGLEMENT_CLIENT" ? "41" : "40";
+  const t = tiers.find((x) => x.id === g.tiersId);
+
+  const preparerGuide = () => {
+    if (!(g.montant > 0)) { signaler({ ok: false, texte: "Saisissez un montant." }); return; }
+    const echeance = t && (g.type === "ACHAT" || g.type === "VENTE") ? new Date(new Date(date).getTime() + t.delaiPaiementJours * 86400000).toISOString().slice(0, 10) : null;
+    const libelle = g.libelle || `${GUIDES.find((x) => x[0] === g.type)![1]}${t ? ` ${t.nom}` : ""}`;
+    preparer({ journal: JOURNAL_GUIDE[g.type], libelle, lignes: lignesGuidees({ ...g, libelle, tauxTVA: reglement ? 0 : g.tauxTVA, compteGestion: g.compteGestion || undefined, tiers: t ? { id: t.id, compteCollectif: t.compteCollectif } : null, echeance }) });
+  };
+  const preparerModele = () => {
+    const m = modeles.find((x) => x.id === modeleId);
+    if (!m || !(montantModele > 0)) { signaler({ ok: false, texte: "Choisissez un modèle et un montant." }); return; }
+    preparer({ journal: m.journal, libelle: m.libelle, lignes: appliquerModele(m.lignes, montantModele) });
+  };
+  const enregistrerModele = async (commun: boolean) => {
+    const lignes = lignesCourantes.filter((l) => l.compte && (l.debit || l.credit));
+    if (lignes.length < 2 || !nomModele.trim()) { signaler({ ok: false, texte: "Donnez un nom et saisissez d'abord une écriture d'au moins deux lignes." }); return; }
+    const d = await appelApi("/api/compta/modeles", signaler, { method: "POST", body: JSON.stringify({ clientId: commun ? null : clientId, nom: nomModele, journal: journalCourant, libelle: libelleCourant || nomModele, lignes: lignes.map((l) => ({ compte: l.compte, libelle: l.libelle, debit: Number(l.debit) || 0, credit: Number(l.credit) || 0 })) }) });
+    if (d) { signaler({ ok: true, texte: `Modèle « ${nomModele} » enregistré.` }); setNomModele(""); void chargerModeles(); }
+  };
+
+  const onglet = (v: typeof mode, l: string) => <button onClick={() => setMode(v)} className={`px-2 py-1 text-xs rounded ${mode === v ? "bg-emerald-600 text-white" : "border border-slate-300"}`}>{l}</button>;
+  return (
+    <div className="rounded border border-emerald-200 bg-emerald-50/40 p-3 space-y-2">
+      <div className="flex gap-2 items-center"><span className="text-sm font-semibold mr-2">Saisie rapide</span>{onglet("guide", "Saisie guidée")}{onglet("modeles", "Modèles")}{onglet("pieces", "Pièces lues")}<span className="ml-auto text-xs text-slate-500">Ctrl+Entrée valider · Ctrl+S brouillon · Ctrl+L nouvelle ligne · « = » dans un montant : solde</span></div>
+
+      {mode === "guide" && (
+        <div className="flex flex-wrap gap-2 items-end text-sm">
+          <label>Opération<br /><select className={champ} value={g.type} onChange={(e) => setG({ ...g, type: e.target.value as TypeGuide, tiersId: "" })}>{GUIDES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+          {g.type !== "DEPENSE_CAISSE" && <label>Tiers<br /><select className={`${champ} max-w-48`} value={g.tiersId} onChange={(e) => setG({ ...g, tiersId: e.target.value })}><option value="">— sans tiers —</option>{tiers.filter((x) => x.actif && x.compteCollectif.startsWith(famille)).map((x) => <option key={x.id} value={x.id}>{x.code} {x.nom}</option>)}</select></label>}
+          <label>Montant {reglement ? "" : g.montantEstHT ? "HT" : "TTC"}<br /><input type="number" min={0} className={`${champ} w-32`} value={g.montant || ""} onChange={(e) => setG({ ...g, montant: Number(e.target.value) })} /></label>
+          {!reglement && <>
+            <label className="flex items-center gap-1 pb-1"><input type="checkbox" checked={g.montantEstHT} onChange={(e) => setG({ ...g, montantEstHT: e.target.checked })} />HT</label>
+            <label>TVA<br /><select className={champ} value={g.tauxTVA} onChange={(e) => setG({ ...g, tauxTVA: Number(e.target.value) })}>{[18, 10, 0].map((x) => <option key={x} value={x}>{x} %</option>)}</select></label>
+            <label>Compte {g.type === "VENTE" ? "de produit" : "de charge"}<br /><input className={`${champ} w-24`} placeholder={g.type === "VENTE" ? "701100" : g.type === "DEPENSE_CAISSE" ? "605100" : "601100"} value={g.compteGestion} onChange={(e) => setG({ ...g, compteGestion: e.target.value.replace(/\D/g, "") })} /></label>
+          </>}
+          {(reglement || g.type === "DEPENSE_CAISSE") && <label>Trésorerie<br /><select className={champ} value={g.compteTresorerie} onChange={(e) => setG({ ...g, compteTresorerie: e.target.value })}><option value="521100">521100 Banque</option><option value="571100">571100 Caisse</option><option value="585100">585100 Virement interne</option></select></label>}
+          <label className="flex-1 min-w-40">Libellé<br /><input className={`${champ} w-full`} value={g.libelle} onChange={(e) => setG({ ...g, libelle: e.target.value })} /></label>
+          <button className="px-3 py-1.5 rounded bg-emerald-600 text-white" onClick={preparerGuide}>Préparer l&apos;écriture</button>
+        </div>
+      )}
+
+      {mode === "modeles" && (
+        <div className="space-y-2 text-sm">
+          <div className="flex flex-wrap gap-2 items-end">
+            <label>Modèle<br /><select className={champ} value={modeleId} onChange={(e) => setModeleId(e.target.value)}><option value="">—</option>{modeles.map((m) => <option key={m.id} value={m.id}>{m.nom}{m.clientId ? "" : " (cabinet)"}</option>)}</select></label>
+            <label>Montant<br /><input type="number" className={`${champ} w-32`} value={montantModele || ""} onChange={(e) => setMontantModele(Number(e.target.value))} /></label>
+            <button className="px-3 py-1.5 rounded bg-emerald-600 text-white" onClick={preparerModele}>Appliquer</button>
+            {modeleId && <button className="text-xs underline text-red-600" onClick={async () => { if (confirm("Supprimer ce modèle ?") && await appelApi(`/api/compta/modeles?id=${modeleId}`, signaler, { method: "DELETE" })) { setModeleId(""); void chargerModeles(); } }}>Supprimer</button>}
+          </div>
+          <div className="flex flex-wrap gap-2 items-end">
+            <label>Enregistrer l&apos;écriture en cours comme modèle<br /><input className={champ} placeholder="Loyer mensuel" value={nomModele} onChange={(e) => setNomModele(e.target.value)} /></label>
+            <button className="px-3 py-1.5 rounded border border-slate-300" onClick={() => enregistrerModele(false)}>Pour ce dossier</button>
+            <button className="px-3 py-1.5 rounded border border-slate-300" onClick={() => enregistrerModele(true)}>Pour tout le cabinet</button>
+          </div>
+        </div>
+      )}
+
+      {mode === "pieces" && (
+        <div className="text-sm">
+          {pieces === null ? <p className="text-slate-500">Chargement…</p> : !pieces.length ? <p className="text-slate-500">Aucune pièce lue en attente : déposez les factures dans les documents du dossier, la lecture automatique les prépare.</p> : (
+            <table className="w-full text-xs">
+              <tbody>
+                {pieces.map((p) => (
+                  <tr key={p.documentId} className="border-t border-slate-100">
+                    <td>{p.date}</td><td>{p.fournisseur ?? p.fichier}</td><td>{p.piece}</td><td>{p.tiers ? p.tiers.nom : <span className="text-amber-700">tiers à choisir</span>}</td>
+                    <td className="text-right">{fmt(p.lignes.reduce((s, l) => s + l.debit, 0))}</td>
+                    <td><button className="underline text-emerald-700" onClick={() => preparer({ journal: p.journal, date: p.date, piece: p.piece, libelle: p.libelle, lignes: p.lignes, documentId: p.documentId })}>Préparer</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

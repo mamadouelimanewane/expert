@@ -1,0 +1,77 @@
+// Saisie guidée : l'écriture complète à partir de quelques champs (facture d'achat ou de vente,
+// règlement, dépense de caisse), et application des modèles d'écriture.
+import type { Ligne } from "./journal";
+
+export type TypeGuide = "ACHAT" | "VENTE" | "REGLEMENT_CLIENT" | "REGLEMENT_FOURNISSEUR" | "DEPENSE_CAISSE";
+export const JOURNAL_GUIDE: Record<TypeGuide, string> = { ACHAT: "AC", VENTE: "VE", REGLEMENT_CLIENT: "BQ", REGLEMENT_FOURNISSEUR: "BQ", DEPENSE_CAISSE: "CA" };
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+export type EntreeGuidee = {
+  type: TypeGuide;
+  libelle: string;
+  /** Montant saisi : TTC par défaut, HT si `montantEstHT` */
+  montant: number;
+  montantEstHT?: boolean;
+  tauxTVA?: number; // en %, 18 par défaut pour achats et ventes, 0 pour règlements
+  compteGestion?: string; // charge ou produit : 6011…, 7011…
+  compteTresorerie?: string; // 521100, 571100…
+  tiers?: { id: string; compteCollectif: string } | null;
+  echeance?: string | null;
+};
+
+/** HT, TVA et TTC à partir d'un montant et d'un taux, arrondis au franc près côté TVA. */
+export function ventilerTVA(montant: number, taux: number, estHT: boolean) {
+  const ht = estHT ? montant : r2(montant / (1 + taux / 100));
+  const tva = r2(Math.round(ht * taux) / 100);
+  return { ht: r2(estHT ? montant : montant - tva), tva, ttc: r2(estHT ? montant + tva : montant) };
+}
+
+export function lignesGuidees(e: EntreeGuidee): Ligne[] {
+  const taux = e.tauxTVA ?? (e.type === "ACHAT" || e.type === "VENTE" || e.type === "DEPENSE_CAISSE" ? 18 : 0);
+  const { ht, tva, ttc } = ventilerTVA(e.montant, taux, !!e.montantEstHT);
+  const lib = e.libelle;
+  const tiers = (defaut: string) => ({ compte: e.tiers?.compteCollectif ?? defaut, tiersId: e.tiers?.id ?? null, echeance: e.echeance ?? null });
+  switch (e.type) {
+    case "ACHAT":
+      return [{ compte: e.compteGestion || "601100", libelle: lib, debit: ht, credit: 0 }, ...(tva ? [{ compte: "445200", libelle: `TVA ${lib}`, debit: tva, credit: 0 }] : []), { ...tiers("401100"), libelle: lib, debit: 0, credit: ttc }];
+    case "VENTE":
+      return [{ ...tiers("411100"), libelle: lib, debit: ttc, credit: 0 }, { compte: e.compteGestion || "701100", libelle: lib, debit: 0, credit: ht }, ...(tva ? [{ compte: "443100", libelle: `TVA ${lib}`, debit: 0, credit: tva }] : [])];
+    case "REGLEMENT_CLIENT":
+      return [{ compte: e.compteTresorerie || "521100", libelle: lib, debit: r2(e.montant), credit: 0 }, { ...tiers("411100"), echeance: null, libelle: lib, debit: 0, credit: r2(e.montant) }];
+    case "REGLEMENT_FOURNISSEUR":
+      return [{ ...tiers("401100"), echeance: null, libelle: lib, debit: r2(e.montant), credit: 0 }, { compte: e.compteTresorerie || "521100", libelle: lib, debit: 0, credit: r2(e.montant) }];
+    case "DEPENSE_CAISSE":
+      return [{ compte: e.compteGestion || "605100", libelle: lib, debit: ht, credit: 0 }, ...(tva ? [{ compte: "445200", libelle: `TVA ${lib}`, debit: tva, credit: 0 }] : []), { compte: e.compteTresorerie || "571100", libelle: lib, debit: 0, credit: ttc }];
+  }
+}
+
+export type LigneModele = { compte: string; libelle?: string; sens: "D" | "C"; part?: number; fixe?: number };
+
+/** Lignes d'un modèle pour un montant : parts proportionnelles du montant, montants fixes, la dernière ligne absorbe l'arrondi. */
+export function appliquerModele(modele: LigneModele[], montant: number): Ligne[] {
+  const lignes = modele.map((m) => ({ compte: m.compte, libelle: m.libelle, sens: m.sens, montant: r2(m.fixe ?? (m.part ?? 0) * montant) }));
+  const ecart = r2(lignes.reduce((s, l) => s + (l.sens === "D" ? l.montant : -l.montant), 0));
+  if (ecart && lignes.length) {
+    const i = [...lignes].reverse().findIndex((l) => (ecart > 0 ? l.sens === "C" : l.sens === "D"));
+    if (i >= 0) { const k = lignes.length - 1 - i; lignes[k].montant = r2(lignes[k].montant + Math.abs(ecart)); }
+  }
+  return lignes.map((l) => ({ compte: l.compte, libelle: l.libelle, debit: l.sens === "D" ? l.montant : 0, credit: l.sens === "C" ? l.montant : 0 }));
+}
+
+/** Modèle tiré d'une écriture saisie : chaque ligne devient une part du total débit. */
+export function modeleDepuisLignes(lignes: Ligne[]): LigneModele[] {
+  const total = lignes.reduce((s, l) => s + (Number(l.debit) || 0), 0) || 1;
+  return lignes.map((l) => ({ compte: l.compte, libelle: l.libelle, sens: (Number(l.debit) || 0) > 0 ? "D" : "C", part: Math.round(((Number(l.debit) || 0) + (Number(l.credit) || 0)) / total * 1e6) / 1e6 }));
+}
+
+/** Données d'une pièce lue (OCR) → entrée guidée d'achat ou de vente. */
+export function entreeDepuisPiece(f: { supplier?: string; invoiceNumber?: string; date?: string; totalHT?: number; tva?: number; totalTTC?: number }, sens: "achat" | "vente"): { entree: EntreeGuidee; date: string | null; piece: string | null } {
+  const ttc = Number(f.totalTTC) || (Number(f.totalHT) || 0) + (Number(f.tva) || 0);
+  const ht = Number(f.totalHT) || 0;
+  const taux = ht > 0 && ttc > ht ? Math.round(((ttc - ht) / ht) * 100) : 0;
+  return {
+    entree: { type: sens === "vente" ? "VENTE" : "ACHAT", libelle: `${sens === "vente" ? "Facture" : "Facture"} ${f.supplier ?? ""} ${f.invoiceNumber ?? ""}`.replace(/\s+/g, " ").trim().slice(0, 200), montant: ttc, tauxTVA: [0, 10, 18].includes(taux) ? taux : taux || 0 },
+    date: f.date && /^\d{4}-\d{2}-\d{2}/.test(f.date) ? f.date.slice(0, 10) : null,
+    piece: f.invoiceNumber ?? null,
+  };
+}

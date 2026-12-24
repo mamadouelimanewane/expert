@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { creerEcriture, ligneSchema } from "@/lib/compta/serveur";
 
-const schema = z.object({ clientId: z.string().min(1), journal: z.string().trim().min(1).max(6), date: z.string().min(8), piece: z.string().trim().max(60).nullable().optional(), libelle: z.string().trim().min(1).max(200), lignes: z.array(ligneSchema).min(2).max(200), valider: z.boolean().default(false) });
+const schema = z.object({ clientId: z.string().min(1), journal: z.string().trim().min(1).max(6), date: z.string().min(8), piece: z.string().trim().max(60).nullable().optional(), libelle: z.string().trim().min(1).max(200), lignes: z.array(ligneSchema).min(2).max(200), valider: z.boolean().default(false), documentId: z.string().regex(/^[a-f0-9]{24}$/i).nullable().optional() });
 
 // Écritures d'un dossier, avec leurs lignes.
 export async function GET(req: Request) {
@@ -27,7 +27,11 @@ export async function POST(req: Request) {
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   if (!(await prisma.client.findFirst({ where: { id: p.data.clientId }, select: { id: true } }))) return NextResponse.json({ error: "Client introuvable." }, { status: 404 });
   if (p.data.valider && session.role === "ASSISTANT") return NextResponse.json({ error: "La validation revient à un collaborateur, un expert ou un administrateur." }, { status: 403 });
-  const r = await creerEcriture({ ...p.data, cabinetId: session.cabinetId, userId: session.id });
+  if (p.data.documentId) {
+    if (!(await prisma.document.findFirst({ where: { id: p.data.documentId, clientId: p.data.clientId }, select: { id: true } }))) return NextResponse.json({ error: "Pièce introuvable dans ce dossier." }, { status: 404 });
+    if (await prisma.ecritureComptable.findFirst({ where: { documentId: p.data.documentId }, select: { id: true } })) return NextResponse.json({ error: "Cette pièce est déjà comptabilisée." }, { status: 409 });
+  }
+  const r = await creerEcriture({ ...p.data, cabinetId: session.cabinetId, userId: session.id, origine: p.data.documentId ? "PIECE" : "SAISIE" });
   if (r.erreurs) return NextResponse.json({ error: r.erreurs.join(" "), erreurs: r.erreurs }, { status: 400 });
   return NextResponse.json({ ecriture: r.ecriture }, { status: 201 });
 }
