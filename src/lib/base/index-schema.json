@@ -1326,5 +1326,21 @@
    "periode"
   ],
   "unique": true
+ },
+ {
+  "collection": "client_reminders",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "createdAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "client_reminder_settings",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": true
  }
 ]

@@ -8,6 +8,7 @@ import { prismaSystem } from "@/lib/prisma";
 import { lancerAgentCloture } from "@/lib/agents/cloture-serveur";
 import { lancerAgentPersonnalise } from "@/lib/agents/serveur-agents";
 import { recapitulatifErreurs } from "@/lib/surveillance/erreurs";
+import { rappelsAutomatiques } from "@/lib/relances/echeances-serveur";
 
 // Tâche quotidienne (Vercel Cron) : relances des demandes au client,
 // factures des abonnements, expiration des propositions.
@@ -29,6 +30,7 @@ export async function GET(req: Request) {
   try { resultat.relances = await relancesAutomatiques(maintenant); } catch (e) { resultat.relances = { erreur: e instanceof Error ? e.message : "erreur" }; }
   try { resultat.confirmationsRelancees = await relancerConfirmations(maintenant); } catch (e) { resultat.confirmationsRelancees = { erreur: e instanceof Error ? e.message : "erreur" }; }
   try { resultat.erreurs = await recapitulatifErreurs(maintenant); } catch (e) { resultat.erreurs = { erreur: e instanceof Error ? e.message : "erreur" }; }
+  try { resultat.rappelsClients = await rappelsAutomatiques(maintenant); } catch (e) { resultat.rappelsClients = { erreur: e instanceof Error ? e.message : "erreur" }; }
   try { resultat.facturation = await genererFacturesRecurrentes(maintenant); } catch (e) { resultat.facturation = { erreur: e instanceof Error ? e.message : "erreur" }; }
   try {
     const envoyees = await prismaSystem.proposal.findMany({ where: { status: "SENT", envoyeeAt: { not: null } }, select: { id: true, envoyeeAt: true, validiteJours: true }, take: 5000 });

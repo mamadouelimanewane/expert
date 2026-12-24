@@ -193,6 +193,7 @@ const menuItems: MenuItem[] = [
     { icon: Smartphone, label: "Mobile Money", href: "/mobile-money" },
     { icon: Smartphone, label: "Import relevé Wave / OM", href: "/mobile-money/import-releve" },
     { icon: MessageSquare, label: "Pièces à réclamer", href: "/comptabilite/pieces-a-reclamer" },
+    { icon: MessageSquare, label: "Rappels aux clients", href: "/clients/rappels" },
     { icon: CreditCard, label: "Hub Paiements (Wave/OM)", href: "/fintech/payments" },
     { icon: Landmark, label: "Dossier Crédit Auto", href: "/fintech/credit" },
     { icon: Coins, label: "Score Solvabilité IA", href: "/fintech/scoring" },

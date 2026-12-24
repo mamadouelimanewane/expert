@@ -3697,3 +3697,30 @@ model PeriodeVerrouillee {
 
   @@unique([clientId, periode])
 }
+
+/// Rappels envoyés aux clients (échéances déclaratives, factures d'honoraires impayées) :
+/// trace de chaque envoi, sert aussi à ne pas relancer deux fois dans la même semaine.
+model RappelClient {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String   @db.ObjectId
+  canal     String   // EMAIL | WHATSAPP | WHATSAPP_LIEN
+  auto      Boolean  @default(false)
+  objets    String[] @default([]) // ex. DECL:<id>, FACT:<id>
+  parId     String?  @db.ObjectId
+  createdAt DateTime @default(now())
+
+  @@map("client_reminders")
+  @@index([cabinetId, clientId, createdAt])
+}
+
+/// Réglage du cabinet : envoi automatique par e-mail des rappels (désactivé par défaut).
+model ReglageRappels {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId  String   @unique @db.ObjectId
+  emailAuto  Boolean  @default(false)
+  joursAvant Int      @default(5)
+  updatedAt  DateTime @updatedAt
+
+  @@map("client_reminder_settings")
+}
