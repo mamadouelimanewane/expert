@@ -10,7 +10,7 @@ type Ecriture = { id: string; journal: string; numero: number | null; date: stri
 type Verrou = { periode: string; cloture: boolean };
 type LigneBal = { compte: string; intitule: string; debit: number; credit: number; soldeDebiteur: number; soldeCrediteur: number };
 
-const ONGLETS = ["Saisie", "Écritures", "Grand livre & lettrage", "Balance", "Périodes & clôture", "Export & reprise"] as const;
+const ONGLETS = ["Saisie", "Écritures", "Grand livre & lettrage", "Balance", "Rapprochement bancaire", "Déclarations & états", "Périodes & clôture", "Reprise & export"] as const;
 const fmt = (n: number) => (n ? n.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) : "");
 const vide = (): Ligne => ({ compte: "", libelle: "", debit: 0, credit: 0 });
 
@@ -40,6 +40,27 @@ export default function JournalComptablePage() {
   const [resultat, setResultat] = useState<number | null>(null);
   const [brouillard, setBrouillard] = useState(false);
   const [periodeReprise, setPeriodeReprise] = useState(new Date().toISOString().slice(0, 7));
+
+  // Rapprochement
+  const [periodeRap, setPeriodeRap] = useState(new Date().toISOString().slice(0, 7));
+  const [compteRap, setCompteRap] = useState("");
+  const [rap, setRap] = useState<{ compte: string; comptes: { compteBanque: string; banque: string }[]; releves: { id: string; date: string; libelle: string; montant: number; sens: string }[]; lignes: { id: string; date: string; libelle: string; debit: number; credit: number; validee: boolean }[]; liens: { id: string; ligneReleveId: string; ligneEcritureId: string; auto: boolean }[]; etat: { soldeJournal: number; soldeReleve: number; ecart: number; justifie: boolean; nonPointesJournal: number; nonPointesReleve: number } } | null>(null);
+  const [selReleve, setSelReleve] = useState<string | null>(null);
+  const [selJournal, setSelJournal] = useState<string | null>(null);
+
+  // Déclarations
+  const [periodeTVA, setPeriodeTVA] = useState(new Date().toISOString().slice(0, 7));
+  const [creditTVA, setCreditTVA] = useState(0);
+  const [reint, setReint] = useState(0);
+  const [deduc, setDeduc] = useState(0);
+  const [decl, setDecl] = useState<{ type: string; periode: string; montant: number | null; echeance: string; echeanceAConfirmer?: boolean; ecritures: number; calcul: Record<string, unknown> & { simulation?: { is: number; impotMinimum: number; isDu: number; minimumApplique: boolean; tauxIS: number; avertissements: string[] } | null; avertissement?: string | null } } | null>(null);
+
+  // Import
+  const [typeImport, setTypeImport] = useState<"ECRITURES" | "OUVERTURE">("ECRITURES");
+  const [contenuImport, setContenuImport] = useState("");
+  const [nomFichier, setNomFichier] = useState("");
+  const [dateOuverture, setDateOuverture] = useState(`${new Date().getFullYear()}-01-01`);
+  const [apercuImport, setApercuImport] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
     fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (l[0]) setClientId(l[0].id); }).catch(() => {});
@@ -120,6 +141,47 @@ export default function JournalComptablePage() {
     if (d) { setMessage({ ok: d.erreurs.length === 0, texte: `${d.reprises} écriture(s) reprise(s) en brouillon dans le journal OD.${d.erreurs.length ? " Anomalies : " + d.erreurs.join(" ; ") : ""}` }); void charger(); }
   };
 
+  const chargerRap = useCallback(async () => {
+    if (!clientId) return;
+    const d = await appel(`/api/compta/rapprochement?clientId=${clientId}&periode=${periodeRap}${compteRap ? `&compte=${compteRap}` : ""}`);
+    if (d) { setRap(d); setSelReleve(null); setSelJournal(null); }
+  }, [clientId, periodeRap, compteRap, appel]);
+  useEffect(() => { if (onglet === "Rapprochement bancaire") void chargerRap(); }, [onglet, chargerRap]);
+  const actionRap = async (corps: object, ok: (d: Record<string, number>) => string) => {
+    const d = await appel("/api/compta/rapprochement", { method: "POST", body: JSON.stringify({ clientId, ...corps }) });
+    if (d) { setMessage({ ok: true, texte: ok(d) }); void chargerRap(); void charger(); }
+  };
+
+  const calculerDecl = async (type: "TVA" | "IS") => {
+    const qs = type === "TVA" ? `periode=${periodeTVA}&creditAnterieur=${creditTVA}` : `periode=${exercice}&reintegrations=${reint}&deductions=${deduc}`;
+    const d = await appel(`/api/compta/declarations?clientId=${clientId}&type=${type}&${qs}`);
+    if (d) setDecl(d);
+  };
+  const enregistrerDecl = async () => {
+    if (!decl) return;
+    const corps = decl.type === "TVA" ? { periode: periodeTVA, creditAnterieur: creditTVA } : { periode: String(exercice), reintegrations: reint, deductions: deduc };
+    const d = await appel("/api/compta/declarations", { method: "POST", body: JSON.stringify({ clientId, type: decl.type, ...corps }) });
+    if (d) setMessage({ ok: true, texte: `Projet de déclaration ${decl.type} ${decl.periode} ${d.misAJour ? "mis à jour" : "enregistré"} dans le suivi fiscal, en brouillon.` });
+  };
+
+  const lireFichier = (f: File | undefined) => {
+    if (!f) return;
+    if (f.size > 5_500_000) { setMessage({ ok: false, texte: "Fichier trop lourd (5 Mo au plus) : découpez-le par période." }); return; }
+    setNomFichier(f.name); setApercuImport(null);
+    void f.text().then(setContenuImport);
+  };
+  const importer = async (apercu: boolean) => {
+    const d = await appel("/api/compta/import", { method: "POST", body: JSON.stringify({ clientId, type: typeImport, contenu: contenuImport, date: dateOuverture, apercu }) });
+    if (!d) return;
+    if (apercu) setApercuImport(d);
+    else { setApercuImport(null); setMessage({ ok: !(d.erreurs?.length), texte: typeImport === "OUVERTURE" ? `À-nouveaux importés en brouillon (${d.comptes} comptes) : validez-les dans l'onglet Écritures.` : `${d.importees} écriture(s) importée(s) en brouillon, ${d.doublons} doublon(s) ignoré(s), ${d.desequilibreesIgnorees} déséquilibrée(s) écartée(s).${d.erreurs?.length ? " " + d.erreurs.join(" ; ") : ""}` }); void charger(); }
+  };
+  const validerLot = async () => {
+    if (!confirm("Valider tous les brouillons de l'exercice, dans l'ordre des dates ? Les écritures validées ne seront plus modifiables.")) return;
+    const d = await appel("/api/compta/ecritures/lot", { method: "POST", body: JSON.stringify({ clientId, exercice }) });
+    if (d) { setMessage({ ok: !d.erreurs.length, texte: `${d.validees} écriture(s) validée(s).${d.erreurs.length ? " " + d.erreurs.join(" ; ") : ""}` }); void charger(); }
+  };
+
   const brouillons = ecritures.filter((e) => e.statut === "BROUILLON").length;
   const mois = Array.from({ length: 12 }, (_, i) => `${exercice}-${String(i + 1).padStart(2, "0")}`);
   const champ = "border border-slate-300 rounded px-2 py-1 text-sm";
@@ -182,6 +244,9 @@ export default function JournalComptablePage() {
         </div>
       )}
 
+      {clientId && onglet === "Écritures" && brouillons > 0 && (
+        <button className="px-3 py-1.5 rounded bg-emerald-600 text-white text-sm" onClick={validerLot}>Valider les {brouillons} brouillon(s) de l&apos;exercice</button>
+      )}
       {clientId && onglet === "Écritures" && (
         <table className="w-full text-sm">
           <thead><tr className="text-left text-slate-500"><th>N°</th><th>Date</th><th>Pièce</th><th>Libellé</th><th>Comptes</th><th className="text-right">Montant</th><th>Statut</th><th /></tr></thead>
@@ -239,7 +304,110 @@ export default function JournalComptablePage() {
               <tr className="font-semibold border-t-2 border-slate-300"><td colSpan={2}>Totaux</td><td className="text-right">{fmt(bal.totaux.debit)}</td><td className="text-right">{fmt(bal.totaux.credit)}</td><td className="text-right">{fmt(bal.totaux.soldeDebiteur)}</td><td className="text-right">{fmt(bal.totaux.soldeCrediteur)}</td></tr>
             </tbody>
           </table>
+          <a className="inline-block text-sm underline text-emerald-700" href={`/comptabilite/liasse-fiscale?clientId=${clientId}&periode=${exercice}-12`}>Produire le bilan, le compte de résultat et la liasse SYSCOHADA de l&apos;exercice {exercice}</a>
           {resultat !== null && <p className="text-sm">Résultat de l&apos;exercice (classes 6 à 8) : <strong>{fmt(resultat) || "0"} FCFA</strong> {resultat >= 0 ? "(bénéfice)" : "(perte)"}</p>}
+        </div>
+      )}
+
+      {clientId && onglet === "Rapprochement bancaire" && (
+        <div className="space-y-3">
+          <div className="flex flex-wrap gap-2 items-end">
+            <label className="text-sm">Mois<br /><input type="month" className={champ} value={periodeRap} onChange={(e) => setPeriodeRap(e.target.value)} /></label>
+            <label className="text-sm">Compte de banque<br />
+              <select className={champ} value={compteRap || rap?.compte || ""} onChange={(e) => setCompteRap(e.target.value)}>
+                {(rap?.comptes.length ? rap.comptes : [{ compteBanque: rap?.compte ?? "521100", banque: "" }]).map((c) => <option key={c.compteBanque} value={c.compteBanque}>{c.compteBanque} {c.banque}</option>)}
+              </select>
+            </label>
+            <button className="px-3 py-1.5 rounded bg-slate-800 text-white text-sm" onClick={() => actionRap({ action: "auto", compte: rap?.compte, periode: periodeRap }, (d) => `${d.rapproches} rapprochement(s) automatique(s).`)}>Rapprocher automatiquement</button>
+            {selReleve && selJournal && <button className="px-3 py-1.5 rounded bg-emerald-600 text-white text-sm" onClick={() => actionRap({ action: "pointer", ligneReleveId: selReleve, ligneEcritureId: selJournal }, () => "Lignes rapprochées.")}>Rapprocher la sélection</button>}
+          </div>
+          {rap && (
+            <>
+              <div className={`text-sm rounded p-2 ${rap.etat.justifie && rap.etat.ecart === 0 ? "bg-emerald-50" : "bg-amber-50"}`}>
+                Solde du compte au journal : <strong>{fmt(rap.etat.soldeJournal) || 0}</strong> · mouvements du relevé : <strong>{fmt(rap.etat.soldeReleve) || 0}</strong> · écart : <strong>{fmt(rap.etat.ecart) || 0}</strong> — {rap.etat.nonPointesJournal} ligne(s) du journal et {rap.etat.nonPointesReleve} ligne(s) du relevé non rapprochées{rap.etat.justifie ? ", qui expliquent tout l'écart." : "."}
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <h3 className="font-semibold text-sm mb-1">Relevé bancaire</h3>
+                  <table className="w-full text-xs">
+                    <tbody>
+                      {rap.releves.map((r) => { const lien = rap.liens.find((l) => l.ligneReleveId === r.id); return (
+                        <tr key={r.id} className={`border-t border-slate-100 ${lien ? "text-slate-400" : ""} ${selReleve === r.id ? "bg-emerald-50" : ""}`}>
+                          <td>{!lien && <input type="radio" name="rel" checked={selReleve === r.id} onChange={() => setSelReleve(r.id)} />}</td>
+                          <td>{r.date.slice(0, 10)}</td><td>{r.libelle}</td><td className="text-right">{r.sens === "IN" ? "+" : "−"}{fmt(r.montant)}</td>
+                          <td>{lien ? <button className="underline" onClick={() => actionRap({ action: "depointer", lienId: lien.id }, () => "Rapprochement défait.")}>défaire</button> : <button className="underline text-emerald-700" onClick={() => actionRap({ action: "creer", ligneReleveIds: [r.id] }, (d) => `${d.creees} écriture(s) créée(s) en brouillon dans le journal BQ.`)}>créer l&apos;écriture</button>}</td>
+                        </tr>); })}
+                      {!rap.releves.length && <tr><td className="text-slate-500 py-2">Aucun relevé importé pour ce mois : importez-le dans Relevés bancaires des dossiers.</td></tr>}
+                    </tbody>
+                  </table>
+                </div>
+                <div>
+                  <h3 className="font-semibold text-sm mb-1">Journal — compte {rap.compte}</h3>
+                  <table className="w-full text-xs">
+                    <tbody>
+                      {rap.lignes.map((l) => { const lien = rap.liens.find((x) => x.ligneEcritureId === l.id); return (
+                        <tr key={l.id} className={`border-t border-slate-100 ${lien ? "text-slate-400" : ""} ${selJournal === l.id ? "bg-emerald-50" : ""}`}>
+                          <td>{!lien && <input type="radio" name="jnl" checked={selJournal === l.id} onChange={() => setSelJournal(l.id)} />}</td>
+                          <td>{l.date.slice(0, 10)}</td><td>{l.libelle}{!l.validee && " (brouillon)"}</td><td className="text-right">{l.debit ? `+${fmt(l.debit)}` : `−${fmt(l.credit)}`}</td>
+                        </tr>); })}
+                      {!rap.lignes.length && <tr><td className="text-slate-500 py-2">Aucune écriture sur ce compte ce mois-ci.</td></tr>}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              {rap.etat.nonPointesReleve > 0 && <button className="text-sm underline" onClick={() => actionRap({ action: "creer", ligneReleveIds: rap.releves.filter((r) => !rap.liens.some((l) => l.ligneReleveId === r.id)).map((r) => r.id) }, (d) => `${d.creees} écriture(s) créée(s) en brouillon dans le journal BQ.`)}>Créer en brouillon les écritures de toutes les lignes du relevé non rapprochées</button>}
+            </>
+          )}
+        </div>
+      )}
+
+      {clientId && onglet === "Déclarations & états" && (
+        <div className="space-y-4">
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="rounded border border-slate-200 p-3 space-y-2">
+              <h3 className="font-semibold text-sm">TVA du mois</h3>
+              <div className="flex gap-2 items-end">
+                <label className="text-sm">Mois<br /><input type="month" className={champ} value={periodeTVA} onChange={(e) => setPeriodeTVA(e.target.value)} /></label>
+                <label className="text-sm">Crédit du mois précédent<br /><input type="number" min={0} className={`${champ} w-32`} value={creditTVA || ""} onChange={(e) => setCreditTVA(Number(e.target.value))} /></label>
+                <button className="px-3 py-1.5 rounded bg-slate-800 text-white text-sm" onClick={() => calculerDecl("TVA")}>Calculer</button>
+              </div>
+            </div>
+            <div className="rounded border border-slate-200 p-3 space-y-2">
+              <h3 className="font-semibold text-sm">Impôt sur les sociétés {exercice}</h3>
+              <div className="flex gap-2 items-end">
+                <label className="text-sm">Réintégrations<br /><input type="number" min={0} className={`${champ} w-32`} value={reint || ""} onChange={(e) => setReint(Number(e.target.value))} /></label>
+                <label className="text-sm">Déductions<br /><input type="number" min={0} className={`${champ} w-32`} value={deduc || ""} onChange={(e) => setDeduc(Number(e.target.value))} /></label>
+                <button className="px-3 py-1.5 rounded bg-slate-800 text-white text-sm" onClick={() => calculerDecl("IS")}>Calculer</button>
+              </div>
+            </div>
+          </div>
+          {decl && (
+            <div className="rounded border border-emerald-200 p-3 text-sm space-y-1">
+              <div className="font-semibold">Projet {decl.type} — {decl.periode} ({decl.ecritures} {decl.type === "TVA" ? "écritures" : "lignes"} validées)</div>
+              {decl.type === "TVA" ? (
+                <ul className="list-disc pl-5">
+                  <li>Chiffre d&apos;affaires HT (701 à 707) : {fmt(Number(decl.calcul.caHT)) || 0}</li>
+                  <li>TVA collectée (443) : {fmt(Number(decl.calcul.collectee)) || 0}</li>
+                  <li>TVA déductible sur biens et services : {fmt(Number(decl.calcul.deductibleBiens)) || 0} · sur immobilisations : {fmt(Number(decl.calcul.deductibleImmo)) || 0} · crédit antérieur : {fmt(Number(decl.calcul.creditAnterieur)) || 0}</li>
+                  <li><strong>TVA à payer : {fmt(Number(decl.calcul.tvaDue)) || 0}</strong>{Number(decl.calcul.creditAReporter) > 0 && ` · crédit à reporter : ${fmt(Number(decl.calcul.creditAReporter))}`}</li>
+                </ul>
+              ) : (
+                <ul className="list-disc pl-5">
+                  <li>Résultat comptable : {fmt(Number(decl.calcul.resultatComptable)) || 0} · base imposable : {fmt(Number(decl.calcul.baseImposable)) || 0}</li>
+                  {decl.calcul.simulation ? <li><strong>Impôt dû : {fmt(decl.calcul.simulation.isDu) || 0}</strong> (IS au taux de {decl.calcul.simulation.tauxIS} % : {fmt(decl.calcul.simulation.is) || 0} ; minimum : {fmt(decl.calcul.simulation.impotMinimum) || 0}{decl.calcul.simulation.minimumApplique ? ", retenu" : ""})</li> : <li>{decl.calcul.avertissement}</li>}
+                  {decl.calcul.simulation?.avertissements.map((a) => <li key={a} className="text-amber-700">{a}</li>)}
+                </ul>
+              )}
+              <div>Échéance : {new Date(decl.echeance).toLocaleDateString("fr-FR")}{decl.echeanceAConfirmer && " (à confirmer selon le pays)"}</div>
+              <button className="px-3 py-1.5 rounded bg-emerald-600 text-white" onClick={enregistrerDecl}>Enregistrer le projet dans le suivi des déclarations</button>
+              <p className="text-xs text-slate-500">Projet de calcul à vérifier par l&apos;expert : le dépôt se fait sur le portail de l&apos;administration.</p>
+            </div>
+          )}
+          <div className="rounded border border-slate-200 p-3 text-sm">
+            <h3 className="font-semibold">États financiers SYSCOHADA</h3>
+            <p className="text-slate-600">Bilan, compte de résultat, TFT et liasse sont produits à partir des écritures validées du journal quand aucune balance n&apos;a été importée pour la période.</p>
+            <a className="underline text-emerald-700" href={`/comptabilite/liasse-fiscale?clientId=${clientId}&periode=${exercice}-12`}>Ouvrir les états de l&apos;exercice {exercice}</a>
+          </div>
         </div>
       )}
 
@@ -262,8 +430,25 @@ export default function JournalComptablePage() {
         </div>
       )}
 
-      {clientId && onglet === "Export & reprise" && (
+      {clientId && onglet === "Reprise & export" && (
         <div className="space-y-4">
+          <div className="rounded border border-slate-200 p-3 space-y-2">
+            <h3 className="font-semibold text-sm">Reprise depuis un autre logiciel</h3>
+            <div className="flex flex-wrap gap-3 items-end text-sm">
+              <label>Contenu<br /><select className={champ} value={typeImport} onChange={(e) => { setTypeImport(e.target.value as "ECRITURES" | "OUVERTURE"); setApercuImport(null); }}><option value="ECRITURES">Écritures (FEC, Sage, Odoo, CSV)</option><option value="OUVERTURE">Balance d&apos;ouverture</option></select></label>
+              {typeImport === "OUVERTURE" && <label>Date d&apos;ouverture<br /><input type="date" className={champ} value={dateOuverture} onChange={(e) => setDateOuverture(e.target.value)} /></label>}
+              <label>Fichier CSV ou texte<br /><input type="file" accept=".csv,.txt,.tsv" onChange={(e) => lireFichier(e.target.files?.[0])} /></label>
+              <button disabled={!contenuImport} className="px-3 py-1.5 rounded border border-slate-300 disabled:opacity-50" onClick={() => importer(true)}>Analyser</button>
+              {apercuImport && <button className="px-3 py-1.5 rounded bg-emerald-600 text-white" onClick={() => importer(false)}>Importer en brouillon</button>}
+            </div>
+            {nomFichier && <p className="text-xs text-slate-500">{nomFichier}</p>}
+            {apercuImport && (typeImport === "ECRITURES" ? (
+              <p className="text-sm">Format {String(apercuImport.source)} : {String(apercuImport.ecritures)} écritures ({String(apercuImport.lignes)} lignes) du {String(apercuImport.premiere)} au {String(apercuImport.derniere)}, journaux {(apercuImport.journaux as string[]).join(", ")}.{Number(apercuImport.nbDesequilibrees) > 0 && ` ${String(apercuImport.nbDesequilibrees)} écriture(s) déséquilibrée(s) seront écartées.`}{(apercuImport.rejets as string[]).length > 0 && ` Lignes rejetées : ${(apercuImport.rejets as string[]).slice(0, 5).join(" ; ")}`}</p>
+            ) : (
+              <p className="text-sm">{String(apercuImport.comptes)} comptes de bilan repris, {String(apercuImport.ignores)} comptes de gestion ignorés ; débit {fmt(Number(apercuImport.totalDebit))}, crédit {fmt(Number(apercuImport.totalCredit))}{Number(apercuImport.ecart) ? ` — écart ${fmt(Number(apercuImport.ecart))} : import refusé tant qu'il subsiste.` : " — équilibrée."}</p>
+            ))}
+            <p className="text-xs text-slate-500">Les écritures arrivent en brouillon pour revue, puis se valident en lot depuis l&apos;onglet Écritures. Un même fichier importé deux fois ne crée pas de doublon.</p>
+          </div>
           <div>
             <a className="inline-block px-3 py-2 rounded bg-slate-800 text-white text-sm" href={`/api/compta/export?clientId=${clientId}&exercice=${exercice}`}>Télécharger le fichier des écritures {exercice} (CSV)</a>
             <p className="text-xs text-slate-500 mt-1">Écritures validées uniquement, colonnes du format FEC (journal, numéro, dates, compte, pièce, montants, lettrage, date de validation).</p>

@@ -1342,5 +1342,27 @@
    "cabinetId"
   ],
   "unique": true
+ },
+ {
+  "collection": "journal_bank_matches",
+  "champs": [
+   "ligneReleveId"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "journal_bank_matches",
+  "champs": [
+   "ligneEcritureId"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "journal_bank_matches",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
  }
 ]

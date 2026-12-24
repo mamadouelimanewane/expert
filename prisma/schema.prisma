@@ -3724,3 +3724,18 @@ model ReglageRappels {
 
   @@map("client_reminder_settings")
 }
+
+/// Rapprochement d'une ligne de relevé bancaire avec une ligne du journal comptable (compte 52x).
+model RapprochementJournal {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId       String?  @db.ObjectId
+  clientId        String   @db.ObjectId
+  ligneReleveId   String   @unique @db.ObjectId
+  ligneEcritureId String   @unique @db.ObjectId
+  auto            Boolean  @default(false)
+  parId           String?  @db.ObjectId
+  createdAt       DateTime @default(now())
+
+  @@map("journal_bank_matches")
+  @@index([cabinetId, clientId])
+}
