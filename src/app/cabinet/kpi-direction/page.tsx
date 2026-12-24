@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   genererRapportDirection,
@@ -35,12 +35,21 @@ const KPIS_N1_DEMO: Partial<KPICabinet> = {
 };
 
 export default function KpiDirectionPage() {
-  const [cabinetNom, setCabinetNom] = useState("Cabinet EXPERTISE OHADA 360");
-  const [kpis, setKpis] = useState<KPICabinet>(KPIS_DEMO);
-  const [rapport, setRapport] = useState<RapportDirectionCabinet | null>(() => {
-    return genererRapportDirection("Cabinet EXPERTISE OHADA 360", KPIS_DEMO, KPIS_N1_DEMO);
-  });
+  // Par défaut : les indicateurs réels du cabinet pour le mois choisi. L'exemple ne s'affiche que sur demande.
+  const [mois, setMois] = useState(() => new Date().toISOString().slice(0, 7));
+  const [exemple, setExemple] = useState(false);
+  const [cabinetNom, setCabinetNom] = useState("");
+  // Valeur de départ du formulaire de simulation, remplacée dès le chargement des données du cabinet.
+  const [kpis, setKpis] = useState<KPICabinet>(() => ({ ...KPIS_DEMO, wipParCollaborateur: [], alertes: [] }));
+  const [rapport, setRapport] = useState<RapportDirectionCabinet | null>(null);
   const [loading, setLoading] = useState(false);
+  const [erreurReel, setErreurReel] = useState("");
+  useEffect(() => {
+    if (exemple) { setCabinetNom("Cabinet d'exemple"); setKpis(KPIS_DEMO); setRapport(genererRapportDirection("Cabinet d'exemple", KPIS_DEMO, KPIS_N1_DEMO)); return; }
+    setLoading(true); setErreurReel("");
+    fetch(`/api/cabinet/kpi-direction?mois=${mois}`).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error ?? "Indicateurs indisponibles"); setCabinetNom(j.cabinet); setKpis(j.kpis); setRapport(j.rapport); })
+      .catch((e) => { setErreurReel(e.message); setRapport(null); }).finally(() => setLoading(false));
+  }, [mois, exemple]);
 
   const handleRecalculer = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,7 +101,9 @@ export default function KpiDirectionPage() {
             Supervision stratégique : taux de recouvrement, suivi du WIP, rentabilité des missions et productivité
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <input type="month" value={mois} onChange={(e) => { setExemple(false); setMois(e.target.value); }} className="text-xs px-3 py-2 rounded-lg bg-slate-800 text-slate-100 border border-slate-700" aria-label="Mois" />
+          <button type="button" onClick={() => setExemple(!exemple)} className="text-xs px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">{exemple ? "Revenir aux données du cabinet" : "Voir un exemple"}</button>
           <Link
             href="/cabinet/rentabilite"
             className="text-xs px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
@@ -108,6 +119,10 @@ export default function KpiDirectionPage() {
         </div>
       </div>
 
+      {exemple && <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-sm text-amber-200"><b>Exemple fictif.</b> Ces chiffres ne sont pas ceux de votre cabinet.</p>}
+      {!exemple && loading && <p className="text-sm text-slate-400">Calcul des indicateurs du cabinet…</p>}
+      {!exemple && erreurReel && <p className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-sm text-rose-200">{erreurReel}</p>}
+      {!exemple && rapport && rapport.kpis.factureEmises_XOF === 0 && rapport.kpis.wip_XOF === 0 && rapport.kpis.nbMissionsActives === 0 && <p className="rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300">Aucune facture, aucun temps ni aucune mission sur ce mois : saisissez vos temps et vos factures, ou choisissez un autre mois.</p>}
       {rapport && (
         <>
           {/* Bannière Score Global & Tendance */}

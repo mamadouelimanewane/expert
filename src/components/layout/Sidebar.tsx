@@ -79,6 +79,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { Moon, Sun, Menu, X, Search, Command } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useSession, signOut } from "next-auth/react";
+import { basculerFavori, ecrireModeRole, lireFavoris, lireModeRole, sectionsDuRole } from "@/lib/menu-role";
 
 type MenuItem = { header: string; icon?: never; label?: never; href?: never } | { icon: React.ComponentType<{ className?: string }>; label: string; href: string; header?: never };
 type SearchResult = { id: string; type: "CLIENT" | "MISSION" | "FACTURE" | "DOCUMENT"; label: string; detail: string; href: string };
@@ -231,6 +232,11 @@ export function Sidebar() {
     const [searchLoading, setSearchLoading] = useState(false);
     const { data: session } = useSession();
     const [presentation, setPresentation] = useState(false);
+    const [favoris, setFavoris] = useState<string[]>([]);
+    const [modeRole, setModeRole] = useState(false);
+    useEffect(() => { setFavoris(lireFavoris()); setModeRole(lireModeRole()); }, []);
+    const role = (session?.user as { role?: string } | undefined)?.role;
+    const sectionsRole = sectionsDuRole(role);
     useEffect(() => { const a = lirePresentation(); setPresentation(a); ecrirePresentation(a); }, []);
 
     // Close sidebar on navigation (mobile)
@@ -294,11 +300,14 @@ export function Sidebar() {
     // l'en-tête de la section active.
     const ancreSousMenu: "lien" | "entete" | null = sousMenu ? (activeHref ? "lien" : enTeteActif ? "entete" : null) : null;
 
-    const sections = visibleItems.reduce<MenuItem[][]>((groups, item) => {
+    const sectionsToutes = visibleItems.reduce<MenuItem[][]>((groups, item) => {
         if (item.header) groups.push([item]);
         else groups[groups.length - 1]?.push(item);
         return groups;
     }, []);
+    // « Menu de mon rôle » : seules les sections utiles au rôle (jamais pendant une recherche, ni pour l'administrateur).
+    const sections = modeRole && sectionsRole && !filter.trim() ? sectionsToutes.filter(([h]) => sectionsRole.includes(h.header ?? "") || h === enTeteActif) : sectionsToutes;
+    const entreesFavoris = favoris.map((h) => menuItems.find((m) => m.href === h)).filter((m): m is MenuItem => !!m);
 
     return (
         <>
@@ -410,6 +419,11 @@ export function Sidebar() {
                     <Link href="/bi" className="sidebar-link mb-3 font-bold" aria-current={pathname === "/bi" ? "page" : undefined}>
                         <LayoutGrid className="h-4 w-4 text-primary" /> Accueil du cabinet
                     </Link>
+                    {sectionsRole && <label className="mb-2 flex items-center gap-2 px-3 text-[11px] text-muted-foreground"><input type="checkbox" checked={modeRole} onChange={(e) => { setModeRole(e.target.checked); ecrireModeRole(e.target.checked); }} /> Menu de mon rôle</label>}
+                    {entreesFavoris.length > 0 && !filter.trim() && <div className="mb-2 rounded-xl" aria-label="Favoris">
+                        <p className="px-3 py-1.5 text-xs font-bold text-muted-foreground">Favoris</p>
+                        {entreesFavoris.map((item) => { const Icon = item.icon!; return <Link key={item.href} href={item.href!} aria-current={item.href === activeHref ? "page" : undefined} className={cn("sidebar-link", item.href === activeHref && "active")}><Icon className="h-4 w-4 shrink-0" /><span className="text-xs font-medium">{item.label}</span></Link>; })}
+                    </div>}
                     {sections.map(([header, ...items]) => (
                         <details key={header.header} open={Boolean(filter.trim()) || header === enTeteActif} className="group rounded-xl">
                             <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2.5 text-xs font-bold text-muted-foreground hover:bg-muted/50 hover:text-foreground">
@@ -422,11 +436,15 @@ export function Sidebar() {
                                     const Icon = item.icon!;
                                     const isActive = item.href === activeHref;
                                     return <div key={item.href}>
+                                        <div className="group/fav relative">
                                         <Link href={item.href!} aria-current={isActive && !sousActif ? "page" : undefined}
-                                            className={cn("sidebar-link", isActive && "active")}>
+                                            className={cn("sidebar-link pr-8", isActive && "active")}>
                                             <Icon className="h-4 w-4 shrink-0" />
                                             <span className="text-xs font-medium">{item.label}</span>
                                         </Link>
+                                        <button type="button" onClick={() => setFavoris(basculerFavori(favoris, item.href!))} aria-label={favoris.includes(item.href!) ? `Retirer ${item.label} des favoris` : `Ajouter ${item.label} aux favoris`} aria-pressed={favoris.includes(item.href!)}
+                                            className={cn("absolute right-1 top-1/2 -translate-y-1/2 rounded p-1 text-xs", favoris.includes(item.href!) ? "text-amber-500" : "text-muted-foreground opacity-0 group-hover/fav:opacity-100 focus:opacity-100")}>★</button>
+                                        </div>
                                         {ancreSousMenu === "lien" && isActive && rendreSousMenu()}
                                     </div>;
                                 })}

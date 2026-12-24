@@ -3,7 +3,7 @@
 // DONNEES : jeu de données fictif (factures, missions, balance…) ; SIMULATEUR : valeurs de départ à remplacer.
 export const PAGES_EXEMPLE: Record<string, "DONNEES" | "SIMULATEUR"> = {
   "/banque/rapprochement-zero-touch": "DONNEES", "/cabinet/relances": "DONNEES", "/cabinet/rentabilite-missions": "DONNEES",
-  "/cabinet/rentabilite": "DONNEES", "/cabinet/kpi-direction": "DONNEES", "/cockpit": "DONNEES", "/corporate/consolidation/audcif": "DONNEES",
+  "/cabinet/rentabilite": "DONNEES", "/cockpit": "DONNEES", "/corporate/consolidation/audcif": "DONNEES",
   "/dashboard/relance-whatsapp": "DONNEES", "/fiscalite/prix-transfert": "DONNEES", "/liasse/mapping": "DONNEES", "/pieces/smart-ingestion": "DONNEES",
   "/recouvrement/relances-mobile-money": "DONNEES", "/reporting/plaquette-annuelle": "DONNEES", "/tresorerie/cfo-stress-test": "DONNEES",
   "/tresorerie/previsionnel": "DONNEES", "/accompagnement/paie-multipayes": "DONNEES", "/agents/fiscal-defender": "DONNEES", "/agents/sentinel-cloture": "DONNEES",
