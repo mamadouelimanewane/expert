@@ -2,15 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { intituleCompte } from "@/lib/compta/plan";
+import OngletTiers from "@/components/compta/OngletTiers";
 
 type Client = { id: string; name: string };
 type Journal = { code: string; libelle: string };
-type Ligne = { id?: string; compte: string; libelle?: string; debit: number; credit: number; lettrage?: string | null; validee?: boolean };
+type Ligne = { id?: string; compte: string; libelle?: string; debit: number; credit: number; lettrage?: string | null; validee?: boolean; tiersId?: string | null; echeance?: string | null; ventilation?: { sectionId: string; pct: number }[] | null };
+type TiersRef = { id: string; code: string; nom: string; compteCollectif: string; delaiPaiementJours: number; actif: boolean };
 type Ecriture = { id: string; journal: string; numero: number | null; date: string; periode: string; piece: string | null; libelle: string; statut: string; origine: string; lignes: Ligne[] };
 type Verrou = { periode: string; cloture: boolean };
 type LigneBal = { compte: string; intitule: string; debit: number; credit: number; soldeDebiteur: number; soldeCrediteur: number };
 
-const ONGLETS = ["Saisie", "Écritures", "Grand livre & lettrage", "Balance", "Rapprochement bancaire", "Déclarations & états", "Périodes & clôture", "Reprise & export"] as const;
+const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Rapprochement bancaire", "Déclarations & états", "Périodes & clôture", "Reprise & export"] as const;
 const fmt = (n: number) => (n ? n.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) : "");
 const vide = (): Ligne => ({ compte: "", libelle: "", debit: 0, credit: 0 });
 
@@ -21,6 +23,7 @@ export default function JournalComptablePage() {
   const [onglet, setOnglet] = useState<(typeof ONGLETS)[number]>("Saisie");
   const [journaux, setJournaux] = useState<Journal[]>([]);
   const [verrous, setVerrous] = useState<Verrou[]>([]);
+  const [tiersListe, setTiersListe] = useState<TiersRef[]>([]);
   const [ecritures, setEcritures] = useState<Ecriture[]>([]);
   const [message, setMessage] = useState<{ ok: boolean; texte: string } | null>(null);
 
@@ -77,6 +80,8 @@ export default function JournalComptablePage() {
     if (!clientId) return;
     const [j, e] = await Promise.all([appel(`/api/compta/journaux?clientId=${clientId}`), appel(`/api/compta/ecritures?clientId=${clientId}&exercice=${exercice}`)]);
     if (j) { setJournaux(j.journaux); setVerrous(j.verrous); }
+    const t = await appel(`/api/compta/tiers?clientId=${clientId}&liste=1`);
+    if (t) setTiersListe(t.tiers);
     if (e) setEcritures(e.ecritures);
   }, [clientId, exercice, appel]);
   useEffect(() => { void charger(); }, [charger]);
@@ -108,7 +113,7 @@ export default function JournalComptablePage() {
 
   const editer = (e: Ecriture) => {
     setEnEdition(e.id); setJournal(e.journal); setDate(e.date.slice(0, 10)); setPiece(e.piece ?? ""); setLibelle(e.libelle);
-    setLignes(e.lignes.map((l) => ({ compte: l.compte, libelle: l.libelle, debit: l.debit, credit: l.credit }))); setOnglet("Saisie");
+    setLignes(e.lignes.map((l) => ({ compte: l.compte, libelle: l.libelle, debit: l.debit, credit: l.credit, tiersId: l.tiersId ?? null, echeance: l.echeance ? String(l.echeance).slice(0, 10) : null, ventilation: l.ventilation ?? null }))); setOnglet("Saisie");
   };
 
   const action = async (e: Ecriture, a: "valider" | "contrepasser" | "supprimer") => {
@@ -220,12 +225,22 @@ export default function JournalComptablePage() {
             <label className="text-sm flex-1 min-w-64">Libellé<br /><input className={`${champ} w-full`} value={libelle} onChange={(e) => setLibelle(e.target.value)} /></label>
           </div>
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-slate-500"><th>Compte</th><th>Intitulé</th><th>Libellé de ligne</th><th className="text-right">Débit</th><th className="text-right">Crédit</th><th /></tr></thead>
+            <thead><tr className="text-left text-slate-500"><th>Compte</th><th>Intitulé / tiers</th><th>Libellé de ligne</th><th className="text-right">Débit</th><th className="text-right">Crédit</th><th /></tr></thead>
             <tbody>
               {lignes.map((l, i) => (
                 <tr key={i}>
                   <td><input className={`${champ} w-28`} value={l.compte} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, compte: e.target.value.replace(/\s/g, "") } : x))} /></td>
-                  <td className="text-xs text-slate-500">{intituleCompte(l.compte)}</td>
+                  <td className="text-xs text-slate-500">
+                    {/^4[0-7]/.test(l.compte) ? (
+                      <div className="flex gap-1">
+                        <select className={`${champ} max-w-44`} value={l.tiersId ?? ""} onChange={(e) => { const t = tiersListe.find((x) => x.id === e.target.value); setLignes(lignes.map((x, k) => k === i ? { ...x, tiersId: e.target.value || null, compte: t && x.compte.slice(0, 2) !== t.compteCollectif.slice(0, 2) ? t.compteCollectif : (t && x.compte.length < 4 ? t.compteCollectif : x.compte), echeance: t && !x.echeance ? new Date(new Date(date).getTime() + t.delaiPaiementJours * 86400000).toISOString().slice(0, 10) : x.echeance } : x)); }}>
+                          <option value="">— tiers —</option>
+                          {tiersListe.filter((t) => t.actif && t.compteCollectif.slice(0, 2) === l.compte.slice(0, 2)).map((t) => <option key={t.id} value={t.id}>{t.code} {t.nom}</option>)}
+                        </select>
+                        {l.tiersId && <input type="date" title="Échéance" className={`${champ} w-32`} value={l.echeance ?? ""} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, echeance: e.target.value || null } : x))} />}
+                      </div>
+                    ) : intituleCompte(l.compte)}
+                  </td>
                   <td><input className={`${champ} w-full`} value={l.libelle} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, libelle: e.target.value } : x))} /></td>
                   <td><input type="number" min={0} className={`${champ} w-32 text-right`} value={l.debit || ""} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, debit: Number(e.target.value), credit: 0 } : x))} /></td>
                   <td><input type="number" min={0} className={`${champ} w-32 text-right`} value={l.credit || ""} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, credit: Number(e.target.value), debit: 0 } : x))} /></td>
@@ -267,11 +282,14 @@ export default function JournalComptablePage() {
         </table>
       )}
 
+      {clientId && onglet === "Tiers" && <OngletTiers clientId={clientId} signaler={setMessage} surChangement={charger} />}
+
       {clientId && onglet === "Grand livre & lettrage" && (
         <div className="space-y-3">
           <div className="flex gap-2 items-end">
             <label className="text-sm">Compte ou racine<br /><input className={champ} value={compteGL} onChange={(e) => setCompteGL(e.target.value)} placeholder="401 ou 4011001" /></label>
             <button className="px-3 py-1.5 rounded bg-slate-800 text-white text-sm" onClick={() => chargerEtats(compteGL)}>Afficher</button>
+            {compteGL && <button className="px-3 py-1.5 rounded border border-emerald-600 text-emerald-700 text-sm" onClick={async () => { const d = await appel("/api/compta/lettrage", { method: "POST", body: JSON.stringify({ clientId, auto: true, compte: compteGL }) }); if (d) { setMessage({ ok: true, texte: `${d.groupes} lettrage(s) automatique(s).` }); void chargerEtats(); } }}>Lettrage automatique</button>}
             {selection.length >= 2 && <button className="px-3 py-1.5 rounded bg-emerald-600 text-white text-sm" onClick={lettrer}>Lettrer la sélection ({selection.length})</button>}
           </div>
           {grandLivre && (

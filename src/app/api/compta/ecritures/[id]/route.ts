@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { controlerEcriture, contrepasser, periodeDe } from "@/lib/compta/journal";
-import { creerEcriture, periodesVerrouillees, validerEcriture, assurerJournaux, ligneSchema } from "@/lib/compta/serveur";
+import { creerEcriture, periodesVerrouillees, validerEcriture, assurerJournaux, ligneSchema, controlerReferences, donneesLigne, exerciceDeDate } from "@/lib/compta/serveur";
 
 const maj = z.object({ journal: z.string().trim().min(1).max(6), date: z.string().min(8), piece: z.string().trim().max(60).nullable().optional(), libelle: z.string().trim().min(1).max(200), lignes: z.array(ligneSchema).min(2).max(200) });
 
@@ -19,11 +19,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   const journaux = (await assurerJournaux(e.clientId, session.cabinetId)).map((j) => j.code);
   const erreurs = controlerEcriture(p.data, await periodesVerrouillees(e.clientId), journaux);
+  if (!erreurs.length) erreurs.push(...(await controlerReferences(e.clientId, p.data.lignes)));
   if (erreurs.length) return NextResponse.json({ error: erreurs.join(" "), erreurs }, { status: 400 });
-  const date = new Date(p.data.date), exercice = date.getUTCFullYear();
+  const date = new Date(p.data.date), exercice = await exerciceDeDate(e.clientId, date);
   await prisma.ecritureComptable.update({ where: { id }, data: { journal: p.data.journal, date, exercice, periode: periodeDe(date), piece: p.data.piece || null, libelle: p.data.libelle } });
   await prisma.ligneEcriture.deleteMany({ where: { ecritureId: id } });
-  await prisma.ligneEcriture.createMany({ data: p.data.lignes.map((l) => ({ cabinetId: e.cabinetId, clientId: e.clientId, ecritureId: id, exercice, date, compte: l.compte, libelle: (l.libelle || p.data.libelle).trim(), debit: l.debit, credit: l.credit })) });
+  await prisma.ligneEcriture.createMany({ data: p.data.lignes.map((l) => donneesLigne(l, { cabinetId: e.cabinetId, clientId: e.clientId, ecritureId: id, exercice, date, libelle: p.data.libelle })) });
   return NextResponse.json({ ok: true });
 }
 

@@ -3681,8 +3681,19 @@ model LigneEcriture {
   validee     Boolean   @default(false)
   lettrage    String?
   lettreeLe   DateTime?
+  /// Compte de tiers individualisé (client, fournisseur, salarié) pour les comptes collectifs 40 à 47
+  tiersId     String?   @db.ObjectId
+  /// Échéance de règlement (lignes de tiers), base de la balance âgée
+  echeance    DateTime?
+  /// Ventilation analytique : [{ sectionId, pct }], somme 100
+  ventilation Json?
+  /// Opération en devise : montant en devise et cours vers la monnaie de tenue
+  devise        String?
+  montantDevise Float?
+  cours         Float?
 
   @@index([cabinetId, clientId, compte, exercice])
+  @@index([cabinetId, clientId, tiersId])
   @@index([ecritureId])
 }
 
@@ -3758,4 +3769,86 @@ model SuiviRecouvrement {
 
   @@map("fee_collection_follow_ups")
   @@index([cabinetId, clientId])
+}
+
+/// Compte de tiers d'un dossier (compte auxiliaire rattaché à un compte collectif).
+model TiersComptable {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId        String?  @db.ObjectId
+  clientId         String   @db.ObjectId
+  type             String   // CLIENT | FOURNISSEUR | SALARIE | AUTRE
+  code             String   // ex. C0001, F0001
+  nom              String
+  compteCollectif  String   // ex. 411100, 401100, 422100
+  telephone        String?
+  email            String?
+  ninea            String?
+  delaiPaiementJours Int    @default(30)
+  actif            Boolean  @default(true)
+  createdAt        DateTime @default(now())
+
+  @@map("accounting_third_parties")
+  @@unique([clientId, code])
+  @@index([cabinetId, clientId, type])
+}
+
+/// Modèle d'écriture réutilisable (abonnements, loyers, salaires, écritures types).
+model ModeleEcriture {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String?  @db.ObjectId // null = modèle commun au cabinet
+  nom       String
+  journal   String
+  libelle   String
+  /// [{ compte, libelle?, sens: "D"|"C", part?: nombre (proportion du montant), fixe?: montant }]
+  lignes    Json
+  createdAt DateTime @default(now())
+
+  @@map("accounting_entry_templates")
+  @@index([cabinetId, clientId])
+}
+
+/// Section analytique d'un dossier (centre de coût, activité, projet, chantier…), regroupée par axe.
+model SectionAnalytique {
+  id        String  @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String? @db.ObjectId
+  clientId  String  @db.ObjectId
+  axe       String  // ex. ACTIVITE, PROJET, SITE
+  code      String
+  libelle   String
+  actif     Boolean @default(true)
+
+  @@map("analytic_sections")
+  @@unique([clientId, axe, code])
+}
+
+/// Budget annuel d'un dossier, par racine de compte et éventuellement par section analytique.
+model BudgetComptable {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String   @db.ObjectId
+  exercice  Int
+  compte    String   // racine : 60, 6011, 70…
+  sectionId String?  @db.ObjectId
+  /// 12 montants mensuels, dans l'ordre des mois de l'exercice
+  mensuel   Float[]
+  updatedAt DateTime @updatedAt
+
+  @@map("accounting_budgets")
+  @@index([cabinetId, clientId, exercice])
+}
+
+/// Exercice comptable d'un dossier quand il n'est pas l'année civile (décalé, premier exercice long ou court).
+model ExerciceComptable {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String   @db.ObjectId
+  /// Numéro de l'exercice : année de sa date de fin
+  code      Int
+  debut     DateTime
+  fin       DateTime
+  createdAt DateTime @default(now())
+
+  @@map("accounting_fiscal_years")
+  @@unique([clientId, code])
 }

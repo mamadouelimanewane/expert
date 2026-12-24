@@ -3,7 +3,55 @@ import { prisma } from "@/lib/prisma";
 import { controlerEcriture, periodeDe, type Ligne } from "./journal";
 import { JOURNAUX_PAR_DEFAUT } from "./plan";
 
-export const ligneSchema = z.object({ compte: z.string().trim(), libelle: z.string().trim().max(200).optional(), debit: z.number().min(0).default(0), credit: z.number().min(0).default(0) });
+export const ligneSchema = z.object({
+  compte: z.string().trim(), libelle: z.string().trim().max(200).optional(), debit: z.number().min(0).default(0), credit: z.number().min(0).default(0),
+  tiersId: z.string().regex(/^[a-f0-9]{24}$/i).nullable().optional(), echeance: z.string().regex(/^\d{4}-\d{2}-\d{2}/).nullable().optional(),
+  ventilation: z.array(z.object({ sectionId: z.string().regex(/^[a-f0-9]{24}$/i), pct: z.number().min(0).max(100) })).max(10).nullable().optional(),
+  devise: z.string().regex(/^[A-Z]{3}$/).nullable().optional(), montantDevise: z.number().positive().nullable().optional(), cours: z.number().positive().nullable().optional(),
+});
+
+/** Exercice d'une date : celui défini pour le dossier qui la contient (décalé, long, court), sinon l'année civile. */
+export async function exerciceDeDate(clientId: string, date: Date): Promise<number> {
+  const ex = await prisma.exerciceComptable.findFirst({ where: { clientId, debut: { lte: date }, fin: { gte: date } }, select: { code: true } });
+  return ex?.code ?? date.getUTCFullYear();
+}
+
+/** Bornes d'un exercice : celles définies pour le dossier, sinon l'année civile. */
+export async function bornesExercice(clientId: string, code: number): Promise<{ debut: Date; fin: Date; mois: string[] }> {
+  const ex = await prisma.exerciceComptable.findFirst({ where: { clientId, code }, select: { debut: true, fin: true } });
+  const debut = ex?.debut ?? new Date(Date.UTC(code, 0, 1)), fin = ex?.fin ?? new Date(Date.UTC(code, 11, 31));
+  const mois: string[] = [];
+  for (let d = new Date(Date.UTC(debut.getUTCFullYear(), debut.getUTCMonth(), 1)); d <= fin; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) mois.push(d.toISOString().slice(0, 7));
+  return { debut, fin, mois };
+}
+
+/** Contrôles qui demandent la base : tiers et sections du dossier, compatibilité tiers/compte. */
+export async function controlerReferences(clientId: string, lignes: Ligne[]): Promise<string[]> {
+  const err: string[] = [];
+  const tiersIds = [...new Set(lignes.map((l) => l.tiersId).filter(Boolean))] as string[];
+  const sectionIds = [...new Set(lignes.flatMap((l) => (l.ventilation ?? []).map((v) => v.sectionId)))];
+  const [tiers, sections] = await Promise.all([
+    tiersIds.length ? prisma.tiersComptable.findMany({ where: { clientId, id: { in: tiersIds } }, select: { id: true, compteCollectif: true, nom: true } }) : [],
+    sectionIds.length ? prisma.sectionAnalytique.findMany({ where: { clientId, id: { in: sectionIds } }, select: { id: true } }) : [],
+  ]);
+  lignes.forEach((l, i) => {
+    if (l.tiersId) {
+      const t = tiers.find((x) => x.id === l.tiersId);
+      if (!t) err.push(`Ligne ${i + 1} : tiers inconnu pour ce dossier.`);
+      else if (l.compte.slice(0, 2) !== t.compteCollectif.slice(0, 2)) err.push(`Ligne ${i + 1} : ${t.nom} se rattache au compte ${t.compteCollectif}, pas au ${l.compte}.`);
+    }
+  });
+  if (sections.length !== sectionIds.length) err.push("Section analytique inconnue pour ce dossier.");
+  return err;
+}
+
+/** Données d'une ligne telles qu'enregistrées. */
+export const donneesLigne = (l: Ligne, base: { cabinetId: string | null; clientId: string; ecritureId: string; exercice: number; date: Date; libelle: string }) => ({
+  cabinetId: base.cabinetId, clientId: base.clientId, ecritureId: base.ecritureId, exercice: base.exercice, date: base.date,
+  compte: l.compte, libelle: (l.libelle || base.libelle).trim(), debit: Number(l.debit) || 0, credit: Number(l.credit) || 0,
+  tiersId: l.tiersId || null, echeance: l.echeance ? new Date(l.echeance) : null, ventilation: l.ventilation?.length ? l.ventilation : undefined,
+  devise: l.devise || null, montantDevise: l.devise ? Number(l.montantDevise) : null, cours: l.devise ? Number(l.cours) : null,
+});
 
 export async function assurerJournaux(clientId: string, cabinetId: string | null) {
   const existants = await prisma.journalComptable.findMany({ where: { clientId } });
@@ -18,10 +66,11 @@ export const periodesVerrouillees = async (clientId: string) => (await prisma.pe
 export async function creerEcriture(p: { clientId: string; cabinetId: string | null; journal: string; date: string | Date; piece?: string | null; libelle: string; lignes: Ligne[]; valider?: boolean; userId?: string; origine?: string; contrepasseeDe?: string | null }): Promise<{ erreurs: string[]; ecriture?: undefined } | { ecriture: { id: string }; erreurs?: undefined }> {
   const [journaux, verrous] = await Promise.all([assurerJournaux(p.clientId, p.cabinetId), periodesVerrouillees(p.clientId)]);
   const erreurs = controlerEcriture(p, verrous, journaux.map((j) => j.code));
+  if (!erreurs.length) erreurs.push(...(await controlerReferences(p.clientId, p.lignes)));
   if (erreurs.length) return { erreurs };
-  const date = new Date(p.date), exercice = date.getUTCFullYear();
+  const date = new Date(p.date), exercice = await exerciceDeDate(p.clientId, date);
   const e = await prisma.ecritureComptable.create({ data: { cabinetId: p.cabinetId, clientId: p.clientId, journal: p.journal, exercice, date, periode: periodeDe(date), piece: p.piece || null, libelle: p.libelle.trim(), origine: p.origine ?? "SAISIE", contrepasseeDe: p.contrepasseeDe ?? null } });
-  await prisma.ligneEcriture.createMany({ data: p.lignes.map((l) => ({ cabinetId: p.cabinetId, clientId: p.clientId, ecritureId: e.id, exercice, date, compte: l.compte, libelle: (l.libelle || p.libelle).trim(), debit: Number(l.debit) || 0, credit: Number(l.credit) || 0 })) });
+  await prisma.ligneEcriture.createMany({ data: p.lignes.map((l) => donneesLigne(l, { cabinetId: p.cabinetId, clientId: p.clientId, ecritureId: e.id, exercice, date, libelle: p.libelle })) });
   if (p.valider) await validerEcriture(e.id, p.userId);
   return { ecriture: e };
 }

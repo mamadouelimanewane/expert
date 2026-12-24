@@ -2,7 +2,8 @@
 // contrepassation (une écriture validée ne se modifie jamais), lettrage, balance, clôture et à-nouveaux.
 import { intituleCompte } from "./plan";
 
-export type Ligne = { compte: string; libelle?: string; debit: number; credit: number; lettrage?: string | null };
+export type Ventilation = { sectionId: string; pct: number }[];
+export type Ligne = { compte: string; libelle?: string; debit: number; credit: number; lettrage?: string | null; tiersId?: string | null; echeance?: string | Date | null; ventilation?: Ventilation | null; devise?: string | null; montantDevise?: number | null; cours?: number | null };
 const c2 = (n: number) => Math.round(n * 100) / 100;
 export const periodeDe = (d: Date | string) => new Date(d).toISOString().slice(0, 7);
 
@@ -20,6 +21,12 @@ export function controlerEcriture(e: { date: string | Date; libelle: string; jou
     const dbt = Number(l.debit) || 0, crd = Number(l.credit) || 0;
     if (dbt < 0 || crd < 0) err.push(`Ligne ${i + 1} : montant négatif.`);
     if ((dbt > 0) === (crd > 0)) err.push(`Ligne ${i + 1} : renseignez soit un débit, soit un crédit.`);
+    if (l.ventilation?.length) {
+      const t = Math.round(l.ventilation.reduce((s, v) => s + (Number(v.pct) || 0), 0) * 100) / 100;
+      if (t !== 100) err.push(`Ligne ${i + 1} : la ventilation analytique doit totaliser 100 % (${t} %).`);
+      if (!/^[6-7]/.test(l.compte ?? "")) err.push(`Ligne ${i + 1} : l'analytique porte sur les comptes de charges et de produits (classes 6 et 7).`);
+    }
+    if (l.devise && (!(Number(l.montantDevise) > 0) || !(Number(l.cours) > 0))) err.push(`Ligne ${i + 1} : montant en devise et cours requis pour une opération en ${l.devise}.`);
   });
   const td = c2(e.lignes.reduce((t, l) => t + (Number(l.debit) || 0), 0)), tc = c2(e.lignes.reduce((t, l) => t + (Number(l.credit) || 0), 0));
   if (td !== tc) err.push(`Écriture déséquilibrée : débit ${td.toLocaleString("fr-FR")} ≠ crédit ${tc.toLocaleString("fr-FR")}.`);
@@ -27,7 +34,11 @@ export function controlerEcriture(e: { date: string | Date; libelle: string; jou
 }
 
 /** Lignes de contrepassation : débits et crédits inversés. */
-export const contrepasser = (lignes: Ligne[]): Ligne[] => lignes.map((l) => ({ compte: l.compte, libelle: `Contrepassation : ${l.libelle ?? ""}`.trim(), debit: l.credit, credit: l.debit }));
+export const contrepasser = (lignes: (Omit<Ligne, "ventilation"> & { ventilation?: unknown })[]): Ligne[] => lignes.map((l) => ({
+  compte: l.compte, libelle: `Contrepassation : ${l.libelle ?? ""}`.trim(), debit: l.credit, credit: l.debit,
+  tiersId: l.tiersId ?? null, ventilation: Array.isArray(l.ventilation) ? (l.ventilation as Ventilation) : null,
+  devise: l.devise ?? null, montantDevise: l.montantDevise ?? null, cours: l.cours ?? null,
+}));
 
 /** Code de lettrage suivant : A…Z, AA…ZZ, AAA… */
 export function prochainLettrage(existants: string[]): string {

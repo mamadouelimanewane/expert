@@ -1315,6 +1315,15 @@
  {
   "collection": "LigneEcriture",
   "champs": [
+   "cabinetId",
+   "clientId",
+   "tiersId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "LigneEcriture",
+  "champs": [
    "ecritureId"
   ],
   "unique": false
@@ -1379,5 +1388,56 @@
    "clientId"
   ],
   "unique": false
+ },
+ {
+  "collection": "accounting_third_parties",
+  "champs": [
+   "clientId",
+   "code"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "accounting_third_parties",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "type"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "accounting_entry_templates",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "analytic_sections",
+  "champs": [
+   "clientId",
+   "axe",
+   "code"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "accounting_budgets",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "exercice"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "accounting_fiscal_years",
+  "champs": [
+   "clientId",
+   "code"
+  ],
+  "unique": true
  }
 ]
