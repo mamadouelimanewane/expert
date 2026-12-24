@@ -52,21 +52,14 @@ export default function PrevisionnelTresoreriePage() {
     const [stressTestPct, setStressTestPct] = useState<number>(0); // -20%, 0%, +10%
 
     // Calcul du tableau déroulé 13 semaines
-    let runningSolde = INITIAL_SOLDE;
-    const semainesCalculees: SemaineData[] = BASE_WEEKS.map((w) => {
-        const coef = 1 + stressTestPct / 100;
+    // Solde de départ de chaque semaine = solde de fin de la précédente (calcul pur, sans variable modifiée au rendu).
+    const coef = 1 + stressTestPct / 100;
+    const semainesCalculees: SemaineData[] = BASE_WEEKS.reduce<SemaineData[]>((acc, w) => {
         const encaissementsAjustes = Math.round(w.encaissementsClients * coef);
         const decaissements = w.decaissementsFournisseurs + w.salairesNets + w.chargesSociales + w.fiscalite;
-        const debut = runningSolde;
-        const fin = debut + encaissementsAjustes - decaissements;
-        runningSolde = fin;
-        return {
-            ...w,
-            encaissementsClients: encaissementsAjustes,
-            soldeDepart: debut,
-            soldeFin: fin,
-        };
-    });
+        const debut = acc.length ? acc[acc.length - 1].soldeFin : INITIAL_SOLDE;
+        return [...acc, { ...w, encaissementsClients: encaissementsAjustes, soldeDepart: debut, soldeFin: debut + encaissementsAjustes - decaissements }];
+    }, []);
 
     const soldePlusBas = Math.min(...semainesCalculees.map((s) => s.soldeFin));
     const soldePlusHaut = Math.max(...semainesCalculees.map((s) => s.soldeFin));

@@ -157,10 +157,10 @@ function parserCSV(contenu: string): Omit<LigneBancaireNormalisee, "empreinte" |
 
     let idxDate = firstCols.findIndex((c) => /date/.test(c));
     let idxLib = firstCols.findIndex((c) => /libell|label|motif|description/.test(c));
-    let idxDebit = firstCols.findIndex((c) => /debit|débit|sortie/.test(c));
-    let idxCredit = firstCols.findIndex((c) => /credit|crédit|entree|entrée/.test(c));
-    let idxMontant = firstCols.findIndex((c) => /montant|amount/.test(c));
-    let idxRef = firstCols.findIndex((c) => /ref|réf/.test(c));
+    const idxDebit = firstCols.findIndex((c) => /debit|débit|sortie/.test(c));
+    const idxCredit = firstCols.findIndex((c) => /credit|crédit|entree|entrée/.test(c));
+    const idxMontant = firstCols.findIndex((c) => /montant|amount/.test(c));
+    const idxRef = firstCols.findIndex((c) => /ref|réf/.test(c));
 
     if (!hasHeader || idxDate === -1) idxDate = 0;
     if (!hasHeader || idxLib === -1) idxLib = 1;

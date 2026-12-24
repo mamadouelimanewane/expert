@@ -25,6 +25,7 @@ export default function HomePage() {
           </Link>
           <nav className="hidden items-center gap-7 text-sm font-semibold text-[#40544a] lg:flex" aria-label="Navigation publique">
             <Link href="/decouvrir" className="hover:text-[#006b42]">Découvrir les métiers</Link>
+            <a href="#clients" className="hover:text-[#006b42]">Tous vos clients</a>
             <a href="#ecosysteme" className="hover:text-[#006b42]">Écosystème</a>
             <Link href="/abonnement" className="hover:text-[#006b42]">Abonnement</Link>
           </nav>
@@ -90,6 +91,18 @@ export default function HomePage() {
       </section>
 
       <Nouveautes />
+      <section id="clients" className="scroll-mt-20 border-t border-[#dce4de] bg-white px-5 pb-2 pt-12 sm:px-8" aria-labelledby="clients-titre">
+        <div className="mx-auto max-w-6xl">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#006b42]">Tous les clients d&apos;un cabinet</p>
+          <h2 id="clients-titre" className="mt-1.5 text-2xl font-bold tracking-tight text-[#18181B] sm:text-3xl">Chaque client tenu selon ses propres règles</h2>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-stone-600 sm:text-base">Un portefeuille réel mêle sociétés commerciales, associations et ONG, établissements et entreprises publics, GIE, coopératives et petits entrepreneurs. Cabinet 360 applique à chacun son référentiel, son régime fiscal et ses obligations.</p>
+          <div className="mt-5 flex flex-wrap gap-2 text-sm">
+            <a href="#ong" className="rounded-full border border-stone-300 px-4 py-1.5 font-medium text-[#18181B] hover:border-[#006b42] hover:text-[#006b42]">Associations et ONG (SYCEBNL)</a>
+            <a href="#secteur-public" className="rounded-full border border-stone-300 px-4 py-1.5 font-medium text-[#18181B] hover:border-[#006b42] hover:text-[#006b42]">Secteur public et entreprises publiques</a>
+            <a href="#formes" className="rounded-full border border-stone-300 px-4 py-1.5 font-medium text-[#18181B] hover:border-[#006b42] hover:text-[#006b42]">GIE, coopératives, entreprenants</a>
+          </div>
+        </div>
+      </section>
       <SectionOng />
       <SectionSecteurPublic />
       <SectionFormes />
@@ -97,6 +110,7 @@ export default function HomePage() {
       <footer id="ecosysteme" className="mx-auto flex max-w-7xl flex-wrap items-center gap-5 px-5 py-8 text-sm text-[#506359] sm:px-8">
         <span className="mr-auto font-bold text-[#192c25]">Cabinet 360 · Écosystème</span>
         <Link href="/decouvrir#module-5">Secteurs et formes juridiques</Link><Link href="/decouvrir">Catalogue des outils</Link><Link href="/abonnement" className="inline-flex items-center gap-1"><BookOpen size={15} /> Abonnement</Link>
+        <span className="flex w-full flex-wrap gap-4 border-t border-[#dce4de] pt-4 text-xs"><Link href="/conditions">Conditions d&apos;utilisation</Link><Link href="/mentions-legales">Mentions légales</Link><Link href="/confidentialite">Confidentialité</Link><Link href="/securite">Sécurité</Link><Link href="/login">Se connecter</Link></span>
       </footer>
     </main>
   );

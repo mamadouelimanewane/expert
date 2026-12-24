@@ -1,15 +1,21 @@
-# Cabinet 360 — Application SaaS privée
-# Accès réservé aux utilisateurs authentifiés
-# Aucune indexation autorisée
-
+# Cabinet 360 — pages publiques indexables, application réservée aux utilisateurs connectés.
 User-agent: *
+Allow: /$
+Allow: /tarifs
+Allow: /abonnement
+Allow: /decouvrir
+Allow: /outils
+Allow: /securite
+Allow: /partenaires
+Allow: /developpeurs
+Allow: /conditions
+Allow: /mentions-legales
+Allow: /confidentialite
+Allow: /media/
 Disallow: /
 
-# Bloquer explicitement les bots d'aspiration connus
+# Robots d'entraînement de modèles d'IA : aucune collecte.
 User-agent: GPTBot
-Disallow: /
-
-User-agent: ChatGPT-User
 Disallow: /
 
 User-agent: CCBot
@@ -18,40 +24,10 @@ Disallow: /
 User-agent: anthropic-ai
 Disallow: /
 
-User-agent: Claude-Web
+User-agent: ClaudeBot
 Disallow: /
 
-User-agent: Googlebot
+User-agent: Google-Extended
 Disallow: /
 
-User-agent: Bingbot
-Disallow: /
-
-User-agent: Slurp
-Disallow: /
-
-User-agent: DuckDuckBot
-Disallow: /
-
-User-agent: Baiduspider
-Disallow: /
-
-User-agent: YandexBot
-Disallow: /
-
-User-agent: SemrushBot
-Disallow: /
-
-User-agent: AhrefsBot
-Disallow: /
-
-User-agent: MJ12bot
-Disallow: /
-
-User-agent: DotBot
-Disallow: /
-
-User-agent: PetalBot
-Disallow: /
-
-Sitemap:
+Sitemap: https://expert-pi.vercel.app/sitemap.xml
