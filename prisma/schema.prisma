@@ -3704,7 +3704,7 @@ model RappelClient {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId
   cabinetId String?  @db.ObjectId
   clientId  String   @db.ObjectId
-  canal     String   // EMAIL | WHATSAPP | WHATSAPP_LIEN
+  canal     String   // EMAIL | WHATSAPP | WHATSAPP_LIEN | SYNTHESE
   auto      Boolean  @default(false)
   objets    String[] @default([]) // ex. DECL:<id>, FACT:<id>
   parId     String?  @db.ObjectId
@@ -3722,6 +3722,8 @@ model ReglageRappels {
   joursAvant Int      @default(5)
   /// Relances d'honoraires automatiques (niveaux 1 à 3 ; la mise en demeure reste manuelle)
   relanceHonorairesAuto Boolean @default(false)
+  /// Synthèse mensuelle envoyée aux clients le 5 du mois (dossiers tenus dans le journal comptable)
+  syntheseMensuelle Boolean @default(false)
   updatedAt  DateTime @updatedAt
 
   @@map("client_reminder_settings")

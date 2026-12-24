@@ -10,6 +10,7 @@ import { FenetreVisio, rejoindreVisio, type AccesVisio } from "@/components/visi
 import { DemandesPortail } from "@/components/portail/DemandesPortail";
 import { FacturesPortail } from "@/components/portail/FacturesPortail";
 import { AssistantPortail, InstallerPortail } from "@/components/portail/InstallerPortail";
+import { enAttente, envoyerPiece, viderFile } from "@/lib/portail/envoi-photo";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Portail client par segment (TPE, PME, grande entreprise).
@@ -254,22 +255,29 @@ function Pieces({ token, d, accent, rafraichir }: { token: string; d: Donnees; a
   const choisir = (pieceId: string | null) => { cible.current = pieceId; input.current?.click(); };
   const photographier = () => { cible.current = null; photo.current?.click(); };
 
+  const [attente, setAttente] = useState(0);
+  useEffect(() => {
+    const vider = async () => {
+      const r = await viderFile(token);
+      setAttente(r.restantes);
+      if (r.envoyees) { setMessages([`✓ ${r.envoyees} pièce(s) en attente envoyée(s) au retour du réseau`]); rafraichir(); }
+    };
+    void vider();
+    window.addEventListener("online", vider);
+    return () => window.removeEventListener("online", vider);
+  }, [token, rafraichir]);
+
   const envoyer = async (fichiers: FileList | null) => {
     if (!fichiers?.length) return;
     const pieceId = cible.current;
     setEnvoi(pieceId ?? "libre");
     const res: string[] = [];
     for (const f of Array.from(fichiers).slice(0, 10)) {
-      const fd = new FormData();
-      fd.append("file", f);
-      if (pieceId) fd.append("pieceId", pieceId);
-      try {
-        const r = await fetch("/api/portal/pieces", { method: "POST", headers: { "x-portal-token": token }, body: fd });
-        const j = await r.json();
-        res.push(r.ok ? `✓ ${f.name} envoyé${j.demandeLevee ? " — demande réglée" : ""}` : `✗ ${f.name} : ${j.error ?? "refusé"}`);
-      } catch { res.push(`✗ ${f.name} : envoi impossible`); }
+      const r = await envoyerPiece(token, f, pieceId);
+      res.push(`${r.statut === "envoye" ? "✓" : r.statut === "en_attente" ? "⏳" : "✗"} ${r.message}${r.demandeLevee ? " — demande réglée" : ""}`);
     }
     setMessages(res);
+    setAttente((await enAttente(token)).length);
     setEnvoi(null);
     if (input.current) input.current.value = "";
     if (photo.current) photo.current.value = "";
@@ -294,7 +302,8 @@ function Pieces({ token, d, accent, rafraichir }: { token: string; d: Donnees; a
           )}
         </div>
       )}
-      {messages.length > 0 && <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-3 text-sm space-y-1">{messages.map((x, i) => <p key={i} className={x.startsWith("✓") ? "text-[#047857]" : "text-[#B91C1C]"}>{x}</p>)}</div>}
+      {attente > 0 && <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-3 text-sm text-[#92400E]">{attente} pièce(s) en attente d&apos;envoi : elles partiront d&apos;elles-mêmes dès que le téléphone retrouvera le réseau (gardez cette page ouverte ou revenez plus tard).</div>}
+      {messages.length > 0 && <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-3 text-sm space-y-1">{messages.map((x, i) => <p key={i} className={x.startsWith("✓") ? "text-[#047857]" : x.startsWith("⏳") ? "text-[#92400E]" : "text-[#B91C1C]"}>{x}</p>)}</div>}
       {m.has("pieces_demandees") && (
         <div className={carte}>
           <h3 className={titre}><Inbox className="w-4 h-4" style={{ color: accent }} />{d.portail.libelles.pieces}</h3>

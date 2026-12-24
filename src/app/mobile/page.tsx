@@ -1,5 +1,6 @@
 "use client";
 
+import { compresserImage } from "@/lib/portail/envoi-photo";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Bot, Calendar, Camera, CheckCircle2, ChevronRight, Inbox, ListChecks, Loader2, Mail, PenLine, Smartphone } from "lucide-react";
@@ -40,7 +41,7 @@ export default function MaJourneePage() {
     if (!f || !clientId) return;
     setEnvoi(true);
     try {
-      const fd = new FormData(); fd.append("file", f); fd.append("clientId", clientId); fd.append("type", "FACTURE");
+      const fd = new FormData(); fd.append("file", await compresserImage(f)); fd.append("clientId", clientId); fd.append("type", "FACTURE");
       const r = await fetch("/api/documents", { method: "POST", body: fd });
       const d = await r.json().catch(() => ({}));
       if (r.ok) toast.success("Pièce déposée dans le dossier : la lecture automatique démarre."); else toast.error(d.error || "Dépôt impossible.");
