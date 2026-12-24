@@ -22,8 +22,6 @@ export function controlerEcriture(e: { date: string | Date; libelle: string; jou
     if (dbt < 0 || crd < 0) err.push(`Ligne ${i + 1} : montant négatif.`);
     if ((dbt > 0) === (crd > 0)) err.push(`Ligne ${i + 1} : renseignez soit un débit, soit un crédit.`);
     if (l.ventilation?.length) {
-      const t = Math.round(l.ventilation.reduce((s, v) => s + (Number(v.pct) || 0), 0) * 100) / 100;
-      if (t !== 100) err.push(`Ligne ${i + 1} : la ventilation analytique doit totaliser 100 % (${t} %).`);
       if (!/^[6-7]/.test(l.compte ?? "")) err.push(`Ligne ${i + 1} : l'analytique porte sur les comptes de charges et de produits (classes 6 et 7).`);
     }
     if (l.devise && (!(Number(l.montantDevise) > 0) || !(Number(l.cours) > 0))) err.push(`Ligne ${i + 1} : montant en devise et cours requis pour une opération en ${l.devise}.`);

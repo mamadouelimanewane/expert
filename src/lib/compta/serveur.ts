@@ -32,7 +32,7 @@ export async function controlerReferences(clientId: string, lignes: Ligne[]): Pr
   const sectionIds = [...new Set(lignes.flatMap((l) => (l.ventilation ?? []).map((v) => v.sectionId)))];
   const [tiers, sections] = await Promise.all([
     tiersIds.length ? prisma.tiersComptable.findMany({ where: { clientId, id: { in: tiersIds } }, select: { id: true, compteCollectif: true, nom: true } }) : [],
-    sectionIds.length ? prisma.sectionAnalytique.findMany({ where: { clientId, id: { in: sectionIds } }, select: { id: true } }) : [],
+    sectionIds.length ? prisma.sectionAnalytique.findMany({ where: { clientId, id: { in: sectionIds } }, select: { id: true, axe: true } }) : [],
   ]);
   lignes.forEach((l, i) => {
     if (l.tiersId) {
@@ -42,6 +42,11 @@ export async function controlerReferences(clientId: string, lignes: Ligne[]): Pr
     }
   });
   if (sections.length !== sectionIds.length) err.push("Section analytique inconnue pour ce dossier.");
+  else lignes.forEach((l, i) => {
+    const parAxe = new Map<string, number>();
+    for (const v of l.ventilation ?? []) { const axe = sections.find((x) => x.id === v.sectionId)!.axe; parAxe.set(axe, (parAxe.get(axe) ?? 0) + (Number(v.pct) || 0)); }
+    for (const [axe, t] of parAxe) if (Math.round(t * 100) !== 10000) err.push(`Ligne ${i + 1} : la ventilation sur l'axe ${axe} doit totaliser 100 % (${Math.round(t * 100) / 100} %).`);
+  });
   return err;
 }
 

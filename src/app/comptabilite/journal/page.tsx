@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { intituleCompte } from "@/lib/compta/plan";
 import OngletTiers from "@/components/compta/OngletTiers";
 import OngletModules from "@/components/compta/OngletModules";
+import OngletAnalytique, { type Section } from "@/components/compta/OngletAnalytique";
 import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
 
 type Client = { id: string; name: string };
@@ -14,7 +15,7 @@ type Ecriture = { id: string; journal: string; numero: number | null; date: stri
 type Verrou = { periode: string; cloture: boolean };
 type LigneBal = { compte: string; intitule: string; debit: number; credit: number; soldeDebiteur: number; soldeCrediteur: number };
 
-const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Déclarations & états", "Périodes & clôture", "Reprise & export"] as const;
+const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Analytique & budgets", "Déclarations & états", "Périodes & clôture", "Reprise & export"] as const;
 const fmt = (n: number) => (n ? n.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) : "");
 const vide = (): Ligne => ({ compte: "", libelle: "", debit: 0, credit: 0 });
 
@@ -26,6 +27,8 @@ export default function JournalComptablePage() {
   const [journaux, setJournaux] = useState<Journal[]>([]);
   const [verrous, setVerrous] = useState<Verrou[]>([]);
   const [tiersListe, setTiersListe] = useState<TiersRef[]>([]);
+  const [sectionsListe, setSectionsListe] = useState<Section[]>([]);
+  const [ventilOuverte, setVentilOuverte] = useState<number | null>(null);
   const [ecritures, setEcritures] = useState<Ecriture[]>([]);
   const [message, setMessage] = useState<{ ok: boolean; texte: string } | null>(null);
 
@@ -85,6 +88,8 @@ export default function JournalComptablePage() {
     if (j) { setJournaux(j.journaux); setVerrous(j.verrous); }
     const t = await appel(`/api/compta/tiers?clientId=${clientId}&liste=1`);
     if (t) setTiersListe(t.tiers);
+    const a = await appel(`/api/compta/analytique?clientId=${clientId}`);
+    if (a) setSectionsListe(a.sections);
     if (e) setEcritures(e.ecritures);
   }, [clientId, exercice, appel]);
   useEffect(() => { void charger(); }, [charger]);
@@ -258,7 +263,8 @@ export default function JournalComptablePage() {
             <thead><tr className="text-left text-slate-500"><th>Compte</th><th>Intitulé / tiers</th><th>Libellé de ligne</th><th className="text-right">Débit</th><th className="text-right">Crédit</th><th /></tr></thead>
             <tbody>
               {lignes.map((l, i) => (
-                <tr key={i}>
+                <Fragment key={i}>
+                <tr>
                   <td><input className={`${champ} w-28`} value={l.compte} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, compte: e.target.value.replace(/\s/g, "") } : x))} /></td>
                   <td className="text-xs text-slate-500">
                     {/^4[0-7]/.test(l.compte) ? (
@@ -274,8 +280,23 @@ export default function JournalComptablePage() {
                   <td><input className={`${champ} w-full`} value={l.libelle} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, libelle: e.target.value } : x))} /></td>
                   <td><input type="number" min={0} className={`${champ} w-32 text-right`} value={l.debit || ""} onKeyDown={(e) => { if (e.key === "=") { e.preventDefault(); solderLigne(i, "debit"); } }} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, debit: Number(e.target.value), credit: 0 } : x))} /></td>
                   <td><input type="number" min={0} className={`${champ} w-32 text-right`} value={l.credit || ""} onKeyDown={(e) => { if (e.key === "=") { e.preventDefault(); solderLigne(i, "credit"); } }} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, credit: Number(e.target.value), debit: 0 } : x))} /></td>
-                  <td>{lignes.length > 2 && <button className="text-red-600 text-xs" onClick={() => setLignes(lignes.filter((_, k) => k !== i))}>Retirer</button>}</td>
+                  <td className="whitespace-nowrap space-x-1">
+                    {/^[67]/.test(l.compte) && sectionsListe.some((x) => x.actif) && <button className={`text-xs underline ${l.ventilation?.length ? "text-emerald-700" : "text-slate-500"}`} onClick={() => setVentilOuverte(ventilOuverte === i ? null : i)}>analytique{l.ventilation?.length ? ` (${l.ventilation.length})` : ""}</button>}
+                    {lignes.length > 2 && <button className="text-red-600 text-xs" onClick={() => setLignes(lignes.filter((_, k) => k !== i))}>Retirer</button>}
+                  </td>
                 </tr>
+                {ventilOuverte === i && (
+                  <tr><td colSpan={6} className="bg-slate-50 p-2">
+                    <div className="flex flex-wrap gap-3 text-xs items-center">
+                      {sectionsListe.filter((x) => x.actif).map((sec) => {
+                        const v = l.ventilation?.find((x) => x.sectionId === sec.id)?.pct ?? 0;
+                        return <label key={sec.id} className="flex items-center gap-1">{sec.axe} {sec.code}<input type="number" min={0} max={100} className={`${champ} w-16`} value={v || ""} onChange={(e) => { const pct = Number(e.target.value); setLignes(lignes.map((x, k) => k === i ? { ...x, ventilation: [...(x.ventilation ?? []).filter((y) => y.sectionId !== sec.id), ...(pct ? [{ sectionId: sec.id, pct }] : [])] } : x)); }} />%</label>;
+                      })}
+                      <span className="text-slate-500">100 % attendus sur chaque axe utilisé.</span>
+                    </div>
+                  </td></tr>
+                )}
+                </Fragment>
               ))}
               <tr className="font-semibold"><td colSpan={3}><button className="text-emerald-700 text-xs" onClick={() => setLignes([...lignes, { ...vide(), debit: ecart < 0 ? -ecart : 0, credit: ecart > 0 ? ecart : 0 }])}>+ Ajouter une ligne (solde proposé)</button></td><td className="text-right">{fmt(totD)}</td><td className="text-right">{fmt(totC)}</td><td /></tr>
             </tbody>
@@ -312,6 +333,7 @@ export default function JournalComptablePage() {
         </table>
       )}
 
+      {clientId && onglet === "Analytique & budgets" && <OngletAnalytique clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Paie, immobilisations & stocks" && <OngletModules clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Tiers" && <OngletTiers clientId={clientId} signaler={setMessage} surChangement={charger} />}
 
