@@ -59,8 +59,8 @@ const fcfa = (n: number) => `${Math.round(n).toLocaleString("fr-FR").replace(/�
 const jjmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
 /** Message de relance : les plus gros montants d'abord quand la liste est tronquée. */
-export function messageRelance(opts: { nomClient: string; nomCabinet: string; pieces: PieceAReclamer[] }): string {
-  const { nomClient, nomCabinet, pieces } = opts;
+export function messageRelance(opts: { nomClient: string; nomCabinet: string; pieces: PieceAReclamer[]; lienDepot?: string | null }): string {
+  const { nomClient, nomCabinet, pieces, lienDepot } = opts;
   const retenues = pieces.length > MAX_PIECES_PAR_MESSAGE
     ? [...pieces].sort((a, b) => b.montant - a.montant).slice(0, MAX_PIECES_PAR_MESSAGE).sort((a, b) => a.date.localeCompare(b.date))
     : pieces;
@@ -73,7 +73,7 @@ export function messageRelance(opts: { nomClient: string; nomCabinet: string; pi
     ...lignes,
     ...(reste > 0 ? [`… et ${reste} autre(s) plus petit(s).`] : []),
     "",
-    "Une simple photo de la facture ou du reçu suffit, envoyée en réponse à ce message.",
+    lienDepot ? `Une simple photo de la facture ou du reçu suffit, envoyée en réponse à ce message ou déposée sur votre espace : ${lienDepot}` : "Une simple photo de la facture ou du reçu suffit, envoyée en réponse à ce message.",
     "",
     `Merci — ${nomCabinet}`,
   ].join("\n");

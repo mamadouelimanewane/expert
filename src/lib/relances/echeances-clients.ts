@@ -35,14 +35,16 @@ export function facturesARappeler(factures: FactureImpayee[], maintenant: Date):
 
 export const cleObjet = (o: ObjetRappel) => `${o.nature === "DECLARATION" ? "DECL" : "FACT"}:${o.id}`;
 
-export function messageRappel(p: { nomClient: string; nomCabinet: string; objets: ObjetRappel[] }): { sujet: string; texte: string } {
+export function messageRappel(p: { nomClient: string; nomCabinet: string; objets: ObjetRappel[]; lienDepot?: string | null }): { sujet: string; texte: string } {
   const decl = p.objets.filter((o) => o.nature === "DECLARATION").sort((a, b) => a.echeance.getTime() - b.echeance.getTime());
   const fact = p.objets.filter((o): o is Extract<ObjetRappel, { nature: "FACTURE" }> => o.nature === "FACTURE").sort((a, b) => a.echeance.getTime() - b.echeance.getTime());
   const lignes = [`Bonjour ${p.nomClient},`, ""];
   if (decl.length) {
     lignes.push(decl.length > 1 ? "Les échéances suivantes approchent ou sont dépassées :" : "Une échéance approche :");
     for (const d of decl) lignes.push(`• ${d.libelle} : à déposer au plus tard le ${jjmmaaaa(d.echeance)}${d.nature === "DECLARATION" && d.enRetard ? " (date dépassée)" : ""}`);
-    lignes.push("", "Merci de nous transmettre sans tarder les pièces et informations nécessaires (factures, relevés, salaires du mois) pour que nous puissions déposer à temps et éviter les pénalités.", "");
+    lignes.push("", "Merci de nous transmettre sans tarder les pièces et informations nécessaires (factures, relevés, salaires du mois) pour que nous puissions déposer à temps et éviter les pénalités.");
+    if (p.lienDepot) lignes.push(`Déposez-les directement sur votre espace, en photo ou en PDF : ${p.lienDepot}`);
+    lignes.push("");
   }
   if (fact.length) {
     const total = fact.reduce((s, f) => s + f.montant, 0);

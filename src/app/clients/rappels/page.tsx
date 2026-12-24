@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
 type Objet = { nature: "DECLARATION" | "FACTURE"; id: string; libelle: string; echeance: string; enRetard?: boolean; montant?: number };
-type Dossier = { clientId: string; nom: string; email: string | null; telephone: string | null; objets: Objet[]; sujet: string; texte: string; lienWhatsApp: string | null; dernierRappel: string | null };
+type Dossier = { clientId: string; nom: string; email: string | null; telephone: string | null; objets: Objet[]; sujet: string; texte: string; lienWhatsApp: string | null; portail: boolean; dernierRappel: string | null };
 
 export default function RappelsClientsPage() {
   const [dossiers, setDossiers] = useState<Dossier[] | null>(null);
@@ -52,7 +52,7 @@ export default function RappelsClientsPage() {
           <div className="flex flex-wrap justify-between gap-2">
             <div>
               <div className="font-semibold">{d.nom}</div>
-              <div className="text-xs text-slate-500">{d.email ?? "pas d'e-mail"} · {d.telephone ? `+${d.telephone}` : "pas de numéro valide"}{d.dernierRappel && ` · dernier rappel le ${new Date(d.dernierRappel).toLocaleDateString("fr-FR")}`}</div>
+              <div className="text-xs text-slate-500">{d.email ?? "pas d'e-mail"} · {d.telephone ? `+${d.telephone}` : "pas de numéro valide"}{d.dernierRappel && ` · dernier rappel le ${new Date(d.dernierRappel).toLocaleDateString("fr-FR")}`} · {d.portail ? "lien de dépôt du portail inclus" : <Link className="underline" href={`/clients/${d.clientId}`}>portail fermé : l&apos;ouvrir pour inclure un lien de dépôt</Link>}</div>
             </div>
             <div className="flex gap-2 text-sm">
               {d.email && email && <button className="px-3 py-1.5 rounded bg-emerald-600 text-white" onClick={() => poster({ action: "envoyer", clientId: d.clientId, canal: "EMAIL" })}>Envoyer par e-mail</button>}

@@ -3720,6 +3720,8 @@ model ReglageRappels {
   cabinetId  String   @unique @db.ObjectId
   emailAuto  Boolean  @default(false)
   joursAvant Int      @default(5)
+  /// Relances d'honoraires automatiques (niveaux 1 à 3 ; la mise en demeure reste manuelle)
+  relanceHonorairesAuto Boolean @default(false)
   updatedAt  DateTime @updatedAt
 
   @@map("client_reminder_settings")
@@ -3737,5 +3739,21 @@ model RapprochementJournal {
   createdAt       DateTime @default(now())
 
   @@map("journal_bank_matches")
+  @@index([cabinetId, clientId])
+}
+
+/// Suivi du recouvrement d'une facture d'honoraires : niveau de relance atteint, promesse de paiement, note.
+model SuiviRecouvrement {
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId       String?   @db.ObjectId
+  invoiceId       String    @unique @db.ObjectId
+  clientId        String    @db.ObjectId
+  niveau          Int       @default(0)
+  derniereRelance DateTime?
+  promesseLe      DateTime?
+  note            String?
+  updatedAt       DateTime  @updatedAt
+
+  @@map("fee_collection_follow_ups")
   @@index([cabinetId, clientId])
 }

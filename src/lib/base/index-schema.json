@@ -1364,5 +1364,20 @@
    "clientId"
   ],
   "unique": false
+ },
+ {
+  "collection": "fee_collection_follow_ups",
+  "champs": [
+   "invoiceId"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "fee_collection_follow_ups",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
  }
 ]

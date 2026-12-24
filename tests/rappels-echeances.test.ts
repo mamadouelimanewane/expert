@@ -44,3 +44,10 @@ describe("rappels — câblage", () => {
     expect(readFileSync("src/components/layout/Sidebar.tsx", "utf8")).toContain("/clients/rappels");
   });
 });
+
+describe("rappels — lien de dépôt du portail", () => {
+  it("ajoute le lien quand le portail est ouvert", () => {
+    const objets = declarationsARappeler([{ id: "a", clientId: "c", type: "TVA", period: "2026-12", dueDate: new Date("2027-01-15T00:00:00Z"), status: "DRAFT" }], new Date("2027-01-10T08:00:00Z"), 5);
+    expect(messageRappel({ nomClient: "X", nomCabinet: "Y", objets, lienDepot: "https://exemple/portal/abc" }).texte).toContain("https://exemple/portal/abc");
+  });
+});

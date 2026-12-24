@@ -1,9 +1,10 @@
 import { prismaSystem } from "@/lib/prisma";
 import { isEmailSendConfigured, sendEmail } from "@/lib/email-send";
 import { lienWhatsApp, normaliserTelephoneSN } from "./pieces-manquantes";
+import { urlPortailClient } from "@/lib/portail/lien";
 import { cleObjet, declarationsARappeler, facturesARappeler, messageRappel, rappelRecent, type ObjetRappel } from "./echeances-clients";
 
-export type DossierRappel = { clientId: string; nom: string; email: string | null; telephone: string | null; objets: ObjetRappel[]; sujet: string; texte: string; lienWhatsApp: string | null; dernierRappel: Date | null };
+export type DossierRappel = { clientId: string; nom: string; email: string | null; telephone: string | null; objets: ObjetRappel[]; sujet: string; texte: string; lienWhatsApp: string | null; portail: boolean; dernierRappel: Date | null };
 
 /** Rappels dus pour un cabinet (prismaSystem + cabinetId explicite : utilisable par la tâche quotidienne). */
 export async function construireRappels(cabinetId: string, maintenant = new Date(), joursAvant?: number): Promise<DossierRappel[]> {
@@ -16,11 +17,12 @@ export async function construireRappels(cabinetId: string, maintenant = new Date
   const parClient = new Map<string, ObjetRappel[]>();
   const ajouter = (clientId: string, o: ObjetRappel) => parClient.set(clientId, [...(parClient.get(clientId) ?? []), o]);
   for (const o of declarationsARappeler(decls, maintenant, jours)) ajouter(decls.find((d) => d.id === o.id)!.clientId, o);
-  for (const o of facturesARappeler(factures, maintenant)) ajouter(factures.find((f) => f.id === o.id)!.clientId, o);
+  // Quand les relances d'honoraires automatiques sont actives, les impayés sont suivis par le recouvrement (pas de double message).
+  if (!reglage?.relanceHonorairesAuto) for (const o of facturesARappeler(factures, maintenant)) ajouter(factures.find((f) => f.id === o.id)!.clientId, o);
   if (!parClient.size) return [];
   const ids = [...parClient.keys()];
   const [clients, cabinet, derniers] = await Promise.all([
-    prismaSystem.client.findMany({ where: { cabinetId, id: { in: ids }, isActive: true }, select: { id: true, companyName: true, firstName: true, lastName: true, email: true, phone: true } }),
+    prismaSystem.client.findMany({ where: { cabinetId, id: { in: ids }, isActive: true }, select: { id: true, companyName: true, firstName: true, lastName: true, email: true, phone: true, portalEnabled: true, portalToken: true } }),
     prismaSystem.cabinet.findUnique({ where: { id: cabinetId }, select: { nom: true, raisonSociale: true } }),
     prismaSystem.rappelClient.findMany({ where: { cabinetId, clientId: { in: ids } }, orderBy: { createdAt: "desc" }, select: { clientId: true, createdAt: true }, take: 5000 }),
   ]);
@@ -28,10 +30,11 @@ export async function construireRappels(cabinetId: string, maintenant = new Date
   return clients.map((c) => {
     const nom = c.companyName || `${c.firstName ?? ""} ${c.lastName ?? ""}`.trim() || "Madame, Monsieur";
     const objets = parClient.get(c.id) ?? [];
-    const { sujet, texte } = messageRappel({ nomClient: nom, nomCabinet, objets });
+    const lienDepot = c.portalEnabled && c.portalToken ? urlPortailClient(c.portalToken) : null;
+    const { sujet, texte } = messageRappel({ nomClient: nom, nomCabinet, objets, lienDepot });
     const telephone = normaliserTelephoneSN(c.phone);
     const email = c.email && /.+@.+\..+/.test(c.email) ? c.email : null;
-    return { clientId: c.id, nom, email, telephone, objets, sujet, texte, lienWhatsApp: telephone ? lienWhatsApp(telephone, texte) : null, dernierRappel: derniers.find((d) => d.clientId === c.id)?.createdAt ?? null };
+    return { clientId: c.id, nom, email, telephone, objets, sujet, texte, lienWhatsApp: telephone ? lienWhatsApp(telephone, texte) : null, portail: !!lienDepot, dernierRappel: derniers.find((d) => d.clientId === c.id)?.createdAt ?? null };
   }).sort((a, b) => b.objets.length - a.objets.length);
 }
 

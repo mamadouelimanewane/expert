@@ -117,6 +117,7 @@ const menuItems: MenuItem[] = [
     { icon: FileText, label: "Lettres de Mission", href: "/lettres-mission" },
     { icon: PenLine, label: "Signature électronique", href: "/signatures" },
     { icon: Receipt, label: "Facturation & Honoraires", href: "/billing" },
+    { icon: Receipt, label: "Recouvrement des honoraires", href: "/billing/recouvrement" },
     { icon: Coins, label: "Encours et budgets", href: "/cabinet/encours" },
 
     { header: "AGENTS IA" },

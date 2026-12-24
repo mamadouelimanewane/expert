@@ -3,6 +3,7 @@ import { prisma, prismaSystem } from "@/lib/prisma";
 import { requireStaff, requireWriteAccess } from "@/lib/api-auth";
 import { AuditService } from "@/lib/audit";
 import { isWhatsAppConfigured, sendWhatsAppMessage } from "@/lib/whatsapp";
+import { urlPortailClient } from "@/lib/portail/lien";
 import {
   MARQUE_PIECE_A_RECLAMER, lienWhatsApp, messageRelance, normaliserTelephoneSN, noteApresReception, regrouperParClient, type LigneEnAttente,
 } from "@/lib/relances/pieces-manquantes";
@@ -25,15 +26,15 @@ async function construireDossiers(cabinetId: string): Promise<Dossier[]> {
   const groupes = regrouperParClient(lignes);
   if (groupes.size === 0) return [];
   const [clients, cabinet] = await Promise.all([
-    prisma.client.findMany({ where: { cabinetId, id: { in: [...groupes.keys()] } }, select: { id: true, companyName: true, firstName: true, lastName: true, phone: true } }),
+    prisma.client.findMany({ where: { cabinetId, id: { in: [...groupes.keys()] } }, select: { id: true, companyName: true, firstName: true, lastName: true, phone: true, portalEnabled: true, portalToken: true } }),
     prismaSystem.cabinet.findUnique({ where: { id: cabinetId }, select: { nom: true, raisonSociale: true } }),
   ]);
   const nomCabinet = cabinet?.raisonSociale || cabinet?.nom || "Votre cabinet comptable";
-  return clients.map((c: { id: string; companyName: string | null; firstName: string | null; lastName: string | null; phone: string }) => {
+  return clients.map((c: { id: string; companyName: string | null; firstName: string | null; lastName: string | null; phone: string; portalEnabled: boolean; portalToken: string | null }) => {
     const pieces = groupes.get(c.id) ?? [];
     const nom = c.companyName || `${c.firstName ?? ""} ${c.lastName ?? ""}`.trim() || "Madame, Monsieur";
     const telephone = normaliserTelephoneSN(c.phone);
-    const message = messageRelance({ nomClient: nom, nomCabinet, pieces });
+    const message = messageRelance({ nomClient: nom, nomCabinet, pieces, lienDepot: c.portalEnabled && c.portalToken ? urlPortailClient(c.portalToken) : null });
     return { clientId: c.id, nom, telephone, message, lienWhatsApp: telephone ? lienWhatsApp(telephone, message) : null, pieces, total: pieces.reduce((s, p) => s + p.montant, 0) };
   }).sort((a: Dossier, b: Dossier) => b.total - a.total);
 }

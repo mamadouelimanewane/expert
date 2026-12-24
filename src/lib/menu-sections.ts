@@ -202,7 +202,7 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
         { label: "Déclarations sociales", href: "/declarations" },
     ],
     "/billing": [
-        { label: "Factures", href: "/billing" }, { label: "Nouvelle facture", href: "/billing/new" }, { label: "Relances", href: "/billing/relances" },
+        { label: "Factures", href: "/billing" }, { label: "Nouvelle facture", href: "/billing/new" }, { label: "Recouvrement des honoraires", href: "/billing/recouvrement" },
     ],
     "/reporting": [
         { label: "Rapport mensuel de pilotage", href: "/reporting/mensuel" },
