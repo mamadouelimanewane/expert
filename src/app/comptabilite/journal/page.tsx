@@ -520,6 +520,13 @@ export default function JournalComptablePage() {
             ))}
             <p className="text-xs text-slate-500">Les écritures arrivent en brouillon pour revue, puis se valident en lot depuis l&apos;onglet Écritures. Un même fichier importé deux fois ne crée pas de doublon.</p>
           </div>
+          <div className="rounded border border-slate-200 p-3 space-y-2">
+            <h3 className="font-semibold text-sm">Éditions légales (impression ou PDF)</h3>
+            <div className="flex flex-wrap gap-2 text-sm">
+              {[["journal", "Journaux"], ["centralisateur", "Journal centralisateur"], ["grand-livre", "Grand livre"], ["balance", "Balance à six colonnes"], ["tiers", "Balance des tiers"]].map(([etat, l]) => <a key={etat} className="px-3 py-1.5 rounded border border-slate-300" target="_blank" rel="noreferrer" href={`/comptabilite/journal/editions?clientId=${clientId}&exercice=${exercice}&etat=${etat}`}>{l}</a>)}
+            </div>
+            <p className="text-xs text-slate-500">Écritures validées seulement. Ouvrez l&apos;édition puis « Imprimer / enregistrer en PDF ».</p>
+          </div>
           <div>
             <a className="inline-block px-3 py-2 rounded bg-slate-800 text-white text-sm" href={`/api/compta/export?clientId=${clientId}&exercice=${exercice}`}>Télécharger le fichier des écritures {exercice} (CSV)</a>
             <p className="text-xs text-slate-500 mt-1">Écritures validées uniquement, colonnes du format FEC (journal, numéro, dates, compte, pièce, montants, lettrage, date de validation).</p>

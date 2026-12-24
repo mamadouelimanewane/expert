@@ -1,0 +1,36 @@
+import { NextResponse } from "next/server";
+import { prisma, prismaSystem } from "@/lib/prisma";
+import { requireStaff } from "@/lib/api-auth";
+import { balanceAuxiliaire, balanceSixColonnes, centralisateur, editionJournaux, grandLivre } from "@/lib/compta/editions";
+import { bornesExercice } from "@/lib/compta/serveur";
+
+export const maxDuration = 60;
+
+// Données des éditions légales (écritures validées seulement).
+export async function GET(req: Request) {
+  const { session, denied } = await requireStaff();
+  if (denied) return denied;
+  const u = new URL(req.url);
+  const clientId = u.searchParams.get("clientId"), etat = u.searchParams.get("etat") ?? "balance";
+  const exercice = Number(u.searchParams.get("exercice")) || new Date().getFullYear();
+  if (!clientId) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
+  const client = await prisma.client.findFirst({ where: { id: clientId }, select: { companyName: true, firstName: true, lastName: true, ninea: true, rccm: true, address: true } });
+  if (!client) return NextResponse.json({ error: "Client introuvable." }, { status: 404 });
+  const du = u.searchParams.get("du"), au = u.searchParams.get("au");
+  const dates = du || au ? { date: { ...(du ? { gte: new Date(`${du}T00:00:00Z`) } : {}), ...(au ? { lte: new Date(`${au}T23:59:59Z`) } : {}) } } : {};
+  const [ecritures, lignes, bornes, cabinet] = await Promise.all([
+    prisma.ecritureComptable.findMany({ where: { clientId, exercice, statut: "VALIDEE", ...dates }, select: { id: true, journal: true, numero: true, date: true, piece: true, libelle: true, origine: true }, take: 100000 }),
+    prisma.ligneEcriture.findMany({ where: { clientId, exercice, validee: true, ...dates }, select: { ecritureId: true, compte: true, libelle: true, debit: true, credit: true, date: true, tiersId: true, lettrage: true }, take: 300000 }),
+    bornesExercice(clientId, exercice),
+    session.cabinetId ? prismaSystem.cabinet.findUnique({ where: { id: session.cabinetId }, select: { nom: true, raisonSociale: true } }) : null,
+  ]);
+  const entete = { dossier: client.companyName || `${client.firstName ?? ""} ${client.lastName ?? ""}`.trim(), ninea: client.ninea, rccm: client.rccm, adresse: client.address, cabinet: cabinet?.raisonSociale || cabinet?.nom || null, exercice, debut: bornes.debut, fin: bornes.fin, du, au, editeLe: new Date(), brouillons: await prisma.ecritureComptable.count({ where: { clientId, exercice, statut: "BROUILLON" } }) };
+  if (etat === "journal") return NextResponse.json({ entete, journaux: editionJournaux(ecritures, lignes, u.searchParams.get("journal")) });
+  if (etat === "centralisateur") return NextResponse.json({ entete, centralisateur: centralisateur(ecritures, lignes) });
+  if (etat === "grand-livre") {
+    const racine = u.searchParams.get("compte") ?? "";
+    return NextResponse.json({ entete, comptes: grandLivre(ecritures, racine ? lignes.filter((l) => l.compte.startsWith(racine)) : lignes) });
+  }
+  if (etat === "tiers") return NextResponse.json({ entete, tiers: balanceAuxiliaire(lignes, await prisma.tiersComptable.findMany({ where: { clientId }, select: { id: true, code: true, nom: true, compteCollectif: true, type: true }, orderBy: { code: "asc" } })) });
+  return NextResponse.json({ entete, balance: balanceSixColonnes(ecritures, lignes) });
+}
