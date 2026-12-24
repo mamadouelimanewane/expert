@@ -47,7 +47,7 @@ export async function stockerPiece(contenu: Buffer, nom: string, mimeType: strin
         return { cle: nom, support: "disque" };
     }
     const id = await new Promise<ObjectId>((resolve, reject) => {
-        const flux = b.openUploadStream(nom, { contentType: mimeType, metadata });
+        const flux = b.openUploadStream(nom, { metadata: { ...(metadata ?? {}), contentType: mimeType } });
         flux.on("error", reject);
         flux.on("finish", () => resolve(flux.id as ObjectId));
         flux.end(contenu);
@@ -74,7 +74,8 @@ export async function lirePiece(cle: string, support: "gridfs" | "disque" = /^[0
     await new Promise<void>((resolve, reject) => {
         b.openDownloadStream(id).on("data", (c: Buffer) => morceaux.push(c)).on("error", reject).on("end", () => resolve());
     });
-    return { contenu: Buffer.concat(morceaux), mimeType: info.contentType ?? "application/octet-stream", nom: info.filename };
+    return { contenu: Buffer.concat(morceaux), // Pilote 7 : le type MIME est rangé dans metadata ; les pièces plus anciennes le portent encore à la racine.
+    mimeType: ((info.metadata as { contentType?: string } | undefined)?.contentType ?? (info as unknown as { contentType?: string }).contentType) ?? "application/octet-stream", nom: info.filename };
 }
 
 export async function supprimerPiece(cle: string): Promise<void> {
