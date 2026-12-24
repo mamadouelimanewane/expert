@@ -1109,6 +1109,8 @@ model TpeJournal {
   @@map("tpe_journals")
   @@index([cabinetId])
   @@index([cabinetId, reversedFromId])
+  @@index([cabinetId, clientId, status])
+  @@index([cabinetId, clientId, date])
 }
 
 // ------------------------------------------

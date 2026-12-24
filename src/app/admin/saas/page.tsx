@@ -202,6 +202,7 @@ export default function AdminSaasPage() {
         <div className="flex flex-wrap gap-2.5">
           <a href="/admin/prospects" className="inline-flex items-center rounded-lg border border-emerald-300 px-4 py-2 text-sm font-bold text-white">Prospects</a>
           <a href="/admin/erreurs" className="inline-flex items-center rounded-lg border border-emerald-300 px-4 py-2 text-sm font-bold text-white">Erreurs</a>
+          <button type="button" onClick={async () => { if (!confirm("Créer en base les index déclarés dans le schéma ? (sans effet sur ceux qui existent déjà)")) return; const r = await fetch("/api/admin/index-base", { method: "POST" }); const j = await r.json(); alert(r.ok ? `Index : ${j.crees} créés, ${j.existants} déjà présents, ${j.echecs.length} en échec.${j.echecs.length ? "\n" + j.echecs.slice(0, 5).map((e: { collection: string; champs: string[]; erreur: string }) => `${e.collection} (${e.champs.join(", ")}) : ${e.erreur}`).join("\n") : ""}` : j.error); }} className="inline-flex items-center rounded-lg border border-emerald-300 px-4 py-2 text-sm font-bold text-white">Index de la base</button>
           <button
             type="button"
             onClick={() => setShowCreate(true)}

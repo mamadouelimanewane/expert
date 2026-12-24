@@ -1,0 +1,1270 @@
+[
+ {
+  "collection": "cabinets",
+  "champs": [
+   "slug"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "cabinets",
+  "champs": [
+   "waveClientRef"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "users",
+  "champs": [
+   "email"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "users",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "clients",
+  "champs": [
+   "cabinetId",
+   "email"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "clients",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "missions",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "tasks",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "time_entries",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "balances_importees",
+  "champs": [
+   "clientId",
+   "periode"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "balances_importees",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "accounting_period_locks",
+  "champs": [
+   "clientId",
+   "periode"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "accounting_period_locks",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "year_end_closes",
+  "champs": [
+   "clientId",
+   "fiscalYear"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "year_end_closes",
+  "champs": [
+   "cabinetId",
+   "status",
+   "fiscalYear"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "year_end_close_items",
+  "champs": [
+   "closeId",
+   "key"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "year_end_close_items",
+  "champs": [
+   "cabinetId",
+   "closeId",
+   "status"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "invoices",
+  "champs": [
+   "cabinetId",
+   "invoiceNumber"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "invoices",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "documents",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "tax_declarations",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "regulatory_obligation_rules",
+  "champs": [
+   "cabinetId",
+   "country",
+   "obligationCode",
+   "version"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "regulatory_obligation_rules",
+  "champs": [
+   "cabinetId",
+   "country",
+   "status",
+   "effectiveFrom"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "regulatory_obligation_activations",
+  "champs": [
+   "ruleId"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "regulatory_obligation_activations",
+  "champs": [
+   "cabinetId",
+   "country",
+   "obligationCode"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "meetings",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "notifications",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "audit_logs",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "communications",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "news_briefs",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "financial_data",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "esg_assessments",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "periodYear",
+   "version"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "esg_assessments",
+  "champs": [
+   "cabinetId",
+   "status",
+   "periodYear"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "mobile_money_transactions",
+  "champs": [
+   "cabinetId",
+   "operator",
+   "reference"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "mobile_money_transactions",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "credit_scores",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "informel_businesses",
+  "champs": [
+   "clientId"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "informel_businesses",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "tpe_journals",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "tpe_journals",
+  "champs": [
+   "cabinetId",
+   "reversedFromId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "tpe_journals",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "status"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "tpe_journals",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "date"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "bank_transactions",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "accounting_rule_mappings",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "employees",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "payroll_periods",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "payslips",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "fixed_assets",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "client_requests",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "work_papers",
+  "champs": [
+   "clientId",
+   "type"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "work_papers",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "products",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "cost_components",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "production_volumes",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "audit_sections",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "audit_checklist_items",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "audit_review_comments",
+  "champs": [
+   "cabinetId",
+   "missionId",
+   "status"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "audit_review_comments",
+  "champs": [
+   "cabinetId",
+   "referenceType",
+   "referenceId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "audit_review_comment_events",
+  "champs": [
+   "cabinetId",
+   "commentId",
+   "createdAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "audit_engagement_assessments",
+  "champs": [
+   "missionId"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "audit_engagement_assessments",
+  "champs": [
+   "cabinetId",
+   "acceptanceStatus",
+   "independenceStatus"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "audit_samples",
+  "champs": [
+   "cabinetId",
+   "missionId",
+   "status"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "prospects",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "proposals",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "legal_clauses",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "consolidation_groups",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "consolidation_entities",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "consolidation_balance_lines",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "consolidation_eliminations",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "training_enrollments",
+  "champs": [
+   "userId",
+   "courseId"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "training_enrollments",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "certificates",
+  "champs": [
+   "verificationCode"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "certificates",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "quizzes",
+  "champs": [
+   "courseId"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "quiz_attempts",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "expenses",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "mission_orders",
+  "champs": [
+   "cabinetId",
+   "reference"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "mission_orders",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "judicial_cases",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "engagement_letters",
+  "champs": [
+   "cabinetId",
+   "reference"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "engagement_letters",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "quality_controls",
+  "champs": [
+   "cabinetId",
+   "status",
+   "dueDate"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "quality_controls",
+  "champs": [
+   "cabinetId",
+   "missionId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "mission_change_requests",
+  "champs": [
+   "cabinetId",
+   "missionId",
+   "status"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "mission_change_requests",
+  "champs": [
+   "cabinetId",
+   "createdAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "personal_assets",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "writing_templates",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "correspondences",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "procedures",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "resource_allocations",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "api_keys",
+  "champs": [
+   "hashedKey"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "api_keys",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "webhooks",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "api_request_logs",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "workspaces",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "workspace_members",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "workspace_activities",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "fraud_alerts",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "fiscal_risks",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "forum_posts",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "forum_comments",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "canaux",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "canaux",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "messages_canaux",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "messages_canaux",
+  "champs": [
+   "canalId",
+   "createdAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "messages_canaux",
+  "champs": [
+   "canalId",
+   "majAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "lectures_canaux",
+  "champs": [
+   "canalId",
+   "lecteur"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "lectures_canaux",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "appels_offres",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "appels_offres",
+  "champs": [
+   "cabinetId",
+   "statut"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "pieces_cabinet",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "references_cabinet",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "cv_experts",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "mandats_cac",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "mandats_cac",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "campagnes_inventaire",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "comptages_inventaire",
+  "champs": [
+   "campagneId",
+   "clientRef"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "comptages_inventaire",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "comptages_inventaire",
+  "champs": [
+   "campagneId",
+   "code"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "plans_analytiques",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "plans_analytiques",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "usages_ia",
+  "champs": [
+   "cabinetId",
+   "createdAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "recharges_ia",
+  "champs": [
+   "cabinetId",
+   "createdAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "memoires_imputation",
+  "champs": [
+   "clientId",
+   "cle",
+   "sens"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "memoires_imputation",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "revues_analytiques",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "agent_runs",
+  "champs": [
+   "cabinetId",
+   "type",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "facturations_recurrentes",
+  "champs": [
+   "cabinetId",
+   "actif"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "plans_audit_groupe",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "agents_personnalises",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "demandes_signature",
+  "champs": [
+   "token"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "demandes_signature",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "demandes_signature",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "lignes_releves_bancaires",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "empreinte"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "lignes_releves_bancaires",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "scenarios_prevision",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "demandes_confirmation",
+  "champs": [
+   "token"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "demandes_confirmation",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "liens_preuve",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "compte"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "textes_reference",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "demandes_salaries",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "demandes_salaries",
+  "champs": [
+   "employeeId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "progressions_academie",
+  "champs": [
+   "userId",
+   "leconId"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "progressions_academie",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "resultats_quiz_academie",
+  "champs": [
+   "cabinetId",
+   "userId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "TentativeConnexion",
+  "champs": [
+   "cle"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "EvenementSecurite",
+  "champs": [
+   "cabinetId",
+   "createdAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "JetonCompte",
+  "champs": [
+   "empreinte"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "JetonCompte",
+  "champs": [
+   "userId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "ErreurApplication",
+  "champs": [
+   "empreinte"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "ErreurApplication",
+  "champs": [
+   "createdAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "ProjetFinance",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "DonRecu",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "numero"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "FicheEbnl",
+  "champs": [
+   "clientId"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "GouvernancePublique",
+  "champs": [
+   "clientId"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "ReunionGouvernance",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "RecommandationControle",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "LigneBudgetPublic",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "exercice"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "OperationBudgetPublic",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "exercice"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "ArticleMatiere",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "MouvementMatiere",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "articleId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "MembreEntite",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "AffectationResultat",
+  "champs": [
+   "clientId",
+   "exercice"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "MouvementEntreprenant",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "date"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "NoteAnnexeEbnl",
+  "champs": [
+   "clientId",
+   "exercice",
+   "numero"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "InventaireSmt",
+  "champs": [
+   "clientId",
+   "exercice"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "ExerciceBudgetPublic",
+  "champs": [
+   "clientId",
+   "exercice"
+  ],
+  "unique": true
+ }
+]

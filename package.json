@@ -25,7 +25,8 @@
     "start": "next start",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "index:extraire": "node scripts/extraire-index.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.125.0",
