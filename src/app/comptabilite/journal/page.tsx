@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { intituleCompte } from "@/lib/compta/plan";
 import OngletTiers from "@/components/compta/OngletTiers";
 import OngletModules from "@/components/compta/OngletModules";
+import OngletRevision from "@/components/compta/OngletRevision";
 import OngletAnalytique, { type Section } from "@/components/compta/OngletAnalytique";
 import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
 
@@ -15,7 +16,7 @@ type Ecriture = { id: string; journal: string; numero: number | null; date: stri
 type Verrou = { periode: string; cloture: boolean };
 type LigneBal = { compte: string; intitule: string; debit: number; credit: number; soldeDebiteur: number; soldeCrediteur: number };
 
-const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Analytique & budgets", "Déclarations & états", "Périodes & clôture", "Reprise & export"] as const;
+const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Analytique & budgets", "Révision", "Déclarations & états", "Périodes & clôture", "Reprise & export"] as const;
 const fmt = (n: number) => (n ? n.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) : "");
 const vide = (): Ligne => ({ compte: "", libelle: "", debit: 0, credit: 0 });
 
@@ -367,6 +368,7 @@ export default function JournalComptablePage() {
         </table>
       )}
 
+      {clientId && onglet === "Révision" && <OngletRevision clientId={clientId} exercice={exercice} signaler={setMessage} ouvrirCompte={(c) => { setCompteGL(c); setOnglet("Grand livre & lettrage"); void chargerEtats(c); }} />}
       {clientId && onglet === "Analytique & budgets" && <OngletAnalytique clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Paie, immobilisations & stocks" && <OngletModules clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Tiers" && <OngletTiers clientId={clientId} signaler={setMessage} surChangement={charger} />}
