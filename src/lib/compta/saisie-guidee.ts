@@ -18,6 +18,10 @@ export type EntreeGuidee = {
   compteTresorerie?: string; // 521100, 571100…
   tiers?: { id: string; compteCollectif: string } | null;
   echeance?: string | null;
+  /** Retenue à la source opérée sur un achat (BRS, loyer, non-résident) : taux en %, sur le HT */
+  retenue?: { type: string; taux: number } | null;
+  /** Encaissement d'un client public qui retient la TVA : montant saisi = facture TTC */
+  tvaRetenueParClient?: boolean;
   /** Comptes par défaut du dossier (paramètres) */
   comptes?: Partial<ComptesDossier>;
 };
@@ -36,11 +40,18 @@ export function lignesGuidees(e: EntreeGuidee): Ligne[] {
   const k = { ...COMPTES_PAR_DEFAUT, ...e.comptes };
   const tiers = (defaut: string) => ({ compte: e.tiers?.compteCollectif ?? defaut, tiersId: e.tiers?.id ?? null, echeance: e.echeance ?? null });
   switch (e.type) {
-    case "ACHAT":
+    case "ACHAT": {
+      const ret = e.retenue && e.retenue.taux > 0 ? r2(Math.round(ht * e.retenue.taux) / 100) : 0;
+      if (ret) return [{ compte: e.compteGestion || k.achats, libelle: lib, debit: ht, credit: 0 }, ...(tva ? [{ compte: k.tvaDeductible, libelle: `TVA ${lib}`, debit: tva, credit: 0 }] : []), { ...tiers(k.fournisseurs), libelle: lib, debit: 0, credit: r2(ttc - ret) }, { compte: k.retenuesSource, libelle: `Retenue ${e.retenue!.type} ${e.retenue!.taux} % ${lib}`, debit: 0, credit: ret }];
       return [{ compte: e.compteGestion || k.achats, libelle: lib, debit: ht, credit: 0 }, ...(tva ? [{ compte: k.tvaDeductible, libelle: `TVA ${lib}`, debit: tva, credit: 0 }] : []), { ...tiers(k.fournisseurs), libelle: lib, debit: 0, credit: ttc }];
+    }
     case "VENTE":
       return [{ ...tiers(k.clients), libelle: lib, debit: ttc, credit: 0 }, { compte: e.compteGestion || k.ventes, libelle: lib, debit: 0, credit: ht }, ...(tva ? [{ compte: k.tvaCollectee, libelle: `TVA ${lib}`, debit: 0, credit: tva }] : [])];
     case "REGLEMENT_CLIENT":
+      if (e.tvaRetenueParClient) {
+        const v = ventilerTVA(e.montant, e.tauxTVA || 18, false);
+        return [{ compte: e.compteTresorerie || k.banque, libelle: lib, debit: v.ht, credit: 0 }, { compte: k.tvaRetenueClients, libelle: `TVA retenue par le client ${lib}`, debit: v.tva, credit: 0 }, { ...tiers(k.clients), echeance: null, libelle: lib, debit: 0, credit: v.ttc }];
+      }
       return [{ compte: e.compteTresorerie || k.banque, libelle: lib, debit: r2(e.montant), credit: 0 }, { ...tiers(k.clients), echeance: null, libelle: lib, debit: 0, credit: r2(e.montant) }];
     case "REGLEMENT_FOURNISSEUR":
       return [{ ...tiers(k.fournisseurs), echeance: null, libelle: lib, debit: r2(e.montant), credit: 0 }, { compte: e.compteTresorerie || k.banque, libelle: lib, debit: 0, credit: r2(e.montant) }];

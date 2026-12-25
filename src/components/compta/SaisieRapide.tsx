@@ -12,9 +12,9 @@ type Piece = { documentId: string; fichier: string; fournisseur: string | null; 
 
 const GUIDES: [TypeGuide, string][] = [["ACHAT", "Facture d'achat"], ["VENTE", "Facture de vente"], ["REGLEMENT_CLIENT", "Encaissement client"], ["REGLEMENT_FOURNISSEUR", "Paiement fournisseur"], ["DEPENSE_CAISSE", "Dépense de caisse"]];
 
-export default function SaisieRapide({ clientId, comptes, tiers, date, lignesCourantes, journalCourant, libelleCourant, signaler, preparer }: { clientId: string; comptes: Record<string, string>; tiers: Tiers[]; date: string; lignesCourantes: Ligne[]; journalCourant: string; libelleCourant: string; signaler: (m: Message) => void; preparer: (p: Preparation) => void }) {
+export default function SaisieRapide({ clientId, comptes, tauxRetenues, tiers, date, lignesCourantes, journalCourant, libelleCourant, signaler, preparer }: { clientId: string; comptes: Record<string, string>; tauxRetenues: Record<string, number>; tiers: Tiers[]; date: string; lignesCourantes: Ligne[]; journalCourant: string; libelleCourant: string; signaler: (m: Message) => void; preparer: (p: Preparation) => void }) {
   const [mode, setMode] = useState<"guide" | "modeles" | "pieces">("guide");
-  const [g, setG] = useState({ type: "ACHAT" as TypeGuide, libelle: "", montant: 0, montantEstHT: false, tauxTVA: 18, compteGestion: "", compteTresorerie: "521100", tiersId: "" });
+  const [g, setG] = useState({ type: "ACHAT" as TypeGuide, libelle: "", montant: 0, montantEstHT: false, tauxTVA: 18, compteGestion: "", compteTresorerie: "521100", tiersId: "", retenue: "", tvaRetenue: false });
   const [modeles, setModeles] = useState<Modele[]>([]);
   const [modeleId, setModeleId] = useState("");
   const [montantModele, setMontantModele] = useState(0);
@@ -52,7 +52,7 @@ export default function SaisieRapide({ clientId, comptes, tiers, date, lignesCou
     if (!(g.montant > 0)) { signaler({ ok: false, texte: "Saisissez un montant." }); return; }
     const echeance = t && (g.type === "ACHAT" || g.type === "VENTE") ? new Date(new Date(date).getTime() + t.delaiPaiementJours * 86400000).toISOString().slice(0, 10) : null;
     const libelle = g.libelle || `${GUIDES.find((x) => x[0] === g.type)![1]}${t ? ` ${t.nom}` : ""}`;
-    preparer({ journal: JOURNAL_GUIDE[g.type], libelle, lignes: lignesGuidees({ ...g, comptes, libelle, tauxTVA: reglement ? 0 : g.tauxTVA, compteGestion: g.compteGestion || undefined, tiers: t ? { id: t.id, compteCollectif: t.compteCollectif } : null, echeance }) });
+    preparer({ journal: JOURNAL_GUIDE[g.type], libelle, lignes: lignesGuidees({ ...g, comptes, retenue: g.type === "ACHAT" && g.retenue ? { type: g.retenue, taux: tauxRetenues[g.retenue] ?? 0 } : null, tvaRetenueParClient: g.type === "REGLEMENT_CLIENT" && g.tvaRetenue, libelle, tauxTVA: reglement && !g.tvaRetenue ? 0 : g.tauxTVA, compteGestion: g.compteGestion || undefined, tiers: t ? { id: t.id, compteCollectif: t.compteCollectif } : null, echeance }) });
   };
   const preparerModele = () => {
     const m = modeles.find((x) => x.id === modeleId);
@@ -81,6 +81,8 @@ export default function SaisieRapide({ clientId, comptes, tiers, date, lignesCou
             <label>TVA<br /><select className={champ} value={g.tauxTVA} onChange={(e) => setG({ ...g, tauxTVA: Number(e.target.value) })}>{[18, 10, 0].map((x) => <option key={x} value={x}>{x} %</option>)}</select></label>
             <label>Compte {g.type === "VENTE" ? "de produit" : "de charge"}<br /><input className={`${champ} w-24`} placeholder={g.type === "VENTE" ? comptes.ventes ?? "701100" : g.type === "DEPENSE_CAISSE" ? comptes.depenseCaisse ?? "605100" : comptes.achats ?? "601100"} value={g.compteGestion} onChange={(e) => setG({ ...g, compteGestion: e.target.value.replace(/\D/g, "") })} /></label>
           </>}
+          {g.type === "ACHAT" && <label>Retenue à la source<br /><select className={champ} value={g.retenue} onChange={(e) => setG({ ...g, retenue: e.target.value })}><option value="">Aucune</option>{Object.entries(tauxRetenues).map(([k, v]) => <option key={k} value={k}>{k === "BRS" ? "BRS" : k === "LOYER" ? "Loyer" : "Non-résident"} {v} %</option>)}</select></label>}
+          {g.type === "REGLEMENT_CLIENT" && <label className="flex items-center gap-1 pb-1"><input type="checkbox" checked={g.tvaRetenue} onChange={(e) => setG({ ...g, tvaRetenue: e.target.checked })} />TVA retenue par le client (montant = facture TTC)</label>}
           {(reglement || g.type === "DEPENSE_CAISSE") && <label>Trésorerie<br /><select className={champ} value={g.compteTresorerie} onChange={(e) => setG({ ...g, compteTresorerie: e.target.value })}><option value="521100">521100 Banque</option><option value="571100">571100 Caisse</option><option value="585100">585100 Virement interne</option></select></label>}
           <label className="flex-1 min-w-40">Libellé<br /><input className={`${champ} w-full`} value={g.libelle} onChange={(e) => setG({ ...g, libelle: e.target.value })} /></label>
           <button className="px-3 py-1.5 rounded bg-emerald-600 text-white" onClick={preparerGuide}>Préparer l&apos;écriture</button>

@@ -8,7 +8,11 @@ import { simulateCorporateTax, type PaysFiscal, type SecteurActivite } from "@/l
 type L = { compte: string; debit: number; credit: number };
 const r = (n: number) => Math.round(n);
 
-export function tvaDuMois(lignes: L[], creditAnterieur = 0) {
+/**
+ * TVA du mois. Options : prorata de déduction (%), régime des encaissements (la TVA collectée est celle comprise
+ * dans les encaissements clients du mois), TVA retenue par les clients (imputée sur la TVA due).
+ */
+export function tvaDuMois(lignes: L[], creditAnterieur = 0, o: { prorata?: number; regime?: "DEBITS" | "ENCAISSEMENTS"; taux?: number; compteTvaRetenue?: string } = {}) {
   let collectee = 0, deductibleBiens = 0, deductibleImmo = 0, caHT = 0;
   for (const l of lignes) {
     if (l.compte.startsWith("443")) collectee += l.credit - l.debit;
@@ -16,9 +20,17 @@ export function tvaDuMois(lignes: L[], creditAnterieur = 0) {
     else if (l.compte.startsWith("445")) deductibleBiens += l.debit - l.credit;
     else if (/^70[1-7]/.test(l.compte)) caHT += l.credit - l.debit;
   }
-  const deductible = deductibleBiens + deductibleImmo + Math.max(0, creditAnterieur);
+  const prorata = Math.min(100, Math.max(0, o.prorata ?? 100)) / 100;
+  if (o.regime === "ENCAISSEMENTS") {
+    const taux = o.taux ?? 18;
+    const encaisse = lignes.filter((l) => /^41/.test(l.compte)).reduce((s, l) => s + l.credit, 0);
+    collectee = (encaisse * taux) / (100 + taux);
+  }
+  const retenue = o.compteTvaRetenue ? lignes.filter((l) => l.compte.startsWith(o.compteTvaRetenue!.slice(0, 4))).reduce((s, l) => s + l.debit - l.credit, 0) : 0;
+  const deductibleRetenu = (deductibleBiens + deductibleImmo) * prorata;
+  const deductible = deductibleRetenu + Math.max(0, creditAnterieur) + Math.max(0, retenue);
   const solde = collectee - deductible;
-  return { caHT: r(caHT), collectee: r(collectee), deductibleBiens: r(deductibleBiens), deductibleImmo: r(deductibleImmo), creditAnterieur: r(Math.max(0, creditAnterieur)), tvaDue: r(Math.max(0, solde)), creditAReporter: r(Math.max(0, -solde)) };
+  return { caHT: r(caHT), collectee: r(collectee), deductibleBiens: r(deductibleBiens), deductibleImmo: r(deductibleImmo), prorata: Math.round(prorata * 100), deductibleApresProrata: r(deductibleRetenu), tvaRetenueClients: r(Math.max(0, retenue)), regime: o.regime ?? "DEBITS", creditAnterieur: r(Math.max(0, creditAnterieur)), tvaDue: r(Math.max(0, solde)), creditAReporter: r(Math.max(0, -solde)) };
 }
 
 const PAYS: Record<string, PaysFiscal> = { SN: "sn", CI: "ci", CM: "cm", BJ: "bj" };

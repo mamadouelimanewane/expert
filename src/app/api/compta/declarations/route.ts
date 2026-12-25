@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { isDeLExercice, tvaDuMois } from "@/lib/compta/fiscal-journal";
 import { echeanceTVA } from "@/lib/ohada/tax-deadlines";
+import { chargerParametres } from "@/lib/compta/serveur";
 
 // Projets de déclaration TVA (mois) et IS (exercice) calculés sur les écritures validées du journal.
 // GET ?clientId&type=TVA&periode=AAAA-MM[&creditAnterieur] | type=IS&exercice=AAAA[&reintegrations&deductions]
@@ -15,7 +16,8 @@ async function calculer(clientId: string, type: "TVA" | "IS", periode: string, o
     const lignes = await prisma.ligneEcriture.findMany({ where: { clientId, validee: true, date: { gte: new Date(`${periode}-01T00:00:00Z`), lt: new Date(Date.UTC(Number(periode.slice(0, 4)), Number(periode.slice(5, 7)), 1)) } }, select: { compte: true, debit: true, credit: true, ecritureId: true }, take: 100000 });
     const an = await prisma.ecritureComptable.findMany({ where: { id: { in: [...new Set(lignes.map((l) => l.ecritureId))] }, origine: "A_NOUVEAUX" }, select: { id: true } });
     const exclues = new Set(an.map((e) => e.id));
-    const calc = tvaDuMois(lignes.filter((l) => !exclues.has(l.ecritureId)), opts.creditAnterieur);
+    const params = await chargerParametres(clientId);
+    const calc = tvaDuMois(lignes.filter((l) => !exclues.has(l.ecritureId)), opts.creditAnterieur, { prorata: params.fiscalite.prorata, regime: params.fiscalite.regimeTVA, taux: params.tauxTVA, compteTvaRetenue: params.comptes.tvaRetenueClients });
     const [a, m] = periode.split("-").map(Number);
     const echeance = echeanceTVA({ country: client.country, sector: client.sector }, m === 12 ? a + 1 : a, m === 12 ? 0 : m);
     return { type, periode, client, calcul: calc, montant: calc.tvaDue, echeance, ecritures: new Set(lignes.map((l) => l.ecritureId)).size };

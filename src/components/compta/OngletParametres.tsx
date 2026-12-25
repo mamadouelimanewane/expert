@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { appelApi, champ, type Message } from "./commun";
 
-type Params = { comptes: Record<string, string>; tauxTVA: number; seuils: { joursTiersAnciens: number; tvaMin: number; tvaMax: number }; planStrict: boolean };
+type Params = { comptes: Record<string, string>; tauxTVA: number; seuils: { joursTiersAnciens: number; tvaMin: number; tvaMax: number }; planStrict: boolean; fiscalite: { prorata: number; regimeTVA: "DEBITS" | "ENCAISSEMENTS"; tauxRetenues: Record<string, number> } };
 type Compte = { id: string; numero: string; intitule: string; actif: boolean };
 
 export default function OngletParametres({ clientId, signaler, surChangement }: { clientId: string; signaler: (m: Message) => void; surChangement: () => void }) {
   const [p, setP] = useState<Params | null>(null);
   const [defauts, setDefauts] = useState<Record<string, string>>({});
   const [libelles, setLibelles] = useState<Record<string, string>>({});
+  const [libRetenues, setLibRetenues] = useState<Record<string, string>>({});
   const [validation, setValidation] = useState<{ statut: string; note: string } | null>(null);
   const [plan, setPlan] = useState<Compte[]>([]);
   const [filtre, setFiltre] = useState("");
@@ -17,14 +18,14 @@ export default function OngletParametres({ clientId, signaler, surChangement }: 
 
   const charger = useCallback(async () => {
     const [a, b] = await Promise.all([appelApi(`/api/compta/parametres?clientId=${clientId}`, signaler), appelApi(`/api/compta/plan?clientId=${clientId}`, signaler)]);
-    if (a) { setP(a.parametres); setDefauts(a.defauts.comptes); setLibelles(a.libelles); setValidation(a.validation); }
+    if (a) { setP(a.parametres); setDefauts(a.defauts.comptes); setLibelles(a.libelles); setLibRetenues(a.libellesRetenues ?? {}); setValidation(a.validation); }
     if (b) setPlan(b.comptes);
   }, [clientId, signaler]);
   useEffect(() => { void charger(); }, [charger]);
 
   const enregistrer = async () => {
     if (!p) return;
-    const d = await appelApi("/api/compta/parametres", signaler, { method: "PUT", body: JSON.stringify({ clientId, comptes: p.comptes, tauxTVA: p.tauxTVA, seuils: p.seuils, planStrict: p.planStrict }) });
+    const d = await appelApi("/api/compta/parametres", signaler, { method: "PUT", body: JSON.stringify({ clientId, comptes: p.comptes, tauxTVA: p.tauxTVA, seuils: p.seuils, planStrict: p.planStrict, fiscalite: p.fiscalite }) });
     if (d) { signaler({ ok: true, texte: "Paramètres du dossier enregistrés." }); setP(d.parametres); surChangement(); }
   };
   const actionPlan = async (corps: object, ok: string) => {
@@ -57,7 +58,11 @@ export default function OngletParametres({ clientId, signaler, surChangement }: 
         <label>TVA / CA : alerte sous<br /><input type="number" step="0.05" className={`${champ} w-20`} value={p.seuils.tvaMin} onChange={(e) => setP({ ...p, seuils: { ...p.seuils, tvaMin: Number(e.target.value) } })} /> × taux</label>
         <label>et au-dessus de<br /><input type="number" step="0.05" className={`${champ} w-20`} value={p.seuils.tvaMax} onChange={(e) => setP({ ...p, seuils: { ...p.seuils, tvaMax: Number(e.target.value) } })} /> × taux</label>
         <label className="flex items-center gap-2 pb-1"><input type="checkbox" checked={p.planStrict} onChange={(e) => setP({ ...p, planStrict: e.target.checked })} />Plan strict (refuser les comptes absents du plan du dossier)</label>
+        <label>Prorata de déduction (%)<br /><input type="number" min={0} max={100} className={`${champ} w-20`} value={p.fiscalite.prorata} onChange={(e) => setP({ ...p, fiscalite: { ...p.fiscalite, prorata: Number(e.target.value) } })} /></label>
+        <label>Exigibilité de la TVA<br /><select className={champ} value={p.fiscalite.regimeTVA} onChange={(e) => setP({ ...p, fiscalite: { ...p.fiscalite, regimeTVA: e.target.value as "DEBITS" | "ENCAISSEMENTS" } })}><option value="DEBITS">Sur les factures (débits)</option><option value="ENCAISSEMENTS">Sur les encaissements (services)</option></select></label>
+        {Object.entries(p.fiscalite.tauxRetenues).map(([k, v]) => <label key={k}>{libRetenues[k] ?? k} (%)<br /><input type="number" min={0} max={50} step="0.5" className={`${champ} w-20`} value={v} onChange={(e) => setP({ ...p, fiscalite: { ...p.fiscalite, tauxRetenues: { ...p.fiscalite.tauxRetenues, [k]: Number(e.target.value) } } })} /></label>)}
         <button className="px-3 py-1.5 rounded bg-emerald-600 text-white" onClick={enregistrer}>Enregistrer les paramètres</button>
+        <p className="w-full text-xs text-slate-500">Taux de retenue et règles de TVA provisoires : à confirmer pour chaque pays et chaque situation avant usage déclaratif.</p>
       </div>
 
       <div className="rounded border border-slate-200 p-3 space-y-2">

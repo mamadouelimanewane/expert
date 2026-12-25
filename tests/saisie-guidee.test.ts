@@ -30,3 +30,22 @@ describe("saisie guidée", () => {
     expect(r.piece).toBe("F12");
   });
 });
+
+import { tvaDuMois } from "@/lib/compta/fiscal-journal";
+describe("TVA complète et retenues", () => {
+  it("retenue à la source sur un achat", () => {
+    const l = lignesGuidees({ type: "ACHAT", libelle: "Prestation", montant: 100000, montantEstHT: true, tauxTVA: 18, retenue: { type: "BRS", taux: 5 } });
+    expect(l.find((x) => x.compte === "447100")?.credit).toBe(5000);
+    expect(l.find((x) => x.compte === "401100")?.credit).toBe(113000);
+    expect(equilibre(l)).toBe(0);
+  });
+  it("TVA retenue par le client public", () => {
+    const l = lignesGuidees({ type: "REGLEMENT_CLIENT", libelle: "Règlement ministère", montant: 118000, tauxTVA: 18, tvaRetenueParClient: true });
+    expect(l.map((x) => [x.compte, x.debit, x.credit])).toEqual([["521100", 100000, 0], ["449100", 18000, 0], ["411100", 0, 118000]]);
+  });
+  it("prorata, encaissements et TVA retenue imputée", () => {
+    const lignes = [{ compte: "4452", debit: 1000, credit: 0 }, { compte: "4431", debit: 0, credit: 1800 }, { compte: "411", debit: 0, credit: 5900 }, { compte: "4491", debit: 100, credit: 0 }];
+    const t = tvaDuMois(lignes, 0, { prorata: 60, regime: "ENCAISSEMENTS", taux: 18, compteTvaRetenue: "449100" });
+    expect(t).toMatchObject({ collectee: 900, deductibleApresProrata: 600, tvaRetenueClients: 100, tvaDue: 200 });
+  });
+});

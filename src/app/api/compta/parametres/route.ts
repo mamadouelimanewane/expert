@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
-import { COMPTES_PAR_DEFAUT, LIBELLES_COMPTES, SEUILS_PAR_DEFAUT, VALIDATION_REGLES } from "@/lib/compta/parametres";
+import { COMPTES_PAR_DEFAUT, LIBELLES_COMPTES, LIBELLES_RETENUES, SEUILS_PAR_DEFAUT, VALIDATION_REGLES } from "@/lib/compta/parametres";
 import { chargerParametres } from "@/lib/compta/serveur";
 
 // Paramètres comptables d'un dossier : comptes par défaut, TVA, seuils de révision, plan strict.
@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   if (denied) return denied;
   const clientId = new URL(req.url).searchParams.get("clientId");
   if (!clientId) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
-  return NextResponse.json({ parametres: await chargerParametres(clientId), defauts: { comptes: COMPTES_PAR_DEFAUT, seuils: SEUILS_PAR_DEFAUT }, libelles: LIBELLES_COMPTES, validation: VALIDATION_REGLES });
+  return NextResponse.json({ parametres: await chargerParametres(clientId), defauts: { comptes: COMPTES_PAR_DEFAUT, seuils: SEUILS_PAR_DEFAUT }, libelles: LIBELLES_COMPTES, libellesRetenues: LIBELLES_RETENUES, validation: VALIDATION_REGLES });
 }
 
 const cles = Object.keys(COMPTES_PAR_DEFAUT) as [string, ...string[]];
@@ -21,6 +21,7 @@ const schema = z.object({
   tauxTVA: z.number().min(0).max(30).nullable().optional(),
   seuils: z.object({ joursTiersAnciens: z.number().int().min(30).max(730).optional(), tvaMin: z.number().min(0).max(1).optional(), tvaMax: z.number().min(1).max(3).optional() }).optional(),
   planStrict: z.boolean().optional(),
+  fiscalite: z.object({ prorata: z.number().min(0).max(100), regimeTVA: z.enum(["DEBITS", "ENCAISSEMENTS"]), tauxRetenues: z.record(z.string(), z.number().min(0).max(50)) }).optional(),
 });
 
 export async function PUT(req: Request) {

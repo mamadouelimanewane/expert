@@ -34,6 +34,8 @@ export default function JournalComptablePage() {
   const [sectionsListe, setSectionsListe] = useState<Section[]>([]);
   const [moisExercice, setMoisExercice] = useState<string[]>([]);
   const [comptesDefaut, setComptesDefaut] = useState<Record<string, string>>({});
+  const [tauxRetenues, setTauxRetenues] = useState<Record<string, number>>({});
+  const [retenues, setRetenues] = useState<{ mois: string; lignes: { date: string; libelle: string; montant: number; tiers: string | null }[]; total: number }[] | null>(null);
   const [planDossier, setPlanDossier] = useState<{ numero: string; intitule: string; actif: boolean }[]>([]);
   const [bornesEx, setBornesEx] = useState<{ debut: string; fin: string } | null>(null);
   const [exercicesDef, setExercicesDef] = useState<{ id: string; code: number; debut: string; fin: string }[]>([]);
@@ -108,7 +110,7 @@ export default function JournalComptablePage() {
     const t = await appel(`/api/compta/tiers?clientId=${clientId}&liste=1`);
     if (t) setTiersListe(t.tiers);
     const [pa, pl] = await Promise.all([appel(`/api/compta/parametres?clientId=${clientId}`), appel(`/api/compta/plan?clientId=${clientId}`)]);
-    if (pa) setComptesDefaut(pa.parametres.comptes);
+    if (pa) { setComptesDefaut(pa.parametres.comptes); setTauxRetenues(pa.parametres.fiscalite?.tauxRetenues ?? {}); }
     if (pl) setPlanDossier(pl.comptes);
     const a = await appel(`/api/compta/analytique?clientId=${clientId}`);
     if (a) setSectionsListe(a.sections);
@@ -276,7 +278,7 @@ export default function JournalComptablePage() {
 
       {clientId && onglet === "Saisie" && (
         <div className="space-y-3">
-          {!enEdition && <SaisieRapide clientId={clientId} comptes={comptesDefaut} tiers={tiersListe} date={date} lignesCourantes={lignes} journalCourant={journal} libelleCourant={libelle} signaler={setMessage} preparer={preparer} />}
+          {!enEdition && <SaisieRapide clientId={clientId} comptes={comptesDefaut} tauxRetenues={tauxRetenues} tiers={tiersListe} date={date} lignesCourantes={lignes} journalCourant={journal} libelleCourant={libelle} signaler={setMessage} preparer={preparer} />}
           {documentId && <p className="text-xs text-emerald-700">Écriture rattachée à une pièce lue : la pièce sera marquée comptabilisée.</p>}
           {enEdition && <p className="text-sm text-amber-700">Modification d&apos;un brouillon. <button className="underline" onClick={reinitialiser}>Annuler</button></p>}
           <div className="flex flex-wrap gap-3">
@@ -517,7 +519,8 @@ export default function JournalComptablePage() {
                 <ul className="list-disc pl-5">
                   <li>Chiffre d&apos;affaires HT (701 à 707) : {fmt(Number(decl.calcul.caHT)) || 0}</li>
                   <li>TVA collectée (443) : {fmt(Number(decl.calcul.collectee)) || 0}</li>
-                  <li>TVA déductible sur biens et services : {fmt(Number(decl.calcul.deductibleBiens)) || 0} · sur immobilisations : {fmt(Number(decl.calcul.deductibleImmo)) || 0} · crédit antérieur : {fmt(Number(decl.calcul.creditAnterieur)) || 0}</li>
+                  <li>TVA déductible sur biens et services : {fmt(Number(decl.calcul.deductibleBiens)) || 0} · sur immobilisations : {fmt(Number(decl.calcul.deductibleImmo)) || 0}{Number(decl.calcul.prorata) < 100 && ` · après prorata de ${decl.calcul.prorata} % : ${fmt(Number(decl.calcul.deductibleApresProrata)) || 0}`} · crédit antérieur : {fmt(Number(decl.calcul.creditAnterieur)) || 0}{Number(decl.calcul.tvaRetenueClients) > 0 && ` · TVA retenue par les clients : ${fmt(Number(decl.calcul.tvaRetenueClients))}`}</li>
+                  {decl.calcul.regime === "ENCAISSEMENTS" && <li>TVA collectée calculée sur les encaissements clients du mois (régime des encaissements).</li>}
                   <li><strong>TVA à payer : {fmt(Number(decl.calcul.tvaDue)) || 0}</strong>{Number(decl.calcul.creditAReporter) > 0 && ` · crédit à reporter : ${fmt(Number(decl.calcul.creditAReporter))}`}</li>
                 </ul>
               ) : (
@@ -532,6 +535,16 @@ export default function JournalComptablePage() {
               <p className="text-xs text-slate-500">Projet de calcul à vérifier par l&apos;expert : le dépôt se fait sur le portail de l&apos;administration.</p>
             </div>
           )}
+          <div className="rounded border border-slate-200 p-3 text-sm space-y-2">
+            <div className="flex gap-2 items-center"><h3 className="font-semibold">Retenues à la source opérées {exercice}</h3><button className="text-xs underline" onClick={async () => { const d = await appel(`/api/compta/retenues?clientId=${clientId}&exercice=${exercice}`); if (d) setRetenues(d.mois); }}>Afficher l&apos;état</button></div>
+            {retenues && (retenues.length ? (
+              <table className="w-full text-xs"><tbody>{retenues.map((m) => [
+                <tr key={m.mois} className="bg-slate-50 font-semibold"><td colSpan={3}>{m.mois}</td><td className="text-right">{fmt(m.total)}</td></tr>,
+                ...m.lignes.map((l, i) => <tr key={`${m.mois}-${i}`} className="border-t border-slate-100"><td>{l.date.slice(0, 10)}</td><td>{l.tiers ?? ""}</td><td>{l.libelle}</td><td className="text-right">{fmt(l.montant)}</td></tr>),
+              ])}</tbody></table>
+            ) : <p className="text-xs text-slate-500">Aucune retenue sur l&apos;exercice.</p>)}
+            <p className="text-xs text-slate-500">Retenues portées au compte des retenues à reverser : à déclarer et reverser chaque mois.</p>
+          </div>
           <div className="rounded border border-slate-200 p-3 text-sm">
             <h3 className="font-semibold">États financiers SYSCOHADA</h3>
             <p className="text-slate-600">Bilan, compte de résultat, TFT et liasse sont produits à partir des écritures validées du journal quand aucune balance n&apos;a été importée pour la période.</p>

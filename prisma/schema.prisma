@@ -3872,6 +3872,8 @@ model ParametresCompta {
   seuils     Json?
   /// true : seuls les comptes du plan du dossier sont acceptés à la saisie
   planStrict Boolean  @default(false)
+  /// { prorata (%), regimeTVA: DEBITS|ENCAISSEMENTS, tauxRetenues: { BRS, LOYER, NON_RESIDENT } }
+  fiscalite  Json?
   updatedAt  DateTime @updatedAt
 
   @@map("accounting_settings")

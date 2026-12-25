@@ -16,6 +16,7 @@ export const COMPTES_PAR_DEFAUT = {
   chargesAvance: "476000", produitsAvance: "477000", fournisseursFNP: "408100", clientsFAE: "418100", chargesAPayer: "428600",
   impotSocietes: "891100", impotMinimum: "895000", etatImpotBenefices: "441100",
   provisionPerteChange: "194000", dotationProvisionsFinancieres: "697100",
+  retenuesSource: "447100", tvaRetenueClients: "449100",
   reserveLegale: "111000", autresReserves: "118000", reportCrediteur: "121000", reportDebiteur: "129000", dividendes: "465000",
 };
 export type CleCompte = keyof typeof COMPTES_PAR_DEFAUT;
@@ -31,8 +32,14 @@ export const LIBELLES_COMPTES: Record<CleCompte, string> = {
   chargesAvance: "Charges constatées d'avance", produitsAvance: "Produits constatés d'avance", fournisseursFNP: "Fournisseurs, factures non parvenues", clientsFAE: "Clients, factures à établir", chargesAPayer: "Charges à payer (personnel)",
   impotSocietes: "Impôt sur les bénéfices", impotMinimum: "Impôt minimum forfaitaire", etatImpotBenefices: "État, impôt sur les bénéfices",
   provisionPerteChange: "Provisions pour pertes de change", dotationProvisionsFinancieres: "Dotations aux provisions financières",
+  retenuesSource: "Retenues à la source opérées (à reverser)", tvaRetenueClients: "TVA retenue par les clients (à imputer)",
   reserveLegale: "Réserve légale", autresReserves: "Autres réserves", reportCrediteur: "Report à nouveau créditeur", reportDebiteur: "Report à nouveau débiteur", dividendes: "Associés, dividendes à payer",
 };
+
+/** Fiscalité du dossier : prorata de déduction, régime de la TVA, taux des retenues (valeurs provisoires, à confirmer). */
+export const FISCALITE_PAR_DEFAUT = { prorata: 100, regimeTVA: "DEBITS" as "DEBITS" | "ENCAISSEMENTS", tauxRetenues: { BRS: 5, LOYER: 5, NON_RESIDENT: 20 } as Record<string, number> };
+export type Fiscalite = typeof FISCALITE_PAR_DEFAUT;
+export const LIBELLES_RETENUES: Record<string, string> = { BRS: "BRS (prestations de services)", LOYER: "Retenue sur loyers", NON_RESIDENT: "Prestataire non résident" };
 
 export const SEUILS_PAR_DEFAUT = { joursTiersAnciens: 180, tvaMin: 0.5, tvaMax: 1.2 };
 export type Seuils = typeof SEUILS_PAR_DEFAUT;
@@ -40,7 +47,7 @@ export type Seuils = typeof SEUILS_PAR_DEFAUT;
 export const TVA_PAR_PAYS: Record<string, number> = { SN: 18, CI: 18, BJ: 18, BF: 18, ML: 18, TG: 18, GN: 18, NE: 19, CM: 19.25, GA: 18, CG: 18, TD: 18 };
 
 /** Fusionne les paramètres enregistrés avec les valeurs par défaut ; ignore les comptes mal formés. */
-export function parametresEffectifs(p: { comptes?: unknown; tauxTVA?: number | null; seuils?: unknown; planStrict?: boolean } | null, pays?: string | null) {
+export function parametresEffectifs(p: { comptes?: unknown; tauxTVA?: number | null; seuils?: unknown; planStrict?: boolean; fiscalite?: unknown } | null, pays?: string | null) {
   const saisis = (p?.comptes && typeof p.comptes === "object" ? p.comptes : {}) as Record<string, unknown>;
   const comptes = { ...COMPTES_PAR_DEFAUT };
   for (const k of Object.keys(COMPTES_PAR_DEFAUT) as CleCompte[]) if (typeof saisis[k] === "string" && /^[1-9]\d{1,11}$/.test(saisis[k] as string)) comptes[k] = saisis[k] as string;
@@ -50,6 +57,11 @@ export function parametresEffectifs(p: { comptes?: unknown; tauxTVA?: number | n
     tauxTVA: p?.tauxTVA ?? TVA_PAR_PAYS[(pays ?? "").toUpperCase()] ?? 18,
     seuils: { ...SEUILS_PAR_DEFAUT, ...Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v === "number" && v > 0)) } as Seuils,
     planStrict: !!p?.planStrict,
+    fiscalite: (() => {
+      const f = (p?.fiscalite && typeof p.fiscalite === "object" ? p.fiscalite : {}) as Partial<Fiscalite>;
+      const prorata = typeof f.prorata === "number" && f.prorata >= 0 && f.prorata <= 100 ? f.prorata : 100;
+      return { prorata, regimeTVA: f.regimeTVA === "ENCAISSEMENTS" ? "ENCAISSEMENTS" : "DEBITS", tauxRetenues: { ...FISCALITE_PAR_DEFAUT.tauxRetenues, ...(f.tauxRetenues ?? {}) } } as Fiscalite;
+    })(),
   };
 }
 export type ParametresEffectifs = ReturnType<typeof parametresEffectifs>;
