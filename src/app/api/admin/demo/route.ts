@@ -2,30 +2,44 @@ import { NextResponse } from "next/server";
 import { prismaSystem } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { estOperateur } from "@/lib/ia/compteur";
-import { installerDemo } from "@/lib/demo/installer";
-import { SLUG_DEMO } from "@/lib/demo/jeu-demo";
+import { installerDemoOffre } from "@/lib/demo/installer";
+import { PROFILS_DEMO, type OffreDemo } from "@/lib/demo/jeu-demo";
 
 export const maxDuration = 300;
 
-// Cabinet de démonstration (opérateurs de la plateforme) : état, installation, remise à zéro.
+// Cabinets de démonstration Gratuit, Pro et Gold (opérateurs de la plateforme) : état, installation, remise à zéro.
 export async function GET() {
   const { session, denied } = await requireStaff();
   if (denied) return denied;
   if (!estOperateur(session.email)) return NextResponse.json({ error: "Réservé aux opérateurs de la plateforme (variable PLATEFORME_ADMINS)." }, { status: 403 });
-  const c = await prismaSystem.cabinet.findUnique({ where: { slug: SLUG_DEMO }, select: { id: true, nom: true, updatedAt: true } });
-  if (!c) return NextResponse.json({ installe: false });
-  const [clients, ecritures] = await Promise.all([prismaSystem.client.count({ where: { cabinetId: c.id } }), prismaSystem.tpeJournal.count({ where: { cabinetId: c.id } })]);
-  return NextResponse.json({ installe: true, nom: c.nom, clients, ecritures });
+  const demos = await Promise.all((Object.keys(PROFILS_DEMO) as OffreDemo[]).map(async (offre) => {
+    const p = PROFILS_DEMO[offre];
+    const c = await prismaSystem.cabinet.findUnique({ where: { slug: p.slug }, select: { id: true, nom: true, updatedAt: true, plan: true } });
+    if (!c) return { offre, nom: p.nom, installe: false };
+    const [clients, ecritures, utilisateurs, presentateur] = await Promise.all([
+      prismaSystem.client.count({ where: { cabinetId: c.id } }),
+      prismaSystem.ecritureComptable.count({ where: { cabinetId: c.id } }),
+      prismaSystem.user.count({ where: { cabinetId: c.id } }),
+      prismaSystem.user.findFirst({ where: { cabinetId: c.id, role: "ADMIN", NOT: { email: { endsWith: "@demo.cabinet360.sn" } } }, select: { email: true, isActive: true } }),
+    ]);
+    return { offre, nom: c.nom, installe: true, clients, ecritures, utilisateurs, misAJour: c.updatedAt, presentateur };
+  }));
+  // Compatibilité avec l'ancien écran (un seul cabinet, Gold).
+  const gold = demos.find((d) => d.offre === "GOLD")!;
+  return NextResponse.json({ demos, installe: gold.installe, nom: gold.nom, clients: "clients" in gold ? gold.clients : 0, ecritures: "ecritures" in gold ? gold.ecritures : 0 });
 }
 
 export async function POST(req: Request) {
   const { session, denied } = await requireStaff();
   if (denied) return denied;
   if (!estOperateur(session.email)) return NextResponse.json({ error: "Réservé aux opérateurs de la plateforme (variable PLATEFORME_ADMINS)." }, { status: 403 });
-  const b = (await req.json().catch(() => ({}))) as { email?: string; prenom?: string; nom?: string };
+  const b = (await req.json().catch(() => ({}))) as { email?: string; prenom?: string; nom?: string; offre?: string };
+  const offre = (b.offre ?? "GOLD").toUpperCase() as OffreDemo;
+  if (!(offre in PROFILS_DEMO)) return NextResponse.json({ error: "Offre inconnue (GRATUIT, PRO ou GOLD)." }, { status: 400 });
   if (!b.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email)) return NextResponse.json({ error: "Adresse du compte de présentation requise." }, { status: 400 });
   try {
-    const r = await installerDemo({ email: b.email, firstName: b.prenom || "Présentation", lastName: b.nom || "Démonstration" });
+    const r = await installerDemoOffre(offre, { email: b.email, firstName: b.prenom || "Présentation", lastName: b.nom || `Démo ${offre === "GRATUIT" ? "Gratuit" : offre === "PRO" ? "Pro" : "Gold"}` });
+    await prismaSystem.auditLog.create({ data: { userId: session.id, action: "DEMO_INSTALLATION", entity: "Cabinet", entityId: r.cabinetId, details: `Démonstration ${offre} installée (${r.clients} clients, ${r.ecrituresJournal} écritures au journal)` } }).catch(() => undefined);
     return NextResponse.json(r);
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Installation impossible." }, { status: 400 });

@@ -70,7 +70,7 @@ export const SECTION_PAR_PREFIXE: [string, string][] = [
     ["/comptabilite/tpe-dashboard", "TPE, MOBILE MONEY & FINTECH"], ["/comptabilite/tpe-processing", "TPE, MOBILE MONEY & FINTECH"], ["/comptabilite/informel", "TPE, MOBILE MONEY & FINTECH"], ["/dashboard/whatsapp-bot", "TPE, MOBILE MONEY & FINTECH"],
     ["/comptabilite/pieces-a-reclamer", "TPE, MOBILE MONEY & FINTECH"], ["/mobile-money", "TPE, MOBILE MONEY & FINTECH"],
     // Plateforme, sécurité & migration
-    ["/admin", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/cabinet-indisponible", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/settings", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/documentation", "PLATEFORME, SÉCURITÉ & MIGRATION"],
+    ["/admin", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/backoffice", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/cabinet-indisponible", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/settings", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/documentation", "PLATEFORME, SÉCURITÉ & MIGRATION"],
     ["/training", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/academy", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/academie", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/plan", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/securite", "PLATEFORME, SÉCURITÉ & MIGRATION"],
     ["/partenaires", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/tarifs", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/comptabilite/migration", "PLATEFORME, SÉCURITÉ & MIGRATION"],
 ];

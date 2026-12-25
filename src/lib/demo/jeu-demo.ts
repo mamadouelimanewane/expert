@@ -6,6 +6,16 @@ export const SLUG_DEMO = "demo-teranga";
 export const NOM_DEMO = "Teranga Conseil & Audit (démonstration)";
 export const DOMAINE_DEMO = "demo.cabinet360.sn";
 
+/** Trois cabinets de démonstration, un par offre. Gold reprend le cabinet historique « Teranga ». */
+export type OffreDemo = "GRATUIT" | "PRO" | "GOLD";
+export type ProfilDemo = { offre: OffreDemo; slug: string; nom: string; raisonSociale: string; plan: "STARTER" | "PRO" | "PREMIUM"; equipe: number; clients: number[]; extras: boolean; ville: string };
+export const PROFILS_DEMO: Record<OffreDemo, ProfilDemo> = {
+  GRATUIT: { offre: "GRATUIT", slug: "demo-gratuit", nom: "Ndiaye Compta (démonstration Gratuit)", raisonSociale: "Ndiaye Compta (fictif)", plan: "STARTER", equipe: 0, clients: [6, 8, 14], extras: false, ville: "Pikine" },
+  PRO: { offre: "PRO", slug: "demo-pro", nom: "Sahel Expertise (démonstration Pro)", raisonSociale: "Sahel Expertise SARL (fictif)", plan: "PRO", equipe: 4, clients: [0, 1, 4, 7, 9, 10, 12], extras: false, ville: "Thiès" },
+  GOLD: { offre: "GOLD", slug: SLUG_DEMO, nom: NOM_DEMO, raisonSociale: "Teranga Conseil & Audit SARL (fictif)", plan: "PREMIUM", equipe: 9, clients: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], extras: true, ville: "Dakar" },
+};
+export const SLUGS_DEMO = new Set(Object.values(PROFILS_DEMO).map((p) => p.slug));
+
 export function hasard(graine = 20261218) {
   let x = graine >>> 0;
   return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };

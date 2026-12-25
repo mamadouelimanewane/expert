@@ -3,18 +3,44 @@ import { codeForme } from "@/lib/formes/catalogue";
 import { randomBytes } from "node:crypto";
 import { prismaSystem } from "@/lib/prisma";
 import { TENANT_PRISMA_MODELS } from "@/lib/tenant-models";
-import { CLIENTS, DOMAINE_DEMO, EQUIPE, NOM_DEMO, SLUG_DEMO, ecrituresAssociation, ecrituresClient, hasard, libellePeriode } from "./jeu-demo";
+import { CLIENTS, DOMAINE_DEMO, EQUIPE, PROFILS_DEMO, SLUGS_DEMO, ecrituresAssociation, ecrituresClient, hasard, libellePeriode, type LigneEcriture, type OffreDemo } from "./jeu-demo";
 import { creerJeton, lienDefinition } from "@/lib/securite/jetons-compte";
 
 type Delegue = { deleteMany: (a: unknown) => Promise<{ count: number }> };
 
-// Installe (ou remet à zéro) le cabinet de démonstration, isolé de tous les autres.
-// Seul le cabinet portant le slug de démonstration peut être vidé par cette fonction.
-export async function installerDemo(presentateur: { email: string; firstName: string; lastName: string }) {
+// Identifiant MongoDB généré côté application, pour insérer écritures et lignes en lots.
+const nouvelId = () => Math.floor(Date.now() / 1000).toString(16).padStart(8, "0") + randomBytes(8).toString("hex");
+
+/** Écritures validées du journal comptable (une par opération), numérotées par journal, pour montrer les états et la révision. */
+async function installerJournal(cabinetId: string, clientId: string, lignes: LigneEcriture[], annee: number, valideePar: string) {
+  const numeros: Record<string, number> = {};
+  const ecritures: Record<string, unknown>[] = [], details: Record<string, unknown>[] = [];
+  for (const l of [...lignes].sort((a, b) => a.date.localeCompare(b.date))) {
+    const comptes = [l.debit[0], l.credit[0]];
+    const journal = l.libelle.startsWith("Report à nouveau") ? "AN" : comptes.some((c) => c.startsWith("70")) || comptes.includes("4431") ? "VE" : comptes.some((c) => c.startsWith("60")) || comptes.includes("4452") ? "AC" : comptes.some((c) => c.startsWith("52")) ? "BQ" : comptes.some((c) => c.startsWith("57")) ? "CA" : "OD";
+    numeros[journal] = (numeros[journal] ?? 0) + 1;
+    const id = nouvelId(), date = new Date(`${l.date}T00:00:00Z`);
+    const compte = (c: string) => c.padEnd(6, "0").slice(0, 6);
+    ecritures.push({ id, cabinetId, clientId, journal, exercice: annee, numero: numeros[journal], date, periode: l.date.slice(0, 7), piece: `${journal}-${String(numeros[journal]).padStart(4, "0")}`, libelle: l.libelle, statut: "VALIDEE", valideeLe: date, valideeParId: valideePar, origine: journal === "AN" ? "A_NOUVEAUX" : "SAISIE" });
+    details.push({ cabinetId, clientId, ecritureId: id, exercice: annee, date, compte: compte(l.debit[0]), libelle: l.libelle, debit: l.montant, credit: 0, validee: true });
+    details.push({ cabinetId, clientId, ecritureId: id, exercice: annee, date, compte: compte(l.credit[0]), libelle: l.libelle, debit: 0, credit: l.montant, validee: true });
+  }
+  for (let i = 0; i < ecritures.length; i += 500) await prismaSystem.ecritureComptable.createMany({ data: ecritures.slice(i, i + 500) as never });
+  for (let i = 0; i < details.length; i += 1000) await prismaSystem.ligneEcriture.createMany({ data: details.slice(i, i + 1000) as never });
+  return ecritures.length;
+}
+
+/** Cabinet Gold historique (compatibilité). */
+export const installerDemo = (presentateur: { email: string; firstName: string; lastName: string }) => installerDemoOffre("GOLD", presentateur);
+
+// Installe (ou remet à zéro) le cabinet de démonstration d'une offre, isolé de tous les autres.
+// Seuls les cabinets portant un slug de démonstration peuvent être vidés par cette fonction.
+export async function installerDemoOffre(offre: OffreDemo, presentateur: { email: string; firstName: string; lastName: string }) {
+  const profil = PROFILS_DEMO[offre];
   const annee = new Date().getFullYear() - (new Date().getMonth() < 2 ? 1 : 0);
-  let cabinet = await prismaSystem.cabinet.findUnique({ where: { slug: SLUG_DEMO } });
+  let cabinet = await prismaSystem.cabinet.findUnique({ where: { slug: profil.slug } });
   if (cabinet) {
-    if (cabinet.slug !== SLUG_DEMO) throw new Error("Garde-fou : cabinet inattendu.");
+    if (!SLUGS_DEMO.has(cabinet.slug) || cabinet.slug !== profil.slug) throw new Error("Garde-fou : cabinet inattendu.");
     // Les relations sont vérifiées par Prisma : on repasse tant qu'une table
     // refuse d'être vidée parce qu'une autre y fait encore référence.
     let restantes = TENANT_PRISMA_MODELS.filter((m) => m.name !== "User");
@@ -30,15 +56,17 @@ export async function installerDemo(presentateur: { email: string; firstName: st
     if (restantes.length) throw new Error(`Remise à zéro incomplète : ${restantes.map((m) => m.name).join(", ")}`);
     await prismaSystem.user.deleteMany({ where: { cabinetId: cabinet.id, email: { endsWith: `@${DOMAINE_DEMO}` } } });
   } else {
-    cabinet = await prismaSystem.cabinet.create({ data: { slug: SLUG_DEMO, nom: NOM_DEMO, plan: "PREMIUM", statut: "ACTIVE", pays: "SN", raisonSociale: "Teranga Conseil & Audit SARL (fictif)", ville: "Dakar", adresse: "Avenue fictive, Plateau", maxDossiers: 100, maxCollaborateurs: 20 } });
+    cabinet = await prismaSystem.cabinet.create({ data: { slug: profil.slug, nom: profil.nom, plan: profil.plan, statut: "ACTIVE", pays: "SN", raisonSociale: profil.raisonSociale, ville: profil.ville, adresse: `Adresse fictive, ${profil.ville}`, maxDossiers: profil.plan === "STARTER" ? 3 : 100000, maxCollaborateurs: Math.max(1, profil.equipe + 1) } });
   }
+  // Abonnement fictif en cours pour Pro et Gold (sans paiement), offre Gratuit sans échéance.
+  cabinet = await prismaSystem.cabinet.update({ where: { id: cabinet.id }, data: { nom: profil.nom, plan: profil.plan, statut: "ACTIVE", trialExpiresAt: null, abonnementFin: profil.plan === "STARTER" ? null : new Date(Date.UTC(new Date().getUTCFullYear() + 1, 0, 31)), periodicite: profil.plan === "STARTER" ? null : "ANNUEL", maxCollaborateurs: Math.max(1, profil.equipe + 1), maxDossiers: profil.plan === "STARTER" ? 3 : 100000 } });
   const cabinetId = cabinet.id;
   const r = hasard();
   const mdp = await bcrypt.hash(randomBytes(24).toString("base64url"), 10);
 
   // Équipe fictive : comptes sans mot de passe connu (personne ne s'y connecte).
-  const equipe = [];
-  for (const p of EQUIPE) {
+  const equipe: Awaited<ReturnType<typeof prismaSystem.user.create>>[] = [];
+  for (const p of EQUIPE.slice(0, profil.equipe)) {
     const email = `${p.firstName}.${p.lastName}`.toLowerCase().normalize("NFD").replace(/[^a-z.]/g, "") + `@${DOMAINE_DEMO}`;
     equipe.push(await prismaSystem.user.create({ data: { email, firstName: p.firstName, lastName: p.lastName, role: p.role, password: mdp, cabinetId, isActive: true, costRate: p.role === "COLLABORATOR" ? 9000 : 20000 } }));
   }
@@ -47,10 +75,13 @@ export async function installerDemo(presentateur: { email: string; firstName: st
   const existant = await prismaSystem.user.findUnique({ where: { email: emailPres } });
   if (existant && existant.cabinetId !== cabinetId) throw new Error("Cette adresse appartient déjà à un compte d'un autre cabinet : utilisez une adresse dédiée à la démonstration.");
   const pres = existant ?? await prismaSystem.user.create({ data: { email: emailPres, firstName: presentateur.firstName, lastName: presentateur.lastName, role: "ADMIN", password: mdp, cabinetId, isActive: false } });
-  const [awa, ousmane, mariama, ibrahima] = equipe;
+  // Avec une petite équipe, le présentateur tient les rôles manquants.
+  const [awa, ousmane, mariama, ibrahima] = [0, 1, 2, 3].map((k) => equipe[k] ?? pres);
+  const clientsProfil = profil.clients.map((k) => CLIENTS[k]);
 
   let nEcritures = 0, nFactures = 0;
-  for (const [i, c] of CLIENTS.entries()) {
+  let nJournal = 0;
+  for (const [i, c] of clientsProfil.entries()) {
     const slug = c.nom.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "").slice(0, 18);
     const client = await prismaSystem.client.create({ data: { cabinetId, type: c.type, companyName: c.nom, email: `contact@${slug}.example`, phone: `+221 77 000 ${String(1000 + i).slice(-4)}`, city: c.ville, fiscalRegime: c.regime, address: `${c.ville}, Sénégal`, referentiel: c.type === "ASSOCIATION" ? "SYCEBNL" : "SYSCOHADA", formeJuridique: c.type === "ASSOCIATION" ? "ASSOCIATION" : codeForme(c.nom.split(" ").pop()) } });
     const lignes = c.type === "ASSOCIATION" ? ecrituresAssociation(c, annee, r) : ecrituresClient(c, annee, r);
@@ -68,6 +99,7 @@ export async function installerDemo(presentateur: { email: string; firstName: st
     }
     await prismaSystem.tpeJournal.createMany({ data: lignes.map((l) => ({ cabinetId, clientId: client.id, periode: libellePeriode(l.date), businessName: c.nom, date: l.date, libelle: l.libelle, entree: l.montant, sortie: l.montant, montant: l.montant, debitCompte: l.debit[0], debitIntitule: l.debit[1], creditCompte: l.credit[0], creditIntitule: l.credit[1], status: "APPROVED", source: "DEMONSTRATION", confidenceScore: 1, approvedAt: new Date(), approvedById: ibrahima.id, ...(projetDemo && l.debit[0].startsWith("66") ? { projetId: projetDemo, rubrique: "PERS" } : projetDemo && /^62|^60/.test(l.debit[0]) ? { projetId: projetDemo, rubrique: "FONC" } : {}) })) });
     nEcritures += lignes.length;
+    nJournal += await installerJournal(cabinetId, client.id, lignes, annee, awa.id);
 
     const debut = new Date(Date.UTC(annee, 0, 2));
     const missions: { title: string; type: "TENUE_COMPTABLE" | "DECLARATION_FISCALE" | "AUDIT" | "PAIE"; status: "IN_PROGRESS" | "PENDING_REVIEW" }[] = [{ title: `Tenue comptable ${annee}`, type: "TENUE_COMPTABLE", status: "IN_PROGRESS" }, { title: `Déclarations fiscales ${annee}`, type: "DECLARATION_FISCALE", status: "IN_PROGRESS" }];
@@ -102,9 +134,9 @@ export async function installerDemo(presentateur: { email: string; firstName: st
       }
     }
   }
-  const nPublics = await installerSecteurPublic(cabinetId, annee) + await installerFormes(cabinetId, annee);
+  const nPublics = profil.extras ? await installerSecteurPublic(cabinetId, annee) + await installerFormes(cabinetId, annee) : 0;
   const jeton = await creerJeton(pres.id, "INVITATION");
-  return { cabinetId, clients: CLIENTS.length + nPublics, equipe: equipe.length, ecritures: nEcritures, factures: nFactures, lienPresentateur: lienDefinition(jeton), presentateur: emailPres };
+  return { offre, cabinetId, clients: clientsProfil.length + nPublics, equipe: equipe.length + 1, ecritures: nEcritures, ecrituresJournal: nJournal, factures: nFactures, lienPresentateur: lienDefinition(jeton), presentateur: emailPres };
 }
 
 

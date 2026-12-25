@@ -208,6 +208,7 @@ const menuItems: MenuItem[] = [
     { header: "PLATEFORME, SÉCURITÉ & MIGRATION" },
     { icon: RefreshCw, label: "Migration (azô, Sage, Odoo)", href: "/comptabilite/migration" },
     { icon: FileDigit, label: "Developer Hub & API", href: "/settings/api-keys" },
+    { icon: LayoutGrid, label: "Back-office de la plateforme (opérateurs)", href: "/backoffice" },
     { icon: GraduationCap, label: "Académie Cabinet 360", href: "/academie" },
     { icon: ShieldCheck, label: "Sécurité et confidentialité", href: "/securite" },
     { icon: Coins, label: "Tarifs", href: "/tarifs" },
