@@ -44,13 +44,17 @@ async function notifier(d: Entree, confirmation: string) {
   if (ops.length) await sendEmail({ to: ops.join(","), subject: `Nouvelle demande d'essai : ${d.cabinet}`, text: `${d.name} <${d.email}>\nCabinet : ${d.cabinet}\nOffre : ${d.offer || "non précisée"}\n\n${d.message || "(sans message)"}\n\nÀ traiter dans Administration › Prospects : ${base()}/admin/prospects` });
 }
 
-/** Confirme l'adresse à partir du lien reçu par e-mail. */
-export async function confirmerEssai(jeton: string) {
-  if (!jeton || jeton.length < 20) return false;
-  const d = await prismaSystem.demandeEssai.findFirst({ where: { jetonConfirmation: sha(jeton) }, select: { id: true } });
-  if (!d) return false;
-  await prismaSystem.demandeEssai.update({ where: { id: d.id }, data: { emailConfirmeLe: new Date(), jetonConfirmation: null } });
-  return true;
+/** Confirme l'adresse à partir du lien reçu par e-mail et renvoie un jeton d'accès pour l'appareil qui l'a ouvert
+ *  (le lien est souvent ouvert sur le téléphone, dans un autre navigateur que celui de la demande). */
+export async function confirmerEssai(jeton: string): Promise<string | null> {
+  if (!jeton || jeton.length < 20) return null;
+  const d = await prismaSystem.demandeEssai.findFirst({ where: { jetonConfirmation: sha(jeton) }, select: { id: true, expiresAt: true } });
+  if (!d || d.expiresAt.getTime() <= Date.now()) return null;
+  const tokenId = randomBytes(32).toString("hex");
+  const restant = Math.max(60, Math.floor((d.expiresAt.getTime() - Date.now()) / 1000));
+  const acces = await encode({ secret: secret(), token: { purpose: "registered-trial", id: d.id, tokenId }, maxAge: restant });
+  await prismaSystem.demandeEssai.update({ where: { id: d.id }, data: { emailConfirmeLe: new Date(), jetonConfirmation: null, tokenHashConfirmation: sha(tokenId) } });
+  return acces;
 }
 
 /** La confirmation n'est exigée que si la messagerie est configurée (sinon le prospect ne pourrait jamais la recevoir). */
@@ -63,6 +67,7 @@ export async function getRegisteredTrial() {
     const token = await decode({ secret: secret(), token: value });
     if (token?.purpose !== "registered-trial" || typeof token.id !== "string" || !/^[a-f0-9]{64}$/.test(token.id) || typeof token.tokenId !== "string") return null;
     const record = await prismaSystem.demandeEssai.findUnique({ where: { id: token.id } });
-    return record && record.expiresAt.getTime() > Date.now() && record.tokenHash === sha(token.tokenId) ? record : null;
+    const empreinte = sha(token.tokenId);
+    return record && record.expiresAt.getTime() > Date.now() && (record.tokenHash === empreinte || record.tokenHashConfirmation === empreinte) ? record : null;
   } catch { return null; }
 }

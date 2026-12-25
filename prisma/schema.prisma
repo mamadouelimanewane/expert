@@ -3634,6 +3634,8 @@ model DemandeEssai {
   createdAt         DateTime
   expiresAt         DateTime
   tokenHash         String
+  /// Second appareil autorisé : celui sur lequel le lien de confirmation a été ouvert (téléphone, autre navigateur)
+  tokenHashConfirmation String?
   /// Suivi commercial par les opérateurs : NOUVELLE | CONTACTEE | CONVERTIE | ABANDONNEE
   statut            String?
   notes             String?
