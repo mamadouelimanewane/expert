@@ -1571,5 +1571,12 @@
    "exercice"
   ],
   "unique": true
+ },
+ {
+  "collection": "accounting_company_groups",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
  }
 ]

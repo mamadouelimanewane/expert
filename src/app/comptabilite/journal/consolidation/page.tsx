@@ -14,6 +14,8 @@ export default function ConsolidationPage() {
   const [r, setR] = useState<R | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   useEffect(() => { fetch("/api/clients?limit=500&isActive=true").then((x) => x.json()).then((d) => setClients(d.clients ?? [])).catch(() => {}); }, []);
+  // Sociétés d'un groupe transmises par la page Multisociété (?ids=…&exercice=…).
+  useEffect(() => { const u = new URLSearchParams(window.location.search); const ids = (u.get("ids") ?? "").split(",").filter((x) => /^[a-f0-9]{24}$/i.test(x)); if (ids.length) setChoix(ids); const ex = Number(u.get("exercice")); if (ex) setExercice(ex); }, []);
   const lancer = async () => {
     setErreur(null);
     const x = await fetch("/api/compta/consolidation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clientIds: choix, exercice, prefixes: prefixes.split(/[\s,;]+/).filter(Boolean) }) });

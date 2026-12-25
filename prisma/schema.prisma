@@ -3802,6 +3802,8 @@ model TiersComptable {
   email            String?
   ninea            String?
   delaiPaiementJours Int    @default(30)
+  /// Société du même groupe que ce tiers représente (opérations intragroupe)
+  societeLieeId    String?  @db.ObjectId
   /// Fournisseur non résident : TVA sur ses prestations autoliquidée par le client
   nonResident      Boolean  @default(false)
   actif            Boolean  @default(true)
@@ -4142,4 +4144,20 @@ model BudgetTresorerie {
 
   @@unique([clientId, exercice])
   @@map("accounting_cash_budgets")
+}
+
+
+/// Groupe de sociétés (multisociété) : plusieurs dossiers suivis ensemble
+model GroupeSocietes {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  nom       String
+  societes  String[] @db.ObjectId
+  /// Société tête de groupe (facultatif)
+  meneId    String?  @db.ObjectId
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([cabinetId])
+  @@map("accounting_company_groups")
 }
