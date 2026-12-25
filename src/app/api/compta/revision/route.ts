@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { controlesRevision } from "@/lib/compta/revision";
-import { bornesExercice } from "@/lib/compta/serveur";
+import { bornesExercice, chargerParametres } from "@/lib/compta/serveur";
 
 export const maxDuration = 60;
 
@@ -24,7 +24,7 @@ export async function GET(req: Request) {
     bornesExercice(clientId, exercice),
   ]);
   const maintenant = new Date(), courant = maintenant.toISOString().slice(0, 7);
-  const tauxTVA = ({ SN: 18, CI: 18, BJ: 18, BF: 18, ML: 18, TG: 18, NE: 19, CM: 19.25 } as Record<string, number>)[client.country] ?? 18;
-  const anomalies = controlesRevision({ lignes, ecritures, brouillons, moisClos: verrous.map((v) => v.periode), moisEcoules: bornes.mois.filter((m) => m < courant), maintenant, tauxTVA });
+  const { tauxTVA, seuils } = await chargerParametres(clientId);
+  const anomalies = controlesRevision({ lignes, ecritures, brouillons, moisClos: verrous.map((v) => v.periode), moisEcoules: bornes.mois.filter((m) => m < courant), maintenant, tauxTVA, seuils });
   return NextResponse.json({ anomalies, ecritures: ecritures.length, lignes: lignes.length, tauxTVA });
 }

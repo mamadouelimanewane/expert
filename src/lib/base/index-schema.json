@@ -1439,5 +1439,37 @@
    "code"
   ],
   "unique": true
+ },
+ {
+  "collection": "accounting_settings",
+  "champs": [
+   "clientId"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "accounting_chart_accounts",
+  "champs": [
+   "clientId",
+   "numero"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "accounting_recurring_entries",
+  "champs": [
+   "cabinetId",
+   "actif"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "accounting_entry_history",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "ecritureId"
+  ],
+  "unique": false
  }
 ]

@@ -3664,6 +3664,9 @@ model EcritureComptable {
   documentId     String?   @db.ObjectId
   /// Écriture générée par un module (paie, immobilisations, stocks, facturation) : clé d'idempotence
   sourceModule   String?
+  /// Écriture d'inventaire à extourner au premier jour de l'exercice suivant
+  aExtourner     Boolean   @default(false)
+  extourneDe     String?   @db.ObjectId
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -3855,4 +3858,67 @@ model ExerciceComptable {
 
   @@map("accounting_fiscal_years")
   @@unique([clientId, code])
+}
+
+/// Paramètres comptables d'un dossier : comptes par défaut, taux de TVA, seuils de révision, plan strict.
+model ParametresCompta {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId  String?  @db.ObjectId
+  clientId   String   @unique @db.ObjectId
+  /// { achats: "601100", ventes: "701100", … } — clés de COMPTES_PAR_DEFAUT
+  comptes    Json?
+  tauxTVA    Float?
+  /// { joursTiersAnciens, tvaMin, tvaMax }
+  seuils     Json?
+  /// true : seuls les comptes du plan du dossier sont acceptés à la saisie
+  planStrict Boolean  @default(false)
+  updatedAt  DateTime @updatedAt
+
+  @@map("accounting_settings")
+}
+
+/// Compte du plan comptable d'un dossier (comptes détaillés au-delà du plan SYSCOHADA de référence).
+model CompteDossier {
+  id        String  @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String? @db.ObjectId
+  clientId  String  @db.ObjectId
+  numero    String
+  intitule  String
+  actif     Boolean @default(true)
+
+  @@map("accounting_chart_accounts")
+  @@unique([clientId, numero])
+}
+
+/// Abonnement : modèle d'écriture généré automatiquement chaque mois (loyer, assurance, crédit…).
+model AbonnementEcriture {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?   @db.ObjectId
+  clientId    String    @db.ObjectId
+  modeleId    String    @db.ObjectId
+  montant     Float
+  jour        Int       @default(1)
+  debut       DateTime
+  fin         DateTime?
+  actif       Boolean   @default(true)
+  dernierMois String?   // AAAA-MM du dernier brouillon généré
+  createdAt   DateTime  @default(now())
+
+  @@map("accounting_recurring_entries")
+  @@index([cabinetId, actif])
+}
+
+/// Piste d'audit d'une écriture : création, modification, validation, contrepassation, suppression.
+model HistoriqueEcriture {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId  String?  @db.ObjectId
+  clientId   String   @db.ObjectId
+  ecritureId String   @db.ObjectId
+  action     String   // CREATION | MODIFICATION | VALIDATION | CONTREPASSATION | SUPPRESSION | EXTOURNE
+  parId      String?  @db.ObjectId
+  detail     Json?
+  createdAt  DateTime @default(now())
+
+  @@map("accounting_entry_history")
+  @@index([cabinetId, clientId, ecritureId])
 }

@@ -26,13 +26,13 @@ describe("Journal comptable professionnel", () => {
     const lignes = [L("521", 1000, 0), L("101", 0, 1000), L("6011", 300, 0), L("521", 0, 300), L("521", 500, 0), L("7011", 0, 500)];
     const b = balance(lignes);
     expect(b.totaux).toMatchObject({ debit: 1800, credit: 1800 });
-    expect(b.lignes.find((l) => l.compte === "521")).toMatchObject({ soldeDebiteur: 1200, intitule: "Banques" });
+    expect(b.lignes.find((l) => l.compte === "521")).toMatchObject({ soldeDebiteur: 1200, intitule: "Banques locales" });
     expect(resultatExercice(lignes)).toBe(200);
     const an = aNouveaux(lignes);
-    expect(an).toEqual([{ compte: "101", libelle: "À-nouveau Capital", debit: 0, credit: 1000 }, { compte: "521", libelle: "À-nouveau Banques", debit: 1200, credit: 0 }, { compte: "131", libelle: "Résultat net : bénéfice", debit: 0, credit: 200 }]);
+    expect(an).toEqual([{ compte: "101", libelle: "À-nouveau Capital social", debit: 0, credit: 1000 }, { compte: "521", libelle: "À-nouveau Banques locales", debit: 1200, credit: 0 }, { compte: "131", libelle: "Résultat net : bénéfice", debit: 0, credit: 200 }]);
     expect(an.reduce((t, l) => t + l.debit - l.credit, 0)).toBe(0);
     const f = fichierEcritures([{ journal: "BQ", journalLib: "Banque", numero: 7, date: new Date("2027-01-05"), piece: "R1", libelle: "Apport", valideeLe: new Date("2027-01-06"), lignes: [{ compte: "521", libelle: "Apport", debit: 1000, credit: 0, lettrage: null, lettreeLe: null }] }]);
-    expect(f.split("\n")[1]).toBe("BQ;Banque;BQ000007;20270105;521;Banques;;;R1;20270105;Apport;1000,00;0,00;;;20270106;;");
+    expect(f.split("\n")[1]).toBe("BQ;Banque;BQ000007;20270105;521;Banques locales;;;R1;20270105;Apport;1000,00;0,00;;;20270106;;");
   });
 });
 

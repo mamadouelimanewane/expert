@@ -1,6 +1,7 @@
 // Saisie guidée : l'écriture complète à partir de quelques champs (facture d'achat ou de vente,
 // règlement, dépense de caisse), et application des modèles d'écriture.
 import type { Ligne } from "./journal";
+import { COMPTES_PAR_DEFAUT, type ComptesDossier } from "./parametres";
 
 export type TypeGuide = "ACHAT" | "VENTE" | "REGLEMENT_CLIENT" | "REGLEMENT_FOURNISSEUR" | "DEPENSE_CAISSE";
 export const JOURNAL_GUIDE: Record<TypeGuide, string> = { ACHAT: "AC", VENTE: "VE", REGLEMENT_CLIENT: "BQ", REGLEMENT_FOURNISSEUR: "BQ", DEPENSE_CAISSE: "CA" };
@@ -17,6 +18,8 @@ export type EntreeGuidee = {
   compteTresorerie?: string; // 521100, 571100…
   tiers?: { id: string; compteCollectif: string } | null;
   echeance?: string | null;
+  /** Comptes par défaut du dossier (paramètres) */
+  comptes?: Partial<ComptesDossier>;
 };
 
 /** HT, TVA et TTC à partir d'un montant et d'un taux, arrondis au franc près côté TVA. */
@@ -30,18 +33,19 @@ export function lignesGuidees(e: EntreeGuidee): Ligne[] {
   const taux = e.tauxTVA ?? (e.type === "ACHAT" || e.type === "VENTE" || e.type === "DEPENSE_CAISSE" ? 18 : 0);
   const { ht, tva, ttc } = ventilerTVA(e.montant, taux, !!e.montantEstHT);
   const lib = e.libelle;
+  const k = { ...COMPTES_PAR_DEFAUT, ...e.comptes };
   const tiers = (defaut: string) => ({ compte: e.tiers?.compteCollectif ?? defaut, tiersId: e.tiers?.id ?? null, echeance: e.echeance ?? null });
   switch (e.type) {
     case "ACHAT":
-      return [{ compte: e.compteGestion || "601100", libelle: lib, debit: ht, credit: 0 }, ...(tva ? [{ compte: "445200", libelle: `TVA ${lib}`, debit: tva, credit: 0 }] : []), { ...tiers("401100"), libelle: lib, debit: 0, credit: ttc }];
+      return [{ compte: e.compteGestion || k.achats, libelle: lib, debit: ht, credit: 0 }, ...(tva ? [{ compte: k.tvaDeductible, libelle: `TVA ${lib}`, debit: tva, credit: 0 }] : []), { ...tiers(k.fournisseurs), libelle: lib, debit: 0, credit: ttc }];
     case "VENTE":
-      return [{ ...tiers("411100"), libelle: lib, debit: ttc, credit: 0 }, { compte: e.compteGestion || "701100", libelle: lib, debit: 0, credit: ht }, ...(tva ? [{ compte: "443100", libelle: `TVA ${lib}`, debit: 0, credit: tva }] : [])];
+      return [{ ...tiers(k.clients), libelle: lib, debit: ttc, credit: 0 }, { compte: e.compteGestion || k.ventes, libelle: lib, debit: 0, credit: ht }, ...(tva ? [{ compte: k.tvaCollectee, libelle: `TVA ${lib}`, debit: 0, credit: tva }] : [])];
     case "REGLEMENT_CLIENT":
-      return [{ compte: e.compteTresorerie || "521100", libelle: lib, debit: r2(e.montant), credit: 0 }, { ...tiers("411100"), echeance: null, libelle: lib, debit: 0, credit: r2(e.montant) }];
+      return [{ compte: e.compteTresorerie || k.banque, libelle: lib, debit: r2(e.montant), credit: 0 }, { ...tiers(k.clients), echeance: null, libelle: lib, debit: 0, credit: r2(e.montant) }];
     case "REGLEMENT_FOURNISSEUR":
-      return [{ ...tiers("401100"), echeance: null, libelle: lib, debit: r2(e.montant), credit: 0 }, { compte: e.compteTresorerie || "521100", libelle: lib, debit: 0, credit: r2(e.montant) }];
+      return [{ ...tiers(k.fournisseurs), echeance: null, libelle: lib, debit: r2(e.montant), credit: 0 }, { compte: e.compteTresorerie || k.banque, libelle: lib, debit: 0, credit: r2(e.montant) }];
     case "DEPENSE_CAISSE":
-      return [{ compte: e.compteGestion || "605100", libelle: lib, debit: ht, credit: 0 }, ...(tva ? [{ compte: "445200", libelle: `TVA ${lib}`, debit: tva, credit: 0 }] : []), { compte: e.compteTresorerie || "571100", libelle: lib, debit: 0, credit: ttc }];
+      return [{ compte: e.compteGestion || k.depenseCaisse, libelle: lib, debit: ht, credit: 0 }, ...(tva ? [{ compte: k.tvaDeductible, libelle: `TVA ${lib}`, debit: tva, credit: 0 }] : []), { compte: e.compteTresorerie || k.caisse, libelle: lib, debit: 0, credit: ttc }];
   }
 }
 

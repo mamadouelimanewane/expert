@@ -5,6 +5,7 @@ import { intituleCompte } from "@/lib/compta/plan";
 import OngletTiers from "@/components/compta/OngletTiers";
 import OngletModules from "@/components/compta/OngletModules";
 import OngletRevision from "@/components/compta/OngletRevision";
+import OngletParametres from "@/components/compta/OngletParametres";
 import OngletAnalytique, { type Section } from "@/components/compta/OngletAnalytique";
 import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
 
@@ -16,7 +17,7 @@ type Ecriture = { id: string; journal: string; numero: number | null; date: stri
 type Verrou = { periode: string; cloture: boolean };
 type LigneBal = { compte: string; intitule: string; debit: number; credit: number; soldeDebiteur: number; soldeCrediteur: number };
 
-const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Analytique & budgets", "Révision", "Déclarations & états", "Périodes & clôture", "Reprise & export"] as const;
+const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Analytique & budgets", "Révision", "Déclarations & états", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
 const fmt = (n: number) => (n ? n.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) : "");
 const vide = (): Ligne => ({ compte: "", libelle: "", debit: 0, credit: 0 });
 
@@ -30,6 +31,8 @@ export default function JournalComptablePage() {
   const [tiersListe, setTiersListe] = useState<TiersRef[]>([]);
   const [sectionsListe, setSectionsListe] = useState<Section[]>([]);
   const [moisExercice, setMoisExercice] = useState<string[]>([]);
+  const [comptesDefaut, setComptesDefaut] = useState<Record<string, string>>({});
+  const [planDossier, setPlanDossier] = useState<{ numero: string; intitule: string; actif: boolean }[]>([]);
   const [bornesEx, setBornesEx] = useState<{ debut: string; fin: string } | null>(null);
   const [exercicesDef, setExercicesDef] = useState<{ id: string; code: number; debut: string; fin: string }[]>([]);
   const [nouvelEx, setNouvelEx] = useState({ debut: "", fin: "" });
@@ -99,6 +102,9 @@ export default function JournalComptablePage() {
     if (j) { setJournaux(j.journaux); setVerrous(j.verrous); setMoisExercice(j.bornes.mois); setBornesEx({ debut: j.bornes.debut, fin: j.bornes.fin }); setExercicesDef(j.exercices); }
     const t = await appel(`/api/compta/tiers?clientId=${clientId}&liste=1`);
     if (t) setTiersListe(t.tiers);
+    const [pa, pl] = await Promise.all([appel(`/api/compta/parametres?clientId=${clientId}`), appel(`/api/compta/plan?clientId=${clientId}`)]);
+    if (pa) setComptesDefaut(pa.parametres.comptes);
+    if (pl) setPlanDossier(pl.comptes);
     const a = await appel(`/api/compta/analytique?clientId=${clientId}`);
     if (a) setSectionsListe(a.sections);
     if (e) { setEcritures(e.ecritures); setPagesEcr(e.pages); setTotalEcr(e.total); setNbBrouillons(e.nbBrouillons); }
@@ -265,7 +271,7 @@ export default function JournalComptablePage() {
 
       {clientId && onglet === "Saisie" && (
         <div className="space-y-3">
-          {!enEdition && <SaisieRapide clientId={clientId} tiers={tiersListe} date={date} lignesCourantes={lignes} journalCourant={journal} libelleCourant={libelle} signaler={setMessage} preparer={preparer} />}
+          {!enEdition && <SaisieRapide clientId={clientId} comptes={comptesDefaut} tiers={tiersListe} date={date} lignesCourantes={lignes} journalCourant={journal} libelleCourant={libelle} signaler={setMessage} preparer={preparer} />}
           {documentId && <p className="text-xs text-emerald-700">Écriture rattachée à une pièce lue : la pièce sera marquée comptabilisée.</p>}
           {enEdition && <p className="text-sm text-amber-700">Modification d&apos;un brouillon. <button className="underline" onClick={reinitialiser}>Annuler</button></p>}
           <div className="flex flex-wrap gap-3">
@@ -274,13 +280,14 @@ export default function JournalComptablePage() {
             <label className="text-sm">Pièce<br /><input className={champ} value={piece} onChange={(e) => setPiece(e.target.value)} placeholder="FA-0012" /></label>
             <label className="text-sm flex-1 min-w-64">Libellé<br /><input className={`${champ} w-full`} value={libelle} onChange={(e) => setLibelle(e.target.value)} /></label>
           </div>
+          <datalist id="plan-dossier">{planDossier.filter((c) => c.actif).map((c) => <option key={c.numero} value={c.numero}>{c.intitule}</option>)}</datalist>
           <table className="w-full text-sm">
             <thead><tr className="text-left text-slate-500"><th>Compte</th><th>Intitulé / tiers</th><th>Libellé de ligne</th><th className="text-right">Débit</th><th className="text-right">Crédit</th><th /></tr></thead>
             <tbody>
               {lignes.map((l, i) => (
                 <Fragment key={i}>
                 <tr>
-                  <td><input className={`${champ} w-28`} value={l.compte} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, compte: e.target.value.replace(/\s/g, "") } : x))} /></td>
+                  <td><input list="plan-dossier" className={`${champ} w-28`} value={l.compte} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, compte: e.target.value.replace(/\s/g, "") } : x))} /></td>
                   <td className="text-xs text-slate-500">
                     {/^4[0-7]/.test(l.compte) ? (
                       <div className="flex gap-1">
@@ -290,7 +297,7 @@ export default function JournalComptablePage() {
                         </select>
                         {l.tiersId && <input type="date" title="Échéance" className={`${champ} w-32`} value={l.echeance ?? ""} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, echeance: e.target.value || null } : x))} />}
                       </div>
-                    ) : intituleCompte(l.compte)}
+                    ) : (planDossier.find((c) => c.numero === l.compte)?.intitule ?? intituleCompte(l.compte))}
                   </td>
                   <td><input className={`${champ} w-full`} value={l.libelle} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, libelle: e.target.value } : x))} /></td>
                   <td><input type="number" min={0} className={`${champ} w-32 text-right`} value={l.debit || ""} onKeyDown={(e) => { if (e.key === "=") { e.preventDefault(); solderLigne(i, "debit"); } }} onChange={(e) => setLignes(lignes.map((x, k) => k === i ? { ...x, debit: Number(e.target.value), credit: 0 } : x))} /></td>
@@ -368,6 +375,7 @@ export default function JournalComptablePage() {
         </table>
       )}
 
+      {clientId && onglet === "Paramètres & plan" && <OngletParametres clientId={clientId} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Révision" && <OngletRevision clientId={clientId} exercice={exercice} signaler={setMessage} ouvrirCompte={(c) => { setCompteGL(c); setOnglet("Grand livre & lettrage"); void chargerEtats(c); }} />}
       {clientId && onglet === "Analytique & budgets" && <OngletAnalytique clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Paie, immobilisations & stocks" && <OngletModules clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}

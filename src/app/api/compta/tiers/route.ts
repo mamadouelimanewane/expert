@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { balanceAgeeParTiers, COLLECTIF_PAR_TYPE, prochainCodeTiers, type TypeTiers } from "@/lib/compta/tiers";
+import { chargerParametres } from "@/lib/compta/serveur";
 
 // Comptes de tiers d'un dossier, avec solde et balance âgée (lignes validées non lettrées).
 export async function GET(req: Request) {
@@ -29,6 +30,8 @@ export async function POST(req: Request) {
   const d = p.data;
   if (!(await prisma.client.findFirst({ where: { id: d.clientId }, select: { id: true } }))) return NextResponse.json({ error: "Client introuvable." }, { status: 404 });
   const codes = (await prisma.tiersComptable.findMany({ where: { clientId: d.clientId }, select: { code: true } })).map((t) => t.code);
-  const t = await prisma.tiersComptable.create({ data: { cabinetId: session.cabinetId, clientId: d.clientId, type: d.type, code: prochainCodeTiers(d.type as TypeTiers, codes), nom: d.nom, compteCollectif: d.compteCollectif ?? COLLECTIF_PAR_TYPE[d.type as TypeTiers], telephone: d.telephone || null, email: d.email || null, ninea: d.ninea || null, delaiPaiementJours: d.delaiPaiementJours ?? 30 } });
+  const { comptes } = await chargerParametres(d.clientId);
+  const collectif = { CLIENT: comptes.clients, FOURNISSEUR: comptes.fournisseurs, SALARIE: comptes.personnel, AUTRE: COLLECTIF_PAR_TYPE.AUTRE }[d.type as TypeTiers];
+  const t = await prisma.tiersComptable.create({ data: { cabinetId: session.cabinetId, clientId: d.clientId, type: d.type, code: prochainCodeTiers(d.type as TypeTiers, codes), nom: d.nom, compteCollectif: d.compteCollectif ?? collectif, telephone: d.telephone || null, email: d.email || null, ninea: d.ninea || null, delaiPaiementJours: d.delaiPaiementJours ?? 30 } });
   return NextResponse.json({ tiers: t }, { status: 201 });
 }

@@ -1,3 +1,5 @@
+import { PLAN_REFERENCE } from "./plan-reference";
+
 // Comptes à deux chiffres du SYSCOHADA révisé (intitulés par défaut ; le libellé saisi sur la ligne prime).
 export const COMPTES_SYSCOHADA: Record<string, string> = {
   "10": "Capital", "11": "Réserves", "12": "Report à nouveau", "13": "Résultat net de l'exercice", "14": "Subventions d'investissement", "15": "Provisions réglementées et fonds assimilés", "16": "Emprunts et dettes assimilées", "17": "Dettes de location-acquisition", "18": "Dettes liées à des participations et comptes de liaison", "19": "Provisions pour risques et charges",
@@ -10,7 +12,10 @@ export const COMPTES_SYSCOHADA: Record<string, string> = {
   "81": "Valeurs comptables des cessions d'immobilisations", "82": "Produits des cessions d'immobilisations", "83": "Charges hors activités ordinaires", "84": "Produits hors activités ordinaires", "85": "Dotations hors activités ordinaires", "86": "Reprises hors activités ordinaires", "87": "Participation des travailleurs", "88": "Subventions d'équilibre", "89": "Impôts sur le résultat",
   "131": "Résultat net : bénéfice", "139": "Résultat net : perte",
 };
-export const intituleCompte = (c: string) => COMPTES_SYSCOHADA[c] ?? COMPTES_SYSCOHADA[c.slice(0, 3)] ?? COMPTES_SYSCOHADA[c.slice(0, 2)] ?? "";
+export const intituleCompte = (c: string) => COMPTES_SYSCOHADA[c] ?? PLAN_REFERENCE[c.slice(0, 3)] ?? COMPTES_SYSCOHADA[c.slice(0, 3)] ?? COMPTES_SYSCOHADA[c.slice(0, 2)] ?? "";
+
+/** Le compte se rattache-t-il à une racine connue du plan de référence (3 chiffres, à défaut 2) ? */
+export const racineConnue = (c: string) => !!(PLAN_REFERENCE[c.slice(0, 3)] || COMPTES_SYSCOHADA[c.slice(0, 2)]);
 
 export const JOURNAUX_PAR_DEFAUT = [
   { code: "AC", libelle: "Achats" }, { code: "VE", libelle: "Ventes" }, { code: "BQ", libelle: "Banque" },

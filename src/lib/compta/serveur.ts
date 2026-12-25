@@ -2,6 +2,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { controlerEcriture, periodeDe, type Ligne } from "./journal";
 import { JOURNAUX_PAR_DEFAUT } from "./plan";
+import { parametresEffectifs } from "./parametres";
 
 export const ligneSchema = z.object({
   compte: z.string().trim(), libelle: z.string().trim().max(200).optional(), debit: z.number().min(0).default(0), credit: z.number().min(0).default(0),
@@ -28,6 +29,11 @@ export async function bornesExercice(clientId: string, code: number): Promise<{ 
 /** Contrôles qui demandent la base : tiers et sections du dossier, compatibilité tiers/compte. */
 export async function controlerReferences(clientId: string, lignes: Ligne[]): Promise<string[]> {
   const err: string[] = [];
+  const parametres = await prisma.parametresCompta.findFirst({ where: { clientId }, select: { planStrict: true } });
+  if (parametres?.planStrict) {
+    const connus = new Set((await prisma.compteDossier.findMany({ where: { clientId, actif: true, numero: { in: [...new Set(lignes.map((l) => l.compte))] } }, select: { numero: true } })).map((c) => c.numero));
+    lignes.forEach((l, i) => { if (!connus.has(l.compte)) err.push(`Ligne ${i + 1} : le compte ${l.compte} n'existe pas dans le plan du dossier (plan strict).`); });
+  }
   const tiersIds = [...new Set(lignes.map((l) => l.tiersId).filter(Boolean))] as string[];
   const sectionIds = [...new Set(lignes.flatMap((l) => (l.ventilation ?? []).map((v) => v.sectionId)))];
   const [tiers, sections] = await Promise.all([
@@ -91,4 +97,10 @@ export async function validerEcriture(id: string, userId?: string) {
   await prisma.ecritureComptable.update({ where: { id }, data: { statut: "VALIDEE", numero, valideeLe: new Date(), valideeParId: userId ?? null } });
   await prisma.ligneEcriture.updateMany({ where: { ecritureId: id }, data: { validee: true } });
   return { numero };
+}
+
+/** Paramètres comptables effectifs d'un dossier (valeurs enregistrées, sinon valeurs par défaut). */
+export async function chargerParametres(clientId: string) {
+  const [p, c] = await Promise.all([prisma.parametresCompta.findFirst({ where: { clientId } }), prisma.client.findFirst({ where: { id: clientId }, select: { country: true } })]);
+  return parametresEffectifs(p, c?.country);
 }

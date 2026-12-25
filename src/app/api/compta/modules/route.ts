@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { ecritureDotations, ecritureHonoraires, ecriturePaie, ecritureVariationStocks } from "@/lib/compta/generateurs";
-import { bornesExercice, creerEcriture } from "@/lib/compta/serveur";
+import { bornesExercice, chargerParametres, creerEcriture } from "@/lib/compta/serveur";
 import { COLLECTIF_PAR_TYPE, prochainCodeTiers } from "@/lib/compta/tiers";
 import { ecartsDeConversion } from "@/lib/compta/devises";
 
@@ -27,7 +27,8 @@ export async function GET(req: Request) {
     prisma.payrollPeriod.findMany({ where: { clientId, status: { in: ["VALIDATED", "PAID"] } }, select: { id: true, periodName: true, status: true, paidAt: true, payslips: { select: { grossSalary: true, netSalary: true, taxes: true, employeeSocials: true, employerSocials: true } } }, orderBy: { createdAt: "desc" }, take: 36 }),
     prisma.ligneEcriture.findMany({ where: { clientId, exercice, validee: true, compte: { gte: "31", lt: "39" } }, select: { compte: true, debit: true, credit: true } }),
   ]);
-  const dot = ecritureDotations(immos, exercice);
+  const parametres = await chargerParametres(clientId);
+  const dot = ecritureDotations(immos, exercice, parametres.comptes);
   const enDevise = await prisma.ligneEcriture.findMany({ where: { clientId, exercice, validee: true, lettrage: null, devise: { not: null } }, select: { devise: true, montantDevise: true, debit: true, credit: true, compte: true } });
   const devises = [...new Set(enDevise.filter((l) => /^4[0-7]/.test(l.compte)).map((l) => l.devise!))].map((dv) => ({ devise: dv, lignes: enDevise.filter((l) => l.devise === dv && /^4[0-7]/.test(l.compte)).length }));
   const fait = await deja(clientId, [`DOTATIONS:${exercice}`, `STOCKS:${exercice}`, `ECARTS:${exercice}`, ...periodes.flatMap((p) => [`PAIE:${p.id}`, `PAIE_PAIEMENT:${p.id}`])]);
@@ -35,7 +36,7 @@ export async function GET(req: Request) {
   for (const l of stocks) stockInitial[l.compte] = Math.round(((stockInitial[l.compte] ?? 0) + l.debit - l.credit) * 100) / 100;
   return NextResponse.json({
     dotations: { ...dot, faite: fait.has(`DOTATIONS:${exercice}`), immobilisations: immos.length },
-    paie: periodes.map((p) => { const e = ecriturePaie(p.payslips, p.periodName); return { id: p.id, periode: p.periodName, statut: p.status, payee: !!p.paidAt, bulletins: p.payslips.length, totaux: e.totaux, avertissement: e.avertissement, faite: fait.has(`PAIE:${p.id}`), paiementFait: fait.has(`PAIE_PAIEMENT:${p.id}`) }; }),
+    paie: periodes.map((p) => { const e = ecriturePaie(p.payslips, p.periodName, parametres.comptes); return { id: p.id, periode: p.periodName, statut: p.status, payee: !!p.paidAt, bulletins: p.payslips.length, totaux: e.totaux, avertissement: e.avertissement, faite: fait.has(`PAIE:${p.id}`), paiementFait: fait.has(`PAIE_PAIEMENT:${p.id}`) }; }),
     stocks: { initial: stockInitial, faite: fait.has(`STOCKS:${exercice}`) },
     devises: { liste: devises, faite: fait.has(`ECARTS:${exercice}`) },
   });
@@ -56,12 +57,13 @@ export async function POST(req: Request) {
   const p = schema.safeParse(await req.json().catch(() => ({})));
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   const b = p.data;
+  const { comptes } = await chargerParametres(b.clientId);
   const base = { clientId: b.clientId, cabinetId: session.cabinetId, userId: session.id, origine: "MODULE" };
   const repondre = (r: Awaited<ReturnType<typeof creerEcriture>>, extra: object = {}) => r.erreurs ? NextResponse.json({ error: r.erreurs.join(" ") }, { status: 400 }) : NextResponse.json({ ecriture: r.ecriture, ...extra }, { status: 201 });
 
   if (b.action === "dotations") {
     if ((await deja(b.clientId, [`DOTATIONS:${b.exercice}`])).size) return NextResponse.json({ error: "Dotations de l'exercice déjà générées." }, { status: 409 });
-    const d = ecritureDotations(await prisma.fixedAsset.findMany({ where: { clientId: b.clientId }, take: 5000 }), b.exercice);
+    const d = ecritureDotations(await prisma.fixedAsset.findMany({ where: { clientId: b.clientId }, take: 5000 }), b.exercice, comptes);
     if (!d.lignes.length) return NextResponse.json({ error: "Aucune dotation à passer (durées d'utilité à renseigner ?)." }, { status: 400 });
     const { fin } = await bornesExercice(b.clientId, b.exercice);
     return repondre(await creerEcriture({ ...base, journal: "OD", date: fin, piece: `DOT-${b.exercice}`, libelle: `Dotations aux amortissements ${b.exercice}`, lignes: d.lignes, sourceModule: `DOTATIONS:${b.exercice}` }), { anomalies: d.anomalies });
@@ -71,10 +73,10 @@ export async function POST(req: Request) {
     if (!per || !["VALIDATED", "PAID"].includes(per.status)) return NextResponse.json({ error: "Période de paie validée introuvable." }, { status: 404 });
     const cle = `${b.action === "paie" ? "PAIE" : "PAIE_PAIEMENT"}:${per.id}`;
     if ((await deja(b.clientId, [cle])).size) return NextResponse.json({ error: "Écriture déjà générée pour cette période." }, { status: 409 });
-    const e = ecriturePaie(per.payslips, per.periodName);
+    const e = ecriturePaie(per.payslips, per.periodName, comptes);
     if (b.action === "paie") return repondre(await creerEcriture({ ...base, journal: "OD", date: b.date, piece: `PAIE-${per.periodName}`.slice(0, 60), libelle: `Salaires ${per.periodName}`, lignes: e.lignes, sourceModule: cle }), { avertissement: e.avertissement });
     const net = e.totaux.netCalcule;
-    return repondre(await creerEcriture({ ...base, journal: b.compteTresorerie.startsWith("57") ? "CA" : "BQ", date: b.date, piece: `PAIE-${per.periodName}`.slice(0, 60), libelle: `Paiement des salaires ${per.periodName}`, lignes: [{ compte: "422100", libelle: "Salaires nets", debit: net, credit: 0 }, { compte: b.compteTresorerie, libelle: "Salaires nets", debit: 0, credit: net }], sourceModule: cle }));
+    return repondre(await creerEcriture({ ...base, journal: b.compteTresorerie.startsWith("57") ? "CA" : "BQ", date: b.date, piece: `PAIE-${per.periodName}`.slice(0, 60), libelle: `Paiement des salaires ${per.periodName}`, lignes: [{ compte: comptes.personnel, libelle: "Salaires nets", debit: net, credit: 0 }, { compte: b.compteTresorerie, libelle: "Salaires nets", debit: 0, credit: net }], sourceModule: cle }));
   }
   if (b.action === "stocks") {
     if ((await deja(b.clientId, [`STOCKS:${b.exercice}`])).size) return NextResponse.json({ error: "Variation des stocks déjà générée pour cet exercice." }, { status: 409 });
@@ -103,16 +105,16 @@ export async function POST(req: Request) {
     const nom = f.client.companyName || `${f.client.firstName ?? ""} ${f.client.lastName ?? ""}`.trim() || "Client";
     let t = tiersExistants.find((x) => x.nom.toLowerCase() === nom.toLowerCase());
     if (!t) {
-      t = await prisma.tiersComptable.create({ data: { cabinetId: session.cabinetId, clientId: b.clientId, type: "CLIENT", code: prochainCodeTiers("CLIENT", tiersExistants.map((x) => x.code)), nom, compteCollectif: COLLECTIF_PAR_TYPE.CLIENT } });
+      t = await prisma.tiersComptable.create({ data: { cabinetId: session.cabinetId, clientId: b.clientId, type: "CLIENT", code: prochainCodeTiers("CLIENT", tiersExistants.map((x) => x.code)), nom, compteCollectif: comptes.clients || COLLECTIF_PAR_TYPE.CLIENT } });
       tiersExistants.push(t);
     }
     if (!faites.has(`HONO:${f.id}`)) {
-      const r = await creerEcriture({ ...base, journal: "VE", date: f.issueDate, piece: f.invoiceNumber, libelle: `Honoraires ${nom} ${f.invoiceNumber}`.slice(0, 200), lignes: ecritureHonoraires(f, t, f.dueDate), sourceModule: `HONO:${f.id}` });
+      const r = await creerEcriture({ ...base, journal: "VE", date: f.issueDate, piece: f.invoiceNumber, libelle: `Honoraires ${nom} ${f.invoiceNumber}`.slice(0, 200), lignes: ecritureHonoraires(f, t, f.dueDate, comptes), sourceModule: `HONO:${f.id}` });
       if (r.erreurs) { erreurs.push(`${f.invoiceNumber} : ${r.erreurs[0]}`); continue; }
       creees++;
     }
     if (f.paidDate && !faites.has(`HONO_PAY:${f.id}`)) {
-      const r = await creerEcriture({ ...base, journal: "BQ", date: f.paidDate, piece: f.invoiceNumber, libelle: `Règlement ${nom} ${f.invoiceNumber}`.slice(0, 200), lignes: [{ compte: "521100", libelle: `Règlement ${f.invoiceNumber}`, debit: f.total, credit: 0 }, { compte: t.compteCollectif, tiersId: t.id, libelle: `Règlement ${f.invoiceNumber}`, debit: 0, credit: f.total }], sourceModule: `HONO_PAY:${f.id}` });
+      const r = await creerEcriture({ ...base, journal: "BQ", date: f.paidDate, piece: f.invoiceNumber, libelle: `Règlement ${nom} ${f.invoiceNumber}`.slice(0, 200), lignes: [{ compte: comptes.banque, libelle: `Règlement ${f.invoiceNumber}`, debit: f.total, credit: 0 }, { compte: t.compteCollectif, tiersId: t.id, libelle: `Règlement ${f.invoiceNumber}`, debit: 0, credit: f.total }], sourceModule: `HONO_PAY:${f.id}` });
       if (r.erreurs) erreurs.push(`${f.invoiceNumber} (règlement) : ${r.erreurs[0]}`); else creees++;
     }
   }

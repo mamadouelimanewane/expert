@@ -16,7 +16,8 @@ function soldes(lignes: L[]) {
 }
 const somme = (s: Map<string, number>, f: (c: string) => boolean) => r2([...s.entries()].filter(([c]) => f(c)).reduce((a, [, v]) => a + v, 0));
 
-export function controlesRevision(p: { lignes: L[]; ecritures: E[]; brouillons: number; moisClos: string[]; moisEcoules: string[]; maintenant: Date; tauxTVA?: number }): Anomalie[] {
+export function controlesRevision(p: { lignes: L[]; ecritures: E[]; brouillons: number; moisClos: string[]; moisEcoules: string[]; maintenant: Date; tauxTVA?: number; seuils?: { joursTiersAnciens?: number; tvaMin?: number; tvaMax?: number } }): Anomalie[] {
+  const seuil = { joursTiersAnciens: 180, tvaMin: 0.5, tvaMax: 1.2, ...p.seuils };
   const a: Anomalie[] = [];
   const s = soldes(p.lignes);
   const td = r2(p.lignes.reduce((x, l) => x + l.debit, 0)), tc = r2(p.lignes.reduce((x, l) => x + l.credit, 0));
@@ -50,7 +51,7 @@ export function controlesRevision(p: { lignes: L[]; ecritures: E[]; brouillons: 
   const taux = p.tauxTVA ?? 18;
   if (ca > 0) {
     const attendue = (ca * taux) / 100;
-    if (collectee < attendue * 0.5 || collectee > attendue * 1.2) a.push({ code: "TVA_CA", gravite: "ALERTE", titre: "TVA collectée incohérente avec le chiffre d'affaires", detail: `TVA collectée ${fcfa(collectee)} pour un chiffre d'affaires de ${fcfa(ca)}, soit ${Math.round((collectee / ca) * 1000) / 10} % (taux normal ${taux} %). Ventes exonérées, export ou TVA oubliée ?`, comptes: ["443", "70"] });
+    if (collectee < attendue * seuil.tvaMin || collectee > attendue * seuil.tvaMax) a.push({ code: "TVA_CA", gravite: "ALERTE", titre: "TVA collectée incohérente avec le chiffre d'affaires", detail: `TVA collectée ${fcfa(collectee)} pour un chiffre d'affaires de ${fcfa(ca)}, soit ${Math.round((collectee / ca) * 1000) / 10} % (taux normal ${taux} %). Ventes exonérées, export ou TVA oubliée ?`, comptes: ["443", "70"] });
   }
   const deductible = somme(s, (c) => c.startsWith("445"));
   if (deductible > 0 && collectee >= 0 && deductible > collectee * 1.5 && deductible > 1_000_000) a.push({ code: "TVA_CREDIT", gravite: "INFO", titre: "Crédit de TVA important", detail: `TVA déductible ${fcfa(deductible)} contre collectée ${fcfa(collectee)} : vérifier le droit à déduction et envisager une demande de remboursement.` });
@@ -58,8 +59,8 @@ export function controlesRevision(p: { lignes: L[]; ecritures: E[]; brouillons: 
   // Tiers
   const sansTiers = p.lignes.filter((l) => /^4[01]/.test(l.compte) && !l.tiersId);
   if (sansTiers.length) a.push({ code: "SANS_TIERS", gravite: "INFO", titre: "Lignes clients ou fournisseurs sans tiers", detail: `${sansTiers.length} ligne(s) sur les comptes 40/41 ne sont rattachées à aucun tiers : le suivi individuel et la balance âgée sont incomplets.` });
-  const vieilles = p.lignes.filter((l) => /^4[01]/.test(l.compte) && !l.lettrage && l.debit - l.credit !== 0 && p.maintenant.getTime() - l.date.getTime() > 180 * 86_400_000);
-  if (vieilles.length) a.push({ code: "VIEUX_TIERS", gravite: "ALERTE", titre: "Créances ou dettes de plus de six mois non lettrées", detail: `${vieilles.length} ligne(s), ${fcfa(vieilles.reduce((x, l) => x + Math.abs(l.debit - l.credit), 0))} : lettrer ce qui est réglé, provisionner les créances douteuses (491), relancer.`, action: "Lettrage automatique puis revue tiers par tiers." });
+  const vieilles = p.lignes.filter((l) => /^4[01]/.test(l.compte) && !l.lettrage && l.debit - l.credit !== 0 && p.maintenant.getTime() - l.date.getTime() > seuil.joursTiersAnciens * 86_400_000);
+  if (vieilles.length) a.push({ code: "VIEUX_TIERS", gravite: "ALERTE", titre: `Créances ou dettes de plus de ${seuil.joursTiersAnciens} jours non lettrées`, detail: `${vieilles.length} ligne(s), ${fcfa(vieilles.reduce((x, l) => x + Math.abs(l.debit - l.credit), 0))} : lettrer ce qui est réglé, provisionner les créances douteuses (491), relancer.`, action: "Lettrage automatique puis revue tiers par tiers." });
 
   // Immobilisations sans dotation
   const immobilise = somme(s, (c) => /^2[1-4]/.test(c));
