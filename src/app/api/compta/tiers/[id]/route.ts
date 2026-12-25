@@ -2,12 +2,14 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID } from "@/lib/compta/ids";
 
 // Relevé de compte d'un tiers (toutes ses lignes, solde progressif) et modification de sa fiche.
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { denied } = await requireStaff();
   if (denied) return denied;
   const { id } = await params;
+  if (!OBJECT_ID.test(id)) return NextResponse.json({ error: "Introuvable." }, { status: 404 });
   const t = await prisma.tiersComptable.findFirst({ where: { id } });
   if (!t) return NextResponse.json({ error: "Tiers introuvable." }, { status: 404 });
   const nonLettrees = new URL(req.url).searchParams.get("nonLettrees") === "1";
@@ -23,6 +25,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const { denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR", "ASSISTANT"]);
   if (denied) return denied;
   const { id } = await params;
+  if (!OBJECT_ID.test(id)) return NextResponse.json({ error: "Introuvable." }, { status: 404 });
   const p = maj.safeParse(await req.json().catch(() => ({})));
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   const r = await prisma.tiersComptable.updateMany({ where: { id }, data: { ...p.data, email: p.data.email === "" ? null : p.data.email } });

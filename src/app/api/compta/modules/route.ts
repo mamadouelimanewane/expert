@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID, zId } from "@/lib/compta/ids";
 import { ecritureDotations, ecritureHonoraires, ecriturePaie, ecritureVariationStocks } from "@/lib/compta/generateurs";
 import { bornesExercice, chargerParametres, creerEcriture } from "@/lib/compta/serveur";
 import { COLLECTIF_PAR_TYPE, prochainCodeTiers } from "@/lib/compta/tiers";
@@ -21,7 +22,7 @@ export async function GET(req: Request) {
   const u = new URL(req.url);
   const clientId = u.searchParams.get("clientId");
   const exercice = Number(u.searchParams.get("exercice")) || new Date().getFullYear();
-  if (!clientId) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
+  if (!clientId || !OBJECT_ID.test(clientId)) return NextResponse.json({ error: "clientId requis ou invalide." }, { status: 400 });
   const [immos, periodes, stocks] = await Promise.all([
     prisma.fixedAsset.findMany({ where: { clientId }, take: 5000 }),
     prisma.payrollPeriod.findMany({ where: { clientId, status: { in: ["VALIDATED", "PAID"] } }, select: { id: true, periodName: true, status: true, paidAt: true, payslips: { select: { grossSalary: true, netSalary: true, taxes: true, employeeSocials: true, employerSocials: true } } }, orderBy: { createdAt: "desc" }, take: 36 }),
@@ -43,12 +44,12 @@ export async function GET(req: Request) {
 }
 
 const schema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("dotations"), clientId: z.string(), exercice: z.number().int() }),
-  z.object({ action: z.literal("paie"), clientId: z.string(), periodId: z.string(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
-  z.object({ action: z.literal("paiementPaie"), clientId: z.string(), periodId: z.string(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), compteTresorerie: z.string().regex(/^5\d{2,10}$/) }),
-  z.object({ action: z.literal("stocks"), clientId: z.string(), exercice: z.number().int(), final: z.record(z.string().regex(/^3[1-8]\d{0,8}$/), z.number().min(0)) }),
-  z.object({ action: z.literal("ecarts"), clientId: z.string(), exercice: z.number().int(), cours: z.record(z.string().regex(/^[A-Z]{3}$/), z.number().positive()) }),
-  z.object({ action: z.literal("honoraires"), clientId: z.string(), du: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), au: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
+  z.object({ action: z.literal("dotations"), clientId: zId, exercice: z.number().int() }),
+  z.object({ action: z.literal("paie"), clientId: zId, periodId: zId, date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
+  z.object({ action: z.literal("paiementPaie"), clientId: zId, periodId: zId, date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), compteTresorerie: z.string().regex(/^5\d{2,10}$/) }),
+  z.object({ action: z.literal("stocks"), clientId: zId, exercice: z.number().int(), final: z.record(z.string().regex(/^3[1-8]\d{0,8}$/), z.number().min(0)) }),
+  z.object({ action: z.literal("ecarts"), clientId: zId, exercice: z.number().int(), cours: z.record(z.string().regex(/^[A-Z]{3}$/), z.number().positive()) }),
+  z.object({ action: z.literal("honoraires"), clientId: zId, du: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), au: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
 ]);
 
 export async function POST(req: Request) {

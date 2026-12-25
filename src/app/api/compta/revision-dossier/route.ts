@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID, zId } from "@/lib/compta/ids";
 import { CYCLES, controlerVisa, soldesCycle, type Statut } from "@/lib/compta/dossier-revision";
 import { controlesRevision } from "@/lib/compta/revision";
 import { chargerParametres } from "@/lib/compta/serveur";
@@ -15,7 +16,7 @@ export async function GET(req: Request) {
   const u = new URL(req.url);
   const clientId = u.searchParams.get("clientId");
   const exercice = Number(u.searchParams.get("exercice")) || new Date().getFullYear();
-  if (!clientId) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
+  if (!clientId || !OBJECT_ID.test(clientId)) return NextResponse.json({ error: "clientId requis ou invalide." }, { status: 400 });
   const agr = async (ex: number) => (await prisma.ligneEcriture.groupBy({ by: ["compte"], where: { clientId, exercice: ex, validee: true }, _sum: { debit: true, credit: true } })).map((g) => ({ compte: g.compte, debit: g._sum.debit ?? 0, credit: g._sum.credit ?? 0 }));
   const [n, n1, feuilles, lignes, ecritures, params] = await Promise.all([
     agr(exercice), agr(exercice - 1),
@@ -38,8 +39,8 @@ export async function GET(req: Request) {
 }
 
 const schema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("enregistrer"), clientId: z.string(), exercice: z.number().int(), cycle: z.string(), travaux: z.string().max(10000).optional(), conclusion: z.string().max(4000).optional(), pointsOuverts: z.array(z.string().max(300)).max(50).optional() }),
-  z.object({ action: z.literal("visa"), clientId: z.string(), exercice: z.number().int(), cycle: z.string(), visa: z.enum(["PREPARE", "REVU", "VALIDE", "ROUVRIR"]) }),
+  z.object({ action: z.literal("enregistrer"), clientId: zId, exercice: z.number().int(), cycle: z.string(), travaux: z.string().max(10000).optional(), conclusion: z.string().max(4000).optional(), pointsOuverts: z.array(z.string().max(300)).max(50).optional() }),
+  z.object({ action: z.literal("visa"), clientId: zId, exercice: z.number().int(), cycle: z.string(), visa: z.enum(["PREPARE", "REVU", "VALIDE", "ROUVRIR"]) }),
 ]);
 
 export async function POST(req: Request) {

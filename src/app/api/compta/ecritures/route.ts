@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID, zId } from "@/lib/compta/ids";
 import { creerEcriture, ligneSchema } from "@/lib/compta/serveur";
 
-const schema = z.object({ clientId: z.string().min(1), journal: z.string().trim().min(1).max(6), date: z.string().min(8), piece: z.string().trim().max(60).nullable().optional(), libelle: z.string().trim().min(1).max(200), lignes: z.array(ligneSchema).min(2).max(200), valider: z.boolean().default(false), documentId: z.string().regex(/^[a-f0-9]{24}$/i).nullable().optional() });
+const schema = z.object({ clientId: zId, journal: z.string().trim().min(1).max(6), date: z.string().min(8), piece: z.string().trim().max(60).nullable().optional(), libelle: z.string().trim().min(1).max(200), lignes: z.array(ligneSchema).min(2).max(200), valider: z.boolean().default(false), documentId: z.string().regex(/^[a-f0-9]{24}$/i).nullable().optional() });
 
 // Écritures d'un dossier, avec leurs lignes.
 export async function GET(req: Request) {
@@ -12,7 +13,7 @@ export async function GET(req: Request) {
   if (denied) return denied;
   const u = new URL(req.url);
   const clientId = u.searchParams.get("clientId");
-  if (!clientId) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
+  if (!clientId || !OBJECT_ID.test(clientId)) return NextResponse.json({ error: "clientId requis ou invalide." }, { status: 400 });
   const exercice = Number(u.searchParams.get("exercice")) || new Date().getFullYear();
   const where = { clientId, exercice, ...(u.searchParams.get("journal") ? { journal: u.searchParams.get("journal")! } : {}), ...(u.searchParams.get("periode") ? { periode: u.searchParams.get("periode")! } : {}), ...(u.searchParams.get("statut") ? { statut: u.searchParams.get("statut")! } : {}) };
   const recherche = u.searchParams.get("recherche")?.trim();

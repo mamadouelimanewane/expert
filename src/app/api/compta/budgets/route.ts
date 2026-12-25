@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID, zId } from "@/lib/compta/ids";
 import { budgetVsRealise, mensualiser } from "@/lib/compta/analytique";
 import { bornesExercice } from "@/lib/compta/serveur";
 
@@ -12,7 +13,7 @@ export async function GET(req: Request) {
   const u = new URL(req.url);
   const clientId = u.searchParams.get("clientId");
   const exercice = Number(u.searchParams.get("exercice"));
-  if (!clientId || !exercice) return NextResponse.json({ error: "clientId et exercice requis." }, { status: 400 });
+  if (!clientId || !OBJECT_ID.test(clientId) || !exercice) return NextResponse.json({ error: "clientId et exercice requis." }, { status: 400 });
   const { mois } = await bornesExercice(clientId, exercice);
   const maintenant = new Date().toISOString().slice(0, 7);
   const jusqua = Math.min(11, Number(u.searchParams.get("mois") ?? (mois.includes(maintenant) ? mois.indexOf(maintenant) : 11)));
@@ -23,7 +24,7 @@ export async function GET(req: Request) {
   return NextResponse.json({ mois, jusqua, suivi: budgetVsRealise(budgets, lignes, mois, jusqua) });
 }
 
-const schema = z.object({ clientId: z.string().min(1), exercice: z.number().int(), compte: z.string().regex(/^[67]\d{0,7}$/), sectionId: z.string().regex(/^[a-f0-9]{24}$/i).nullable().optional(), annuel: z.number().min(0).optional(), mensuel: z.array(z.number().min(0)).length(12).optional() }).refine((v) => v.annuel !== undefined || v.mensuel, { message: "Montant annuel ou 12 montants mensuels requis." });
+const schema = z.object({ clientId: zId, exercice: z.number().int(), compte: z.string().regex(/^[67]\d{0,7}$/), sectionId: z.string().regex(/^[a-f0-9]{24}$/i).nullable().optional(), annuel: z.number().min(0).optional(), mensuel: z.array(z.number().min(0)).length(12).optional() }).refine((v) => v.annuel !== undefined || v.mensuel, { message: "Montant annuel ou 12 montants mensuels requis." });
 
 export async function POST(req: Request) {
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);

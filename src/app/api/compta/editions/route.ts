@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma, prismaSystem } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID } from "@/lib/compta/ids";
 import { balanceAuxiliaire, balanceSixColonnes, centralisateur, editionJournaux, grandLivre } from "@/lib/compta/editions";
 import { bornesExercice } from "@/lib/compta/serveur";
 import { controlesLiasse, notesAnnexes } from "@/lib/compta/notes";
@@ -15,7 +16,7 @@ export async function GET(req: Request) {
   const u = new URL(req.url);
   const clientId = u.searchParams.get("clientId"), etat = u.searchParams.get("etat") ?? "balance";
   const exercice = Number(u.searchParams.get("exercice")) || new Date().getFullYear();
-  if (!clientId) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
+  if (!clientId || !OBJECT_ID.test(clientId)) return NextResponse.json({ error: "clientId requis ou invalide." }, { status: 400 });
   const client = await prisma.client.findFirst({ where: { id: clientId }, select: { companyName: true, firstName: true, lastName: true, ninea: true, rccm: true, address: true } });
   if (!client) return NextResponse.json({ error: "Client introuvable." }, { status: 404 });
   const du = u.searchParams.get("du"), au = u.searchParams.get("au");

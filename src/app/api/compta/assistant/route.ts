@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { zId } from "@/lib/compta/ids";
 import { completer, isLLMConfigured, MESSAGE_LLM_NON_CONFIGURE } from "@/lib/llm";
 import { CreditsIAEpuises, IADesactivee } from "@/lib/ia/compteur";
 import { intituleCompte } from "@/lib/compta/plan";
@@ -10,7 +11,7 @@ import { controlesRevision } from "@/lib/compta/revision";
 export const maxDuration = 60;
 
 // Assistant du dossier : questions en français, réponses tirées des écritures validées de l'exercice.
-const schema = z.object({ clientId: z.string().min(1), exercice: z.number().int(), question: z.string().trim().min(3).max(600) });
+const schema = z.object({ clientId: zId, exercice: z.number().int(), question: z.string().trim().min(3).max(600) });
 const fcfa = (n: number) => `${Math.round(n).toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ")}`;
 
 export async function POST(req: Request) {

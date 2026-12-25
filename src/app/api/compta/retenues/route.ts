@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID } from "@/lib/compta/ids";
 import { chargerParametres } from "@/lib/compta/serveur";
 
 // État récapitulatif des retenues à la source opérées, par mois (compte des retenues à reverser).
@@ -10,7 +11,7 @@ export async function GET(req: Request) {
   const u = new URL(req.url);
   const clientId = u.searchParams.get("clientId");
   const exercice = Number(u.searchParams.get("exercice")) || new Date().getFullYear();
-  if (!clientId) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
+  if (!clientId || !OBJECT_ID.test(clientId)) return NextResponse.json({ error: "clientId requis ou invalide." }, { status: 400 });
   const { comptes } = await chargerParametres(clientId);
   const lignes = await prisma.ligneEcriture.findMany({ where: { clientId, exercice, validee: true, compte: comptes.retenuesSource, credit: { gt: 0 } }, select: { date: true, libelle: true, credit: true, ecritureId: true }, orderBy: { date: "asc" }, take: 20000 });
   const tiersLignes = await prisma.ligneEcriture.findMany({ where: { ecritureId: { in: [...new Set(lignes.map((l) => l.ecritureId))] }, tiersId: { not: null } }, select: { ecritureId: true, tiersId: true } });

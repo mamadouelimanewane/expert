@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID } from "@/lib/compta/ids";
 import { controlesRevision } from "@/lib/compta/revision";
 import { bornesExercice, chargerParametres } from "@/lib/compta/serveur";
 
@@ -13,7 +14,7 @@ export async function GET(req: Request) {
   const u = new URL(req.url);
   const clientId = u.searchParams.get("clientId");
   const exercice = Number(u.searchParams.get("exercice")) || new Date().getFullYear();
-  if (!clientId) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
+  if (!clientId || !OBJECT_ID.test(clientId)) return NextResponse.json({ error: "clientId requis ou invalide." }, { status: 400 });
   const client = await prisma.client.findFirst({ where: { id: clientId }, select: { country: true } });
   if (!client) return NextResponse.json({ error: "Client introuvable." }, { status: 404 });
   const [lignes, ecritures, brouillons, verrous, bornes] = await Promise.all([

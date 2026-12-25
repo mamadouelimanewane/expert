@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID, zId } from "@/lib/compta/ids";
 import { balanceAgeeParTiers, COLLECTIF_PAR_TYPE, prochainCodeTiers, type TypeTiers } from "@/lib/compta/tiers";
 import { chargerParametres } from "@/lib/compta/serveur";
 
@@ -11,7 +12,7 @@ export async function GET(req: Request) {
   if (denied) return denied;
   const u = new URL(req.url);
   const clientId = u.searchParams.get("clientId");
-  if (!clientId) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
+  if (!clientId || !OBJECT_ID.test(clientId)) return NextResponse.json({ error: "clientId requis ou invalide." }, { status: 400 });
   const tiers = await prisma.tiersComptable.findMany({ where: { clientId }, orderBy: [{ type: "asc" }, { nom: "asc" }], take: 5000 });
   if (u.searchParams.get("liste") === "1") return NextResponse.json({ tiers });
   const lignes = await prisma.ligneEcriture.findMany({ where: { clientId, validee: true, tiersId: { not: null }, lettrage: null }, select: { tiersId: true, debit: true, credit: true, date: true, echeance: true, lettrage: true }, take: 200000 });
@@ -20,7 +21,7 @@ export async function GET(req: Request) {
   return NextResponse.json({ tiers: tiers.map((t) => ({ ...t, balance: ages.get(t.id) ?? null })), lignesSansTiers: sansTiers });
 }
 
-const schema = z.object({ clientId: z.string().min(1), type: z.enum(["CLIENT", "FOURNISSEUR", "SALARIE", "AUTRE"]), nom: z.string().trim().min(1).max(120), compteCollectif: z.string().regex(/^4[0-7]\d{1,10}$/).optional(), telephone: z.string().trim().max(30).optional(), email: z.string().trim().email().optional().or(z.literal("")), ninea: z.string().trim().max(30).optional(), delaiPaiementJours: z.number().int().min(0).max(365).optional() });
+const schema = z.object({ clientId: zId, type: z.enum(["CLIENT", "FOURNISSEUR", "SALARIE", "AUTRE"]), nom: z.string().trim().min(1).max(120), compteCollectif: z.string().regex(/^4[0-7]\d{1,10}$/).optional(), telephone: z.string().trim().max(30).optional(), email: z.string().trim().email().optional().or(z.literal("")), ninea: z.string().trim().max(30).optional(), delaiPaiementJours: z.number().int().min(0).max(365).optional() });
 
 export async function POST(req: Request) {
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR", "ASSISTANT"]);

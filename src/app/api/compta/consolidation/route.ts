@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { zId } from "@/lib/compta/ids";
 import { consolider } from "@/lib/compta/notes";
 
 export const maxDuration = 60;
 
 // Consolidation légère : balance cumulée de plusieurs dossiers d'un groupe, comptes réciproques éliminés.
-const schema = z.object({ clientIds: z.array(z.string()).min(2).max(20), exercice: z.number().int(), prefixes: z.array(z.string().regex(/^\d{1,6}$/)).max(10).default(["18"]) });
+const schema = z.object({ clientIds: z.array(zId).min(2).max(20), exercice: z.number().int(), prefixes: z.array(z.string().regex(/^\d{1,6}$/)).max(10).default(["18"]) });
 
 export async function POST(req: Request) {
   const { denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);

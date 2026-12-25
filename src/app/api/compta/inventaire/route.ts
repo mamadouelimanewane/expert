@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID, zId } from "@/lib/compta/ids";
 import { contrepasser } from "@/lib/compta/journal";
 import { LIBELLES_INVENTAIRE, lignesInventaire, type TypeInventaire } from "@/lib/compta/inventaire";
 import { bornesExercice, chargerParametres, creerEcriture } from "@/lib/compta/serveur";
@@ -13,7 +14,7 @@ export async function GET(req: Request) {
   const u = new URL(req.url);
   const clientId = u.searchParams.get("clientId");
   const exercice = Number(u.searchParams.get("exercice")) || new Date().getFullYear();
-  if (!clientId) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
+  if (!clientId || !OBJECT_ID.test(clientId)) return NextResponse.json({ error: "clientId requis ou invalide." }, { status: 400 });
   const ecritures = await prisma.ecritureComptable.findMany({ where: { clientId, exercice, aExtourner: true }, orderBy: { date: "asc" } });
   const extournes = await prisma.ecritureComptable.findMany({ where: { clientId, extourneDe: { in: ecritures.map((e) => e.id) } }, select: { extourneDe: true, id: true, statut: true } });
   const lignes = await prisma.ligneEcriture.findMany({ where: { ecritureId: { in: ecritures.map((e) => e.id) } }, select: { ecritureId: true, debit: true } });
@@ -21,8 +22,8 @@ export async function GET(req: Request) {
 }
 
 const schema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("creer"), clientId: z.string(), exercice: z.number().int(), type: z.enum(["CCA", "PCA", "FNP", "FAE", "CAP"]), compteGestion: z.string().regex(/^[67]\d{2,11}$/), montant: z.number().positive(), libelle: z.string().trim().min(1).max(200), tiersId: z.string().optional() }),
-  z.object({ action: z.literal("extourner"), clientId: z.string(), exercice: z.number().int() }),
+  z.object({ action: z.literal("creer"), clientId: zId, exercice: z.number().int(), type: z.enum(["CCA", "PCA", "FNP", "FAE", "CAP"]), compteGestion: z.string().regex(/^[67]\d{2,11}$/), montant: z.number().positive(), libelle: z.string().trim().min(1).max(200), tiersId: zId.optional() }),
+  z.object({ action: z.literal("extourner"), clientId: zId, exercice: z.number().int() }),
 ]);
 
 export async function POST(req: Request) {

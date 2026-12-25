@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID } from "@/lib/compta/ids";
 import { controlerEcriture, contrepasser, periodeDe } from "@/lib/compta/journal";
 import { creerEcriture, periodesVerrouillees, validerEcriture, assurerJournaux, ligneSchema, controlerReferences, donneesLigne, exerciceDeDate, tracerHistorique } from "@/lib/compta/serveur";
 
@@ -12,6 +13,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR", "ASSISTANT"]);
   if (denied) return denied;
   const { id } = await params;
+  if (!OBJECT_ID.test(id)) return NextResponse.json({ error: "Introuvable." }, { status: 404 });
   const e = await prisma.ecritureComptable.findFirst({ where: { id } });
   if (!e) return NextResponse.json({ error: "Écriture introuvable." }, { status: 404 });
   if (e.statut === "VALIDEE") return NextResponse.json({ error: "Écriture validée : elle ne se modifie plus, contrepassez-la." }, { status: 409 });
@@ -34,6 +36,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR", "ASSISTANT"]);
   if (denied) return denied;
   const { id } = await params;
+  if (!OBJECT_ID.test(id)) return NextResponse.json({ error: "Introuvable." }, { status: 404 });
   const e = await prisma.ecritureComptable.findFirst({ where: { id }, select: { statut: true, clientId: true, cabinetId: true, journal: true, libelle: true, date: true } });
   if (!e) return NextResponse.json({ error: "Écriture introuvable." }, { status: 404 });
   if (e.statut === "VALIDEE") return NextResponse.json({ error: "Une écriture validée ne se supprime pas : contrepassez-la." }, { status: 409 });
@@ -49,6 +52,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);
   if (denied) return denied;
   const { id } = await params;
+  if (!OBJECT_ID.test(id)) return NextResponse.json({ error: "Introuvable." }, { status: 404 });
   const p = action.safeParse(await req.json().catch(() => ({})));
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   if (p.data.action === "valider") {
@@ -69,6 +73,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { denied } = await requireStaff();
   if (denied) return denied;
   const { id } = await params;
+  if (!OBJECT_ID.test(id)) return NextResponse.json({ error: "Introuvable." }, { status: 404 });
   const e = await prisma.ecritureComptable.findFirst({ where: { id } });
   if (!e) return NextResponse.json({ error: "Écriture introuvable." }, { status: 404 });
   const historique = await prisma.historiqueEcriture.findMany({ where: { ecritureId: id }, orderBy: { createdAt: "asc" } });

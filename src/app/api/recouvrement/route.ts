@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prismaSystem } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { zId } from "@/lib/compta/ids";
 import { AuditService } from "@/lib/audit";
 import { isEmailSendConfigured, sendEmail } from "@/lib/email-send";
 import { isWhatsAppConfigured, sendWhatsAppMessage } from "@/lib/whatsapp";
@@ -22,9 +23,9 @@ export async function GET(req: Request) {
 }
 
 const schema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("relancer"), clientId: z.string(), canal: z.enum(["EMAIL", "WHATSAPP", "LIEN", "MANUEL"]) }),
-  z.object({ action: z.literal("promesse"), invoiceId: z.string(), promesseLe: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(), note: z.string().max(500).optional() }),
-  z.object({ action: z.literal("payee"), invoiceId: z.string(), paidDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
+  z.object({ action: z.literal("relancer"), clientId: zId, canal: z.enum(["EMAIL", "WHATSAPP", "LIEN", "MANUEL"]) }),
+  z.object({ action: z.literal("promesse"), invoiceId: zId, promesseLe: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(), note: z.string().max(500).optional() }),
+  z.object({ action: z.literal("payee"), invoiceId: zId, paidDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
   z.object({ action: z.literal("reglage"), relanceAuto: z.boolean() }),
 ]);
 

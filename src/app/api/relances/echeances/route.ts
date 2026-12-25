@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prismaSystem } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { zId } from "@/lib/compta/ids";
 import { isEmailSendConfigured, sendEmail } from "@/lib/email-send";
 import { isWhatsAppConfigured, sendWhatsAppMessage } from "@/lib/whatsapp";
 import { construireRappels, tracerRappel } from "@/lib/relances/echeances-serveur";
@@ -18,8 +19,8 @@ export async function GET() {
 }
 
 const schema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("envoyer"), clientId: z.string().min(1), canal: z.enum(["EMAIL", "WHATSAPP"]) }),
-  z.object({ action: z.literal("lien"), clientId: z.string().min(1) }),
+  z.object({ action: z.literal("envoyer"), clientId: zId, canal: z.enum(["EMAIL", "WHATSAPP"]) }),
+  z.object({ action: z.literal("lien"), clientId: zId }),
   z.object({ action: z.literal("reglage"), emailAuto: z.boolean(), joursAvant: z.number().int().min(1).max(30) }),
 ]);
 

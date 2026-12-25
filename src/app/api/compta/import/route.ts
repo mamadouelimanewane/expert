@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { zId } from "@/lib/compta/ids";
 import { aNouveauxDepuisBalance, ecrituresDepuisExport, lireCsv } from "@/lib/compta/import-journal";
 import { assurerJournaux, creerEcriture } from "@/lib/compta/serveur";
 
@@ -9,7 +10,7 @@ export const maxDuration = 300;
 
 // Reprise d'un dossier : fichier d'écritures (FEC, Sage, Odoo, générique) en brouillons, ou balance d'ouverture en à-nouveaux.
 // apercu: true → rien n'est écrit, on renvoie ce qui serait importé.
-const schema = z.object({ clientId: z.string().min(1), type: z.enum(["ECRITURES", "OUVERTURE"]), contenu: z.string().min(10).max(6_000_000), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), apercu: z.boolean().default(true) });
+const schema = z.object({ clientId: zId, type: z.enum(["ECRITURES", "OUVERTURE"]), contenu: z.string().min(10).max(6_000_000), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), apercu: z.boolean().default(true) });
 
 export async function POST(req: Request) {
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);

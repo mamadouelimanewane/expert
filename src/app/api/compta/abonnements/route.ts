@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID, zId } from "@/lib/compta/ids";
 import { genererAbonnements } from "@/lib/compta/abonnements-serveur";
 
 // Abonnements : un modèle d'écriture et un montant, générés en brouillon chaque mois.
@@ -9,16 +10,16 @@ export async function GET(req: Request) {
   const { denied } = await requireStaff();
   if (denied) return denied;
   const clientId = new URL(req.url).searchParams.get("clientId");
-  if (!clientId) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
+  if (!clientId || !OBJECT_ID.test(clientId)) return NextResponse.json({ error: "clientId requis ou invalide." }, { status: 400 });
   const abonnements = await prisma.abonnementEcriture.findMany({ where: { clientId }, orderBy: { createdAt: "desc" } });
   const modeles = await prisma.modeleEcriture.findMany({ where: { id: { in: abonnements.map((a) => a.modeleId) } }, select: { id: true, nom: true } });
   return NextResponse.json({ abonnements: abonnements.map((a) => ({ ...a, modele: modeles.find((m) => m.id === a.modeleId)?.nom ?? "modèle supprimé" })) });
 }
 
 const schema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("creer"), clientId: z.string(), modeleId: z.string(), montant: z.number().positive(), jour: z.number().int().min(1).max(31), debut: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), fin: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional() }),
-  z.object({ action: z.literal("basculer"), clientId: z.string(), id: z.string() }),
-  z.object({ action: z.literal("generer"), clientId: z.string() }),
+  z.object({ action: z.literal("creer"), clientId: zId, modeleId: zId, montant: z.number().positive(), jour: z.number().int().min(1).max(31), debut: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), fin: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional() }),
+  z.object({ action: z.literal("basculer"), clientId: zId, id: zId }),
+  z.object({ action: z.literal("generer"), clientId: zId }),
 ]);
 
 export async function POST(req: Request) {

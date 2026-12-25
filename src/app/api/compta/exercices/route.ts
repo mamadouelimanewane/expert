@@ -2,17 +2,18 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID, zId } from "@/lib/compta/ids";
 
 // Exercices d'un dossier qui ne suivent pas l'année civile (décalé, premier exercice court ou long).
 export async function GET(req: Request) {
   const { denied } = await requireStaff();
   if (denied) return denied;
   const clientId = new URL(req.url).searchParams.get("clientId");
-  if (!clientId) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
+  if (!clientId || !OBJECT_ID.test(clientId)) return NextResponse.json({ error: "clientId requis ou invalide." }, { status: 400 });
   return NextResponse.json({ exercices: await prisma.exerciceComptable.findMany({ where: { clientId }, orderBy: { debut: "asc" } }) });
 }
 
-const schema = z.object({ clientId: z.string().min(1), debut: z.string().regex(/^\d{4}-\d{2}-01$/), fin: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
+const schema = z.object({ clientId: zId, debut: z.string().regex(/^\d{4}-\d{2}-01$/), fin: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
 
 export async function POST(req: Request) {
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT"]);

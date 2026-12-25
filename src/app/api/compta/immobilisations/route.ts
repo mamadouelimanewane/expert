@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID, zId } from "@/lib/compta/ids";
 import { depreciationsClients, ecritureCession, tableauImmobilisations } from "@/lib/compta/immobilisations";
 import { valeurNetteComptable, type MethodeAmortissement } from "@/lib/amortissement";
 import { bornesExercice, chargerParametres, creerEcriture } from "@/lib/compta/serveur";
@@ -13,7 +14,7 @@ export async function GET(req: Request) {
   const u = new URL(req.url);
   const clientId = u.searchParams.get("clientId");
   const exercice = Number(u.searchParams.get("exercice")) || new Date().getFullYear();
-  if (!clientId) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
+  if (!clientId || !OBJECT_ID.test(clientId)) return NextResponse.json({ error: "clientId requis ou invalide." }, { status: 400 });
   const [immos, lignes, bornes, params] = await Promise.all([
     prisma.fixedAsset.findMany({ where: { clientId }, orderBy: { code: "asc" }, take: 5000 }),
     prisma.ligneEcriture.findMany({ where: { clientId, validee: true, debit: { gt: 0 }, compte: { gte: "21", lt: "25" } }, select: { id: true, compte: true, libelle: true, debit: true, date: true }, orderBy: { date: "desc" }, take: 1000 }),
@@ -49,9 +50,9 @@ async function creancesClientsAgees(clientId: string, fin: Date) {
 }
 
 const schema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("creerFiche"), clientId: z.string(), ligneId: z.string(), label: z.string().trim().min(1).max(120), category: z.string().trim().min(1).max(60), usefulLifeYears: z.number().int().min(1).max(50), depreciationMethod: z.enum(["LINEAIRE", "DEGRESSIF", "NON_AMORTISSABLE"]), serviceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
-  z.object({ action: z.literal("ceder"), clientId: z.string(), immoId: z.string(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), prix: z.number().min(0) }),
-  z.object({ action: z.literal("depreciations"), clientId: z.string(), exercice: z.number().int(), tranches: z.array(z.object({ jours: z.number().int().min(30), taux: z.number().min(0).max(100) })).min(1).max(6), exclus: z.array(z.string()).default([]) }),
+  z.object({ action: z.literal("creerFiche"), clientId: zId, ligneId: zId, label: z.string().trim().min(1).max(120), category: z.string().trim().min(1).max(60), usefulLifeYears: z.number().int().min(1).max(50), depreciationMethod: z.enum(["LINEAIRE", "DEGRESSIF", "NON_AMORTISSABLE"]), serviceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
+  z.object({ action: z.literal("ceder"), clientId: zId, immoId: zId, date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), prix: z.number().min(0) }),
+  z.object({ action: z.literal("depreciations"), clientId: zId, exercice: z.number().int(), tranches: z.array(z.object({ jours: z.number().int().min(30), taux: z.number().min(0).max(100) })).min(1).max(6), exclus: z.array(zId).default([]) }),
 ]);
 
 export async function POST(req: Request) {

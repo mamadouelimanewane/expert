@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID, zId } from "@/lib/compta/ids";
 import { modeleDepuisLignes } from "@/lib/compta/saisie-guidee";
 import { ligneSchema } from "@/lib/compta/serveur";
 
@@ -10,11 +11,11 @@ export async function GET(req: Request) {
   const { denied } = await requireStaff();
   if (denied) return denied;
   const clientId = new URL(req.url).searchParams.get("clientId");
-  const modeles = await prisma.modeleEcriture.findMany({ where: { OR: [{ clientId: null }, ...(clientId ? [{ clientId }] : [])] }, orderBy: { nom: "asc" }, take: 500 });
+  const modeles = await prisma.modeleEcriture.findMany({ where: { OR: [{ clientId: null }, ...(clientId && OBJECT_ID.test(clientId) ? [{ clientId }] : [])] }, orderBy: { nom: "asc" }, take: 500 });
   return NextResponse.json({ modeles });
 }
 
-const schema = z.object({ clientId: z.string().nullable(), nom: z.string().trim().min(1).max(80), journal: z.string().trim().min(1).max(6), libelle: z.string().trim().min(1).max(200), lignes: z.array(ligneSchema).min(2).max(50) });
+const schema = z.object({ clientId: zId.nullable(), nom: z.string().trim().min(1).max(80), journal: z.string().trim().min(1).max(6), libelle: z.string().trim().min(1).max(200), lignes: z.array(ligneSchema).min(2).max(50) });
 
 export async function POST(req: Request) {
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);

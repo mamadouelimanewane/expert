@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID, zId } from "@/lib/compta/ids";
 import { etatRapprochement, proposerRapprochements } from "@/lib/compta/rapprochement";
 import { proposerEcritureBancaire } from "@/lib/banque/releve-bancaire";
 import { creerEcriture } from "@/lib/compta/serveur";
@@ -24,7 +25,7 @@ export async function GET(req: Request) {
   if (denied) return denied;
   const u = new URL(req.url);
   const clientId = u.searchParams.get("clientId"), periode = u.searchParams.get("periode") ?? "";
-  if (!clientId || !/^\d{4}-\d{2}$/.test(periode)) return NextResponse.json({ error: "clientId et periode (AAAA-MM) requis." }, { status: 400 });
+  if (!clientId || !OBJECT_ID.test(clientId) || !/^\d{4}-\d{2}$/.test(periode)) return NextResponse.json({ error: "clientId et periode (AAAA-MM) requis." }, { status: 400 });
   const comptes = (await prisma.ligneReleveBancaire.findMany({ where: { clientId }, select: { compteBanque: true, banque: true }, distinct: ["compteBanque"], take: 20 }));
   const compte = u.searchParams.get("compte") || comptes[0]?.compteBanque || "521100";
   const { releves, lignes, liens } = await donnees(clientId, compte, periode);
@@ -33,10 +34,10 @@ export async function GET(req: Request) {
 }
 
 const schema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("auto"), clientId: z.string(), compte: z.string(), periode: z.string().regex(/^\d{4}-\d{2}$/) }),
-  z.object({ action: z.literal("pointer"), clientId: z.string(), ligneReleveId: z.string(), ligneEcritureId: z.string() }),
-  z.object({ action: z.literal("depointer"), clientId: z.string(), lienId: z.string() }),
-  z.object({ action: z.literal("creer"), clientId: z.string(), ligneReleveIds: z.array(z.string()).min(1).max(200) }),
+  z.object({ action: z.literal("auto"), clientId: zId, compte: z.string(), periode: z.string().regex(/^\d{4}-\d{2}$/) }),
+  z.object({ action: z.literal("pointer"), clientId: zId, ligneReleveId: zId, ligneEcritureId: zId }),
+  z.object({ action: z.literal("depointer"), clientId: zId, lienId: zId }),
+  z.object({ action: z.literal("creer"), clientId: zId, ligneReleveIds: z.array(zId).min(1).max(200) }),
 ]);
 
 export async function POST(req: Request) {

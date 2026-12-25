@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID, zId } from "@/lib/compta/ids";
 import { intituleCompte } from "@/lib/compta/plan";
 import { PLAN_REFERENCE } from "@/lib/compta/plan-reference";
 import { chargerParametres } from "@/lib/compta/serveur";
@@ -11,15 +12,15 @@ export async function GET(req: Request) {
   const { denied } = await requireStaff();
   if (denied) return denied;
   const clientId = new URL(req.url).searchParams.get("clientId");
-  if (!clientId) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
+  if (!clientId || !OBJECT_ID.test(clientId)) return NextResponse.json({ error: "clientId requis ou invalide." }, { status: 400 });
   const comptes = await prisma.compteDossier.findMany({ where: { clientId }, orderBy: { numero: "asc" }, take: 5000 });
   return NextResponse.json({ comptes, reference: PLAN_REFERENCE });
 }
 
 const schema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("creer"), clientId: z.string(), numero: z.string().regex(/^[1-9]\d{2,11}$/), intitule: z.string().trim().min(1).max(120) }),
-  z.object({ action: z.literal("initialiser"), clientId: z.string() }),
-  z.object({ action: z.literal("modifier"), clientId: z.string(), id: z.string(), intitule: z.string().trim().min(1).max(120).optional(), actif: z.boolean().optional() }),
+  z.object({ action: z.literal("creer"), clientId: zId, numero: z.string().regex(/^[1-9]\d{2,11}$/), intitule: z.string().trim().min(1).max(120) }),
+  z.object({ action: z.literal("initialiser"), clientId: zId }),
+  z.object({ action: z.literal("modifier"), clientId: zId, id: zId, intitule: z.string().trim().min(1).max(120).optional(), actif: z.boolean().optional() }),
 ]);
 
 export async function POST(req: Request) {

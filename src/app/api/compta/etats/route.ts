@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID } from "@/lib/compta/ids";
 import { balance, resultatExercice } from "@/lib/compta/journal";
 import { intituleCompte } from "@/lib/compta/plan";
 
@@ -10,7 +11,7 @@ export async function GET(req: Request) {
   if (denied) return denied;
   const u = new URL(req.url);
   const clientId = u.searchParams.get("clientId");
-  if (!clientId) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
+  if (!clientId || !OBJECT_ID.test(clientId)) return NextResponse.json({ error: "clientId requis ou invalide." }, { status: 400 });
   const exercice = Number(u.searchParams.get("exercice")) || new Date().getFullYear();
   const avecBrouillard = u.searchParams.get("brouillard") === "1";
   const compte = u.searchParams.get("compte");

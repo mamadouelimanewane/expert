@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prismaSystem } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { zId } from "@/lib/compta/ids";
 import { isEmailSendConfigured } from "@/lib/email-send";
 import { envoyerSynthese, moisEcoule, synthesesDuCabinet } from "@/lib/compta/synthese-serveur";
 
@@ -17,7 +18,7 @@ export async function GET(req: Request) {
 }
 
 const schema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("envoyer"), clientId: z.string(), mois: z.string().regex(/^\d{4}-\d{2}$/) }),
+  z.object({ action: z.literal("envoyer"), clientId: zId, mois: z.string().regex(/^\d{4}-\d{2}$/) }),
   z.object({ action: z.literal("reglage"), actif: z.boolean() }),
 ]);
 

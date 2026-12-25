@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { zId } from "@/lib/compta/ids";
 import { isDeLExercice, tvaDuMois } from "@/lib/compta/fiscal-journal";
 import { echeanceTVA } from "@/lib/ohada/tax-deadlines";
 import { chargerParametres } from "@/lib/compta/serveur";
@@ -28,7 +29,7 @@ async function calculer(clientId: string, type: "TVA" | "IS", periode: string, o
   return { type, periode: String(exercice), client, calcul: calc, montant: calc.simulation?.isDu ?? null, echeance: new Date(Date.UTC(exercice + 1, 3, 30)), echeanceAConfirmer: true, ecritures: lignes.length };
 }
 
-const q = z.object({ clientId: z.string().min(1), type: z.enum(["TVA", "IS"]), periode: z.string().regex(/^\d{4}(-\d{2})?$/), creditAnterieur: z.coerce.number().min(0).optional(), reintegrations: z.coerce.number().min(0).optional(), deductions: z.coerce.number().min(0).optional() })
+const q = z.object({ clientId: zId, type: z.enum(["TVA", "IS"]), periode: z.string().regex(/^\d{4}(-\d{2})?$/), creditAnterieur: z.coerce.number().min(0).optional(), reintegrations: z.coerce.number().min(0).optional(), deductions: z.coerce.number().min(0).optional() })
   .refine((v) => (v.type === "TVA" ? /^\d{4}-\d{2}$/ : /^\d{4}$/).test(v.periode), { message: "Période : AAAA-MM pour la TVA, AAAA pour l'IS." });
 
 export async function GET(req: Request) {

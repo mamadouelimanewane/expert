@@ -93,9 +93,18 @@ export async function validerEcriture(id: string, userId?: string) {
   if (!e) return { erreur: "Écriture introuvable." };
   if (e.statut === "VALIDEE") return { erreur: "Écriture déjà validée." };
   if ((await periodesVerrouillees(e.clientId)).includes(e.periode)) return { erreur: `La période ${e.periode} est verrouillée.` };
-  const dernier = await prisma.ecritureComptable.findFirst({ where: { clientId: e.clientId, journal: e.journal, exercice: e.exercice, statut: "VALIDEE" }, orderBy: { numero: "desc" }, select: { numero: true } });
-  const numero = (dernier?.numero ?? 0) + 1;
-  await prisma.ecritureComptable.update({ where: { id }, data: { statut: "VALIDEE", numero, valideeLe: new Date(), valideeParId: userId ?? null } });
+  // Validation conditionnelle (seulement si encore en brouillon) puis numérotation ; en cas de validations
+  // simultanées sur le même journal, la plus récente reprend le numéro suivant : la séquence reste continue et unique.
+  const verrou = await prisma.ecritureComptable.updateMany({ where: { id, statut: "BROUILLON" }, data: { statut: "VALIDEE", valideeLe: new Date(), valideeParId: userId ?? null } });
+  if (!verrou.count) return { erreur: "Écriture déjà validée." };
+  let numero = 0;
+  for (let essai = 0; essai < 5; essai++) {
+    const dernier = await prisma.ecritureComptable.findFirst({ where: { clientId: e.clientId, journal: e.journal, exercice: e.exercice, statut: "VALIDEE", numero: { not: null }, id: { not: id } }, orderBy: { numero: "desc" }, select: { numero: true } });
+    numero = (dernier?.numero ?? 0) + 1;
+    await prisma.ecritureComptable.update({ where: { id }, data: { numero } });
+    const memes = await prisma.ecritureComptable.findMany({ where: { clientId: e.clientId, journal: e.journal, exercice: e.exercice, numero }, select: { id: true, valideeLe: true }, orderBy: [{ valideeLe: "asc" }, { id: "asc" }] });
+    if (memes.length === 1 || memes[0].id === id) break;
+  }
   await prisma.ligneEcriture.updateMany({ where: { ecritureId: id }, data: { validee: true } });
   await tracerHistorique(id, e.clientId, e.cabinetId, "VALIDATION", userId, { numero: `${e.journal}${numero}` });
   return { numero };

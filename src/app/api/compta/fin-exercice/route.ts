@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID, zId } from "@/lib/compta/ids";
 import { affectationResultat, ecritureImpot, ecritureProvisionChange, etapesCloture } from "@/lib/compta/cloture";
 import { isDeLExercice } from "@/lib/compta/fiscal-journal";
 import { controlesRevision } from "@/lib/compta/revision";
@@ -61,16 +62,16 @@ export async function GET(req: Request) {
   const u = new URL(req.url);
   const clientId = u.searchParams.get("clientId");
   const exercice = Number(u.searchParams.get("exercice")) || new Date().getFullYear();
-  if (!clientId) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
+  if (!clientId || !OBJECT_ID.test(clientId)) return NextResponse.json({ error: "clientId requis ou invalide." }, { status: 400 });
   const [e, aff] = await Promise.all([etat(clientId, exercice), elementsAffectation(clientId, exercice - 1)]);
   const affPrecedente = aff ? { ...aff, faite: !!(await prisma.ecritureComptable.findFirst({ where: { clientId, sourceModule: `AFFECTATION:${exercice - 1}` }, select: { id: true } })), proposition: affectationResultat(aff, e.params.comptes) } : null;
   return NextResponse.json({ ...e, affectationPrecedente: affPrecedente });
 }
 
 const schema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("impot"), clientId: z.string(), exercice: z.number().int(), montant: z.number().min(0), minimumApplique: z.boolean() }),
-  z.object({ action: z.literal("provisionChange"), clientId: z.string(), exercice: z.number().int() }),
-  z.object({ action: z.literal("affectation"), clientId: z.string(), exercice: z.number().int(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), dividendes: z.number().min(0).default(0), autresReserves: z.number().min(0).default(0), dotationLegale: z.number().min(0).nullable().optional() }),
+  z.object({ action: z.literal("impot"), clientId: zId, exercice: z.number().int(), montant: z.number().min(0), minimumApplique: z.boolean() }),
+  z.object({ action: z.literal("provisionChange"), clientId: zId, exercice: z.number().int() }),
+  z.object({ action: z.literal("affectation"), clientId: zId, exercice: z.number().int(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), dividendes: z.number().min(0).default(0), autresReserves: z.number().min(0).default(0), dotationLegale: z.number().min(0).nullable().optional() }),
 ]);
 
 export async function POST(req: Request) {

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID } from "@/lib/compta/ids";
 import { fichierEcritures } from "@/lib/compta/journal";
 
 // Fichier des écritures validées de l'exercice (colonnes du format FEC).
@@ -9,7 +10,7 @@ export async function GET(req: Request) {
   if (denied) return denied;
   const u = new URL(req.url);
   const clientId = u.searchParams.get("clientId");
-  if (!clientId) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
+  if (!clientId || !OBJECT_ID.test(clientId)) return NextResponse.json({ error: "clientId requis ou invalide." }, { status: 400 });
   const exercice = Number(u.searchParams.get("exercice")) || new Date().getFullYear();
   const [ecritures, journaux] = await Promise.all([
     prisma.ecritureComptable.findMany({ where: { clientId, exercice, statut: "VALIDEE" }, orderBy: [{ journal: "asc" }, { numero: "asc" }], take: 100000 }),

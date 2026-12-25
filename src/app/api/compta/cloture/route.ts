@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { zId } from "@/lib/compta/ids";
 import { aNouveaux, resultatExercice } from "@/lib/compta/journal";
 import { bornesExercice, creerEcriture } from "@/lib/compta/serveur";
 
@@ -9,7 +10,7 @@ import { bornesExercice, creerEcriture } from "@/lib/compta/serveur";
 export async function POST(req: Request) {
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT"]);
   if (denied) return denied;
-  const p = z.object({ clientId: z.string().min(1), exercice: z.number().int().min(2000).max(2100) }).safeParse(await req.json().catch(() => ({})));
+  const p = z.object({ clientId: zId, exercice: z.number().int().min(2000).max(2100) }).safeParse(await req.json().catch(() => ({})));
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   const { clientId, exercice } = p.data;
   const brouillons = await prisma.ecritureComptable.count({ where: { clientId, exercice, statut: "BROUILLON" } });

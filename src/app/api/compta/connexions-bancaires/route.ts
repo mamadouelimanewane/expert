@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID, zId } from "@/lib/compta/ids";
 import { empreinteSecret, nouveauSecret } from "@/lib/banque/connexion";
 
 // Connexions bancaires d'un dossier : création (adresse + secret affiché une seule fois), suspension, nouveau secret.
@@ -11,15 +12,15 @@ export async function GET(req: Request) {
   const { denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);
   if (denied) return denied;
   const clientId = new URL(req.url).searchParams.get("clientId");
-  if (!clientId) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
+  if (!clientId || !OBJECT_ID.test(clientId)) return NextResponse.json({ error: "clientId requis ou invalide." }, { status: 400 });
   const connexions = await prisma.connexionBancaire.findMany({ where: { clientId }, select: { id: true, compteBanque: true, banque: true, actif: true, derniereReception: true, operationsRecues: true, createdAt: true }, orderBy: { createdAt: "desc" } });
   return NextResponse.json({ connexions: connexions.map((c) => ({ ...c, adresse: `${base()}/api/webhooks/banque/${c.id}` })) });
 }
 
 const schema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("creer"), clientId: z.string(), banque: z.string().trim().min(1).max(60), compteBanque: z.string().regex(/^5\d{2,10}$/) }),
-  z.object({ action: z.literal("basculer"), clientId: z.string(), id: z.string() }),
-  z.object({ action: z.literal("nouveauSecret"), clientId: z.string(), id: z.string() }),
+  z.object({ action: z.literal("creer"), clientId: zId, banque: z.string().trim().min(1).max(60), compteBanque: z.string().regex(/^5\d{2,10}$/) }),
+  z.object({ action: z.literal("basculer"), clientId: zId, id: zId }),
+  z.object({ action: z.literal("nouveauSecret"), clientId: zId, id: zId }),
 ]);
 
 export async function POST(req: Request) {

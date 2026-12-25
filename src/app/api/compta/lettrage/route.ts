@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { OBJECT_ID, zId } from "@/lib/compta/ids";
 import { controlerLettrage, prochainLettrage } from "@/lib/compta/journal";
 import { lettrageAutomatique } from "@/lib/compta/tiers";
 
@@ -11,7 +12,7 @@ export async function POST(req: Request) {
   if (denied) return denied;
   const corps = await req.json().catch(() => ({}));
   if (corps?.auto === true) return lettrerAutomatiquement(corps);
-  const p = z.object({ clientId: z.string().min(1), ligneIds: z.array(z.string().min(1)).min(2).max(500) }).safeParse(corps);
+  const p = z.object({ clientId: zId, ligneIds: z.array(zId).min(2).max(500) }).safeParse(corps);
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   const lignes = await prisma.ligneEcriture.findMany({ where: { clientId: p.data.clientId, id: { in: p.data.ligneIds } } });
   if (lignes.length !== p.data.ligneIds.length) return NextResponse.json({ error: "Lignes introuvables." }, { status: 404 });
@@ -28,14 +29,14 @@ export async function DELETE(req: Request) {
   if (denied) return denied;
   const u = new URL(req.url);
   const clientId = u.searchParams.get("clientId"), compte = u.searchParams.get("compte"), code = u.searchParams.get("code");
-  if (!clientId || !compte || !code) return NextResponse.json({ error: "clientId, compte et code requis." }, { status: 400 });
+  if (!clientId || !OBJECT_ID.test(clientId) || !compte || !code) return NextResponse.json({ error: "clientId, compte et code requis." }, { status: 400 });
   const r = await prisma.ligneEcriture.updateMany({ where: { clientId, compte, lettrage: code }, data: { lettrage: null, lettreeLe: null } });
   return NextResponse.json({ delettrees: r.count });
 }
 
 // Lettrage automatique d'un compte, d'une racine (ex. 411) ou d'un tiers.
 async function lettrerAutomatiquement(corps: unknown) {
-  const p = z.object({ clientId: z.string().min(1), compte: z.string().regex(/^\d{2,12}$/).optional(), tiersId: z.string().optional() }).safeParse(corps);
+  const p = z.object({ clientId: zId, compte: z.string().regex(/^\d{2,12}$/).optional(), tiersId: zId.optional() }).safeParse(corps);
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   const { clientId, compte, tiersId } = p.data;
   const lignes = await prisma.ligneEcriture.findMany({ where: { clientId, validee: true, lettrage: null, ...(tiersId ? { tiersId } : {}), ...(compte ? { compte: { startsWith: compte } } : { compte: { startsWith: "4" } }) }, select: { id: true, compte: true, tiersId: true, debit: true, credit: true, date: true, ecritureId: true, validee: true, lettrage: true }, take: 50000 });
