@@ -3970,3 +3970,28 @@ model ConnexionBancaire {
   @@map("bank_connections")
   @@index([cabinetId, clientId])
 }
+
+/// Emprunt ou contrat de location-acquisition (retraité au bilan) : tableau de remboursement à échéances constantes.
+model EmpruntComptable {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId        String?   @db.ObjectId
+  clientId         String    @db.ObjectId
+  type             String    // EMPRUNT | LOCATION_ACQUISITION
+  libelle          String
+  preteur          String?
+  capital          Float
+  tauxAnnuel       Float     // en %
+  nombreEcheances  Int
+  periodicite      Int       @default(12) // échéances par an : 12, 4, 2, 1
+  premiereEcheance DateTime
+  assurance        Float     @default(0) // par échéance
+  compteDette      String
+  compteInterets   String
+  compteTresorerie String    @default("521100")
+  fixedAssetId     String?   @db.ObjectId
+  actif            Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+
+  @@map("accounting_loans")
+  @@index([cabinetId, clientId])
+}

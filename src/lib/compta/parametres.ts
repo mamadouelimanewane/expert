@@ -18,6 +18,8 @@ export const COMPTES_PAR_DEFAUT = {
   provisionPerteChange: "194000", dotationProvisionsFinancieres: "697100",
   retenuesSource: "447100", tvaRetenueClients: "449100",
   clientsDouteux: "416100", depreciationClients: "491100", dotationDepreciationClients: "659400",
+  emprunts: "162100", interetsEmprunts: "671100", dettesLocationAcquisition: "172000", interetsLocationAcquisition: "672000", interetsCourus: "166100", assurancesEmprunts: "625100",
+  subventionsInvestissement: "141000", reprisesSubventions: "799000", provisionsRetraite: "196000", dotationsProvisionsExploitation: "691100",
   vncCessions: "812000", produitsCessions: "822000", creancesCessions: "485000",
   reserveLegale: "111000", autresReserves: "118000", reportCrediteur: "121000", reportDebiteur: "129000", dividendes: "465000",
 };
@@ -35,6 +37,8 @@ export const LIBELLES_COMPTES: Record<CleCompte, string> = {
   impotSocietes: "Impôt sur les bénéfices", impotMinimum: "Impôt minimum forfaitaire", etatImpotBenefices: "État, impôt sur les bénéfices",
   provisionPerteChange: "Provisions pour pertes de change", dotationProvisionsFinancieres: "Dotations aux provisions financières",
   clientsDouteux: "Clients douteux ou litigieux", depreciationClients: "Dépréciation des comptes clients", dotationDepreciationClients: "Dotations aux dépréciations des créances",
+  emprunts: "Emprunts auprès des établissements de crédit", interetsEmprunts: "Intérêts des emprunts", dettesLocationAcquisition: "Dettes de location-acquisition", interetsLocationAcquisition: "Intérêts de location-acquisition", interetsCourus: "Intérêts courus", assurancesEmprunts: "Assurances sur emprunts",
+  subventionsInvestissement: "Subventions d'investissement", reprisesSubventions: "Reprises de subventions d'investissement", provisionsRetraite: "Provisions pour indemnités de fin de carrière", dotationsProvisionsExploitation: "Dotations aux provisions d'exploitation",
   vncCessions: "Valeur comptable des cessions d'immobilisations", produitsCessions: "Produits des cessions d'immobilisations", creancesCessions: "Créances sur cessions d'immobilisations",
   retenuesSource: "Retenues à la source opérées (à reverser)", tvaRetenueClients: "TVA retenue par les clients (à imputer)",
   reserveLegale: "Réserve légale", autresReserves: "Autres réserves", reportCrediteur: "Report à nouveau créditeur", reportDebiteur: "Report à nouveau débiteur", dividendes: "Associés, dividendes à payer",

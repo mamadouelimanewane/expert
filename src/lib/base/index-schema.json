@@ -1488,5 +1488,13 @@
    "clientId"
   ],
   "unique": false
+ },
+ {
+  "collection": "accounting_loans",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
  }
 ]
