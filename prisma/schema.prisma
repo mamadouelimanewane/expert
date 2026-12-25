@@ -3952,3 +3952,21 @@ model FeuilleRevision {
   @@map("audit_workpapers")
   @@unique([clientId, exercice, cycle])
 }
+
+/// Connexion d'un compte bancaire ou de monnaie électronique : point d'entrée où un agrégateur, une banque
+/// ou un opérateur dépose les opérations. Le secret n'est conservé que sous forme d'empreinte.
+model ConnexionBancaire {
+  id                String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId         String?   @db.ObjectId
+  clientId          String    @db.ObjectId
+  compteBanque      String
+  banque            String
+  secretHash        String
+  actif             Boolean   @default(true)
+  derniereReception DateTime?
+  operationsRecues  Int       @default(0)
+  createdAt         DateTime  @default(now())
+
+  @@map("bank_connections")
+  @@index([cabinetId, clientId])
+}

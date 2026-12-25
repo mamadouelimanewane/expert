@@ -1480,5 +1480,13 @@
    "cycle"
   ],
   "unique": true
+ },
+ {
+  "collection": "bank_connections",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
  }
 ]

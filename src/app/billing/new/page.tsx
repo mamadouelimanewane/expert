@@ -50,6 +50,14 @@ export default function NewInvoicePage() {
         { description: "", quantity: 1, unitPrice: 0 },
     ]);
 
+    // Préremplissage depuis la rentabilité par dossier : ?clientId=&montant=&libelle=
+    useEffect(() => {
+        const q = new URLSearchParams(window.location.search);
+        const clientId = q.get("clientId"), montant = Number(q.get("montant"));
+        if (clientId) setFormData((f) => ({ ...f, clientId }));
+        if (montant > 0) setLineItems([{ description: q.get("libelle") || "Honoraires", quantity: 1, unitPrice: Math.round(montant) }]);
+    }, []);
+
     useEffect(() => {
         fetch("/api/clients")
             .then((r) => r.json())

@@ -11,6 +11,7 @@ import OngletCloture from "@/components/compta/OngletCloture";
 import OngletImmobilisations from "@/components/compta/OngletImmobilisations";
 import OngletDossierRevision from "@/components/compta/OngletDossierRevision";
 import OngletAssistant from "@/components/compta/OngletAssistant";
+import ConnexionsBancaires from "@/components/compta/ConnexionsBancaires";
 import OngletAnalytique, { type Section } from "@/components/compta/OngletAnalytique";
 import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
 
@@ -492,6 +493,7 @@ export default function JournalComptablePage() {
                   </table>
                 </div>
               </div>
+              <ConnexionsBancaires clientId={clientId} signaler={setMessage} />
               {rap.etat.nonPointesReleve > 0 && <button className="text-sm underline" onClick={() => actionRap({ action: "creer", ligneReleveIds: rap.releves.filter((r) => !rap.liens.some((l) => l.ligneReleveId === r.id)).map((r) => r.id) }, (d) => `${d.creees} écriture(s) créée(s) en brouillon dans le journal BQ.`)}>Créer en brouillon les écritures de toutes les lignes du relevé non rapprochées</button>}
             </>
           )}
@@ -550,6 +552,11 @@ export default function JournalComptablePage() {
               ])}</tbody></table>
             ) : <p className="text-xs text-slate-500">Aucune retenue sur l&apos;exercice.</p>)}
             <p className="text-xs text-slate-500">Retenues portées au compte des retenues à reverser : à déclarer et reverser chaque mois.</p>
+          </div>
+          <div className="rounded border border-slate-200 p-3 text-sm space-y-1">
+            <h3 className="font-semibold">États préparatoires des déclarations (CSV)</h3>
+            <div className="flex flex-wrap gap-2">{[["tva", "TVA mois par mois"], ["retenues", "Retenues à la source"], ["salaires", "Salaires annuels par salarié"]].map(([t, l]) => <a key={t} className="px-3 py-1.5 rounded border border-slate-300" href={`/api/compta/preparatoires?clientId=${clientId}&exercice=${exercice}&type=${t}`}>{l}</a>)}</div>
+            <p className="text-xs text-slate-500">Documents de travail pour remplir les formulaires ou plateformes officiels (DGID, IPRES, CSS) : les formats de télédéclaration officiels seront ajoutés quand ils seront disponibles.</p>
           </div>
           <div className="rounded border border-slate-200 p-3 text-sm">
             <h3 className="font-semibold">États financiers SYSCOHADA</h3>

@@ -110,6 +110,7 @@ const menuItems: MenuItem[] = [
 
     { header: "MISSIONS & HONORAIRES" },
     { icon: Briefcase, label: "Missions & Tâches", href: "/missions" },
+    { icon: Briefcase, label: "Rentabilité par dossier", href: "/missions/rentabilite-dossiers" },
     { icon: Clock, label: "Suivi des Temps & Rentabilité", href: "/timesheets" },
     { icon: Radar, label: "Opportunités de missions", href: "/cabinet/opportunites" },
     { icon: Gavel, label: "Appels d'offres", href: "/appels-offres" },
