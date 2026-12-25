@@ -8,7 +8,7 @@ export default function DemoPage() {
     <div className="mx-auto max-w-6xl space-y-6 p-6">
       <div>
         <h1 className="page-title flex items-center gap-2"><Presentation /> Cabinets de démonstration</h1>
-        <p className="page-subtitle">Trois cabinets fictifs, un par offre (Gratuit, Pro, Gold), séparés de tous les autres. À remettre à zéro le matin de chaque démonstration. Aussi accessibles depuis le <a className="underline" href="/backoffice">back-office</a>.</p>
+        <p className="page-subtitle">Six sociétés témoins fictives, deux par offre (un cabinet comptable et une entreprise), séparées de tous les autres comptes. À remettre à zéro le matin de chaque démonstration. Aussi accessibles depuis le <a className="underline" href="/backoffice">back-office</a>.</p>
       </div>
       <DemosOffres />
     </div>

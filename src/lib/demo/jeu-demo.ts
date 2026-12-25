@@ -6,13 +6,18 @@ export const SLUG_DEMO = "demo-teranga";
 export const NOM_DEMO = "Teranga Conseil & Audit (démonstration)";
 export const DOMAINE_DEMO = "demo.cabinet360.sn";
 
-/** Trois cabinets de démonstration, un par offre. Gold reprend le cabinet historique « Teranga ». */
+/** Deux sociétés témoins par offre : un cabinet d'expertise comptable et une entreprise qui tient sa propre comptabilité.
+ *  Le cabinet Gold reprend le cabinet historique « Teranga ». */
 export type OffreDemo = "GRATUIT" | "PRO" | "GOLD";
-export type ProfilDemo = { offre: OffreDemo; slug: string; nom: string; raisonSociale: string; plan: "STARTER" | "PRO" | "PREMIUM"; equipe: number; clients: number[]; extras: boolean; ville: string };
-export const PROFILS_DEMO: Record<OffreDemo, ProfilDemo> = {
-  GRATUIT: { offre: "GRATUIT", slug: "demo-gratuit", nom: "Ndiaye Compta (démonstration Gratuit)", raisonSociale: "Ndiaye Compta (fictif)", plan: "STARTER", equipe: 0, clients: [6, 8, 14], extras: false, ville: "Pikine" },
-  PRO: { offre: "PRO", slug: "demo-pro", nom: "Sahel Expertise (démonstration Pro)", raisonSociale: "Sahel Expertise SARL (fictif)", plan: "PRO", equipe: 4, clients: [0, 1, 4, 7, 9, 10, 12], extras: false, ville: "Thiès" },
-  GOLD: { offre: "GOLD", slug: SLUG_DEMO, nom: NOM_DEMO, raisonSociale: "Teranga Conseil & Audit SARL (fictif)", plan: "PREMIUM", equipe: 9, clients: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], extras: true, ville: "Dakar" },
+export type IdDemo = "GRATUIT" | "PRO" | "GOLD" | "GRATUIT_ENTREPRISE" | "PRO_ENTREPRISE" | "GOLD_ENTREPRISE";
+export type ProfilDemo = { id: IdDemo; offre: OffreDemo; type: "CABINET" | "ENTREPRISE"; slug: string; nom: string; raisonSociale: string; plan: "STARTER" | "PRO" | "PREMIUM"; equipe: number; clients: number[]; extras: boolean; ville: string; groupe?: string };
+export const PROFILS_DEMO: Record<IdDemo, ProfilDemo> = {
+  GRATUIT: { id: "GRATUIT", offre: "GRATUIT", type: "CABINET", slug: "demo-gratuit", nom: "Ndiaye Compta (démonstration Gratuit)", raisonSociale: "Ndiaye Compta (fictif)", plan: "STARTER", equipe: 0, clients: [6, 8, 14], extras: false, ville: "Pikine" },
+  GRATUIT_ENTREPRISE: { id: "GRATUIT_ENTREPRISE", offre: "GRATUIT", type: "ENTREPRISE", slug: "demo-gratuit-entreprise", nom: "Atelier Couture Sokhna (démonstration Gratuit)", raisonSociale: "Atelier Couture Sokhna (fictif)", plan: "STARTER", equipe: 0, clients: [8], extras: false, ville: "Dakar" },
+  PRO: { id: "PRO", offre: "PRO", type: "CABINET", slug: "demo-pro", nom: "Sahel Expertise (démonstration Pro)", raisonSociale: "Sahel Expertise SARL (fictif)", plan: "PRO", equipe: 4, clients: [0, 1, 4, 7, 9, 10, 12], extras: false, ville: "Thiès" },
+  PRO_ENTREPRISE: { id: "PRO_ENTREPRISE", offre: "PRO", type: "ENTREPRISE", slug: "demo-pro-entreprise", nom: "Lumière Digitale (démonstration Pro)", raisonSociale: "Lumière Digitale SARL (fictif)", plan: "PRO", equipe: 2, clients: [4], extras: false, ville: "Dakar" },
+  GOLD: { id: "GOLD", offre: "GOLD", type: "CABINET", slug: SLUG_DEMO, nom: NOM_DEMO, raisonSociale: "Teranga Conseil & Audit SARL (fictif)", plan: "PREMIUM", equipe: 9, clients: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], extras: true, ville: "Dakar" },
+  GOLD_ENTREPRISE: { id: "GOLD_ENTREPRISE", offre: "GOLD", type: "ENTREPRISE", slug: "demo-gold-entreprise", nom: "Groupe Téranga Agro (démonstration Gold)", raisonSociale: "Groupe Téranga Agro (fictif)", plan: "PREMIUM", equipe: 3, clients: [3, 13, 0], extras: false, ville: "Kaolack", groupe: "Groupe Téranga Agro" },
 };
 export const SLUGS_DEMO = new Set(Object.values(PROFILS_DEMO).map((p) => p.slug));
 

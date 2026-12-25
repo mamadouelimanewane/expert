@@ -28,5 +28,9 @@ describe("Démonstrations par offre", () => {
     expect(g.clients.length).toBeLessThanOrEqual(3);
     expect(PROFILS_DEMO.GOLD.slug).toBe("demo-teranga");
     expect(Object.values(PROFILS_DEMO).every((p) => p.clients.every((k) => CLIENTS[k]))).toBe(true);
+    // Deux sociétés témoins par offre : un cabinet et une entreprise, chacune avec son propre slug.
+    for (const o of ["GRATUIT", "PRO", "GOLD"]) expect(Object.values(PROFILS_DEMO).filter((p) => p.offre === o).map((p) => p.type).sort()).toEqual(["CABINET", "ENTREPRISE"]);
+    expect(SLUGS_DEMO.size).toBe(6);
+    expect(PROFILS_DEMO.GRATUIT_ENTREPRISE.clients.length).toBeLessThanOrEqual(3);
   });
 });

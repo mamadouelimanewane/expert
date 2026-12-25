@@ -3,7 +3,7 @@ import { codeForme } from "@/lib/formes/catalogue";
 import { randomBytes } from "node:crypto";
 import { prismaSystem } from "@/lib/prisma";
 import { TENANT_PRISMA_MODELS } from "@/lib/tenant-models";
-import { CLIENTS, DOMAINE_DEMO, EQUIPE, PROFILS_DEMO, SLUGS_DEMO, ecrituresAssociation, ecrituresClient, hasard, libellePeriode, type LigneEcriture, type OffreDemo } from "./jeu-demo";
+import { CLIENTS, DOMAINE_DEMO, EQUIPE, PROFILS_DEMO, SLUGS_DEMO, ecrituresAssociation, ecrituresClient, hasard, libellePeriode, type LigneEcriture, type IdDemo } from "./jeu-demo";
 import { creerJeton, lienDefinition } from "@/lib/securite/jetons-compte";
 
 type Delegue = { deleteMany: (a: unknown) => Promise<{ count: number }> };
@@ -35,8 +35,9 @@ export const installerDemo = (presentateur: { email: string; firstName: string; 
 
 // Installe (ou remet à zéro) le cabinet de démonstration d'une offre, isolé de tous les autres.
 // Seuls les cabinets portant un slug de démonstration peuvent être vidés par cette fonction.
-export async function installerDemoOffre(offre: OffreDemo, presentateur: { email: string; firstName: string; lastName: string }) {
-  const profil = PROFILS_DEMO[offre];
+export async function installerDemoOffre(id: IdDemo, presentateur: { email: string; firstName: string; lastName: string }) {
+  const profil = PROFILS_DEMO[id];
+  const offre = profil.offre;
   const annee = new Date().getFullYear() - (new Date().getMonth() < 2 ? 1 : 0);
   let cabinet = await prismaSystem.cabinet.findUnique({ where: { slug: profil.slug } });
   if (cabinet) {
@@ -102,6 +103,8 @@ export async function installerDemoOffre(offre: OffreDemo, presentateur: { email
     nJournal += await installerJournal(cabinetId, client.id, lignes, annee, awa.id);
 
     const debut = new Date(Date.UTC(annee, 0, 2));
+    // Une entreprise tient sa propre comptabilité : pas de missions ni d'honoraires de cabinet.
+    if (profil.type === "CABINET") {
     const missions: { title: string; type: "TENUE_COMPTABLE" | "DECLARATION_FISCALE" | "AUDIT" | "PAIE"; status: "IN_PROGRESS" | "PENDING_REVIEW" }[] = [{ title: `Tenue comptable ${annee}`, type: "TENUE_COMPTABLE", status: "IN_PROGRESS" }, { title: `Déclarations fiscales ${annee}`, type: "DECLARATION_FISCALE", status: "IN_PROGRESS" }];
     if (c.audit) missions.push({ title: `Commissariat aux comptes — exercice ${annee}`, type: "AUDIT", status: i % 2 ? "PENDING_REVIEW" : "IN_PROGRESS" });
     if (c.salaries) missions.push({ title: `Gestion de la paie ${annee}`, type: "PAIE", status: "IN_PROGRESS" });
@@ -115,6 +118,7 @@ export async function installerDemoOffre(offre: OffreDemo, presentateur: { email
       const ht = honoraires / 4;
       await prismaSystem.invoice.create({ data: { cabinetId, clientId: client.id, invoiceNumber: `DEMO-${annee}-${String(i + 1).padStart(2, "0")}${t}`, dueDate: due, subtotal: ht, taxAmount: Math.round(ht * 0.18), total: Math.round(ht * 1.18), status: statut, issueDate: new Date(due.getTime() - 30 * 86_400_000), ...(statut === "PAID" ? { paidDate: due } : {}) } });
       nFactures++;
+    }
     }
     for (const mois of [10, 11, 12]) {
       await prismaSystem.taxDeclaration.create({ data: { cabinetId, clientId: client.id, type: "TVA", period: `${annee}-${String(mois).padStart(2, "0")}`, dueDate: new Date(Date.UTC(mois === 12 ? annee + 1 : annee, mois === 12 ? 0 : mois, 15)), status: mois === 12 ? "PENDING" : "VALIDATED" } }).catch(() => null);
@@ -134,9 +138,14 @@ export async function installerDemoOffre(offre: OffreDemo, presentateur: { email
       }
     }
   }
+  // Groupe de sociétés (multisociété) pour l'entreprise Gold : holding et filiales suivies ensemble.
+  if (profil.groupe) {
+    const ids = (await prismaSystem.client.findMany({ where: { cabinetId }, select: { id: true }, orderBy: { createdAt: "asc" } })).map((c) => c.id);
+    if (ids.length >= 2) await prismaSystem.groupeSocietes.create({ data: { cabinetId, nom: profil.groupe, societes: ids, meneId: ids[0] } });
+  }
   const nPublics = profil.extras ? await installerSecteurPublic(cabinetId, annee) + await installerFormes(cabinetId, annee) : 0;
   const jeton = await creerJeton(pres.id, "INVITATION");
-  return { offre, cabinetId, clients: clientsProfil.length + nPublics, equipe: equipe.length + 1, ecritures: nEcritures, ecrituresJournal: nJournal, factures: nFactures, lienPresentateur: lienDefinition(jeton), presentateur: emailPres };
+  return { id, offre, type: profil.type, cabinetId, clients: clientsProfil.length + nPublics, equipe: equipe.length + 1, ecritures: nEcritures, ecrituresJournal: nJournal, factures: nFactures, lienPresentateur: lienDefinition(jeton), presentateur: emailPres };
 }
 
 
