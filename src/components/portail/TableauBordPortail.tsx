@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { SituationsPortail } from "./SituationsPortail";
+import { QuestionsPortail } from "./QuestionsPortail";
 
 type D = { disponible: boolean; exercice?: number; chiffreAffaires?: number; resultat?: number; tresorerie?: number; creancesClients?: number; dettesFournisseurs?: number; echeances?: { libelle: string; date: string; montant: number | null }[]; prevision?: { semaines: { semaine: string; encaissements: number; decaissements: number; solde: number }[]; pointBas: { semaine: string; solde: number }; tension: boolean } };
 const f = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} FCFA`;
@@ -10,11 +11,12 @@ export function TableauBordPortail({ token, accent }: { token: string; accent: s
   const [d, setD] = useState<D | null>(null);
   useEffect(() => { fetch("/api/portal/tableau-bord", { headers: { "x-portal-token": token } }).then((r) => r.json()).then(setD).catch(() => setD({ disponible: false })); }, [token]);
   if (!d) return <p className="text-sm text-[#64748B]">Chargement…</p>;
-  if (!d.disponible) return <div className="space-y-3"><SituationsPortail token={token} /><div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 text-sm text-[#475569]">Votre tableau de bord apparaîtra ici dès que votre comptabilité de l&apos;année sera tenue par le cabinet.</div></div>;
+  if (!d.disponible) return <div className="space-y-3"><QuestionsPortail token={token} /><SituationsPortail token={token} /><div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 text-sm text-[#475569]">Votre tableau de bord apparaîtra ici dès que votre comptabilité de l&apos;année sera tenue par le cabinet.</div></div>;
   const max = Math.max(1, ...d.prevision!.semaines.map((s) => Math.abs(s.solde)));
   const tuile = "rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-3";
   return (
     <div className="space-y-3">
+      <QuestionsPortail token={token} />
       <SituationsPortail token={token} />
       <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
         {[["Chiffre d'affaires", d.chiffreAffaires!], ["Résultat", d.resultat!], ["Trésorerie", d.tresorerie!], ["Vos clients vous doivent", d.creancesClients!], ["Vous devez aux fournisseurs", d.dettesFournisseurs!]].map(([l, v]) => (

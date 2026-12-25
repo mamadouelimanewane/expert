@@ -18,6 +18,7 @@ import SuiviEcriture from "@/components/compta/SuiviEcriture";
 import ReglesBancaires from "@/components/compta/ReglesBancaires";
 import OngletSMT from "@/components/compta/OngletSMT";
 import OngletSituation from "@/components/compta/OngletSituation";
+import OngletCalendrierLiasse from "@/components/compta/OngletCalendrierLiasse";
 import OngletSocial from "@/components/compta/OngletSocial";
 import OngletAnalytique, { type Section } from "@/components/compta/OngletAnalytique";
 import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
@@ -30,7 +31,7 @@ type Ecriture = { id: string; journal: string; numero: number | null; date: stri
 type Verrou = { periode: string; cloture: boolean };
 type LigneBal = { compte: string; intitule: string; debit: number; credit: number; soldeDebiteur: number; soldeCrediteur: number };
 
-const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Situation intermédiaire", "Analyse financière", "Trésorerie simplifiée (SMT)", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Immobilisations & provisions", "Emprunts", "Subventions, social & archives", "Analytique & budgets", "Révision", "Dossier de révision", "Assistant", "Inventaire & extournes", "Déclarations & états", "Clôture", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
+const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Situation intermédiaire", "Analyse financière", "Trésorerie simplifiée (SMT)", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Immobilisations & provisions", "Emprunts", "Subventions, social & archives", "Analytique & budgets", "Révision", "Dossier de révision", "Assistant", "Inventaire & extournes", "Déclarations & états", "Calendrier fiscal & liasse", "Clôture", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
 const fmt = (n: number) => (n ? n.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) : "");
 const vide = (): Ligne => ({ compte: "", libelle: "", debit: 0, credit: 0 });
 
@@ -96,7 +97,7 @@ export default function JournalComptablePage() {
   const [decl, setDecl] = useState<{ type: string; periode: string; montant: number | null; echeance: string; echeanceAConfirmer?: boolean; ecritures: number; calcul: Record<string, unknown> & { simulation?: { is: number; impotMinimum: number; isDu: number; minimumApplique: boolean; tauxIS: number; avertissements: string[] } | null; avertissement?: string | null } } | null>(null);
 
   // Import
-  const [typeImport, setTypeImport] = useState<"ECRITURES" | "OUVERTURE">("ECRITURES");
+  const [typeImport, setTypeImport] = useState<"ECRITURES" | "OUVERTURE" | "TIERS">("ECRITURES");
   const [contenuImport, setContenuImport] = useState("");
   const [nomFichier, setNomFichier] = useState("");
   const [dateOuverture, setDateOuverture] = useState(`${new Date().getFullYear()}-01-01`);
@@ -248,7 +249,7 @@ export default function JournalComptablePage() {
     const d = await appel("/api/compta/import", { method: "POST", body: JSON.stringify({ clientId, type: typeImport, contenu: contenuImport, date: dateOuverture, apercu }) });
     if (!d) return;
     if (apercu) setApercuImport(d);
-    else { setApercuImport(null); setMessage({ ok: !(d.erreurs?.length), texte: typeImport === "OUVERTURE" ? `À-nouveaux importés en brouillon (${d.comptes} comptes) : validez-les dans l'onglet Écritures.` : `${d.importees} écriture(s) importée(s) en brouillon, ${d.doublons} doublon(s) ignoré(s), ${d.desequilibreesIgnorees} déséquilibrée(s) écartée(s).${d.erreurs?.length ? " " + d.erreurs.join(" ; ") : ""}` }); void charger(); }
+    else { setApercuImport(null); setMessage({ ok: !(d.erreurs?.length), texte: typeImport === "TIERS" ? `${d.importes} tiers importé(s), ${d.dejaPresents} déjà présent(s).` : typeImport === "OUVERTURE" ? `À-nouveaux importés en brouillon (${d.comptes} comptes) : validez-les dans l'onglet Écritures.` : `${d.importees} écriture(s) importée(s) en brouillon, ${d.doublons} doublon(s) ignoré(s), ${d.desequilibreesIgnorees} déséquilibrée(s) écartée(s)${d.tiersCrees ? `, ${d.tiersCrees} tiers créé(s) depuis les comptes auxiliaires` : ""}.${d.erreurs?.length ? " " + d.erreurs.join(" ; ") : ""}` }); void charger(); }
   };
   const validerLot = async () => {
     if (!confirm("Valider tous les brouillons de l'exercice, dans l'ordre des dates ? Les écritures validées ne seront plus modifiables.")) return;
@@ -404,6 +405,7 @@ export default function JournalComptablePage() {
       )}
 
       {clientId && onglet === "Subventions, social & archives" && <OngletSocial clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
+      {clientId && onglet === "Calendrier fiscal & liasse" && <OngletCalendrierLiasse clientId={clientId} exercice={exercice} signaler={setMessage} ouvrirDeclarations={() => setOnglet("Déclarations & états")} />}
       {clientId && onglet === "Situation intermédiaire" && <OngletSituation clientId={clientId} exercice={exercice} signaler={setMessage} />}
       {clientId && onglet === "Trésorerie simplifiée (SMT)" && <OngletSMT clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Emprunts" && <OngletEmprunts clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
@@ -618,19 +620,20 @@ export default function JournalComptablePage() {
           <div className="rounded border border-slate-200 p-3 space-y-2">
             <h3 className="font-semibold text-sm">Reprise depuis un autre logiciel</h3>
             <div className="flex flex-wrap gap-3 items-end text-sm">
-              <label>Contenu<br /><select className={champ} value={typeImport} onChange={(e) => { setTypeImport(e.target.value as "ECRITURES" | "OUVERTURE"); setApercuImport(null); }}><option value="ECRITURES">Écritures (FEC, Sage, Odoo, CSV)</option><option value="OUVERTURE">Balance d&apos;ouverture</option></select></label>
+              <label>Contenu<br /><select className={champ} value={typeImport} onChange={(e) => { setTypeImport(e.target.value as "ECRITURES" | "OUVERTURE" | "TIERS"); setApercuImport(null); }}><option value="ECRITURES">Écritures (FEC, Sage, Odoo, CSV)</option><option value="OUVERTURE">Balance d&apos;ouverture</option><option value="TIERS">Fichier des tiers (Sage ou autre)</option></select></label>
               {typeImport === "OUVERTURE" && <label>Date d&apos;ouverture<br /><input type="date" className={champ} value={dateOuverture} onChange={(e) => setDateOuverture(e.target.value)} /></label>}
               <label>Fichier CSV ou texte<br /><input type="file" accept=".csv,.txt,.tsv" onChange={(e) => lireFichier(e.target.files?.[0])} /></label>
               <button disabled={!contenuImport} className="px-3 py-1.5 rounded border border-slate-300 disabled:opacity-50" onClick={() => importer(true)}>Analyser</button>
               {apercuImport && <button className="px-3 py-1.5 rounded bg-emerald-600 text-white" onClick={() => importer(false)}>Importer en brouillon</button>}
             </div>
             {nomFichier && <p className="text-xs text-slate-500">{nomFichier}</p>}
-            {apercuImport && (typeImport === "ECRITURES" ? (
+            {apercuImport && typeImport === "TIERS" && <p className="text-sm">{String(apercuImport.tiers)} tiers lus, dont {String(apercuImport.nouveaux)} nouveaux et {String(apercuImport.dejaPresents)} déjà présents (non modifiés).{(apercuImport.exemples as { code: string; nom: string; compteCollectif: string }[]).length > 0 && ` Exemples : ${(apercuImport.exemples as { code: string; nom: string; compteCollectif: string }[]).map((t) => `${t.code} ${t.nom} (${t.compteCollectif})`).join(", ")}.`}</p>}
+            {apercuImport && typeImport !== "TIERS" && (typeImport === "ECRITURES" ? (
               <p className="text-sm">Format {String(apercuImport.source)} : {String(apercuImport.ecritures)} écritures ({String(apercuImport.lignes)} lignes) du {String(apercuImport.premiere)} au {String(apercuImport.derniere)}, journaux {(apercuImport.journaux as string[]).join(", ")}.{Number(apercuImport.nbDesequilibrees) > 0 && ` ${String(apercuImport.nbDesequilibrees)} écriture(s) déséquilibrée(s) seront écartées.`}{(apercuImport.rejets as string[]).length > 0 && ` Lignes rejetées : ${(apercuImport.rejets as string[]).slice(0, 5).join(" ; ")}`}</p>
             ) : (
               <p className="text-sm">{String(apercuImport.comptes)} comptes de bilan repris, {String(apercuImport.ignores)} comptes de gestion ignorés ; débit {fmt(Number(apercuImport.totalDebit))}, crédit {fmt(Number(apercuImport.totalCredit))}{Number(apercuImport.ecart) ? ` — écart ${fmt(Number(apercuImport.ecart))} : import refusé tant qu'il subsiste.` : " — équilibrée."}</p>
             ))}
-            <p className="text-xs text-slate-500">Les écritures arrivent en brouillon pour revue, puis se valident en lot depuis l&apos;onglet Écritures. Un même fichier importé deux fois ne crée pas de doublon.</p>
+            <p className="text-xs text-slate-500">Les écritures arrivent en brouillon pour revue, puis se valident en lot depuis l&apos;onglet Écritures. Un même fichier importé deux fois ne crée pas de doublon. Les comptes auxiliaires (FEC, colonne « compte tiers » de Sage) sont rattachés aux tiers du dossier par leur code, et créés s&apos;ils manquent.</p>
           </div>
           <div className="rounded border border-slate-200 p-3 space-y-2">
             <h3 className="font-semibold text-sm">Éditions légales (impression ou PDF)</h3>

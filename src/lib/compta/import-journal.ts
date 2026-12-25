@@ -33,13 +33,22 @@ export function lireCsv(texte: string): string[][] {
   return lignes;
 }
 
-export type EcritureImportee = { journal: string; date: string; piece: string; libelle: string; lignes: Ligne[] };
+export type LigneImportee = Ligne & { tiersCode?: string; tiersNom?: string };
+export type EcritureImportee = { journal: string; date: string; piece: string; libelle: string; lignes: LigneImportee[] };
+
+/** Colonnes du compte de tiers (FEC : CompAuxNum/CompAuxLib ; Sage : « Compte tiers », « N° tiers ») et de l'échéance. */
+export function colonnesTiers(entete: string[]) {
+  const h = entete.map(normaliserEntete);
+  const t = (...m: RegExp[]) => { for (const x of m) { const i = h.findIndex((c) => x.test(c)); if (i >= 0) return i; } return -1; };
+  return { code: t(/^compauxnum$/, /^(n[°o]? ?|numero |code )?(compte )?tiers$/, /^compte (de )?tiers/, /^tiers/, /^(compte )?auxiliaire$/), nom: t(/^compauxlib$/, /^(intitule|nom|libelle) (du )?tiers/), echeance: t(/^dateech/, /^(date )?(d ?)?echeance/) };
+}
 
 export function ecrituresDepuisExport(table: string[][]): { ok: true; source: string; ecritures: EcritureImportee[]; rejets: string[]; desequilibrees: string[] } | { ok: false; raison: string } {
   if (table.length < 2) return { ok: false, raison: "Fichier vide ou sans ligne d'écriture." };
   const det = detecterExportEcritures(table[0]);
   if (!det.ok) return det;
   const c = det.colonnes;
+  const ct = colonnesTiers(table[0]);
   const groupes = new Map<string, EcritureImportee>();
   const rejets: string[] = [];
   table.slice(1).forEach((r, i) => {
@@ -61,7 +70,9 @@ export function ecrituresDepuisExport(table: string[][]): { ok: true; source: st
     const libelle = (c.libelle >= 0 ? String(r[c.libelle] ?? "") : "").trim().slice(0, 200) || "Écriture reprise";
     const cle = piece ? `${journal}|${piece}` : `${journal}|${date}|${libelle}`;
     const g = groupes.get(cle) ?? { journal, date, piece, libelle, lignes: [] };
-    g.lignes.push({ compte, libelle, debit: Math.round(debit * 100) / 100, credit: Math.round(credit * 100) / 100 });
+    const tiersCode = ct.code >= 0 ? String(r[ct.code] ?? "").trim().slice(0, 30) : "";
+    const echeance = ct.echeance >= 0 ? lireDate(r[ct.echeance]) : null;
+    g.lignes.push({ compte, libelle, debit: Math.round(debit * 100) / 100, credit: Math.round(credit * 100) / 100, ...(tiersCode && /^4/.test(compte) ? { tiersCode, tiersNom: ct.nom >= 0 ? String(r[ct.nom] ?? "").trim().slice(0, 120) : undefined } : {}), ...(echeance ? { echeance } : {}) });
     groupes.set(cle, g);
   });
   const ecritures = [...groupes.values()].sort((a, b) => a.date.localeCompare(b.date));
@@ -89,4 +100,36 @@ export function aNouveauxDepuisBalance(table: string[][]): { ok: true; lignes: L
   }
   const lignes = [...m.entries()].filter(([, s]) => Math.round(s * 100) !== 0).map(([compte, s]) => ({ compte, libelle: "À-nouveau repris", debit: s > 0 ? Math.round(s * 100) / 100 : 0, credit: s < 0 ? Math.round(-s * 100) / 100 : 0 }));
   return { ok: true, lignes, ignores };
+}
+
+export type TiersImporte = { code: string; nom: string; type: "CLIENT" | "FOURNISSEUR" | "SALARIE" | "AUTRE"; compteCollectif: string; ninea?: string; telephone?: string; email?: string; delaiPaiementJours?: number };
+export const typeDeCollectif = (c: string): TiersImporte["type"] => (c.startsWith("41") ? "CLIENT" : c.startsWith("40") ? "FOURNISSEUR" : c.startsWith("42") ? "SALARIE" : "AUTRE");
+
+/** Fichier des tiers (Sage : « Numéro », « Intitulé », « Type », « Compte collectif »… ; ou tout export équivalent). */
+export function tiersDepuisFichier(table: string[][]): { ok: true; tiers: TiersImporte[]; rejets: string[] } | { ok: false; raison: string } {
+  if (table.length < 2) return { ok: false, raison: "Fichier vide." };
+  const h = table[0].map(normaliserEntete);
+  const t = (...m: RegExp[]) => { for (const x of m) { const i = h.findIndex((c) => x.test(c)); if (i >= 0) return i; } return -1; };
+  const iCode = t(/^(n[°o]? ?|numero |code )?(compte )?tiers$/, /^numero$/, /^code$/, /^compte (de )?tiers/, /^compauxnum$/, /^n[°o]$/);
+  const iNom = t(/^intitule$/, /^(nom|raison sociale|denomination)/, /^compauxlib$/, /^libelle$/);
+  const iType = t(/^type( de tiers)?$/, /^categorie$/);
+  const iColl = t(/^(compte )?collectif/, /^compte (general|principal)/, /^compte$/);
+  const iNinea = t(/^ninea/, /^(n[°o]? ?)?(identifiant|id) fiscal/, /^nif$/);
+  const iTel = t(/^tel/, /^telephone/);
+  const iMail = t(/^e ?mail/, /^courriel/);
+  const iDelai = t(/^delai/, /^(conditions? de )?paiement( jours)?$/);
+  if (iCode < 0 || iNom < 0) return { ok: false, raison: "Colonnes du code et du nom du tiers introuvables." };
+  const tiers: TiersImporte[] = [], rejets: string[] = [], vus = new Set<string>();
+  table.slice(1).forEach((r, i) => {
+    const code = String(r[iCode] ?? "").trim().slice(0, 30), nom = String(r[iNom] ?? "").trim().slice(0, 120);
+    if (!code || !nom) return;
+    if (vus.has(code)) { if (rejets.length < 50) rejets.push(`Ligne ${i + 2} : code ${code} en double.`); return; }
+    vus.add(code);
+    const typeTexte = normaliserEntete(String(iType >= 0 ? r[iType] ?? "" : ""));
+    let coll = String(iColl >= 0 ? r[iColl] ?? "" : "").replace(/\s+/g, "");
+    if (!/^4\d{2,10}$/.test(coll)) coll = /fourn/.test(typeTexte) ? "401100" : /salar|personnel/.test(typeTexte) ? "422100" : /client/.test(typeTexte) ? "411100" : /^f/i.test(code) ? "401100" : "411100";
+    const delai = iDelai >= 0 ? parseInt(String(r[iDelai] ?? ""), 10) : NaN;
+    tiers.push({ code, nom, type: typeDeCollectif(coll), compteCollectif: coll, ninea: iNinea >= 0 ? String(r[iNinea] ?? "").trim().slice(0, 30) || undefined : undefined, telephone: iTel >= 0 ? String(r[iTel] ?? "").trim().slice(0, 30) || undefined : undefined, email: iMail >= 0 ? String(r[iMail] ?? "").trim().slice(0, 120) || undefined : undefined, delaiPaiementJours: Number.isFinite(delai) && delai >= 0 && delai <= 365 ? delai : undefined });
+  });
+  return { ok: true, tiers, rejets };
 }

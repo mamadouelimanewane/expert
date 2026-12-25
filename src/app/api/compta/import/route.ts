@@ -3,14 +3,14 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { zId } from "@/lib/compta/ids";
-import { aNouveauxDepuisBalance, ecrituresDepuisExport, lireCsv } from "@/lib/compta/import-journal";
+import { aNouveauxDepuisBalance, ecrituresDepuisExport, lireCsv, tiersDepuisFichier, typeDeCollectif } from "@/lib/compta/import-journal";
 import { assurerJournaux, creerEcriture } from "@/lib/compta/serveur";
 
 export const maxDuration = 300;
 
 // Reprise d'un dossier : fichier d'écritures (FEC, Sage, Odoo, générique) en brouillons, ou balance d'ouverture en à-nouveaux.
 // apercu: true → rien n'est écrit, on renvoie ce qui serait importé.
-const schema = z.object({ clientId: zId, type: z.enum(["ECRITURES", "OUVERTURE"]), contenu: z.string().min(10).max(6_000_000), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), apercu: z.boolean().default(true) });
+const schema = z.object({ clientId: zId, type: z.enum(["ECRITURES", "OUVERTURE", "TIERS"]), contenu: z.string().min(10).max(6_000_000), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), apercu: z.boolean().default(true) });
 
 export async function POST(req: Request) {
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);
@@ -20,6 +20,16 @@ export async function POST(req: Request) {
   const { clientId, type, contenu, apercu } = p.data;
   if (!(await prisma.client.findFirst({ where: { id: clientId }, select: { id: true } }))) return NextResponse.json({ error: "Client introuvable." }, { status: 404 });
   const table = lireCsv(contenu);
+
+  if (type === "TIERS") {
+    const r = tiersDepuisFichier(table);
+    if (!r.ok) return NextResponse.json({ error: r.raison }, { status: 400 });
+    const existants = new Set((await prisma.tiersComptable.findMany({ where: { clientId }, select: { code: true } })).map((t) => t.code));
+    const nouveaux = r.tiers.filter((t) => !existants.has(t.code));
+    if (apercu) return NextResponse.json({ apercu: true, tiers: r.tiers.length, nouveaux: nouveaux.length, dejaPresents: r.tiers.length - nouveaux.length, exemples: nouveaux.slice(0, 5), rejets: r.rejets });
+    if (nouveaux.length) await prisma.tiersComptable.createMany({ data: nouveaux.map((t) => ({ ...t, delaiPaiementJours: t.delaiPaiementJours ?? 30, clientId, cabinetId: session.cabinetId })) });
+    return NextResponse.json({ importes: nouveaux.length, dejaPresents: r.tiers.length - nouveaux.length, rejets: r.rejets });
+  }
 
   if (type === "OUVERTURE") {
     if (!p.data.date) return NextResponse.json({ error: "Date d'ouverture requise." }, { status: 400 });
@@ -46,6 +56,21 @@ export async function POST(req: Request) {
     await prisma.journalComptable.create({ data: { clientId, cabinetId: session.cabinetId, code, libelle: `Journal ${code} (repris)` } }).catch(() => {});
   }
   const deja = new Set((await prisma.ecritureComptable.findMany({ where: { clientId, origine: "IMPORT" }, select: { journal: true, piece: true, date: true }, take: 100000 })).map((e) => `${e.journal}|${e.piece}|${e.date.toISOString().slice(0, 10)}`));
+  // Comptes de tiers du fichier : rattachés aux tiers du dossier par leur code, créés s'ils manquent.
+  const codes = new Map<string, { nom: string; compte: string }>();
+  for (const e of r.ecritures) for (const l of e.lignes) if (l.tiersCode && !codes.has(l.tiersCode)) codes.set(l.tiersCode, { nom: l.tiersNom || l.tiersCode, compte: l.compte });
+  let tiersCrees = 0;
+  const idsTiers = new Map<string, string>();
+  if (codes.size) {
+    const connus = await prisma.tiersComptable.findMany({ where: { clientId, code: { in: [...codes.keys()] } }, select: { id: true, code: true } });
+    for (const t of connus) idsTiers.set(t.code, t.id);
+    for (const [code, v] of codes) {
+      if (idsTiers.has(code)) continue;
+      const t = await prisma.tiersComptable.create({ data: { clientId, cabinetId: session.cabinetId, code, nom: v.nom, type: typeDeCollectif(v.compte), compteCollectif: v.compte } }).catch(() => null);
+      if (t) { idsTiers.set(code, t.id); tiersCrees++; }
+    }
+    for (const e of r.ecritures) for (const l of e.lignes) if (l.tiersCode) { l.tiersId = idsTiers.get(l.tiersCode) ?? null; delete l.tiersCode; delete l.tiersNom; }
+  }
   const desequilibrees = new Set(r.desequilibrees);
   let importees = 0, doublons = 0; const erreurs: string[] = [];
   for (const e of r.ecritures) {
@@ -54,5 +79,5 @@ export async function POST(req: Request) {
     const res = await creerEcriture({ clientId, cabinetId: session.cabinetId, journal: e.journal, date: e.date, piece: e.piece || null, libelle: e.libelle, lignes: e.lignes, userId: session.id, origine: "IMPORT" });
     if (res.erreurs) { if (erreurs.length < 30) erreurs.push(`${e.journal} ${e.piece || e.date} : ${res.erreurs[0]}`); } else importees++;
   }
-  return NextResponse.json({ importees, doublons, desequilibreesIgnorees: desequilibrees.size, erreurs });
+  return NextResponse.json({ importees, doublons, desequilibreesIgnorees: desequilibrees.size, tiersCrees, erreurs });
 }

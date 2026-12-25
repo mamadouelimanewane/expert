@@ -18,10 +18,10 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const { session, denied } = await requireStaff();
   if (denied) return denied;
-  const p = z.object({ clientId: zId, ecritureId: zId, texte: z.string().trim().min(1).max(2000) }).safeParse(await req.json().catch(() => ({})));
+  const p = z.object({ clientId: zId, ecritureId: zId, texte: z.string().trim().min(1).max(2000), visibleClient: z.boolean().default(false) }).safeParse(await req.json().catch(() => ({})));
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   if (!(await prisma.ecritureComptable.findFirst({ where: { id: p.data.ecritureId, clientId: p.data.clientId }, select: { id: true } }))) return NextResponse.json({ error: "Écriture introuvable." }, { status: 404 });
-  const c = await prisma.commentaireEcriture.create({ data: { cabinetId: session.cabinetId, clientId: p.data.clientId, ecritureId: p.data.ecritureId, auteurId: session.id, auteur: session.email ?? "Collaborateur", texte: p.data.texte } });
+  const c = await prisma.commentaireEcriture.create({ data: { cabinetId: session.cabinetId, clientId: p.data.clientId, ecritureId: p.data.ecritureId, auteurId: session.id, auteur: session.email ?? "Collaborateur", texte: p.data.texte, visibleClient: p.data.visibleClient } });
   return NextResponse.json({ commentaire: c }, { status: 201 });
 }
 

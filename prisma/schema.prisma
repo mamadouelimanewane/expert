@@ -4031,6 +4031,10 @@ model CommentaireEcriture {
   auteur     String
   texte      String
   resolu     Boolean  @default(false)
+  /// Question posée au client : visible sur son portail, il peut y répondre
+  visibleClient Boolean @default(false)
+  /// CABINET | CLIENT
+  origine    String   @default("CABINET")
   createdAt  DateTime @default(now())
 
   @@index([ecritureId])
