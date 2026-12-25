@@ -17,6 +17,8 @@ export const COMPTES_PAR_DEFAUT = {
   impotSocietes: "891100", impotMinimum: "895000", etatImpotBenefices: "441100",
   provisionPerteChange: "194000", dotationProvisionsFinancieres: "697100",
   retenuesSource: "447100", tvaRetenueClients: "449100",
+  clientsDouteux: "416100", depreciationClients: "491100", dotationDepreciationClients: "659400",
+  vncCessions: "812000", produitsCessions: "822000", creancesCessions: "485000",
   reserveLegale: "111000", autresReserves: "118000", reportCrediteur: "121000", reportDebiteur: "129000", dividendes: "465000",
 };
 export type CleCompte = keyof typeof COMPTES_PAR_DEFAUT;
@@ -32,6 +34,8 @@ export const LIBELLES_COMPTES: Record<CleCompte, string> = {
   chargesAvance: "Charges constatées d'avance", produitsAvance: "Produits constatés d'avance", fournisseursFNP: "Fournisseurs, factures non parvenues", clientsFAE: "Clients, factures à établir", chargesAPayer: "Charges à payer (personnel)",
   impotSocietes: "Impôt sur les bénéfices", impotMinimum: "Impôt minimum forfaitaire", etatImpotBenefices: "État, impôt sur les bénéfices",
   provisionPerteChange: "Provisions pour pertes de change", dotationProvisionsFinancieres: "Dotations aux provisions financières",
+  clientsDouteux: "Clients douteux ou litigieux", depreciationClients: "Dépréciation des comptes clients", dotationDepreciationClients: "Dotations aux dépréciations des créances",
+  vncCessions: "Valeur comptable des cessions d'immobilisations", produitsCessions: "Produits des cessions d'immobilisations", creancesCessions: "Créances sur cessions d'immobilisations",
   retenuesSource: "Retenues à la source opérées (à reverser)", tvaRetenueClients: "TVA retenue par les clients (à imputer)",
   reserveLegale: "Réserve légale", autresReserves: "Autres réserves", reportCrediteur: "Report à nouveau créditeur", reportDebiteur: "Report à nouveau débiteur", dividendes: "Associés, dividendes à payer",
 };

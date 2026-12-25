@@ -1314,6 +1314,10 @@ model FixedAsset {
   serviceDate        DateTime?
   serialNumber       String?
   supplier           String?
+  /// Ligne du journal comptable à l'origine de l'immobilisation, et sortie de l'actif (cession, mise au rebut)
+  ligneEcritureId    String?  @db.ObjectId
+  disposalDate       DateTime?
+  disposalPrice      Float?
 
   clientId String @db.ObjectId
   client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
