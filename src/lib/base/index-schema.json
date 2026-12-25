@@ -1541,5 +1541,27 @@
    "createdAt"
   ],
   "unique": false
+ },
+ {
+  "collection": "accounting_tax_bridge",
+  "champs": [
+   "clientId",
+   "exercice"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "accounting_covered_periods",
+  "champs": [
+   "ligneId"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "accounting_covered_periods",
+  "champs": [
+   "clientId"
+  ],
+  "unique": false
  }
 ]

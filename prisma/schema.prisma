@@ -4094,3 +4094,32 @@ model SituationPubliee {
   @@index([clientId, createdAt])
   @@map("accounting_interim_statements")
 }
+
+/// Tableau de passage du résultat comptable au résultat fiscal d'un exercice
+model TableauPassageFiscal {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String   @db.ObjectId
+  exercice  Int
+  /// [{ type: REINTEGRATION|DEDUCTION, libelle, compte, montant, origine }]
+  lignes    Json
+  updatedAt DateTime @updatedAt
+
+  @@unique([clientId, exercice])
+  @@map("accounting_tax_bridge")
+}
+
+/// Période couverte par une charge ou un produit (pour les charges et produits constatés d'avance)
+model PeriodeCouverte {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String   @db.ObjectId
+  ligneId   String   @db.ObjectId
+  debut     DateTime
+  fin       DateTime
+  createdAt DateTime @default(now())
+
+  @@unique([ligneId])
+  @@index([clientId])
+  @@map("accounting_covered_periods")
+}
