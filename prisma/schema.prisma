@@ -54,6 +54,13 @@ model Cabinet {
   lastPaidAt          DateTime?
   /// Période couverte par le dernier paiement (en mois)
   lastPaidMonths      Int?
+  /// Abonnement payé jusqu'à cette date (offres Pro et Gold)
+  abonnementFin       DateTime?
+  /// MENSUEL ou ANNUEL : périodicité du dernier paiement
+  periodicite         String?
+  /// Cabinet inscrit à l'Ordre ou centre de gestion agréé, vérifié par l'opérateur : dossiers sans limite en offre Gratuit
+  ordreVerifie        Boolean    @default(false)
+  ordreDemandeAt      DateTime?
   maxDossiers         Int        @default(25)
   maxCollaborateurs   Int        @default(2)
   /// Niveau d'IA choisi pour les tâches exigeantes : economique | equilibre | premium
@@ -4160,4 +4167,26 @@ model GroupeSocietes {
 
   @@index([cabinetId])
   @@map("accounting_company_groups")
+}
+
+
+/// Paiement d'abonnement Cabinet 360 (offres Pro et Gold) par Versus
+model PaiementAbonnement {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId        String    @db.ObjectId
+  offre            String    // PRO | GOLD
+  periodicite      String    // MENSUEL | ANNUEL
+  utilisateurs     Int
+  montant          Int
+  referenceExterne String    @unique
+  referenceVersus  String?
+  lien             String?
+  statut           String    @default("EN_ATTENTE") // EN_ATTENTE | PAYE | ECHEC | ANNULE
+  message          String?
+  demandeParId     String?   @db.ObjectId
+  confirmeAt       DateTime?
+  createdAt        DateTime  @default(now())
+
+  @@index([cabinetId, createdAt])
+  @@map("saas_payments")
 }

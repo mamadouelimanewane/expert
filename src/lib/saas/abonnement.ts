@@ -1,0 +1,70 @@
+// Abonnements Cabinet 360 : offres Gratuit, Pro et Gold, montants, limites et références de paiement Versus.
+// Règles pures (sans base ni réseau), testées dans tests/saas-abonnement.test.ts.
+import { LIMITES_GRATUIT, PRIX_GOLD, PRIX_PRO, prixAnnuel } from "@/lib/commercial/offres";
+import { champ, statutVersus } from "@/lib/paiements/versus-protocole";
+
+export type Offre = "GRATUIT" | "PRO" | "GOLD";
+export type Periodicite = "MENSUEL" | "ANNUEL";
+/** Formule enregistrée en base pour chaque offre (STARTER, PRO, PREMIUM ; ENTERPRISE = sur devis, droits de Gold). */
+export const PLAN_DE_OFFRE: Record<Offre, "STARTER" | "PRO" | "PREMIUM"> = { GRATUIT: "STARTER", PRO: "PRO", GOLD: "PREMIUM" };
+export const LIBELLE_OFFRE: Record<Offre, string> = { GRATUIT: "Gratuit", PRO: "Pro", GOLD: "Gold" };
+export const ILLIMITE = 100_000;
+
+export function offreDePlan(plan: string | null | undefined): Offre {
+  return plan === "PREMIUM" || plan === "ENTERPRISE" ? "GOLD" : plan === "PRO" ? "PRO" : "GRATUIT";
+}
+
+export function montantAbonnement(offre: Exclude<Offre, "GRATUIT">, periodicite: Periodicite, utilisateurs: number) {
+  const mensuel = offre === "GOLD" ? PRIX_GOLD : PRIX_PRO;
+  const n = Math.max(1, Math.floor(utilisateurs));
+  return { montant: (periodicite === "ANNUEL" ? prixAnnuel(mensuel) : mensuel) * n, mois: periodicite === "ANNUEL" ? 12 : 1, mensuel };
+}
+
+/** Nouvelle date de fin : prolonge l'abonnement en cours, ou part d'aujourd'hui s'il est échu. */
+export function nouvelleFin(finActuelle: Date | null | undefined, mois: number, maintenant = new Date()) {
+  const depart = finActuelle && finActuelle.getTime() > maintenant.getTime() ? new Date(finActuelle) : new Date(maintenant);
+  const d = new Date(depart);
+  d.setUTCMonth(d.getUTCMonth() + mois);
+  return d;
+}
+
+/** Limites effectives d'un cabinet selon son offre ; l'essai en cours donne les droits de Pro. */
+export function limitesCabinet(c: { plan: string; statut: string; trialExpiresAt?: Date | null; ordreVerifie?: boolean; maxCollaborateurs: number; abonnementFin?: Date | null }, maintenant = new Date()) {
+  const offre = offreDePlan(c.plan);
+  const essai = c.statut === "TRIAL" && !!c.trialExpiresAt && c.trialExpiresAt.getTime() > maintenant.getTime();
+  if (offre === "GRATUIT" && !essai) return { offre, essai: false, utilisateurs: c.ordreVerifie ? Math.max(LIMITES_GRATUIT.utilisateurs, 2) : LIMITES_GRATUIT.utilisateurs, dossiers: c.ordreVerifie ? ILLIMITE : LIMITES_GRATUIT.dossiers };
+  return { offre: essai && offre === "GRATUIT" ? ("PRO" as Offre) : offre, essai, utilisateurs: essai ? Math.max(c.maxCollaborateurs, 5) : Math.max(1, c.maxCollaborateurs), dossiers: ILLIMITE };
+}
+
+const PREFIXE = "c360s";
+export const referenceAbonnement = (paiementId: string, maintenant = Date.now()) => `${PREFIXE}-${paiementId}-${maintenant.toString(36)}`;
+export function paiementIdDepuisReference(ref: unknown): string | null {
+  if (typeof ref !== "string") return null;
+  const m = ref.match(/^c360s-([a-f0-9]{24})-[a-z0-9]+$/i);
+  return m ? m[1].toLowerCase() : null;
+}
+
+/** La confirmation obtenue de Versus active-t-elle l'abonnement ? Même exigence que pour les factures. */
+export function confirmationAbonnement(confirmation: unknown, attendu: { referenceExterne: string; montant: number }): { ok: true; montant: number } | { ok: false; raison: string; definitif: boolean } {
+  const statut = statutVersus(champ(confirmation, "status", "transaction_status", "state"));
+  if (statut === "PENDING" || statut === "INCONNU") return { ok: false, raison: `paiement ${statut === "PENDING" ? "en cours" : "au statut inconnu"}`, definitif: false };
+  if (statut !== "COMPLETED") return { ok: false, raison: `paiement ${statut}`, definitif: true };
+  const ref = champ(confirmation, "external_reference", "externalReference");
+  if (typeof ref === "string" && ref !== attendu.referenceExterne) return { ok: false, raison: "référence différente", definitif: true };
+  const devise = String(champ(confirmation, "currency") ?? "XOF").toUpperCase();
+  if (devise !== "XOF") return { ok: false, raison: `devise ${devise}`, definitif: true };
+  const brut = champ(confirmation, "amount", "paid_amount");
+  const m = typeof brut === "number" ? brut : Number(String(brut ?? "").replace(/[\s ]/g, "").replace(",", "."));
+  if (!Number.isFinite(m)) return { ok: false, raison: "montant absent", definitif: false };
+  if (m + 1 < attendu.montant) return { ok: false, raison: `montant ${m} inférieur à ${attendu.montant}`, definitif: true };
+  return { ok: true, montant: m };
+}
+
+/** Échéance : 7 jours de grâce après la fin payée, puis retour à l'offre Gratuit (données conservées). */
+export const JOURS_GRACE = 7;
+export function etatEcheance(c: { plan: string; abonnementFin?: Date | null }, maintenant = new Date()): "AUCUNE" | "ACTIF" | "GRACE" | "ECHU" {
+  if (offreDePlan(c.plan) === "GRATUIT" || !c.abonnementFin) return "AUCUNE";
+  const t = c.abonnementFin.getTime(), now = maintenant.getTime();
+  if (t >= now) return "ACTIF";
+  return now - t <= JOURS_GRACE * 86_400_000 ? "GRACE" : "ECHU";
+}

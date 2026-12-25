@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prismaSystem } from "@/lib/prisma";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Accès aux agents IA : réservés au niveau Complet (formules PREMIUM et
+// Accès aux agents IA : réservés à l'offre Gold (formules PREMIUM et
 // ENTERPRISE), parce que chaque passage d'agent consomme de l'IA payante.
 //
 // Pendant la phase de test, tous les cabinets y ont accès. La restriction
@@ -19,5 +19,5 @@ export async function refusAgents(cabinetId: string | null | undefined): Promise
   if (!cabinetId) return NextResponse.json({ error: "Cabinet requis." }, { status: 403 });
   const c = await prismaSystem.cabinet.findUnique({ where: { id: cabinetId }, select: { plan: true } });
   if (planDonneAccesAgents(c?.plan)) return null;
-  return NextResponse.json({ error: "Les agents IA font partie du niveau Complet (50 000 F CFA par utilisateur et par mois, IA comprise). Passez à ce niveau depuis la page Tarifs pour les utiliser.", niveauRequis: "COMPLET" }, { status: 402 });
+  return NextResponse.json({ error: "Les agents IA font partie de l'offre Gold (50 000 F CFA par utilisateur et par mois, IA comprise). Passez à Gold depuis la page Abonnement pour les utiliser.", niveauRequis: "GOLD" }, { status: 402 });
 }

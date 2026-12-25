@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { refusLimite } from "@/lib/saas/abonnement-serveur";
 import prisma from '@/lib/prisma';
 import { AuditService } from '@/lib/audit';
 import { randomBytes } from 'crypto';
@@ -70,8 +71,10 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-    const { denied } = await requireStaff();
+    const { session, denied } = await requireStaff();
     if (denied) return denied;
+    const limite = await refusLimite(session.cabinetId, "dossiers");
+    if (limite) return limite;
 
     const { data: body, invalid } = await parseBody(request, clientCreateSchema);
     if (invalid) return invalid;

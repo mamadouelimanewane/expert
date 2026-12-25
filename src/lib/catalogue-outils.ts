@@ -539,7 +539,7 @@ export const MODULES_OUTILS: ModuleOutils[] = [
       },
       {
         "nom": "Tarifs",
-        "sert": "La grille unique : accès gratuit pour les cabinets inscrits à l'Ordre, puis trois niveaux par utilisateur et par mois — Essentiel 5 000, Pro 10 000, Complet avec agents IA 50 000 XOF (connexion IA comprise).",
+        "sert": "Trois offres : Gratuit (1 utilisateur, 3 dossiers ; sans limite de dossiers pour les cabinets inscrits à l'Ordre), Pro 10 000 et Gold avec agents IA 50 000 XOF par utilisateur et par mois (connexion IA comprise), paiement par Versus.",
         "usage": "À montrer aux clients PME et TPE que vous inscrivez, et à vos associés pour choisir le niveau de chaque utilisateur."
       },
       {

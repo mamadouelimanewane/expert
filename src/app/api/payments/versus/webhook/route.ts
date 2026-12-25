@@ -3,6 +3,8 @@ import { timingSafeEqual } from "crypto";
 import { prismaSystem } from "@/lib/prisma";
 import { champ, confirmationSoldeFacture, invoiceIdDepuisReference } from "@/lib/paiements/versus-protocole";
 import { consulterPaiement, ErreurVersus } from "@/lib/paiements/versus";
+import { paiementIdDepuisReference } from "@/lib/saas/abonnement";
+import { verifierPaiement } from "@/lib/saas/abonnement-serveur";
 
 /**
  * Notifications de Versus Fintech :
@@ -43,6 +45,17 @@ export async function POST(request: Request) {
   if (payload.type !== "TRANSACTION_STATUS") return NextResponse.json({ status: "ACK", traite: false, raison: "evenement_informatif" });
 
   const refExterne = typeof payload.external_reference === "string" ? payload.external_reference : "";
+  // Abonnement Cabinet 360 (offres Pro et Gold) : même principe, le statut est redemandé à Versus avant toute activation.
+  const paiementAbo = paiementIdDepuisReference(refExterne);
+  if (paiementAbo) {
+    const p = await prismaSystem.paiementAbonnement.findUnique({ where: { id: paiementAbo }, select: { id: true, referenceVersus: true, referenceExterne: true } });
+    if (!p || p.referenceExterne !== refExterne) return NextResponse.json({ status: "ACK", traite: false, raison: "abonnement_inconnu" });
+    const refNotif = String(champ(payload, "reference", "payment_reference") ?? "");
+    if (!p.referenceVersus && /^[A-Za-z0-9._:-]{1,100}$/.test(refNotif)) await prismaSystem.paiementAbonnement.update({ where: { id: p.id }, data: { referenceVersus: refNotif } });
+    const r = await verifierPaiement(p.id);
+    if (r.statut === "EN_ATTENTE" && /injoignable|indisponible/i.test(r.message)) return NextResponse.json({ error: r.message }, { status: 502 });
+    return NextResponse.json({ status: "ACK", traite: r.statut === "PAYE", raison: r.message });
+  }
   const invoiceId = invoiceIdDepuisReference(refExterne);
   const refVersus = String(champ(payload, "reference", "payment_reference") ?? "");
   if (!invoiceId || !refVersus) return NextResponse.json({ status: "ACK", traite: false, raison: "reference_inconnue" });

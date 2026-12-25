@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refusLimite } from "@/lib/saas/abonnement-serveur";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
@@ -22,6 +23,7 @@ export async function POST(req: Request) {
   const p = schema.safeParse(await req.json().catch(() => ({})));
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   const email = p.data.email.toLowerCase();
+  if ((p.data as { role?: string }).role !== "CLIENT") { const limite = await refusLimite(session.cabinetId, "utilisateurs"); if (limite) return limite; }
   const existant = await prismaSystem.user.findUnique({ where: { email }, select: { id: true, cabinetId: true, isActive: true, firstName: true } });
   if (existant && (existant.cabinetId !== session.cabinetId || existant.isActive)) return NextResponse.json({ error: "Un compte existe déjà avec cette adresse." }, { status: 409 });
   const cabinet = await prismaSystem.cabinet.findUnique({ where: { id: session.cabinetId ?? "" }, select: { nom: true } });

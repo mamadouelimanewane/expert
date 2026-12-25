@@ -1578,5 +1578,20 @@
    "cabinetId"
   ],
   "unique": false
+ },
+ {
+  "collection": "saas_payments",
+  "champs": [
+   "referenceExterne"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "saas_payments",
+  "champs": [
+   "cabinetId",
+   "createdAt"
+  ],
+  "unique": false
  }
 ]

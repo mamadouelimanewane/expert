@@ -10,14 +10,14 @@ export function OffersSection({ subscriptionPage = false }: { subscriptionPage?:
       <p className="text-xs font-bold uppercase tracking-widest text-[#006b42]">Tarifs de lancement · HT</p>
       <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Les abonnements Cabinet 360</h2>
       <p className="mt-3 max-w-3xl text-[#405449]">Comparez les offres selon votre activité. Tarifs par utilisateur et par mois. Le paiement annuel correspond à deux mois offerts.</p>
-      <div className="mt-8 grid items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-8 grid items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {publicOffers.map(offer => <article key={offer.id} className={"flex flex-col rounded-2xl border bg-white p-5 shadow-sm " + ("featured" in offer ? "border-[#006b42] ring-2 ring-[#006b42]/20" : "border-[#d1ded4]")}>
           <div className="min-h-24"><h3 className="text-xl font-extrabold">{offer.name}</h3><p className="mt-1 text-sm text-[#506359]">{offer.audience}</p></div>
           <p className="mt-3 text-2xl font-extrabold text-[#006b42]">{offer.price}</p>
-          {offer.id !== "cabinet" && <p className="text-xs text-[#506359]">par utilisateur / mois</p>}
+          {offer.id !== "gratuit" && <p className="text-xs text-[#506359]">par utilisateur / mois</p>}
           <p className="mt-2 text-xs font-semibold text-[#405449]">{offer.annual}</p>
           <ul className="my-5 flex-1 space-y-2 border-t border-[#dce4de] pt-4">{offer.features.map(feature => <li key={feature} className="flex gap-2 text-sm leading-5"><Check size={16} className="mt-0.5 shrink-0 text-[#006b42]" />{feature}</li>)}</ul>
-          <Link href={subscriptionPage ? "/abonnement?offre=" + offer.id + "#demande" : "/abonnement?offre=" + offer.id + "#demande"} className="inline-flex items-center justify-between gap-2 rounded-xl bg-[#006b42] px-4 py-3 text-sm font-bold text-white hover:bg-[#005535]">{offer.id === "cabinet" ? "Demander l’accès" : "Choisir cette offre"} <ArrowRight size={16} /></Link>
+          <Link href={subscriptionPage ? "/abonnement?offre=" + offer.id + "#demande" : "/abonnement?offre=" + offer.id + "#demande"} className="inline-flex items-center justify-between gap-2 rounded-xl bg-[#006b42] px-4 py-3 text-sm font-bold text-white hover:bg-[#005535]">{offer.id === "gratuit" ? "Commencer gratuitement" : "Choisir cette offre"} <ArrowRight size={16} /></Link>
         </article>)}
       </div>
       <p className="mt-4 text-sm text-[#405449]">Grands groupes et réseaux de cabinets · Offre sur devis. Les conditions d’accès sont confirmées avec l’équipe.</p>

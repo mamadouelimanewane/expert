@@ -41,7 +41,7 @@ export function SubscriptionRequest({ contactEmail, initialOffer }: { contactEma
       <label className="block text-sm font-semibold">Nom du cabinet<input required maxLength={160} autoComplete="organization" value={cabinet} onChange={e => setCabinet(e.target.value)} className={field} /></label>
       <label className="block text-sm font-semibold">Offre souhaitée
         <select value={plan} onChange={e => setPlan(e.target.value)} className={field}>
-          {["À définir", "Accès cabinet", "Essentiel", "Pro", "Complet · Agents IA", "Sur devis"].map(value => <option key={value}>{value}</option>)}
+          {["À définir", "Gratuit", "Pro", "Gold · Agents IA", "Sur devis"].map(value => <option key={value}>{value}</option>)}
         </select>
       </label>
       <label className="block text-sm font-semibold">Besoins particuliers <span className="font-normal text-stone-500">(facultatif)</span>

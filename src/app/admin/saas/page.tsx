@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { AdminAbonnements } from "@/components/saas/AdminAbonnements";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Plus, RefreshCw, CalendarPlus, CheckCircle2, AlertCircle } from "lucide-react";
@@ -31,7 +32,7 @@ interface CabinetRow {
 }
 
 // Prix par utilisateur et par mois (grille publique, src/lib/commercial/offres.ts) :
-// STARTER = accès cabinet gratuit, PRO = Pro, PREMIUM = Complet avec agents IA ; ENTERPRISE sur devis (estimé au prix Complet).
+// STARTER = Gratuit, PRO = Pro, PREMIUM = Gold avec agents IA ; ENTERPRISE sur devis (estimé au prix Gold).
 const TARIFS: Record<SaasPlan, number> = {
   STARTER:    0,
   PRO:        10_000,
@@ -316,10 +317,10 @@ export default function AdminSaasPage() {
                           }
                           className={`text-xs font-semibold px-2.5 py-1 rounded-full cursor-pointer ${PLAN_BADGE[c.plan]}`}
                         >
-                          <option value="STARTER">STARTER</option>
-                          <option value="PRO">PRO</option>
-                          <option value="PREMIUM">PREMIUM</option>
-                          <option value="ENTERPRISE">ENTERPRISE</option>
+                          <option value="STARTER">Gratuit</option>
+                          <option value="PRO">Pro</option>
+                          <option value="PREMIUM">Gold</option>
+                          <option value="ENTERPRISE">Sur devis (droits Gold)</option>
                         </select>
                       </td>
                       <td className="px-4 py-3">
@@ -457,6 +458,7 @@ export default function AdminSaasPage() {
           </form>
         </div>
       )}
+      <AdminAbonnements />
     </div>
   );
 }
