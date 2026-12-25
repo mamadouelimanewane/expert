@@ -22,6 +22,7 @@ const schema = z.object({
   tauxTVA: z.number().min(0).max(30).nullable().optional(),
   seuils: z.object({ joursTiersAnciens: z.number().int().min(30).max(730).optional(), tvaMin: z.number().min(0).max(1).optional(), tvaMax: z.number().min(1).max(3).optional() }).optional(),
   planStrict: z.boolean().optional(),
+  structure: z.enum(["SOCIETE", "EBNL", "GIE"]).nullable().optional(),
   fiscalite: z.object({ prorata: z.number().min(0).max(100), regimeTVA: z.enum(["DEBITS", "ENCAISSEMENTS"]), tauxRetenues: z.record(z.string(), z.number().min(0).max(50)) }).optional(),
 });
 

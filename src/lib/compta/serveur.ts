@@ -112,8 +112,8 @@ export async function validerEcriture(id: string, userId?: string) {
 
 /** Paramètres comptables effectifs d'un dossier (valeurs enregistrées, sinon valeurs par défaut). */
 export async function chargerParametres(clientId: string) {
-  const [p, c] = await Promise.all([prisma.parametresCompta.findFirst({ where: { clientId } }), prisma.client.findFirst({ where: { id: clientId }, select: { country: true } })]);
-  return parametresEffectifs(p, c?.country);
+  const [p, c] = await Promise.all([prisma.parametresCompta.findFirst({ where: { clientId } }), prisma.client.findFirst({ where: { id: clientId }, select: { country: true, formeJuridique: true } })]);
+  return parametresEffectifs(p, c?.country, c?.formeJuridique);
 }
 
 /** Piste d'audit d'une écriture (jamais bloquante). */

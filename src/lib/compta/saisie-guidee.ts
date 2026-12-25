@@ -3,8 +3,8 @@
 import type { Ligne } from "./journal";
 import { COMPTES_PAR_DEFAUT, type ComptesDossier } from "./parametres";
 
-export type TypeGuide = "ACHAT" | "VENTE" | "REGLEMENT_CLIENT" | "REGLEMENT_FOURNISSEUR" | "DEPENSE_CAISSE" | "NOTE_DE_FRAIS" | "EFFET_A_RECEVOIR" | "REMISE_ESCOMPTE" | "EFFET_A_PAYER";
-export const JOURNAL_GUIDE: Record<TypeGuide, string> = { ACHAT: "AC", VENTE: "VE", REGLEMENT_CLIENT: "BQ", REGLEMENT_FOURNISSEUR: "BQ", DEPENSE_CAISSE: "CA", NOTE_DE_FRAIS: "OD", EFFET_A_RECEVOIR: "OD", REMISE_ESCOMPTE: "BQ", EFFET_A_PAYER: "OD" };
+export type TypeGuide = "ACHAT" | "VENTE" | "REGLEMENT_CLIENT" | "REGLEMENT_FOURNISSEUR" | "DEPENSE_CAISSE" | "NOTE_DE_FRAIS" | "EFFET_A_RECEVOIR" | "REMISE_ESCOMPTE" | "EFFET_A_PAYER" | "COTISATION" | "DON" | "SUBVENTION_EXPLOITATION" | "CONTRIBUTION_MEMBRES";
+export const JOURNAL_GUIDE: Record<TypeGuide, string> = { ACHAT: "AC", VENTE: "VE", REGLEMENT_CLIENT: "BQ", REGLEMENT_FOURNISSEUR: "BQ", DEPENSE_CAISSE: "CA", NOTE_DE_FRAIS: "OD", EFFET_A_RECEVOIR: "OD", REMISE_ESCOMPTE: "BQ", EFFET_A_PAYER: "OD", COTISATION: "BQ", DON: "BQ", SUBVENTION_EXPLOITATION: "BQ", CONTRIBUTION_MEMBRES: "BQ" };
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export type EntreeGuidee = {
@@ -58,6 +58,13 @@ export function lignesGuidees(e: EntreeGuidee): Ligne[] {
       return [{ compte: e.compteTresorerie || k.banque, libelle: lib, debit: r2(e.montant - esc), credit: 0 }, ...(esc ? [{ compte: k.escomptesAccordes, libelle: `Escompte accordé ${lib}`, debit: esc, credit: 0 }] : []), { ...tiers(k.clients), echeance: null, libelle: lib, debit: 0, credit: r2(e.montant) }];
     case "REGLEMENT_FOURNISSEUR":
       return [{ ...tiers(k.fournisseurs), echeance: null, libelle: lib, debit: r2(e.montant), credit: 0 }, { compte: e.compteTresorerie || k.banque, libelle: lib, debit: 0, credit: r2(e.montant - esc) }, ...(esc ? [{ compte: k.escomptesObtenus, libelle: `Escompte obtenu ${lib}`, debit: 0, credit: esc }] : [])];
+    case "COTISATION":
+    case "DON":
+    case "SUBVENTION_EXPLOITATION":
+    case "CONTRIBUTION_MEMBRES": {
+      const produit = e.compteGestion || { COTISATION: "701100", DON: "704100", SUBVENTION_EXPLOITATION: "713100", CONTRIBUTION_MEMBRES: "758100" }[e.type];
+      return [{ compte: e.compteTresorerie || k.banque, libelle: lib, debit: r2(e.montant), credit: 0 }, { compte: produit, libelle: lib, debit: 0, credit: r2(e.montant) }];
+    }
     case "NOTE_DE_FRAIS":
       return [{ compte: e.compteGestion || "625100", libelle: lib, debit: ht, credit: 0 }, ...(tva ? [{ compte: k.tvaDeductible, libelle: `TVA ${lib}`, debit: tva, credit: 0 }] : []), { ...tiers(k.personnel), libelle: `Note de frais à rembourser ${lib}`, debit: 0, credit: ttc }];
     case "EFFET_A_RECEVOIR":

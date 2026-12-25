@@ -22,6 +22,7 @@ import OngletCalendrierLiasse from "@/components/compta/OngletCalendrierLiasse";
 import OngletFinExercicePlus from "@/components/compta/OngletFinExercicePlus";
 import OngletTvaPaie from "@/components/compta/OngletTvaPaie";
 import OngletControlesBudget from "@/components/compta/OngletControlesBudget";
+import OngletEntite from "@/components/compta/OngletEntite";
 import OngletSocial from "@/components/compta/OngletSocial";
 import OngletAnalytique, { type Section } from "@/components/compta/OngletAnalytique";
 import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
@@ -34,7 +35,7 @@ type Ecriture = { id: string; journal: string; numero: number | null; date: stri
 type Verrou = { periode: string; cloture: boolean };
 type LigneBal = { compte: string; intitule: string; debit: number; credit: number; soldeDebiteur: number; soldeCrediteur: number };
 
-const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Situation intermédiaire", "Analyse financière", "Trésorerie simplifiée (SMT)", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Immobilisations & provisions", "Emprunts", "Subventions, social & archives", "Analytique & budgets", "Révision", "Contrôles, budget & circularisation", "Dossier de révision", "Assistant", "Inventaire & extournes", "Flux, fiscal & cut-off", "TVA, dérogatoires & paie", "Déclarations & états", "Calendrier fiscal & liasse", "Clôture", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
+const ONGLETS = ["Saisie", "Entité (société, ONG, GIE)", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Situation intermédiaire", "Analyse financière", "Trésorerie simplifiée (SMT)", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Immobilisations & provisions", "Emprunts", "Subventions, social & archives", "Analytique & budgets", "Révision", "Contrôles, budget & circularisation", "Dossier de révision", "Assistant", "Inventaire & extournes", "Flux, fiscal & cut-off", "TVA, dérogatoires & paie", "Déclarations & états", "Calendrier fiscal & liasse", "Clôture", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
 const fmt = (n: number) => (n ? n.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) : "");
 const vide = (): Ligne => ({ compte: "", libelle: "", debit: 0, credit: 0 });
 
@@ -62,6 +63,7 @@ export default function JournalComptablePage() {
   const [recherche, setRecherche] = useState("");
   const [deviseOuverte, setDeviseOuverte] = useState<number | null>(null);
   const [suivi, setSuivi] = useState<string | null>(null);
+  const [structure, setStructure] = useState("SOCIETE");
   const [historique, setHistorique] = useState<{ id: string; lignes: { action: string; createdAt: string; par: string | null; detail: Record<string, unknown> | null }[] } | null>(null);
   const [ventilOuverte, setVentilOuverte] = useState<number | null>(null);
   const [ecritures, setEcritures] = useState<Ecriture[]>([]);
@@ -126,7 +128,7 @@ export default function JournalComptablePage() {
     const t = await appel(`/api/compta/tiers?clientId=${clientId}&liste=1`);
     if (t) setTiersListe(t.tiers);
     const [pa, pl] = await Promise.all([appel(`/api/compta/parametres?clientId=${clientId}`), appel(`/api/compta/plan?clientId=${clientId}`)]);
-    if (pa) { setComptesDefaut(pa.parametres.comptes); setTauxRetenues(pa.parametres.fiscalite?.tauxRetenues ?? {}); }
+    if (pa) { setComptesDefaut(pa.parametres.comptes); setTauxRetenues(pa.parametres.fiscalite?.tauxRetenues ?? {}); setStructure(pa.parametres.structure ?? "SOCIETE"); }
     if (pl) setPlanDossier(pl.comptes);
     const a = await appel(`/api/compta/analytique?clientId=${clientId}`);
     if (a) setSectionsListe(a.sections);
@@ -294,7 +296,7 @@ export default function JournalComptablePage() {
 
       {clientId && onglet === "Saisie" && (
         <div className="space-y-3">
-          {!enEdition && <SaisieRapide clientId={clientId} comptes={comptesDefaut} tauxRetenues={tauxRetenues} tiers={tiersListe} date={date} lignesCourantes={lignes} journalCourant={journal} libelleCourant={libelle} signaler={setMessage} preparer={preparer} />}
+          {!enEdition && <SaisieRapide structure={structure} clientId={clientId} comptes={comptesDefaut} tauxRetenues={tauxRetenues} tiers={tiersListe} date={date} lignesCourantes={lignes} journalCourant={journal} libelleCourant={libelle} signaler={setMessage} preparer={preparer} />}
           {documentId && <p className="text-xs text-emerald-700">Écriture rattachée à une pièce lue : la pièce sera marquée comptabilisée.</p>}
           {enEdition && <p className="text-sm text-amber-700">Modification d&apos;un brouillon. <button className="underline" onClick={reinitialiser}>Annuler</button></p>}
           <div className="flex flex-wrap gap-3">
@@ -408,6 +410,7 @@ export default function JournalComptablePage() {
       )}
 
       {clientId && onglet === "Subventions, social & archives" && <OngletSocial clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
+      {clientId && onglet === "Entité (société, ONG, GIE)" && <OngletEntite clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Contrôles, budget & circularisation" && <OngletControlesBudget clientId={clientId} exercice={exercice} signaler={setMessage} />}
       {clientId && onglet === "TVA, dérogatoires & paie" && <OngletTvaPaie clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Flux, fiscal & cut-off" && <OngletFinExercicePlus clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}

@@ -11,8 +11,10 @@ type Modele = { id: string; nom: string; journal: string; libelle: string; ligne
 type Piece = { documentId: string; fichier: string; fournisseur: string | null; date: string | null; piece: string | null; journal: string; libelle: string; tiers: { id: string; nom: string } | null; lignes: Ligne[] };
 
 const GUIDES: [TypeGuide, string][] = [["ACHAT", "Facture d'achat"], ["VENTE", "Facture de vente"], ["REGLEMENT_CLIENT", "Encaissement client"], ["REGLEMENT_FOURNISSEUR", "Paiement fournisseur"], ["DEPENSE_CAISSE", "Dépense de caisse"], ["NOTE_DE_FRAIS", "Note de frais (salarié)"], ["EFFET_A_RECEVOIR", "Effet à recevoir (traite client)"], ["REMISE_ESCOMPTE", "Remise d'effet à l'escompte"], ["EFFET_A_PAYER", "Effet à payer (fournisseur)"]];
+const GUIDES_EBNL: [TypeGuide, string][] = [["COTISATION", "Cotisation d'adhérent reçue"], ["DON", "Don reçu"], ["SUBVENTION_EXPLOITATION", "Subvention d'exploitation reçue"]];
+const GUIDES_GIE: [TypeGuide, string][] = [["CONTRIBUTION_MEMBRES", "Contribution des membres aux charges"]];
 
-export default function SaisieRapide({ clientId, comptes, tauxRetenues, tiers, date, lignesCourantes, journalCourant, libelleCourant, signaler, preparer }: { clientId: string; comptes: Record<string, string>; tauxRetenues: Record<string, number>; tiers: Tiers[]; date: string; lignesCourantes: Ligne[]; journalCourant: string; libelleCourant: string; signaler: (m: Message) => void; preparer: (p: Preparation) => void }) {
+export default function SaisieRapide({ structure = "SOCIETE", clientId, comptes, tauxRetenues, tiers, date, lignesCourantes, journalCourant, libelleCourant, signaler, preparer }: { structure?: string; clientId: string; comptes: Record<string, string>; tauxRetenues: Record<string, number>; tiers: Tiers[]; date: string; lignesCourantes: Ligne[]; journalCourant: string; libelleCourant: string; signaler: (m: Message) => void; preparer: (p: Preparation) => void }) {
   const [mode, setMode] = useState<"guide" | "modeles" | "pieces">("guide");
   const [g, setG] = useState({ type: "ACHAT" as TypeGuide, libelle: "", montant: 0, montantEstHT: false, tauxTVA: 18, compteGestion: "", compteTresorerie: "521100", tiersId: "", retenue: "", tvaRetenue: false, escompte: 0, echeanceEffet: "" });
   const [modeles, setModeles] = useState<Modele[]>([]);
@@ -36,8 +38,10 @@ export default function SaisieRapide({ clientId, comptes, tauxRetenues, tiers, d
   useEffect(() => { if (mode === "modeles") void chargerModeles(); if (mode === "pieces") void chargerPieces(); }, [mode, chargerModeles, chargerPieces]);
 
   const [suggestions, setSuggestions] = useState<{ compte: string; confiance: number; raison: string }[]>([]);
+  const guides = structure === "EBNL" ? [...GUIDES_EBNL, ...GUIDES] : structure === "GIE" ? [...GUIDES, ...GUIDES_GIE] : GUIDES;
+  const recette = ["COTISATION", "DON", "SUBVENTION_EXPLOITATION", "CONTRIBUTION_MEMBRES"].includes(g.type);
   const effet = g.type === "EFFET_A_RECEVOIR" || g.type === "REMISE_ESCOMPTE" || g.type === "EFFET_A_PAYER";
-  const reglement = g.type === "REGLEMENT_CLIENT" || g.type === "REGLEMENT_FOURNISSEUR" || effet;
+  const reglement = g.type === "REGLEMENT_CLIENT" || g.type === "REGLEMENT_FOURNISSEUR" || effet || recette;
   useEffect(() => {
     if (reglement || (!g.tiersId && g.libelle.trim().length < 4)) { setSuggestions([]); return; }
     const t = setTimeout(async () => {
@@ -52,7 +56,7 @@ export default function SaisieRapide({ clientId, comptes, tauxRetenues, tiers, d
   const preparerGuide = () => {
     if (!(g.montant > 0)) { signaler({ ok: false, texte: "Saisissez un montant." }); return; }
     const echeance = effet ? g.echeanceEffet || null : t && (g.type === "ACHAT" || g.type === "VENTE") ? new Date(new Date(date).getTime() + t.delaiPaiementJours * 86400000).toISOString().slice(0, 10) : null;
-    const libelle = g.libelle || `${GUIDES.find((x) => x[0] === g.type)![1]}${t ? ` ${t.nom}` : ""}`;
+    const libelle = g.libelle || `${guides.find((x) => x[0] === g.type)?.[1] ?? ""}${t ? ` ${t.nom}` : ""}`;
     preparer({ journal: JOURNAL_GUIDE[g.type], libelle, lignes: lignesGuidees({ ...g, comptes, retenue: g.type === "ACHAT" && g.retenue ? { type: g.retenue, taux: tauxRetenues[g.retenue] ?? 0 } : null, tvaRetenueParClient: g.type === "REGLEMENT_CLIENT" && g.tvaRetenue, libelle, tauxTVA: reglement && !g.tvaRetenue ? 0 : g.tauxTVA, compteGestion: g.compteGestion || undefined, tiers: t ? { id: t.id, compteCollectif: t.compteCollectif } : null, echeance }) });
   };
   const preparerModele = () => {
@@ -74,7 +78,7 @@ export default function SaisieRapide({ clientId, comptes, tauxRetenues, tiers, d
 
       {mode === "guide" && (
         <div className="flex flex-wrap gap-2 items-end text-sm">
-          <label>Opération<br /><select className={champ} value={g.type} onChange={(e) => setG({ ...g, type: e.target.value as TypeGuide, tiersId: "" })}>{GUIDES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+          <label>Opération<br /><select className={champ} value={g.type} onChange={(e) => setG({ ...g, type: e.target.value as TypeGuide, tiersId: "" })}>{guides.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
           {g.type !== "DEPENSE_CAISSE" && <label>Tiers<br /><select className={`${champ} max-w-48`} value={g.tiersId} onChange={(e) => setG({ ...g, tiersId: e.target.value })}><option value="">— sans tiers —</option>{tiers.filter((x) => x.actif && x.compteCollectif.startsWith(famille)).map((x) => <option key={x.id} value={x.id}>{x.code} {x.nom}</option>)}</select></label>}
           <label>Montant {reglement ? "" : g.montantEstHT ? "HT" : "TTC"}<br /><input type="number" min={0} className={`${champ} w-32`} value={g.montant || ""} onChange={(e) => setG({ ...g, montant: Number(e.target.value) })} /></label>
           {!reglement && <>
@@ -86,7 +90,7 @@ export default function SaisieRapide({ clientId, comptes, tauxRetenues, tiers, d
           {g.type === "REGLEMENT_CLIENT" && <label className="flex items-center gap-1 pb-1"><input type="checkbox" checked={g.tvaRetenue} onChange={(e) => setG({ ...g, tvaRetenue: e.target.checked })} />TVA retenue par le client (montant = facture TTC)</label>}
           {(g.type === "REGLEMENT_CLIENT" || g.type === "REGLEMENT_FOURNISSEUR" || g.type === "REMISE_ESCOMPTE") && <label>{g.type === "REMISE_ESCOMPTE" ? "Agios retenus" : "Escompte de règlement"}<br /><input type="number" min={0} className={`${champ} w-24`} value={g.escompte || ""} onChange={(e) => setG({ ...g, escompte: Number(e.target.value) })} /></label>}
           {(g.type === "EFFET_A_RECEVOIR" || g.type === "EFFET_A_PAYER") && <label>Échéance de l&apos;effet<br /><input type="date" className={champ} value={g.echeanceEffet} onChange={(e) => setG({ ...g, echeanceEffet: e.target.value })} /></label>}
-          {(g.type === "REGLEMENT_CLIENT" || g.type === "REGLEMENT_FOURNISSEUR" || g.type === "REMISE_ESCOMPTE" || g.type === "DEPENSE_CAISSE") && <label>Trésorerie<br /><select className={champ} value={g.compteTresorerie} onChange={(e) => setG({ ...g, compteTresorerie: e.target.value })}><option value="521100">521100 Banque</option><option value="571100">571100 Caisse</option><option value="585100">585100 Virement interne</option></select></label>}
+          {(g.type === "REGLEMENT_CLIENT" || g.type === "REGLEMENT_FOURNISSEUR" || g.type === "REMISE_ESCOMPTE" || g.type === "DEPENSE_CAISSE" || recette) && <label>Trésorerie<br /><select className={champ} value={g.compteTresorerie} onChange={(e) => setG({ ...g, compteTresorerie: e.target.value })}><option value="521100">521100 Banque</option><option value="571100">571100 Caisse</option><option value="585100">585100 Virement interne</option></select></label>}
           <label className="flex-1 min-w-40">Libellé<br /><input className={`${champ} w-full`} value={g.libelle} onChange={(e) => setG({ ...g, libelle: e.target.value })} /></label>
           <button className="px-3 py-1.5 rounded bg-emerald-600 text-white" onClick={preparerGuide}>Préparer l&apos;écriture</button>
           {suggestions.length > 0 && <div className="w-full text-xs text-slate-600">Compte proposé : {suggestions.map((x) => <button key={x.compte} className={`ml-1 underline ${g.compteGestion === x.compte ? "font-bold text-emerald-700" : ""}`} title={x.raison} onClick={() => setG({ ...g, compteGestion: x.compte })}>{x.compte} ({x.confiance} %)</button>)} <span className="text-slate-400">— appris des écritures validées du dossier</span></div>}

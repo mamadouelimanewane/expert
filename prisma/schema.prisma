@@ -3887,6 +3887,8 @@ model ParametresCompta {
   planStrict Boolean  @default(false)
   /// { prorata (%), regimeTVA: DEBITS|ENCAISSEMENTS, tauxRetenues: { BRS, LOYER, NON_RESIDENT } }
   fiscalite  Json?
+  /// Nature de l'entité : SOCIETE, EBNL (ONG, association, fondation : SYCEBNL) ou GIE ; vide = déduite de la forme juridique
+  structure  String?
   /// Système comptable : NORMAL ou SMT (système minimal de trésorerie)
   systeme    String   @default("NORMAL")
   /// Droits par dossier : { saisie: [userId], validation: [userId], cloture: [userId], separationTaches: bool } — liste vide = règle par rôle

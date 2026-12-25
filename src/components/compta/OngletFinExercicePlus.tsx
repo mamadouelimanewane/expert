@@ -12,7 +12,7 @@ const TOTAUX = new Set(["ZA", "ZB", "ZC", "ZD", "ZE", "ZF", "ZG", "ZH"]);
 /** États de fin d'exercice : tableau des flux de trésorerie, passage au résultat fiscal, charges et produits constatés d'avance. */
 export default function OngletFinExercicePlus({ clientId, exercice, signaler, surChangement }: { clientId: string; exercice: number; signaler: (m: Message) => void; surChangement: () => void }) {
   const [tft, setTft] = useState<{ tft: Tft; tftN1: Tft | null; libelles: Record<string, string> } | null>(null);
-  const [pf, setPf] = useState<{ lignes: LP[]; propositions: LP[]; totaux: { resultatComptable: number; reintegrations: number; deductions: number; resultatFiscal: number }; simulation: { isDu?: number } | null; avertissement: string | null } | null>(null);
+  const [pf, setPf] = useState<{ lignes: LP[]; propositions: LP[]; totaux: { resultatComptable: number; reintegrations: number; deductions: number; resultatFiscal: number }; simulation: { isDu?: number } | null; avertissement: string | null; regime?: string | null } | null>(null);
   const [lignesPf, setLignesPf] = useState<LP[]>([]);
   const [co, setCo] = useState<{ cloture: string; elements: El[]; total: number; candidates: { id: string; date: string; compte: string; libelle: string; debit: number; credit: number }[]; ecriture: { statut: string } | null } | null>(null);
   const [q, setQ] = useState("");
@@ -43,6 +43,7 @@ export default function OngletFinExercicePlus({ clientId, exercice, signaler, su
       <section className="space-y-2">
         <h3 className="font-semibold">Passage du résultat comptable au résultat fiscal</h3>
         {pf && <>
+          {pf.regime && <p className="text-xs text-amber-700">{pf.regime}</p>}
           <table className="w-full text-xs max-w-3xl"><tbody>
             <tr className="font-semibold"><td colSpan={3}>Résultat comptable</td><td className="text-right">{fmt(pf.totaux.resultatComptable) || 0}</td><td /></tr>
             {lignesPf.map((l, i) => <tr key={i} className="border-t border-slate-100"><td>{l.type === "REINTEGRATION" ? "+ Réintégration" : "− Déduction"}</td><td><input className={`${champ} w-72`} value={l.libelle} onChange={(e) => setLignesPf(lignesPf.map((x, j) => (j === i ? { ...x, libelle: e.target.value } : x)))} /></td><td>{l.compte}</td><td className="text-right"><input type="number" min={0} className={`${champ} w-28 text-right`} value={l.montant} onChange={(e) => setLignesPf(lignesPf.map((x, j) => (j === i ? { ...x, montant: Number(e.target.value) } : x)))} /></td><td><button className="underline text-red-600" onClick={() => setLignesPf(lignesPf.filter((_, j) => j !== i))}>retirer</button></td></tr>)}

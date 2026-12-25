@@ -3,7 +3,8 @@ import { prisma, prismaSystem } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { OBJECT_ID } from "@/lib/compta/ids";
 import { balanceAuxiliaire, balanceSixColonnes, centralisateur, editionJournaux, grandLivre } from "@/lib/compta/editions";
-import { bornesExercice } from "@/lib/compta/serveur";
+import { bornesExercice, chargerParametres } from "@/lib/compta/serveur";
+import { intituleEbnl } from "@/lib/compta/ebnl-journal";
 import { controlesLiasse, notesAnnexes } from "@/lib/compta/notes";
 import { tableauImmobilisations } from "@/lib/compta/immobilisations";
 
@@ -37,8 +38,12 @@ export async function GET(req: Request) {
   if (etat === "centralisateur") return NextResponse.json({ entete, centralisateur: centralisateur(ecritures, lignes) });
   if (etat === "grand-livre") {
     const racine = u.searchParams.get("compte") ?? "";
-    return NextResponse.json({ entete, comptes: grandLivre(ecritures, racine ? lignes.filter((l) => l.compte.startsWith(racine)) : lignes) });
+    const ebnl = (await chargerParametres(clientId)).structure === "EBNL";
+    const gl = grandLivre(ecritures, racine ? lignes.filter((l) => l.compte.startsWith(racine)) : lignes);
+    return NextResponse.json({ entete, comptes: ebnl ? gl.map((c) => ({ ...c, intitule: intituleEbnl(c.compte) })) : gl });
   }
   if (etat === "tiers") return NextResponse.json({ entete, tiers: balanceAuxiliaire(lignes, await prisma.tiersComptable.findMany({ where: { clientId }, select: { id: true, code: true, nom: true, compteCollectif: true, type: true }, orderBy: { code: "asc" } })) });
-  return NextResponse.json({ entete, balance: balanceSixColonnes(ecritures, lignes) });
+  const balance = balanceSixColonnes(ecritures, lignes);
+  if ((await chargerParametres(clientId)).structure === "EBNL") for (const c of balance.classes) for (const l of c.lignes) l.intitule = intituleEbnl(l.compte);
+  return NextResponse.json({ entete, balance });
 }

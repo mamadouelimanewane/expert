@@ -20,7 +20,7 @@ export const COMPTES_PAR_DEFAUT = {
   clientsDouteux: "416100", depreciationClients: "491100", dotationDepreciationClients: "659400",
   emprunts: "162100", interetsEmprunts: "671100", dettesLocationAcquisition: "172000", interetsLocationAcquisition: "672000", interetsCourus: "166100", assurancesEmprunts: "625100",
   subventionsInvestissement: "141000", reprisesSubventions: "799000", provisionsRetraite: "196000", dotationsProvisionsExploitation: "691100",
-  amortDerogatoires: "151000", dotationsReglementees: "851000", reprisesReglementees: "861000", tvaAutoliquidee: "443500",
+  membresGIE: "463100", amortDerogatoires: "151000", dotationsReglementees: "851000", reprisesReglementees: "861000", tvaAutoliquidee: "443500",
   effetsARecevoir: "412100", effetsAPayer: "402100", escomptesAccordes: "673000", escomptesObtenus: "773000", fraisEscompte: "675000", pertesChange: "676000", gainsChange: "776000",
   vncCessions: "812000", produitsCessions: "822000", creancesCessions: "485000",
   reserveLegale: "111000", autresReserves: "118000", reportCrediteur: "121000", reportDebiteur: "129000", dividendes: "465000",
@@ -41,7 +41,7 @@ export const LIBELLES_COMPTES: Record<CleCompte, string> = {
   clientsDouteux: "Clients douteux ou litigieux", depreciationClients: "Dépréciation des comptes clients", dotationDepreciationClients: "Dotations aux dépréciations des créances",
   emprunts: "Emprunts auprès des établissements de crédit", interetsEmprunts: "Intérêts des emprunts", dettesLocationAcquisition: "Dettes de location-acquisition", interetsLocationAcquisition: "Intérêts de location-acquisition", interetsCourus: "Intérêts courus", assurancesEmprunts: "Assurances sur emprunts",
   subventionsInvestissement: "Subventions d'investissement", reprisesSubventions: "Reprises de subventions d'investissement", provisionsRetraite: "Provisions pour indemnités de fin de carrière", dotationsProvisionsExploitation: "Dotations aux provisions d'exploitation",
-  amortDerogatoires: "Amortissements dérogatoires", dotationsReglementees: "Dotations aux provisions réglementées", reprisesReglementees: "Reprises de provisions réglementées", tvaAutoliquidee: "TVA autoliquidée (fournisseurs non résidents)",
+  membresGIE: "Membres, opérations faites en commun et en GIE", amortDerogatoires: "Amortissements dérogatoires", dotationsReglementees: "Dotations aux provisions réglementées", reprisesReglementees: "Reprises de provisions réglementées", tvaAutoliquidee: "TVA autoliquidée (fournisseurs non résidents)",
   effetsARecevoir: "Clients, effets à recevoir", effetsAPayer: "Fournisseurs, effets à payer", escomptesAccordes: "Escomptes accordés", escomptesObtenus: "Escomptes obtenus", fraisEscompte: "Escompte des effets de commerce", pertesChange: "Pertes de change", gainsChange: "Gains de change",
   vncCessions: "Valeur comptable des cessions d'immobilisations", produitsCessions: "Produits des cessions d'immobilisations", creancesCessions: "Créances sur cessions d'immobilisations",
   retenuesSource: "Retenues à la source opérées (à reverser)", tvaRetenueClients: "TVA retenue par les clients (à imputer)",
@@ -59,12 +59,24 @@ export type Seuils = typeof SEUILS_PAR_DEFAUT;
 export const TVA_PAR_PAYS: Record<string, number> = { SN: 18, CI: 18, BJ: 18, BF: 18, ML: 18, TG: 18, GN: 18, NE: 19, CM: 19.25, GA: 18, CG: 18, TD: 18 };
 
 /** Fusionne les paramètres enregistrés avec les valeurs par défaut ; ignore les comptes mal formés. */
-export function parametresEffectifs(p: { comptes?: unknown; tauxTVA?: number | null; seuils?: unknown; planStrict?: boolean; fiscalite?: unknown } | null, pays?: string | null) {
+export type Structure = "SOCIETE" | "EBNL" | "GIE";
+/** Nature de l'entité : choix explicite du dossier, sinon déduite de la forme juridique. */
+export function structureDe(choix: string | null | undefined, formeJuridique: string | null | undefined): Structure {
+  if (choix === "SOCIETE" || choix === "EBNL" || choix === "GIE") return choix;
+  const f = (formeJuridique ?? "").toUpperCase().replace(/[^A-Z]/g, "");
+  if (/^(ASSOCIATION|ONG|FONDATION|EBNL|CONGREGATION|SYNDICAT)/.test(f)) return "EBNL";
+  if (f === "GIE") return "GIE";
+  return "SOCIETE";
+}
+
+export function parametresEffectifs(p: { comptes?: unknown; tauxTVA?: number | null; seuils?: unknown; planStrict?: boolean; fiscalite?: unknown; structure?: string | null } | null, pays?: string | null, formeJuridique?: string | null) {
   const saisis = (p?.comptes && typeof p.comptes === "object" ? p.comptes : {}) as Record<string, unknown>;
   const comptes = { ...COMPTES_PAR_DEFAUT };
   for (const k of Object.keys(COMPTES_PAR_DEFAUT) as CleCompte[]) if (typeof saisis[k] === "string" && /^[1-9]\d{1,11}$/.test(saisis[k] as string)) comptes[k] = saisis[k] as string;
   const s = (p?.seuils && typeof p.seuils === "object" ? p.seuils : {}) as Partial<Seuils>;
   return {
+    structure: structureDe(p?.structure, formeJuridique),
+    structureChoisie: (p?.structure ?? null) as string | null,
     comptes,
     tauxTVA: p?.tauxTVA ?? TVA_PAR_PAYS[(pays ?? "").toUpperCase()] ?? 18,
     seuils: { ...SEUILS_PAR_DEFAUT, ...Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v === "number" && v > 0)) } as Seuils,
