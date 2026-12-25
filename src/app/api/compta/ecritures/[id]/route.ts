@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { controlerEcriture, contrepasser, periodeDe } from "@/lib/compta/journal";
-import { creerEcriture, periodesVerrouillees, validerEcriture, assurerJournaux, ligneSchema, controlerReferences, donneesLigne, exerciceDeDate } from "@/lib/compta/serveur";
+import { creerEcriture, periodesVerrouillees, validerEcriture, assurerJournaux, ligneSchema, controlerReferences, donneesLigne, exerciceDeDate, tracerHistorique } from "@/lib/compta/serveur";
 
 const maj = z.object({ journal: z.string().trim().min(1).max(6), date: z.string().min(8), piece: z.string().trim().max(60).nullable().optional(), libelle: z.string().trim().min(1).max(200), lignes: z.array(ligneSchema).min(2).max(200) });
 
@@ -23,18 +23,21 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (erreurs.length) return NextResponse.json({ error: erreurs.join(" "), erreurs }, { status: 400 });
   const date = new Date(p.data.date), exercice = await exerciceDeDate(e.clientId, date);
   await prisma.ecritureComptable.update({ where: { id }, data: { journal: p.data.journal, date, exercice, periode: periodeDe(date), piece: p.data.piece || null, libelle: p.data.libelle } });
+  const avant = await prisma.ligneEcriture.findMany({ where: { ecritureId: id }, select: { compte: true, debit: true, credit: true } });
+  await tracerHistorique(id, e.clientId, e.cabinetId, "MODIFICATION", session.id, { avant: { journal: e.journal, date: e.date, libelle: e.libelle, lignes: avant }, apres: { journal: p.data.journal, date: p.data.date, libelle: p.data.libelle, lignes: p.data.lignes.map((l) => ({ compte: l.compte, debit: l.debit, credit: l.credit })) } });
   await prisma.ligneEcriture.deleteMany({ where: { ecritureId: id } });
   await prisma.ligneEcriture.createMany({ data: p.data.lignes.map((l) => donneesLigne(l, { cabinetId: e.cabinetId, clientId: e.clientId, ecritureId: id, exercice, date, libelle: p.data.libelle })) });
   return NextResponse.json({ ok: true });
 }
 
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const { denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR", "ASSISTANT"]);
+  const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR", "ASSISTANT"]);
   if (denied) return denied;
   const { id } = await params;
-  const e = await prisma.ecritureComptable.findFirst({ where: { id }, select: { statut: true } });
+  const e = await prisma.ecritureComptable.findFirst({ where: { id }, select: { statut: true, clientId: true, cabinetId: true, journal: true, libelle: true, date: true } });
   if (!e) return NextResponse.json({ error: "Écriture introuvable." }, { status: 404 });
   if (e.statut === "VALIDEE") return NextResponse.json({ error: "Une écriture validée ne se supprime pas : contrepassez-la." }, { status: 409 });
+  await tracerHistorique(id, e.clientId, e.cabinetId, "SUPPRESSION", session.id, { journal: e.journal, libelle: e.libelle, date: e.date, lignes: await prisma.ligneEcriture.findMany({ where: { ecritureId: id }, select: { compte: true, debit: true, credit: true } }) });
   await prisma.ligneEcriture.deleteMany({ where: { ecritureId: id } });
   await prisma.ecritureComptable.deleteMany({ where: { id } });
   return NextResponse.json({ ok: true });
@@ -59,4 +62,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const lignes = await prisma.ligneEcriture.findMany({ where: { ecritureId: id } });
   const r = await creerEcriture({ clientId: e.clientId, cabinetId: e.cabinetId, journal: e.journal, date: p.data.date ?? new Date().toISOString().slice(0, 10), piece: e.piece, libelle: `Contrepassation ${e.journal}${e.numero ?? ""} : ${e.libelle}`, lignes: contrepasser(lignes), valider: true, userId: session.id, origine: "CONTREPASSATION", contrepasseeDe: id });
   return r.erreurs ? NextResponse.json({ error: r.erreurs.join(" ") }, { status: 400 }) : NextResponse.json({ ecriture: r.ecriture }, { status: 201 });
+}
+
+// Détail d'une écriture et sa piste d'audit.
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { denied } = await requireStaff();
+  if (denied) return denied;
+  const { id } = await params;
+  const e = await prisma.ecritureComptable.findFirst({ where: { id } });
+  if (!e) return NextResponse.json({ error: "Écriture introuvable." }, { status: 404 });
+  const historique = await prisma.historiqueEcriture.findMany({ where: { ecritureId: id }, orderBy: { createdAt: "asc" } });
+  const auteurs = await prisma.user.findMany({ where: { id: { in: [...new Set(historique.map((h) => h.parId).filter(Boolean))] as string[] } }, select: { id: true, firstName: true, lastName: true, email: true } });
+  return NextResponse.json({ ecriture: e, historique: historique.map((h) => ({ ...h, par: (() => { const a = auteurs.find((x) => x.id === h.parId); return a ? `${a.firstName} ${a.lastName}`.trim() || a.email : null; })() })) });
 }

@@ -20,8 +20,18 @@ export default function SaisieRapide({ clientId, comptes, tiers, date, lignesCou
   const [montantModele, setMontantModele] = useState(0);
   const [nomModele, setNomModele] = useState("");
   const [pieces, setPieces] = useState<Piece[] | null>(null);
+  const [abonnements, setAbonnements] = useState<{ id: string; modele: string; montant: number; jour: number; actif: boolean; dernierMois: string | null }[]>([]);
+  const [abo, setAbo] = useState({ jour: 1, debut: new Date().toISOString().slice(0, 8) + "01", fin: "" });
 
-  const chargerModeles = useCallback(async () => { const d = await appelApi(`/api/compta/modeles?clientId=${clientId}`, signaler); if (d) setModeles(d.modeles); }, [clientId, signaler]);
+  const chargerModeles = useCallback(async () => {
+    const [d, a] = await Promise.all([appelApi(`/api/compta/modeles?clientId=${clientId}`, signaler), appelApi(`/api/compta/abonnements?clientId=${clientId}`, signaler)]);
+    if (d) setModeles(d.modeles);
+    if (a) setAbonnements(a.abonnements);
+  }, [clientId, signaler]);
+  const actionAbo = async (corps: object, ok: (d: Record<string, unknown>) => string) => {
+    const d = await appelApi("/api/compta/abonnements", signaler, { method: "POST", body: JSON.stringify({ clientId, ...corps }) });
+    if (d) { signaler({ ok: true, texte: ok(d) }); void chargerModeles(); }
+  };
   const chargerPieces = useCallback(async () => { const d = await appelApi(`/api/compta/pieces-lues?clientId=${clientId}`, signaler); if (d) setPieces(d.pieces); }, [clientId, signaler]);
   useEffect(() => { if (mode === "modeles") void chargerModeles(); if (mode === "pieces") void chargerPieces(); }, [mode, chargerModeles, chargerPieces]);
 
@@ -76,6 +86,21 @@ export default function SaisieRapide({ clientId, comptes, tiers, date, lignesCou
             <button className="px-3 py-1.5 rounded bg-emerald-600 text-white" onClick={preparerModele}>Appliquer</button>
             {modeleId && <button className="text-xs underline text-red-600" onClick={async () => { if (confirm("Supprimer ce modèle ?") && await appelApi(`/api/compta/modeles?id=${modeleId}`, signaler, { method: "DELETE" })) { setModeleId(""); void chargerModeles(); } }}>Supprimer</button>}
           </div>
+          {modeleId && (
+            <div className="flex flex-wrap gap-2 items-end">
+              <span className="text-xs text-slate-600 pb-1">Abonnement mensuel de ce modèle au montant indiqué :</span>
+              <label>Jour<br /><input type="number" min={1} max={31} className={`${champ} w-16`} value={abo.jour} onChange={(e) => setAbo({ ...abo, jour: Number(e.target.value) })} /></label>
+              <label>Début<br /><input type="date" className={champ} value={abo.debut} onChange={(e) => setAbo({ ...abo, debut: e.target.value })} /></label>
+              <label>Fin (facultatif)<br /><input type="date" className={champ} value={abo.fin} onChange={(e) => setAbo({ ...abo, fin: e.target.value })} /></label>
+              <button disabled={!(montantModele > 0)} className="px-3 py-1.5 rounded border border-emerald-600 text-emerald-700 disabled:opacity-50" onClick={() => actionAbo({ action: "creer", modeleId, montant: montantModele, jour: abo.jour, debut: abo.debut, fin: abo.fin || null }, () => "Abonnement créé : les écritures seront générées en brouillon chaque mois.")}>Créer l&apos;abonnement</button>
+            </div>
+          )}
+          {abonnements.length > 0 && (
+            <div className="text-xs space-y-1">
+              <div className="flex gap-2 items-center"><strong>Abonnements</strong><button className="underline text-emerald-700" onClick={() => actionAbo({ action: "generer" }, (d) => `${d.creees} écriture(s) d'abonnement générée(s) en brouillon.${(d.erreurs as string[]).length ? " " + (d.erreurs as string[]).join(" ; ") : ""}`)}>Générer les écritures échues</button></div>
+              {abonnements.map((a) => <div key={a.id} className={a.actif ? "" : "text-slate-400"}>{a.modele} — {fmt(a.montant)} le {a.jour} du mois · dernier mois généré : {a.dernierMois ?? "aucun"} · <button className="underline" onClick={() => actionAbo({ action: "basculer", id: a.id }, () => (a.actif ? "Abonnement suspendu." : "Abonnement réactivé."))}>{a.actif ? "suspendre" : "réactiver"}</button></div>)}
+            </div>
+          )}
           <div className="flex flex-wrap gap-2 items-end">
             <label>Enregistrer l&apos;écriture en cours comme modèle<br /><input className={champ} placeholder="Loyer mensuel" value={nomModele} onChange={(e) => setNomModele(e.target.value)} /></label>
             <button className="px-3 py-1.5 rounded border border-slate-300" onClick={() => enregistrerModele(false)}>Pour ce dossier</button>

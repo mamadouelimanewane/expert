@@ -6,6 +6,7 @@ import OngletTiers from "@/components/compta/OngletTiers";
 import OngletModules from "@/components/compta/OngletModules";
 import OngletRevision from "@/components/compta/OngletRevision";
 import OngletParametres from "@/components/compta/OngletParametres";
+import OngletInventaire from "@/components/compta/OngletInventaire";
 import OngletAnalytique, { type Section } from "@/components/compta/OngletAnalytique";
 import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
 
@@ -17,7 +18,7 @@ type Ecriture = { id: string; journal: string; numero: number | null; date: stri
 type Verrou = { periode: string; cloture: boolean };
 type LigneBal = { compte: string; intitule: string; debit: number; credit: number; soldeDebiteur: number; soldeCrediteur: number };
 
-const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Analytique & budgets", "Révision", "Déclarations & états", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
+const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Analytique & budgets", "Révision", "Inventaire & extournes", "Déclarations & états", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
 const fmt = (n: number) => (n ? n.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) : "");
 const vide = (): Ligne => ({ compte: "", libelle: "", debit: 0, credit: 0 });
 
@@ -42,6 +43,7 @@ export default function JournalComptablePage() {
   const [nbBrouillons, setNbBrouillons] = useState(0);
   const [recherche, setRecherche] = useState("");
   const [deviseOuverte, setDeviseOuverte] = useState<number | null>(null);
+  const [historique, setHistorique] = useState<{ id: string; lignes: { action: string; createdAt: string; par: string | null; detail: Record<string, unknown> | null }[] } | null>(null);
   const [ventilOuverte, setVentilOuverte] = useState<number | null>(null);
   const [ecritures, setEcritures] = useState<Ecriture[]>([]);
   const [message, setMessage] = useState<{ ok: boolean; texte: string } | null>(null);
@@ -366,15 +368,23 @@ export default function JournalComptablePage() {
                 <td className="text-right">{fmt(e.lignes.reduce((s, l) => s + l.debit, 0))}</td>
                 <td>{e.statut === "VALIDEE" ? <span className="text-emerald-700">Validée</span> : <span className="text-amber-700">Brouillon</span>}</td>
                 <td className="space-x-2 text-xs whitespace-nowrap">
+                  <button className="underline text-slate-500" onClick={async () => { if (historique?.id === e.id) { setHistorique(null); return; } const d = await appel(`/api/compta/ecritures/${e.id}`); if (d) setHistorique({ id: e.id, lignes: d.historique }); }}>historique</button>
                   {e.statut === "BROUILLON" ? <><button className="underline" onClick={() => editer(e)}>Modifier</button><button className="underline text-emerald-700" onClick={() => action(e, "valider")}>Valider</button><button className="underline text-red-600" onClick={() => action(e, "supprimer")}>Supprimer</button></> : e.origine !== "A_NOUVEAUX" && <button className="underline" onClick={() => action(e, "contrepasser")}>Contrepasser</button>}
                 </td>
               </tr>
             ))}
             {!ecritures.length && <tr><td colSpan={8} className="text-slate-500 py-4">Aucune écriture sur l&apos;exercice.</td></tr>}
+            {historique && (
+              <tr><td colSpan={8} className="bg-slate-50 p-2 text-xs">
+                <strong>Piste d&apos;audit</strong>
+                <ul className="mt-1 space-y-0.5">{historique.lignes.map((h, i) => <li key={i}>{new Date(h.createdAt).toLocaleString("fr-FR")} — {({ CREATION: "création", MODIFICATION: "modification", VALIDATION: "validation", CONTREPASSATION: "contrepassation", SUPPRESSION: "suppression", EXTOURNE: "extourne" } as Record<string, string>)[h.action] ?? h.action}{h.par ? ` par ${h.par}` : ""}{h.detail && typeof h.detail.numero === "string" ? ` (${h.detail.numero})` : ""}</li>)}{!historique.lignes.length && <li>Aucune trace (écriture antérieure à la piste d&apos;audit).</li>}</ul>
+              </td></tr>
+            )}
           </tbody>
         </table>
       )}
 
+      {clientId && onglet === "Inventaire & extournes" && <OngletInventaire clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Paramètres & plan" && <OngletParametres clientId={clientId} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Révision" && <OngletRevision clientId={clientId} exercice={exercice} signaler={setMessage} ouvrirCompte={(c) => { setCompteGL(c); setOnglet("Grand livre & lettrage"); void chargerEtats(c); }} />}
       {clientId && onglet === "Analytique & budgets" && <OngletAnalytique clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}

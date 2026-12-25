@@ -11,6 +11,7 @@ import { recapitulatifErreurs } from "@/lib/surveillance/erreurs";
 import { rappelsAutomatiques } from "@/lib/relances/echeances-serveur";
 import { relancesHonorairesAutomatiques } from "@/lib/relances/recouvrement-serveur";
 import { synthesesAutomatiques } from "@/lib/compta/synthese-serveur";
+import { genererAbonnements } from "@/lib/compta/abonnements-serveur";
 
 // Tâche quotidienne (Vercel Cron) : relances des demandes au client,
 // factures des abonnements, expiration des propositions.
@@ -35,6 +36,7 @@ export async function GET(req: Request) {
   try { resultat.rappelsClients = await rappelsAutomatiques(maintenant); } catch (e) { resultat.rappelsClients = { erreur: e instanceof Error ? e.message : "erreur" }; }
   try { resultat.relancesHonoraires = await relancesHonorairesAutomatiques(maintenant); } catch (e) { resultat.relancesHonoraires = { erreur: e instanceof Error ? e.message : "erreur" }; }
   try { resultat.synthesesClients = await synthesesAutomatiques(maintenant); } catch (e) { resultat.synthesesClients = { erreur: e instanceof Error ? e.message : "erreur" }; }
+  try { resultat.abonnementsComptables = await genererAbonnements(maintenant); } catch (e) { resultat.abonnementsComptables = { erreur: e instanceof Error ? e.message : "erreur" }; }
   try { resultat.facturation = await genererFacturesRecurrentes(maintenant); } catch (e) { resultat.facturation = { erreur: e instanceof Error ? e.message : "erreur" }; }
   try {
     const envoyees = await prismaSystem.proposal.findMany({ where: { status: "SENT", envoyeeAt: { not: null } }, select: { id: true, envoyeeAt: true, validiteJours: true }, take: 5000 });

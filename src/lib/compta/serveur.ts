@@ -74,13 +74,14 @@ export async function assurerJournaux(clientId: string, cabinetId: string | null
 export const periodesVerrouillees = async (clientId: string) => (await prisma.periodeVerrouillee.findMany({ where: { clientId }, select: { periode: true } })).map((p) => p.periode);
 
 /** Crée une écriture (brouillon ou validée) après contrôle ; renvoie les anomalies le cas échéant. */
-export async function creerEcriture(p: { clientId: string; cabinetId: string | null; journal: string; date: string | Date; piece?: string | null; libelle: string; lignes: Ligne[]; valider?: boolean; userId?: string; origine?: string; contrepasseeDe?: string | null; documentId?: string | null; sourceModule?: string | null }): Promise<{ erreurs: string[]; ecriture?: undefined } | { ecriture: { id: string }; erreurs?: undefined }> {
+export async function creerEcriture(p: { clientId: string; cabinetId: string | null; journal: string; date: string | Date; piece?: string | null; libelle: string; lignes: Ligne[]; valider?: boolean; userId?: string; origine?: string; contrepasseeDe?: string | null; documentId?: string | null; sourceModule?: string | null; aExtourner?: boolean; extourneDe?: string | null }): Promise<{ erreurs: string[]; ecriture?: undefined } | { ecriture: { id: string }; erreurs?: undefined }> {
   const [journaux, verrous] = await Promise.all([assurerJournaux(p.clientId, p.cabinetId), periodesVerrouillees(p.clientId)]);
   const erreurs = controlerEcriture(p, verrous, journaux.map((j) => j.code));
   if (!erreurs.length) erreurs.push(...(await controlerReferences(p.clientId, p.lignes)));
   if (erreurs.length) return { erreurs };
   const date = new Date(p.date), exercice = await exerciceDeDate(p.clientId, date);
-  const e = await prisma.ecritureComptable.create({ data: { cabinetId: p.cabinetId, clientId: p.clientId, journal: p.journal, exercice, date, periode: periodeDe(date), piece: p.piece || null, libelle: p.libelle.trim(), origine: p.origine ?? "SAISIE", contrepasseeDe: p.contrepasseeDe ?? null, documentId: p.documentId ?? null, sourceModule: p.sourceModule ?? null } });
+  const e = await prisma.ecritureComptable.create({ data: { cabinetId: p.cabinetId, clientId: p.clientId, journal: p.journal, exercice, date, periode: periodeDe(date), piece: p.piece || null, libelle: p.libelle.trim(), origine: p.origine ?? "SAISIE", contrepasseeDe: p.contrepasseeDe ?? null, documentId: p.documentId ?? null, sourceModule: p.sourceModule ?? null, aExtourner: !!p.aExtourner, extourneDe: p.extourneDe ?? null } });
+  await tracerHistorique(e.id, p.clientId, p.cabinetId, p.origine === "CONTREPASSATION" ? "CONTREPASSATION" : p.origine === "EXTOURNE" ? "EXTOURNE" : "CREATION", p.userId, { journal: p.journal, origine: p.origine ?? "SAISIE", lignes: p.lignes.length, total: Math.round(p.lignes.reduce((t, l) => t + (Number(l.debit) || 0), 0) * 100) / 100 });
   await prisma.ligneEcriture.createMany({ data: p.lignes.map((l) => donneesLigne(l, { cabinetId: p.cabinetId, clientId: p.clientId, ecritureId: e.id, exercice, date, libelle: p.libelle })) });
   if (p.valider) await validerEcriture(e.id, p.userId);
   return { ecriture: e };
@@ -96,6 +97,7 @@ export async function validerEcriture(id: string, userId?: string) {
   const numero = (dernier?.numero ?? 0) + 1;
   await prisma.ecritureComptable.update({ where: { id }, data: { statut: "VALIDEE", numero, valideeLe: new Date(), valideeParId: userId ?? null } });
   await prisma.ligneEcriture.updateMany({ where: { ecritureId: id }, data: { validee: true } });
+  await tracerHistorique(id, e.clientId, e.cabinetId, "VALIDATION", userId, { numero: `${e.journal}${numero}` });
   return { numero };
 }
 
@@ -103,4 +105,9 @@ export async function validerEcriture(id: string, userId?: string) {
 export async function chargerParametres(clientId: string) {
   const [p, c] = await Promise.all([prisma.parametresCompta.findFirst({ where: { clientId } }), prisma.client.findFirst({ where: { id: clientId }, select: { country: true } })]);
   return parametresEffectifs(p, c?.country);
+}
+
+/** Piste d'audit d'une écriture (jamais bloquante). */
+export async function tracerHistorique(ecritureId: string, clientId: string, cabinetId: string | null, action: string, parId?: string | null, detail?: object) {
+  await prisma.historiqueEcriture.create({ data: { ecritureId, clientId, cabinetId, action, parId: parId ?? null, detail: detail ?? undefined } }).catch(() => {});
 }
