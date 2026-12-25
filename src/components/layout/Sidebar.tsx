@@ -135,6 +135,7 @@ const menuItems: MenuItem[] = [
     { icon: LayoutGrid, label: "Cockpit 360 Client", href: "/cockpit" },
     { icon: RefreshCw, label: "Production & Révision", href: "/comptabilite/production" },
     { icon: BookOpen, label: "Journal comptable", href: "/comptabilite/journal" },
+    { icon: BookOpen, label: "Production des dossiers", href: "/comptabilite/journal/dossiers" },
     { icon: BrainCircuit, label: "Revue des imputations", href: "/comptabilite/revue-imputations" },
     { icon: Sparkles, label: "Revue analytique IA", href: "/comptabilite/revue-analytique" },
     { icon: ArrowRightLeft, label: "Banque & Lettrage", href: "/banking" },

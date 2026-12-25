@@ -14,6 +14,9 @@ export const COMPTES_PAR_DEFAUT = {
   salaires: "661100", chargesSociales: "664100", organismesSociaux: "431100", impotsSalaires: "447200",
   dotations: "681300", attente: "471000",
   chargesAvance: "476000", produitsAvance: "477000", fournisseursFNP: "408100", clientsFAE: "418100", chargesAPayer: "428600",
+  impotSocietes: "891100", impotMinimum: "895000", etatImpotBenefices: "441100",
+  provisionPerteChange: "194000", dotationProvisionsFinancieres: "697100",
+  reserveLegale: "111000", autresReserves: "118000", reportCrediteur: "121000", reportDebiteur: "129000", dividendes: "465000",
 };
 export type CleCompte = keyof typeof COMPTES_PAR_DEFAUT;
 export type ComptesDossier = typeof COMPTES_PAR_DEFAUT;
@@ -26,6 +29,9 @@ export const LIBELLES_COMPTES: Record<CleCompte, string> = {
   salaires: "Salaires bruts", chargesSociales: "Charges sociales patronales", organismesSociaux: "Organismes sociaux", impotsSalaires: "Retenues fiscales sur salaires",
   dotations: "Dotations aux amortissements", attente: "Compte d'attente",
   chargesAvance: "Charges constatées d'avance", produitsAvance: "Produits constatés d'avance", fournisseursFNP: "Fournisseurs, factures non parvenues", clientsFAE: "Clients, factures à établir", chargesAPayer: "Charges à payer (personnel)",
+  impotSocietes: "Impôt sur les bénéfices", impotMinimum: "Impôt minimum forfaitaire", etatImpotBenefices: "État, impôt sur les bénéfices",
+  provisionPerteChange: "Provisions pour pertes de change", dotationProvisionsFinancieres: "Dotations aux provisions financières",
+  reserveLegale: "Réserve légale", autresReserves: "Autres réserves", reportCrediteur: "Report à nouveau créditeur", reportDebiteur: "Report à nouveau débiteur", dividendes: "Associés, dividendes à payer",
 };
 
 export const SEUILS_PAR_DEFAUT = { joursTiersAnciens: 180, tvaMin: 0.5, tvaMax: 1.2 };

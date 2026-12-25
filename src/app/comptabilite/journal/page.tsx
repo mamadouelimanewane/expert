@@ -7,6 +7,7 @@ import OngletModules from "@/components/compta/OngletModules";
 import OngletRevision from "@/components/compta/OngletRevision";
 import OngletParametres from "@/components/compta/OngletParametres";
 import OngletInventaire from "@/components/compta/OngletInventaire";
+import OngletCloture from "@/components/compta/OngletCloture";
 import OngletAnalytique, { type Section } from "@/components/compta/OngletAnalytique";
 import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
 
@@ -18,7 +19,7 @@ type Ecriture = { id: string; journal: string; numero: number | null; date: stri
 type Verrou = { periode: string; cloture: boolean };
 type LigneBal = { compte: string; intitule: string; debit: number; credit: number; soldeDebiteur: number; soldeCrediteur: number };
 
-const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Analytique & budgets", "Révision", "Inventaire & extournes", "Déclarations & états", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
+const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Analytique & budgets", "Révision", "Inventaire & extournes", "Déclarations & états", "Clôture", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
 const fmt = (n: number) => (n ? n.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) : "");
 const vide = (): Ligne => ({ compte: "", libelle: "", debit: 0, credit: 0 });
 
@@ -88,7 +89,9 @@ export default function JournalComptablePage() {
   const [apercuImport, setApercuImport] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
-    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (l[0]) setClientId(l[0].id); }).catch(() => {});
+    const q = new URLSearchParams(window.location.search);
+    if (Number(q.get("exercice"))) setExercice(Number(q.get("exercice")));
+    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); const voulu = q.get("clientId"); setClientId(voulu && l.some((c) => c.id === voulu) ? voulu : l[0]?.id ?? ""); }).catch(() => {});
   }, []);
 
   const appel = useCallback(async (url: string, init?: RequestInit) => {
@@ -384,6 +387,7 @@ export default function JournalComptablePage() {
         </table>
       )}
 
+      {clientId && onglet === "Clôture" && <OngletCloture clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} allerA={(o) => setOnglet(o as (typeof ONGLETS)[number])} />}
       {clientId && onglet === "Inventaire & extournes" && <OngletInventaire clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Paramètres & plan" && <OngletParametres clientId={clientId} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Révision" && <OngletRevision clientId={clientId} exercice={exercice} signaler={setMessage} ouvrirCompte={(c) => { setCompteGL(c); setOnglet("Grand livre & lettrage"); void chargerEtats(c); }} />}
