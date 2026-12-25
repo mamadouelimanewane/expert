@@ -33,7 +33,9 @@ export function limitesCabinet(c: { plan: string; statut: string; trialExpiresAt
   const offre = offreDePlan(c.plan);
   const essai = c.statut === "TRIAL" && !!c.trialExpiresAt && c.trialExpiresAt.getTime() > maintenant.getTime();
   if (offre === "GRATUIT" && !essai) return { offre, essai: false, utilisateurs: c.ordreVerifie ? Math.max(LIMITES_GRATUIT.utilisateurs, 2) : LIMITES_GRATUIT.utilisateurs, dossiers: c.ordreVerifie ? ILLIMITE : LIMITES_GRATUIT.dossiers };
-  return { offre: essai && offre === "GRATUIT" ? ("PRO" as Offre) : offre, essai, utilisateurs: essai ? Math.max(c.maxCollaborateurs, 5) : Math.max(1, c.maxCollaborateurs), dossiers: ILLIMITE };
+  // Offre payante sans date de fin : attribuée à la main par un opérateur (ou cabinet antérieur aux abonnements en ligne), sans plafond d'utilisateurs.
+  const sansEcheance = !essai && !c.abonnementFin;
+  return { offre: essai && offre === "GRATUIT" ? ("PRO" as Offre) : offre, essai, utilisateurs: essai ? Math.max(c.maxCollaborateurs, 5) : sansEcheance ? ILLIMITE : Math.max(1, c.maxCollaborateurs), dossiers: ILLIMITE };
 }
 
 const PREFIXE = "c360s";

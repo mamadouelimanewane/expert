@@ -66,6 +66,7 @@ export async function GET(req: Request) {
     { cle: "Agents IA réservés à Gold", ok: process.env.AGENTS_RESERVES_COMPLET === "actif", detail: "AGENTS_RESERVES_COMPLET=actif à la bascule" },
     { cle: "Envoi d'e-mails", ok: isEmailSendConfigured(), detail: "SMTP_HOST, SMTP_USER, SMTP_PASSWORD : reçus et rappels d'échéance par e-mail" },
     { cle: "Émetteur des reçus", ok: present("SAAS_EMETTEUR_NOM") && present("SAAS_EMETTEUR_ADRESSE"), detail: "SAAS_EMETTEUR_NOM, SAAS_EMETTEUR_ADRESSE, SAAS_EMETTEUR_NINEA (sinon « Cabinet 360, Dakar »)" },
+    { cle: "Limiteur de requêtes partagé (Upstash)", ok: present("UPSTASH_REDIS_REST_URL") && present("UPSTASH_REDIS_REST_TOKEN"), detail: "UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN : sans lui, la connexion et les formulaires sensibles sont refusés en production" },
     { cle: "IA Anthropic", ok: present("ANTHROPIC_API_KEY"), detail: "ANTHROPIC_API_KEY" },
     { cle: "Tâches planifiées", ok: present("CRON_SECRET"), detail: "CRON_SECRET" },
     { cle: "Opérateurs de la plateforme", ok: present("PLATEFORME_ADMINS"), detail: `${(process.env.PLATEFORME_ADMINS ?? "").split(",").filter((x) => x.trim()).length} adresse(s)` },

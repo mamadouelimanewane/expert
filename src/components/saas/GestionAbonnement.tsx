@@ -26,8 +26,8 @@ export function GestionAbonnement({ offreInitiale, retourPaiement, echec }: { of
     if (!r.ok) { setE(null); return; }
     const d = (await r.json()) as Etat;
     setE(d);
-    setChoix((c) => ({ ...c, utilisateurs: Math.max(c.utilisateurs, d.utilisation.utilisateurs, 1) }));
-  }, []);
+    setChoix((c) => ({ ...c, offre: offreInitiale === "pro" ? "PRO" : offreInitiale === "gold" ? "GOLD" : d.offre === "GOLD" ? "GOLD" : c.offre, utilisateurs: Math.max(c.utilisateurs, d.utilisation.utilisateurs, 1) }));
+  }, [offreInitiale]);
   useEffect(() => { void charger(); }, [charger]);
   useEffect(() => {
     if (!retourPaiement || !/^[a-f0-9]{24}$/i.test(retourPaiement)) return;
@@ -46,7 +46,7 @@ export function GestionAbonnement({ offreInitiale, retourPaiement, echec }: { of
     setMsg({ ok: true, t: d.instructions ? `Suivez les instructions : ${d.instructions}` : "Demande envoyée : validez le paiement sur votre téléphone." });
     void charger();
   };
-  const barre = (n: number, max: number) => <span className={n >= max ? "text-red-700 font-semibold" : ""}>{n} / {max >= 100000 ? "illimité" : max}</span>;
+  const barre = (n: number, max: number) => <span className={n > max ? "text-red-700 font-semibold" : ""}>{n} / {max >= 100000 ? "illimité" : max}</span>;
 
   return (
     <section className="mx-auto max-w-5xl px-5 pt-8 sm:px-8 space-y-4">

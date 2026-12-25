@@ -103,9 +103,10 @@ let derniereErreurRedis = 0;
  * Limite le nombre d'appels par clé sur une fenêtre glissante.
  * Distribué via Upstash quand configuré, en mémoire sinon.
  */
-export async function rateLimit(key: string, limit: number, window: number): Promise<RateLimitResult> {
+export async function rateLimit(key: string, limit: number, window: number, options: { repliMemoire?: boolean } = {}): Promise<RateLimitResult> {
   if (!estRateLimitDistribue()) {
-    if (process.env.NODE_ENV === "production") {
+    // Formulaires publics sans enjeu de sécurité (demande d'essai) : compteur local plutôt qu'un refus général.
+    if (process.env.NODE_ENV === "production" && !options.repliMemoire) {
       return { success: false, remaining: 0, resetAt: Date.now() + window * 1000, backend: "indisponible" };
     }
     return rateLimitMemoire(key, limit, window);
@@ -115,7 +116,7 @@ export async function rateLimit(key: string, limit: number, window: number): Pro
     const r = await limiteur(limit, window).limit(key);
     return { success: r.success, remaining: r.remaining, resetAt: r.reset, backend: "redis" };
   } catch (e) {
-    if (process.env.NODE_ENV === "production") {
+    if (process.env.NODE_ENV === "production" && !options.repliMemoire) {
       if (Date.now() - derniereErreurRedis > 60_000) {
         derniereErreurRedis = Date.now();
         console.error("[rate-limit] Upstash indisponible en production; requête refusée.", (e as Error)?.message);

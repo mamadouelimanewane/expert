@@ -8,7 +8,7 @@ const schema = z.object({
   name: z.string().trim().min(2).max(120),
   email: z.string().trim().toLowerCase().email().max(254),
   cabinet: z.string().trim().min(2).max(160),
-  offer: z.enum(["", "cabinet", "essentiel", "pro", "complet"]).default(""),
+  offer: z.enum(["", "gratuit", "pro", "gold", "essai", "cabinet", "essentiel", "complet"]).default(""),
   message: z.string().trim().max(1500).default(""),
 });
 
@@ -17,8 +17,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 });
   }
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const limit = await rateLimit("trial-request:" + ip, 5, 3600);
-  if (!limit.success) return NextResponse.json({ error: "Trop de demandes ou service temporairement indisponible." }, { status: limit.backend === "indisponible" ? 503 : 429 });
+  const limit = await rateLimit("trial-request:" + ip, 5, 3600, { repliMemoire: true });
+  if (!limit.success) return NextResponse.json({ error: limit.backend === "indisponible" ? "Service momentanément indisponible : réessayez dans quelques minutes." : "Trop de demandes depuis cette connexion : réessayez dans une heure." }, { status: limit.backend === "indisponible" ? 503 : 429 });
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Vérifiez les informations du formulaire." }, { status: 400 });
   try {

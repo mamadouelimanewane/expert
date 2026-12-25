@@ -12,7 +12,8 @@ describe("Offres Gratuit, Pro, Gold", () => {
     expect(limitesCabinet(base)).toMatchObject({ offre: "GRATUIT", utilisateurs: 1, dossiers: 3 });
     expect(limitesCabinet({ ...base, ordreVerifie: true }).dossiers).toBe(100000);
     expect(limitesCabinet({ ...base, statut: "TRIAL", trialExpiresAt: new Date(Date.now() + 86400000) }).offre).toBe("PRO");
-    expect(limitesCabinet({ plan: "PRO", statut: "ACTIVE", maxCollaborateurs: 4 }).utilisateurs).toBe(4);
+    expect(limitesCabinet({ plan: "PRO", statut: "ACTIVE", maxCollaborateurs: 4, abonnementFin: new Date(Date.now() + 86400000) }).utilisateurs).toBe(4);
+    expect(limitesCabinet({ plan: "PREMIUM", statut: "ACTIVE", maxCollaborateurs: 2 }).utilisateurs).toBe(100000);
   });
   it("prolonge la période et gère l'échéance", () => {
     const now = new Date("2027-01-15T00:00:00Z");
