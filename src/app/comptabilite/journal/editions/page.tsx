@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 // Éditions légales imprimables (Imprimer → Enregistrer au format PDF) : journaux, centralisateur,
 // grand livre, balance générale à six colonnes, balance auxiliaire des tiers.
 type Entete = { dossier: string; ninea: string | null; rccm: string | null; adresse: string | null; cabinet: string | null; exercice: number; debut: string; fin: string; du: string | null; au: string | null; editeLe: string; brouillons: number };
-const TITRES: Record<string, string> = { journal: "Journaux", centralisateur: "Journal centralisateur", "grand-livre": "Grand livre", balance: "Balance générale", tiers: "Balance auxiliaire des tiers" };
+const TITRES: Record<string, string> = { notes: "Notes annexes et contrôles de la liasse", journal: "Journaux", centralisateur: "Journal centralisateur", "grand-livre": "Grand livre", balance: "Balance générale", tiers: "Balance auxiliaire des tiers" };
 const n = (v: number) => (v ? v.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) : "");
 const dt = (s: string) => new Date(s).toLocaleDateString("fr-FR", { timeZone: "UTC" });
 const th = "border-b border-black text-left px-1 py-0.5 font-semibold";
@@ -99,6 +99,30 @@ function Editions() {
           <tbody>{(d.tiers as { id: string; code: string; nom: string; compteCollectif: string; debit: number; credit: number; soldeDebit: number; soldeCredit: number }[]).map((t) => <tr key={t.id} className="border-t border-gray-200"><td className={td}>{t.code}</td><td className={td}>{t.nom}</td><td className={td}>{t.compteCollectif}</td><td className={tdr}>{n(t.debit)}</td><td className={tdr}>{n(t.credit)}</td><td className={tdr}>{n(t.soldeDebit)}</td><td className={tdr}>{n(t.soldeCredit)}</td></tr>)}</tbody>
         </table>
       )}
+      {etat === "notes" && (() => {
+        type M = { compte: string; intitule: string; debut: number; augmentations: number; diminutions: number; fin: number };
+        const no = d.notes as { immobilisations: M[]; amortissements: M[]; provisions: M[]; echeances: { creances: { moinsUnAn: number; plusUnAn: number }; dettes: { moinsUnAn: number; plusUnAn: number }; emprunts: number } };
+        const tableau = (titre: string, lignes: M[], aug: string, dim: string) => (
+          <section className="mb-4"><h2 className="font-bold text-xs mb-1">{titre}</h2>
+            <table className="w-full border-collapse"><thead><tr><th className={th}>Compte</th><th className={th}>Intitulé</th><th className={`${th} text-right`}>Début</th><th className={`${th} text-right`}>{aug}</th><th className={`${th} text-right`}>{dim}</th><th className={`${th} text-right`}>Fin</th></tr></thead>
+              <tbody>{lignes.map((l) => <tr key={l.compte}><td className={td}>{l.compte}</td><td className={td}>{l.intitule}</td><td className={tdr}>{n2(l.debut)}</td><td className={tdr}>{n2(l.augmentations)}</td><td className={tdr}>{n2(l.diminutions)}</td><td className={tdr}>{n2(l.fin)}</td></tr>)}
+                {!lignes.length && <tr><td className={td} colSpan={6}>Néant.</td></tr>}</tbody></table></section>
+        );
+        const n2 = (v: number) => n(v) || "0";
+        return (
+          <>
+            <section className="mb-4"><h2 className="font-bold text-xs mb-1">Contrôles avant dépôt</h2>
+              <ul>{(d.controles as { titre: string; ok: boolean; detail: string }[]).map((c) => <li key={c.titre}>{c.ok ? "✓" : "✗"} <strong>{c.titre}</strong> — {c.detail}</li>)}</ul></section>
+            {tableau("Immobilisations (mouvements de l'exercice)", no.immobilisations, "Augmentations", "Diminutions")}
+            {tableau("Amortissements", no.amortissements, "Dotations", "Reprises")}
+            {tableau("Provisions et dépréciations", no.provisions, "Dotations", "Reprises")}
+            <section><h2 className="font-bold text-xs mb-1">Échéances des créances et des dettes (non lettrées)</h2>
+              <table className="w-full border-collapse"><thead><tr><th className={th} /><th className={`${th} text-right`}>À un an au plus</th><th className={`${th} text-right`}>À plus d&apos;un an</th></tr></thead>
+                <tbody><tr><td className={td}>Créances</td><td className={tdr}>{n2(no.echeances.creances.moinsUnAn)}</td><td className={tdr}>{n2(no.echeances.creances.plusUnAn)}</td></tr><tr><td className={td}>Dettes</td><td className={tdr}>{n2(no.echeances.dettes.moinsUnAn)}</td><td className={tdr}>{n2(no.echeances.dettes.plusUnAn)}</td></tr><tr><td className={td}>Emprunts (16), échéancier à préciser</td><td className={tdr} /><td className={tdr}>{n2(no.echeances.emprunts)}</td></tr></tbody></table></section>
+          </>
+        );
+      })()}
+
       <footer className="mt-3 pt-1 border-t border-black text-[9px] text-gray-600">Édition établie à partir des écritures validées et numérotées du journal ; les écritures validées sont intangibles (correction par contrepassation).</footer>
     </div>
   );

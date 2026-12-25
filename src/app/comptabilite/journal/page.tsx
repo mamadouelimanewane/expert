@@ -606,7 +606,7 @@ export default function JournalComptablePage() {
           <div className="rounded border border-slate-200 p-3 space-y-2">
             <h3 className="font-semibold text-sm">Éditions légales (impression ou PDF)</h3>
             <div className="flex flex-wrap gap-2 text-sm">
-              {[["journal", "Journaux"], ["centralisateur", "Journal centralisateur"], ["grand-livre", "Grand livre"], ["balance", "Balance à six colonnes"], ["tiers", "Balance des tiers"]].map(([etat, l]) => <a key={etat} className="px-3 py-1.5 rounded border border-slate-300" target="_blank" rel="noreferrer" href={`/comptabilite/journal/editions?clientId=${clientId}&exercice=${exercice}&etat=${etat}`}>{l}</a>)}
+              {[["notes", "Notes annexes et contrôles"], ["journal", "Journaux"], ["centralisateur", "Journal centralisateur"], ["grand-livre", "Grand livre"], ["balance", "Balance à six colonnes"], ["tiers", "Balance des tiers"]].map(([etat, l]) => <a key={etat} className="px-3 py-1.5 rounded border border-slate-300" target="_blank" rel="noreferrer" href={`/comptabilite/journal/editions?clientId=${clientId}&exercice=${exercice}&etat=${etat}`}>{l}</a>)}
             </div>
             <p className="text-xs text-slate-500">Écritures validées seulement. Ouvrez l&apos;édition puis « Imprimer / enregistrer en PDF ».</p>
           </div>

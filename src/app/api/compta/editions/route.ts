@@ -3,6 +3,8 @@ import { prisma, prismaSystem } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { balanceAuxiliaire, balanceSixColonnes, centralisateur, editionJournaux, grandLivre } from "@/lib/compta/editions";
 import { bornesExercice } from "@/lib/compta/serveur";
+import { controlesLiasse, notesAnnexes } from "@/lib/compta/notes";
+import { tableauImmobilisations } from "@/lib/compta/immobilisations";
 
 export const maxDuration = 60;
 
@@ -20,11 +22,16 @@ export async function GET(req: Request) {
   const dates = du || au ? { date: { ...(du ? { gte: new Date(`${du}T00:00:00Z`) } : {}), ...(au ? { lte: new Date(`${au}T23:59:59Z`) } : {}) } } : {};
   const [ecritures, lignes, bornes, cabinet] = await Promise.all([
     prisma.ecritureComptable.findMany({ where: { clientId, exercice, statut: "VALIDEE", ...dates }, select: { id: true, journal: true, numero: true, date: true, piece: true, libelle: true, origine: true }, take: 100000 }),
-    prisma.ligneEcriture.findMany({ where: { clientId, exercice, validee: true, ...dates }, select: { ecritureId: true, compte: true, libelle: true, debit: true, credit: true, date: true, tiersId: true, lettrage: true }, take: 300000 }),
+    prisma.ligneEcriture.findMany({ where: { clientId, exercice, validee: true, ...dates }, select: { ecritureId: true, compte: true, libelle: true, debit: true, credit: true, date: true, tiersId: true, lettrage: true, echeance: true }, take: 300000 }),
     bornesExercice(clientId, exercice),
     session.cabinetId ? prismaSystem.cabinet.findUnique({ where: { id: session.cabinetId }, select: { nom: true, raisonSociale: true } }) : null,
   ]);
   const entete = { dossier: client.companyName || `${client.firstName ?? ""} ${client.lastName ?? ""}`.trim(), ninea: client.ninea, rccm: client.rccm, adresse: client.address, cabinet: cabinet?.raisonSociale || cabinet?.nom || null, exercice, debut: bornes.debut, fin: bornes.fin, du, au, editeLe: new Date(), brouillons: await prisma.ecritureComptable.count({ where: { clientId, exercice, statut: "BROUILLON" } }) };
+  if (etat === "notes") {
+    const immos = await prisma.fixedAsset.findMany({ where: { clientId }, take: 5000 });
+    const tab = immos.length ? tableauImmobilisations(immos, bornes.debut, bornes.fin) : [];
+    return NextResponse.json({ entete, notes: notesAnnexes(ecritures, lignes, bornes.fin), controles: controlesLiasse({ lignes, registreBrut: immos.length ? tab.reduce((s, t) => s + t.brutFin, 0) : null, registreAmort: immos.length ? tab.reduce((s, t) => s + t.amortFin, 0) : null }) });
+  }
   if (etat === "journal") return NextResponse.json({ entete, journaux: editionJournaux(ecritures, lignes, u.searchParams.get("journal")) });
   if (etat === "centralisateur") return NextResponse.json({ entete, centralisateur: centralisateur(ecritures, lignes) });
   if (etat === "grand-livre") {
