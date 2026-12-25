@@ -19,7 +19,7 @@ export async function GET(req: Request) {
   const where = { clientId, exercice, ...(avecBrouillard ? {} : { validee: true }) };
   const agregats = (await prisma.ligneEcriture.groupBy({ by: ["compte"], where, _sum: { debit: true, credit: true } })).map((g) => ({ compte: g.compte, debit: g._sum.debit ?? 0, credit: g._sum.credit ?? 0 }));
   const b = balance(agregats);
-  const lignes = compte ? await prisma.ligneEcriture.findMany({ where: { ...where, compte: { startsWith: compte } }, select: { id: true, compte: true, debit: true, credit: true, date: true, libelle: true, lettrage: true, validee: true, ecritureId: true }, take: 50000 }) : [];
+  const lignes = compte ? await prisma.ligneEcriture.findMany({ where: { ...where, compte: { startsWith: compte } }, select: { id: true, compte: true, debit: true, credit: true, date: true, libelle: true, lettrage: true, lettragePartiel: true, devise: true, validee: true, ecritureId: true }, take: 50000 }) : [];
   let grandLivre = null;
   if (compte) {
     const du = lignes.filter((l) => l.compte.startsWith(compte)).sort((a, b) => a.date.getTime() - b.date.getTime());

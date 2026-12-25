@@ -3668,6 +3668,8 @@ model EcritureComptable {
   documentId     String?   @db.ObjectId
   /// Écriture générée par un module (paie, immobilisations, stocks, facturation) : clé d'idempotence
   sourceModule   String?
+  /// Demande de justificatif envoyée au client depuis l'écriture (portail)
+  demandePieceId String?   @db.ObjectId
   /// Écriture d'inventaire à extourner au premier jour de l'exercice suivant
   aExtourner     Boolean   @default(false)
   extourneDe     String?   @db.ObjectId
@@ -3692,6 +3694,8 @@ model LigneEcriture {
   validee     Boolean   @default(false)
   lettrage    String?
   lettreeLe   DateTime?
+  /// Lettrage partiel (règlement partiel) : regroupe des lignes sans les solder
+  lettragePartiel String?
   /// Compte de tiers individualisé (client, fournisseur, salarié) pour les comptes collectifs 40 à 47
   tiersId     String?   @db.ObjectId
   /// Échéance de règlement (lignes de tiers), base de la balance âgée

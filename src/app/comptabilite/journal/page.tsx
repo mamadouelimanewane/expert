@@ -19,7 +19,7 @@ import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide
 
 type Client = { id: string; name: string };
 type Journal = { code: string; libelle: string };
-type Ligne = { devise?: string | null; montantDevise?: number | null; cours?: number | null; id?: string; compte: string; libelle?: string; debit: number; credit: number; lettrage?: string | null; validee?: boolean; tiersId?: string | null; echeance?: string | null; ventilation?: { sectionId: string; pct: number }[] | null };
+type Ligne = { devise?: string | null; montantDevise?: number | null; cours?: number | null; id?: string; compte: string; libelle?: string; debit: number; credit: number; lettrage?: string | null; lettragePartiel?: string | null; validee?: boolean; tiersId?: string | null; echeance?: string | null; ventilation?: { sectionId: string; pct: number }[] | null };
 type TiersRef = { id: string; code: string; nom: string; compteCollectif: string; delaiPaiementJours: number; actif: boolean };
 type Ecriture = { id: string; journal: string; numero: number | null; date: string; periode: string; piece: string | null; libelle: string; statut: string; origine: string; lignes: Ligne[] };
 type Verrou = { periode: string; cloture: boolean };
@@ -186,9 +186,9 @@ export default function JournalComptablePage() {
     if (d) { setMessage({ ok: true, texte: a === "valider" ? `Validée sous le numéro ${e.journal}${d.numero}.` : a === "contrepasser" ? "Contrepassation créée et validée." : "Brouillon supprimé." }); void charger(); }
   };
 
-  const lettrer = async () => {
-    const d = await appel("/api/compta/lettrage", { method: "POST", body: JSON.stringify({ clientId, ligneIds: selection }) });
-    if (d) { setMessage({ ok: true, texte: `Lettrage ${d.code} posé.` }); void chargerEtats(); }
+  const lettrer = async (mode: "total" | "partiel" | "ecartChange" = "total") => {
+    const d = await appel("/api/compta/lettrage", { method: "POST", body: JSON.stringify({ clientId, ligneIds: selection, mode }) });
+    if (d) { setMessage({ ok: true, texte: d.message ?? (mode === "partiel" ? `Lettrage partiel ${d.code} posé (lignes rapprochées, non soldées).` : `Lettrage ${d.code} posé.`) }); setSelection([]); void chargerEtats(); }
   };
   const delettrer = async (compte: string, code: string) => {
     const d = await appel(`/api/compta/lettrage?clientId=${clientId}&compte=${encodeURIComponent(compte)}&code=${code}`, { method: "DELETE" });
@@ -414,7 +414,9 @@ export default function JournalComptablePage() {
             <label className="text-sm">Compte ou racine<br /><input className={champ} value={compteGL} onChange={(e) => setCompteGL(e.target.value)} placeholder="401 ou 4011001" /></label>
             <button className="px-3 py-1.5 rounded bg-slate-800 text-white text-sm" onClick={() => chargerEtats(compteGL)}>Afficher</button>
             {compteGL && <button className="px-3 py-1.5 rounded border border-emerald-600 text-emerald-700 text-sm" onClick={async () => { const d = await appel("/api/compta/lettrage", { method: "POST", body: JSON.stringify({ clientId, auto: true, compte: compteGL }) }); if (d) { setMessage({ ok: true, texte: `${d.groupes} lettrage(s) automatique(s).` }); void chargerEtats(); } }}>Lettrage automatique</button>}
-            {selection.length >= 2 && <button className="px-3 py-1.5 rounded bg-emerald-600 text-white text-sm" onClick={lettrer}>Lettrer la sélection ({selection.length})</button>}
+            {selection.length >= 2 && <button className="px-3 py-1.5 rounded bg-emerald-600 text-white text-sm" onClick={() => lettrer()}>Lettrer la sélection ({selection.length})</button>}
+            {selection.length >= 2 && <button className="px-3 py-1.5 rounded border border-slate-400 text-sm" onClick={() => lettrer("partiel")}>Lettrage partiel</button>}
+            {selection.length >= 2 && <button className="px-3 py-1.5 rounded border border-amber-500 text-amber-700 text-sm" title="Lignes soldées en devise mais pas en FCFA : passe l'écart en 676 ou 776" onClick={() => lettrer("ecartChange")}>Écart de change au règlement</button>}
           </div>
           {grandLivre && (
             <table className="w-full text-sm">
@@ -425,14 +427,14 @@ export default function JournalComptablePage() {
                     <td>{!l.lettrage && l.validee && <input type="checkbox" checked={selection.includes(l.id)} onChange={(e) => setSelection(e.target.checked ? [...selection, l.id] : selection.filter((x) => x !== l.id))} />}</td>
                     <td>{String(l.date).slice(0, 10)}</td><td>{l.journal}{l.numero ?? ""} {l.piece}</td><td>{l.compte}</td><td>{l.libelle}</td>
                     <td className="text-right">{fmt(l.debit)}</td><td className="text-right">{fmt(l.credit)}</td><td className="text-right">{fmt(l.solde) || "0"}</td>
-                    <td>{l.lettrage && <button title="Délettrer" className="text-xs underline" onClick={() => delettrer(l.compte, l.lettrage!)}>{l.lettrage}</button>}</td>
+                    <td>{l.lettrage && <button title="Délettrer" className="text-xs underline" onClick={() => delettrer(l.compte, l.lettrage!)}>{l.lettrage}</button>}{!l.lettrage && l.lettragePartiel && <span className="text-xs text-slate-500" title="Lettrage partiel">{l.lettragePartiel}</span>}{l.devise && <span className="ml-1 text-[10px] text-slate-400">{l.devise}</span>}</td>
                   </tr>
                 ))}
                 {!grandLivre.lignes.length && <tr><td colSpan={9} className="text-slate-500 py-4">Aucun mouvement.</td></tr>}
               </tbody>
             </table>
           )}
-          <p className="text-xs text-slate-500">Le lettrage porte sur des lignes validées d&apos;un même compte dont le total débit égale le total crédit.</p>
+          <p className="text-xs text-slate-500">Le lettrage porte sur des lignes validées d&apos;un même compte dont le total débit égale le total crédit. Le lettrage partiel (code en minuscules) rapproche un règlement partiel de sa facture sans les solder.</p>
         </div>
       )}
 

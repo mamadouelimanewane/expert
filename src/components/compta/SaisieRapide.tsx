@@ -10,11 +10,11 @@ type Tiers = { id: string; code: string; nom: string; compteCollectif: string; d
 type Modele = { id: string; nom: string; journal: string; libelle: string; lignes: LigneModele[]; clientId: string | null };
 type Piece = { documentId: string; fichier: string; fournisseur: string | null; date: string | null; piece: string | null; journal: string; libelle: string; tiers: { id: string; nom: string } | null; lignes: Ligne[] };
 
-const GUIDES: [TypeGuide, string][] = [["ACHAT", "Facture d'achat"], ["VENTE", "Facture de vente"], ["REGLEMENT_CLIENT", "Encaissement client"], ["REGLEMENT_FOURNISSEUR", "Paiement fournisseur"], ["DEPENSE_CAISSE", "Dépense de caisse"]];
+const GUIDES: [TypeGuide, string][] = [["ACHAT", "Facture d'achat"], ["VENTE", "Facture de vente"], ["REGLEMENT_CLIENT", "Encaissement client"], ["REGLEMENT_FOURNISSEUR", "Paiement fournisseur"], ["DEPENSE_CAISSE", "Dépense de caisse"], ["NOTE_DE_FRAIS", "Note de frais (salarié)"], ["EFFET_A_RECEVOIR", "Effet à recevoir (traite client)"], ["REMISE_ESCOMPTE", "Remise d'effet à l'escompte"], ["EFFET_A_PAYER", "Effet à payer (fournisseur)"]];
 
 export default function SaisieRapide({ clientId, comptes, tauxRetenues, tiers, date, lignesCourantes, journalCourant, libelleCourant, signaler, preparer }: { clientId: string; comptes: Record<string, string>; tauxRetenues: Record<string, number>; tiers: Tiers[]; date: string; lignesCourantes: Ligne[]; journalCourant: string; libelleCourant: string; signaler: (m: Message) => void; preparer: (p: Preparation) => void }) {
   const [mode, setMode] = useState<"guide" | "modeles" | "pieces">("guide");
-  const [g, setG] = useState({ type: "ACHAT" as TypeGuide, libelle: "", montant: 0, montantEstHT: false, tauxTVA: 18, compteGestion: "", compteTresorerie: "521100", tiersId: "", retenue: "", tvaRetenue: false });
+  const [g, setG] = useState({ type: "ACHAT" as TypeGuide, libelle: "", montant: 0, montantEstHT: false, tauxTVA: 18, compteGestion: "", compteTresorerie: "521100", tiersId: "", retenue: "", tvaRetenue: false, escompte: 0, echeanceEffet: "" });
   const [modeles, setModeles] = useState<Modele[]>([]);
   const [modeleId, setModeleId] = useState("");
   const [montantModele, setMontantModele] = useState(0);
@@ -36,7 +36,8 @@ export default function SaisieRapide({ clientId, comptes, tauxRetenues, tiers, d
   useEffect(() => { if (mode === "modeles") void chargerModeles(); if (mode === "pieces") void chargerPieces(); }, [mode, chargerModeles, chargerPieces]);
 
   const [suggestions, setSuggestions] = useState<{ compte: string; confiance: number; raison: string }[]>([]);
-  const reglement = g.type === "REGLEMENT_CLIENT" || g.type === "REGLEMENT_FOURNISSEUR";
+  const effet = g.type === "EFFET_A_RECEVOIR" || g.type === "REMISE_ESCOMPTE" || g.type === "EFFET_A_PAYER";
+  const reglement = g.type === "REGLEMENT_CLIENT" || g.type === "REGLEMENT_FOURNISSEUR" || effet;
   useEffect(() => {
     if (reglement || (!g.tiersId && g.libelle.trim().length < 4)) { setSuggestions([]); return; }
     const t = setTimeout(async () => {
@@ -45,12 +46,12 @@ export default function SaisieRapide({ clientId, comptes, tauxRetenues, tiers, d
     }, 400);
     return () => clearTimeout(t);
   }, [clientId, g.tiersId, g.libelle, g.type, reglement]);
-  const famille = g.type === "VENTE" || g.type === "REGLEMENT_CLIENT" ? "41" : "40";
+  const famille = g.type === "NOTE_DE_FRAIS" ? "42" : g.type === "VENTE" || g.type === "REGLEMENT_CLIENT" || g.type === "EFFET_A_RECEVOIR" || g.type === "REMISE_ESCOMPTE" ? "41" : "40";
   const t = tiers.find((x) => x.id === g.tiersId);
 
   const preparerGuide = () => {
     if (!(g.montant > 0)) { signaler({ ok: false, texte: "Saisissez un montant." }); return; }
-    const echeance = t && (g.type === "ACHAT" || g.type === "VENTE") ? new Date(new Date(date).getTime() + t.delaiPaiementJours * 86400000).toISOString().slice(0, 10) : null;
+    const echeance = effet ? g.echeanceEffet || null : t && (g.type === "ACHAT" || g.type === "VENTE") ? new Date(new Date(date).getTime() + t.delaiPaiementJours * 86400000).toISOString().slice(0, 10) : null;
     const libelle = g.libelle || `${GUIDES.find((x) => x[0] === g.type)![1]}${t ? ` ${t.nom}` : ""}`;
     preparer({ journal: JOURNAL_GUIDE[g.type], libelle, lignes: lignesGuidees({ ...g, comptes, retenue: g.type === "ACHAT" && g.retenue ? { type: g.retenue, taux: tauxRetenues[g.retenue] ?? 0 } : null, tvaRetenueParClient: g.type === "REGLEMENT_CLIENT" && g.tvaRetenue, libelle, tauxTVA: reglement && !g.tvaRetenue ? 0 : g.tauxTVA, compteGestion: g.compteGestion || undefined, tiers: t ? { id: t.id, compteCollectif: t.compteCollectif } : null, echeance }) });
   };
@@ -79,11 +80,13 @@ export default function SaisieRapide({ clientId, comptes, tauxRetenues, tiers, d
           {!reglement && <>
             <label className="flex items-center gap-1 pb-1"><input type="checkbox" checked={g.montantEstHT} onChange={(e) => setG({ ...g, montantEstHT: e.target.checked })} />HT</label>
             <label>TVA<br /><select className={champ} value={g.tauxTVA} onChange={(e) => setG({ ...g, tauxTVA: Number(e.target.value) })}>{[18, 10, 0].map((x) => <option key={x} value={x}>{x} %</option>)}</select></label>
-            <label>Compte {g.type === "VENTE" ? "de produit" : "de charge"}<br /><input className={`${champ} w-24`} placeholder={g.type === "VENTE" ? comptes.ventes ?? "701100" : g.type === "DEPENSE_CAISSE" ? comptes.depenseCaisse ?? "605100" : comptes.achats ?? "601100"} value={g.compteGestion} onChange={(e) => setG({ ...g, compteGestion: e.target.value.replace(/\D/g, "") })} /></label>
+            <label>Compte {g.type === "VENTE" ? "de produit" : "de charge"}<br /><input className={`${champ} w-24`} placeholder={g.type === "VENTE" ? comptes.ventes ?? "701100" : g.type === "NOTE_DE_FRAIS" ? "625100" : g.type === "DEPENSE_CAISSE" ? comptes.depenseCaisse ?? "605100" : comptes.achats ?? "601100"} value={g.compteGestion} onChange={(e) => setG({ ...g, compteGestion: e.target.value.replace(/\D/g, "") })} /></label>
           </>}
           {g.type === "ACHAT" && <label>Retenue à la source<br /><select className={champ} value={g.retenue} onChange={(e) => setG({ ...g, retenue: e.target.value })}><option value="">Aucune</option>{Object.entries(tauxRetenues).map(([k, v]) => <option key={k} value={k}>{k === "BRS" ? "BRS" : k === "LOYER" ? "Loyer" : "Non-résident"} {v} %</option>)}</select></label>}
           {g.type === "REGLEMENT_CLIENT" && <label className="flex items-center gap-1 pb-1"><input type="checkbox" checked={g.tvaRetenue} onChange={(e) => setG({ ...g, tvaRetenue: e.target.checked })} />TVA retenue par le client (montant = facture TTC)</label>}
-          {(reglement || g.type === "DEPENSE_CAISSE") && <label>Trésorerie<br /><select className={champ} value={g.compteTresorerie} onChange={(e) => setG({ ...g, compteTresorerie: e.target.value })}><option value="521100">521100 Banque</option><option value="571100">571100 Caisse</option><option value="585100">585100 Virement interne</option></select></label>}
+          {(g.type === "REGLEMENT_CLIENT" || g.type === "REGLEMENT_FOURNISSEUR" || g.type === "REMISE_ESCOMPTE") && <label>{g.type === "REMISE_ESCOMPTE" ? "Agios retenus" : "Escompte de règlement"}<br /><input type="number" min={0} className={`${champ} w-24`} value={g.escompte || ""} onChange={(e) => setG({ ...g, escompte: Number(e.target.value) })} /></label>}
+          {(g.type === "EFFET_A_RECEVOIR" || g.type === "EFFET_A_PAYER") && <label>Échéance de l&apos;effet<br /><input type="date" className={champ} value={g.echeanceEffet} onChange={(e) => setG({ ...g, echeanceEffet: e.target.value })} /></label>}
+          {(g.type === "REGLEMENT_CLIENT" || g.type === "REGLEMENT_FOURNISSEUR" || g.type === "REMISE_ESCOMPTE" || g.type === "DEPENSE_CAISSE") && <label>Trésorerie<br /><select className={champ} value={g.compteTresorerie} onChange={(e) => setG({ ...g, compteTresorerie: e.target.value })}><option value="521100">521100 Banque</option><option value="571100">571100 Caisse</option><option value="585100">585100 Virement interne</option></select></label>}
           <label className="flex-1 min-w-40">Libellé<br /><input className={`${champ} w-full`} value={g.libelle} onChange={(e) => setG({ ...g, libelle: e.target.value })} /></label>
           <button className="px-3 py-1.5 rounded bg-emerald-600 text-white" onClick={preparerGuide}>Préparer l&apos;écriture</button>
           {suggestions.length > 0 && <div className="w-full text-xs text-slate-600">Compte proposé : {suggestions.map((x) => <button key={x.compte} className={`ml-1 underline ${g.compteGestion === x.compte ? "font-bold text-emerald-700" : ""}`} title={x.raison} onClick={() => setG({ ...g, compteGestion: x.compte })}>{x.compte} ({x.confiance} %)</button>)} <span className="text-slate-400">— appris des écritures validées du dossier</span></div>}

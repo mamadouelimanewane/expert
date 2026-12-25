@@ -3,8 +3,8 @@
 import type { Ligne } from "./journal";
 import { COMPTES_PAR_DEFAUT, type ComptesDossier } from "./parametres";
 
-export type TypeGuide = "ACHAT" | "VENTE" | "REGLEMENT_CLIENT" | "REGLEMENT_FOURNISSEUR" | "DEPENSE_CAISSE";
-export const JOURNAL_GUIDE: Record<TypeGuide, string> = { ACHAT: "AC", VENTE: "VE", REGLEMENT_CLIENT: "BQ", REGLEMENT_FOURNISSEUR: "BQ", DEPENSE_CAISSE: "CA" };
+export type TypeGuide = "ACHAT" | "VENTE" | "REGLEMENT_CLIENT" | "REGLEMENT_FOURNISSEUR" | "DEPENSE_CAISSE" | "NOTE_DE_FRAIS" | "EFFET_A_RECEVOIR" | "REMISE_ESCOMPTE" | "EFFET_A_PAYER";
+export const JOURNAL_GUIDE: Record<TypeGuide, string> = { ACHAT: "AC", VENTE: "VE", REGLEMENT_CLIENT: "BQ", REGLEMENT_FOURNISSEUR: "BQ", DEPENSE_CAISSE: "CA", NOTE_DE_FRAIS: "OD", EFFET_A_RECEVOIR: "OD", REMISE_ESCOMPTE: "BQ", EFFET_A_PAYER: "OD" };
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export type EntreeGuidee = {
@@ -22,6 +22,8 @@ export type EntreeGuidee = {
   retenue?: { type: string; taux: number } | null;
   /** Encaissement d'un client public qui retient la TVA : montant saisi = facture TTC */
   tvaRetenueParClient?: boolean;
+  /** Escompte de règlement (accordé au client ou obtenu du fournisseur), ou agios d'une remise à l'escompte */
+  escompte?: number;
   /** Comptes par défaut du dossier (paramètres) */
   comptes?: Partial<ComptesDossier>;
 };
@@ -34,7 +36,8 @@ export function ventilerTVA(montant: number, taux: number, estHT: boolean) {
 }
 
 export function lignesGuidees(e: EntreeGuidee): Ligne[] {
-  const taux = e.tauxTVA ?? (e.type === "ACHAT" || e.type === "VENTE" || e.type === "DEPENSE_CAISSE" ? 18 : 0);
+  const taux = e.tauxTVA ?? (e.type === "ACHAT" || e.type === "VENTE" || e.type === "DEPENSE_CAISSE" || e.type === "NOTE_DE_FRAIS" ? 18 : 0);
+  const esc = r2(Math.max(0, Math.min(e.escompte ?? 0, e.montant)));
   const { ht, tva, ttc } = ventilerTVA(e.montant, taux, !!e.montantEstHT);
   const lib = e.libelle;
   const k = { ...COMPTES_PAR_DEFAUT, ...e.comptes };
@@ -52,9 +55,17 @@ export function lignesGuidees(e: EntreeGuidee): Ligne[] {
         const v = ventilerTVA(e.montant, e.tauxTVA || 18, false);
         return [{ compte: e.compteTresorerie || k.banque, libelle: lib, debit: v.ht, credit: 0 }, { compte: k.tvaRetenueClients, libelle: `TVA retenue par le client ${lib}`, debit: v.tva, credit: 0 }, { ...tiers(k.clients), echeance: null, libelle: lib, debit: 0, credit: v.ttc }];
       }
-      return [{ compte: e.compteTresorerie || k.banque, libelle: lib, debit: r2(e.montant), credit: 0 }, { ...tiers(k.clients), echeance: null, libelle: lib, debit: 0, credit: r2(e.montant) }];
+      return [{ compte: e.compteTresorerie || k.banque, libelle: lib, debit: r2(e.montant - esc), credit: 0 }, ...(esc ? [{ compte: k.escomptesAccordes, libelle: `Escompte accordé ${lib}`, debit: esc, credit: 0 }] : []), { ...tiers(k.clients), echeance: null, libelle: lib, debit: 0, credit: r2(e.montant) }];
     case "REGLEMENT_FOURNISSEUR":
-      return [{ ...tiers(k.fournisseurs), echeance: null, libelle: lib, debit: r2(e.montant), credit: 0 }, { compte: e.compteTresorerie || k.banque, libelle: lib, debit: 0, credit: r2(e.montant) }];
+      return [{ ...tiers(k.fournisseurs), echeance: null, libelle: lib, debit: r2(e.montant), credit: 0 }, { compte: e.compteTresorerie || k.banque, libelle: lib, debit: 0, credit: r2(e.montant - esc) }, ...(esc ? [{ compte: k.escomptesObtenus, libelle: `Escompte obtenu ${lib}`, debit: 0, credit: esc }] : [])];
+    case "NOTE_DE_FRAIS":
+      return [{ compte: e.compteGestion || "625100", libelle: lib, debit: ht, credit: 0 }, ...(tva ? [{ compte: k.tvaDeductible, libelle: `TVA ${lib}`, debit: tva, credit: 0 }] : []), { ...tiers(k.personnel), libelle: `Note de frais à rembourser ${lib}`, debit: 0, credit: ttc }];
+    case "EFFET_A_RECEVOIR":
+      return [{ compte: k.effetsARecevoir, tiersId: e.tiers?.id ?? null, echeance: e.echeance ?? null, libelle: `Effet à recevoir ${lib}`, debit: r2(e.montant), credit: 0 }, { ...tiers(k.clients), echeance: null, libelle: `Effet à recevoir ${lib}`, debit: 0, credit: r2(e.montant) }];
+    case "REMISE_ESCOMPTE":
+      return [{ compte: e.compteTresorerie || k.banque, libelle: `Remise à l'escompte ${lib}`, debit: r2(e.montant - esc), credit: 0 }, ...(esc ? [{ compte: k.fraisEscompte, libelle: `Agios d'escompte ${lib}`, debit: esc, credit: 0 }] : []), { compte: k.effetsARecevoir, tiersId: e.tiers?.id ?? null, libelle: `Remise à l'escompte ${lib}`, debit: 0, credit: r2(e.montant) }];
+    case "EFFET_A_PAYER":
+      return [{ ...tiers(k.fournisseurs), echeance: null, libelle: `Effet à payer ${lib}`, debit: r2(e.montant), credit: 0 }, { compte: k.effetsAPayer, tiersId: e.tiers?.id ?? null, echeance: e.echeance ?? null, libelle: `Effet à payer ${lib}`, debit: 0, credit: r2(e.montant) }];
     case "DEPENSE_CAISSE":
       return [{ compte: e.compteGestion || k.depenseCaisse, libelle: lib, debit: ht, credit: 0 }, ...(tva ? [{ compte: k.tvaDeductible, libelle: `TVA ${lib}`, debit: tva, credit: 0 }] : []), { compte: e.compteTresorerie || k.caisse, libelle: lib, debit: 0, credit: ttc }];
   }

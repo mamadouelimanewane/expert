@@ -20,3 +20,30 @@ describe("emprunts", () => {
     expect(capitalRestantDu(t, d("2027-12-31"), 12_000_000)).toBe(t[10].capitalFin);
   });
 });
+
+import { lignesGuidees } from "@/lib/compta/saisie-guidee";
+import { COMPTES_PAR_DEFAUT } from "@/lib/compta/parametres";
+import { ecartDeReglement } from "@/lib/compta/devises";
+const eq = (l: { debit: number; credit: number }[]) => Math.round(l.reduce((s, x) => s + x.debit - x.credit, 0) * 100) / 100;
+
+describe("Opérations courantes", () => {
+  it("encaissement avec escompte accordé : 673 au débit, écriture équilibrée", () => {
+    const l = lignesGuidees({ type: "REGLEMENT_CLIENT", montant: 100000, escompte: 2000, libelle: "x", comptes: COMPTES_PAR_DEFAUT });
+    expect(eq(l)).toBe(0);
+    expect(l.find((x) => x.compte === "673000")?.debit).toBe(2000);
+  });
+  it("note de frais : charge + TVA au débit, salarié au crédit", () => {
+    const l = lignesGuidees({ type: "NOTE_DE_FRAIS", montant: 11800, libelle: "x", comptes: COMPTES_PAR_DEFAUT });
+    expect(eq(l)).toBe(0);
+    expect(l.find((x) => x.compte.startsWith("42"))?.credit).toBe(11800);
+  });
+  it("remise à l'escompte : 412 crédité, agios en 675", () => {
+    const l = lignesGuidees({ type: "REMISE_ESCOMPTE", montant: 500000, escompte: 7500, libelle: "x", comptes: COMPTES_PAR_DEFAUT });
+    expect(eq(l)).toBe(0);
+    expect(l.find((x) => x.compte === "675000")?.debit).toBe(7500);
+  });
+  it("écart de change au règlement", () => {
+    expect(ecartDeReglement([{ debit: 65595.7, credit: 0, devise: "USD", montantDevise: 100 }, { debit: 0, credit: 60000, devise: "USD", montantDevise: 100 }])).toEqual({ montant: 5595.7 });
+    expect("erreur" in ecartDeReglement([{ debit: 100, credit: 0, devise: "USD", montantDevise: 1 }, { debit: 0, credit: 50, devise: "USD", montantDevise: 0.5 }])).toBe(true);
+  });
+});
