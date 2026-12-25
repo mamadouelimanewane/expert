@@ -4128,3 +4128,16 @@ model PeriodeCouverte {
   @@index([clientId])
   @@map("accounting_covered_periods")
 }
+
+/// Hypothèses du budget de trésorerie sur 12 mois d'un exercice
+model BudgetTresorerie {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId  String?  @db.ObjectId
+  clientId   String   @db.ObjectId
+  exercice   Int
+  hypotheses Json
+  updatedAt  DateTime @updatedAt
+
+  @@unique([clientId, exercice])
+  @@map("accounting_cash_budgets")
+}

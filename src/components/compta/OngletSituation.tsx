@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { LIBELLES_SITUATION } from "@/lib/compta/situation";
 import { appelApi, champ, fmt, type Message } from "./commun";
+import { exporterXlsx } from "@/lib/compta/export-xlsx";
 
 type Situation = { exercice: number; periode: string; mois: number; resultat: Record<string, number>; resultatN1: Record<string, number> | null; budget: { chiffreAffaires: number; charges: number; resultat: number } | null; bilan: Record<string, number>; brouillons: number };
 const ecart = (a: number, b: number) => (b ? `${a >= b ? "+" : ""}${Math.round(((a - b) / Math.abs(b)) * 100)} %` : "—");
@@ -19,6 +20,7 @@ export default function OngletSituation({ clientId, exercice, signaler }: { clie
       <div className="flex flex-wrap gap-2 items-end">
         <label>Situation à fin de<br /><input type="month" className={champ} value={periode} onChange={(e) => setPeriode(e.target.value)} /></label>
         <button className="px-3 py-1.5 rounded border" onClick={() => window.print()}>Imprimer</button>
+        {s && <button className="px-3 py-1.5 rounded border" onClick={() => void exporterXlsx(`Situation ${s.periode}.xlsx`, [{ nom: "Compte de résultat", lignes: [["Poste", String(exercice), String(exercice - 1)], ...Object.entries(s.resultat).map(([k, v]) => [LIBELLES_SITUATION[k], v, s.resultatN1?.[k] ?? null])] }, { nom: "Bilan", lignes: [["Poste", "Montant"], ...Object.entries(s.bilan).map(([k, v]) => [LIBELLES_SITUATION[k], v])] }])}>Exporter en Excel</button>}
       </div>
       {s && <>
         {s.brouillons > 0 && <p className="text-amber-700 text-xs">{s.brouillons} écriture(s) en brouillon sur la période ne sont pas comprises.</p>}

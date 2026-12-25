@@ -1563,5 +1563,13 @@
    "clientId"
   ],
   "unique": false
+ },
+ {
+  "collection": "accounting_cash_budgets",
+  "champs": [
+   "clientId",
+   "exercice"
+  ],
+  "unique": true
  }
 ]

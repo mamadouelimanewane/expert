@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { appelApi, champ, fmt, type Message } from "./commun";
+import { exporterXlsx } from "@/lib/compta/export-xlsx";
 
 type Tft = { lignes: Record<string, number>; ordre: string[]; ecartOperationnel: number; controle: { tresorerieBilan: number; variation: number } };
 type LP = { type: "REINTEGRATION" | "DEDUCTION"; libelle: string; compte?: string | null; montant: number; origine?: string };
@@ -31,7 +32,7 @@ export default function OngletFinExercicePlus({ clientId, exercice, signaler, su
   return (
     <div className="space-y-6 text-sm">
       <section>
-        <h3 className="font-semibold mb-1">Tableau des flux de trésorerie {exercice}</h3>
+        <div className="flex gap-3 items-center mb-1"><h3 className="font-semibold">Tableau des flux de trésorerie {exercice}</h3>{tft && <button className="text-xs underline" onClick={() => void exporterXlsx(`TFT ${exercice}.xlsx`, [{ nom: "TFT", lignes: [["Réf.", "Libellé", String(exercice), String(exercice - 1)], ...tft.tft.ordre.map((k) => [k, tft.libelles[k], tft.tft.lignes[k], tft.tftN1?.lignes[k] ?? null])] }, ...(pf ? [{ nom: "Passage fiscal", lignes: [["Type", "Libellé", "Compte", "Montant"], ["", "Résultat comptable", "", pf.totaux.resultatComptable], ...pf.lignes.map((x) => [x.type === "REINTEGRATION" ? "Réintégration" : "Déduction", x.libelle, x.compte ?? "", x.montant]), ["", "Résultat fiscal", "", pf.totaux.resultatFiscal]] }] : [])])}>Exporter en Excel</button>}</div>
         {!tft ? <p className="text-xs text-slate-500">Aucune écriture validée sur l&apos;exercice.</p> : <>
           <table className="w-full text-xs max-w-3xl"><thead><tr className="text-left text-slate-500"><th>Réf.</th><th>Libellé</th><th className="text-right">{exercice}</th><th className="text-right">{exercice - 1}</th></tr></thead>
             <tbody>{tft.tft.ordre.map((k) => <tr key={k} className={`border-t border-slate-100 ${TOTAUX.has(k) ? "font-semibold bg-slate-50" : ""}`}><td>{k}</td><td>{tft.libelles[k]}</td><td className="text-right">{fmt(tft.tft.lignes[k]) || "—"}</td><td className="text-right">{tft.tftN1 ? fmt(tft.tftN1.lignes[k]) || "—" : "—"}</td></tr>)}</tbody></table>

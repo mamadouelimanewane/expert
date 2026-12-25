@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { LIBELLES_ETAT, type EtatEcheance } from "@/lib/compta/calendrier";
 import { appelApi, fmt, type Message } from "./commun";
+import { exporterXlsx } from "@/lib/compta/export-xlsx";
 
 type Ech = { code: string; titre: string; type: string; periode: string; echeance: string; etat: EtatEcheance; montant: number | null; brouillons: number; moisVerrouille: boolean | null; source: string };
 type Poste = { codePoste: string; intitulePoste: string; montantBrut: number; amortissementsProvisions: number; montantNet: number; comptesAssocies: string[] };
@@ -29,7 +30,7 @@ export default function OngletCalendrierLiasse({ clientId, exercice, signaler, o
   return (
     <div className="space-y-5 text-sm">
       <section className="space-y-2">
-        <h3 className="font-semibold">Calendrier fiscal {exercice}</h3>
+        <div className="flex gap-3 items-center"><h3 className="font-semibold">Calendrier fiscal {exercice}</h3><button className="text-xs underline" onClick={() => { const postes = (t: string, ps: Poste[]) => [[t, "", "", "", ""], ["Réf.", "Poste", "Brut", "Amort./dépr.", "Net"], ...ps.map((p) => [p.codePoste, p.intitulePoste, p.montantBrut, p.amortissementsProvisions, p.montantNet])]; void exporterXlsx(`Calendrier et liasse ${exercice}.xlsx`, [{ nom: "Calendrier fiscal", lignes: [["Échéance", "Obligation", "État", "Montant"], ...ech.map((x) => [new Date(x.echeance).toLocaleDateString("fr-FR"), x.titre, LIBELLES_ETAT[x.etat], x.montant])] }, ...(l ? [{ nom: "Liasse brouillon", lignes: [...postes("Bilan actif", l.liasse.postesBilanActif), [], ...postes("Bilan passif", l.liasse.postesBilanPassif), [], ...postes("Compte de résultat", l.liasse.postesCompteResultat)] }] : [])]); }}>Exporter en Excel</button></div>
         <table className="w-full text-xs"><thead><tr className="text-left text-slate-500"><th>Échéance</th><th>Obligation</th><th>État</th><th className="text-right">Montant</th><th>Journal</th></tr></thead>
           <tbody>{ech.map((e) => <tr key={e.code} className="border-t border-slate-100"><td>{new Date(e.echeance).toLocaleDateString("fr-FR")}</td><td title={e.source}>{e.titre}</td><td className={COULEUR[e.etat]}>{LIBELLES_ETAT[e.etat]}</td><td className="text-right">{e.montant !== null ? fmt(e.montant) || 0 : "—"}</td><td>{e.moisVerrouille === null ? "" : `${e.moisVerrouille ? "mois verrouillé" : "mois ouvert"}${e.brouillons ? ` · ${e.brouillons} brouillon(s)` : ""}`}</td></tr>)}</tbody></table>
         <p className="text-xs text-slate-500">Une échéance passe « à préparer » 15 jours avant la date limite si aucun projet n&apos;est enregistré. Préparez les projets de TVA et d&apos;IS dans <button className="underline" onClick={ouvrirDeclarations}>Déclarations &amp; états</button> ; les dates sont celles connues pour le pays et restent à confirmer avec le calendrier officiel de l&apos;année.</p>

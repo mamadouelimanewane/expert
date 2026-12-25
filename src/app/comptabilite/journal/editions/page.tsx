@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
+import { exporterXlsx, feuillesEdition } from "@/lib/compta/export-xlsx";
 import { useSearchParams } from "next/navigation";
 
 // Éditions légales imprimables (Imprimer → Enregistrer au format PDF) : journaux, centralisateur,
@@ -26,6 +27,7 @@ function Editions() {
       <style>{`@page { size: A4 ${etat === "balance" || etat === "grand-livre" || etat === "journal" ? "landscape" : "portrait"}; margin: 10mm; } thead { display: table-header-group; } tr { page-break-inside: avoid; }`}</style>
       <div className="no-print print:hidden mb-3 flex gap-2 items-center text-sm">
         <button className="px-3 py-1.5 rounded bg-slate-800 text-white" onClick={() => window.print()}>Imprimer / enregistrer en PDF</button>
+        {feuillesEdition(etat, d).length > 0 && <button className="px-3 py-1.5 rounded border border-slate-400" onClick={() => void exporterXlsx(`${etat} ${e.dossier} ${e.exercice}.xlsx`, feuillesEdition(etat, d))}>Exporter en Excel</button>}
         {e.brouillons > 0 && <span className="text-amber-700">{e.brouillons} écriture(s) en brouillon ne figurent pas dans cette édition.</span>}
       </div>
       <header className="flex justify-between border-b-2 border-black pb-1 mb-2">
