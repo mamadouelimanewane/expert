@@ -4049,3 +4049,24 @@ model ArchiveExercice {
   @@index([clientId, exercice])
   @@map("accounting_archives")
 }
+
+/// Règle d'affectation automatique des lignes de relevé bancaire (motif du libellé → compte)
+model RegleBancaire {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId    String?  @db.ObjectId
+  /// null : règle commune à tout le cabinet
+  clientId     String?  @db.ObjectId
+  motif        String
+  sens         String   @default("TOUS") // IN | OUT | TOUS
+  compte       String
+  tiersId      String?  @db.ObjectId
+  tauxTVA      Float    @default(0)
+  libelle      String?
+  priorite     Int      @default(0)
+  utilisations Int      @default(0)
+  actif        Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  @@index([clientId])
+  @@map("accounting_bank_rules")
+}

@@ -5,7 +5,8 @@ import { requireStaff } from "@/lib/api-auth";
 import { OBJECT_ID, zId } from "@/lib/compta/ids";
 import { etatRapprochement, proposerRapprochements } from "@/lib/compta/rapprochement";
 import { proposerEcritureBancaire } from "@/lib/banque/releve-bancaire";
-import { creerEcriture } from "@/lib/compta/serveur";
+import { chargerParametres, creerEcriture } from "@/lib/compta/serveur";
+import { lignesDepuisRegle, regleApplicable } from "@/lib/compta/regles-bancaires";
 
 // Rapprochement entre les relevés importés (/comptabilite/releves-bancaires) et le journal comptable.
 async function donnees(clientId: string, compte: string, periode: string) {
@@ -30,7 +31,9 @@ export async function GET(req: Request) {
   const compte = u.searchParams.get("compte") || comptes[0]?.compteBanque || "521100";
   const { releves, lignes, liens } = await donnees(clientId, compte, periode);
   const etat = etatRapprochement(releves, lignes, new Set(liens.map((l) => l.ligneReleveId)), new Set(liens.map((l) => l.ligneEcritureId)));
-  return NextResponse.json({ compte, comptes, releves, lignes, liens, etat: { ...etat, nonPointesJournal: etat.nonPointesJournal.length, nonPointesReleve: etat.nonPointesReleve.length } });
+  const regles = await prisma.regleBancaire.findMany({ where: { OR: [{ clientId }, { clientId: null }], actif: true } });
+  const affectations = Object.fromEntries(releves.map((r) => { const g = regleApplicable(r, regles); return [r.id, g ? { compte: g.compte, regle: g.motif } : { compte: proposerEcritureBancaire({ date: "", libelle: r.libelle, reference: "", montant: r.montant, sens: r.sens as "IN" | "OUT" }, { numero: compte, intitule: "" })[r.sens === "IN" ? "credit" : "debit"].numero, regle: null }]; }));
+  return NextResponse.json({ compte, comptes, releves, lignes, liens, affectations, etat: { ...etat, nonPointesJournal: etat.nonPointesJournal.length, nonPointesReleve: etat.nonPointesReleve.length } });
 }
 
 const schema = z.discriminatedUnion("action", [
@@ -69,7 +72,19 @@ export async function POST(req: Request) {
   const releves = await prisma.ligneReleveBancaire.findMany({ where: { id: { in: b.ligneReleveIds }, clientId: b.clientId } });
   const deja = new Set((await prisma.rapprochementJournal.findMany({ where: { ligneReleveId: { in: releves.map((r) => r.id) } }, select: { ligneReleveId: true } })).map((x) => x.ligneReleveId));
   let creees = 0; const erreurs: string[] = [];
+  const regles = await prisma.regleBancaire.findMany({ where: { OR: [{ clientId: b.clientId }, { clientId: null }], actif: true } });
+  const { comptes: cpt } = await chargerParametres(b.clientId);
   for (const r of releves.filter((x) => !deja.has(x.id))) {
+    const g = regleApplicable(r, regles);
+    if (g) {
+      const res = await creerEcriture({ clientId: b.clientId, cabinetId: session.cabinetId, journal: "BQ", date: r.date, piece: null, libelle: (g.libelle || r.libelle).slice(0, 200), origine: "RELEVE", lignes: lignesDepuisRegle(g, r, r.compteBanque, { deductible: cpt.tvaDeductible, collectee: cpt.tvaCollectee }) });
+      if (res.erreurs) { erreurs.push(`${r.libelle} : ${res.erreurs[0]}`); continue; }
+      await prisma.regleBancaire.update({ where: { id: g.id }, data: { utilisations: { increment: 1 } } });
+      const ligne = await prisma.ligneEcriture.findFirst({ where: { ecritureId: res.ecriture.id, compte: r.compteBanque }, select: { id: true } });
+      if (ligne) await prisma.rapprochementJournal.create({ data: { clientId: b.clientId, cabinetId: session.cabinetId, ligneReleveId: r.id, ligneEcritureId: ligne.id, parId: session.id } }).catch(() => {});
+      creees++;
+      continue;
+    }
     const e = proposerEcritureBancaire({ date: r.date.toISOString().slice(0, 10), libelle: r.libelle, reference: r.empreinte.slice(0, 20), montant: r.montant, sens: r.sens as "IN" | "OUT" }, { numero: r.compteBanque, intitule: `Banque ${r.banque}` });
     const res = await creerEcriture({ clientId: b.clientId, cabinetId: session.cabinetId, journal: "BQ", date: e.date, piece: null, libelle: e.libelle.slice(0, 200), origine: "RELEVE", lignes: [{ compte: e.debit.numero, libelle: e.libelle.slice(0, 200), debit: e.montant, credit: 0 }, { compte: e.credit.numero, libelle: e.libelle.slice(0, 200), debit: 0, credit: e.montant }] });
     if (res.erreurs) { erreurs.push(`${r.libelle} : ${res.erreurs[0]}`); continue; }

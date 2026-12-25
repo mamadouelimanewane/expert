@@ -15,6 +15,7 @@ import ConnexionsBancaires from "@/components/compta/ConnexionsBancaires";
 import OngletAnalyse from "@/components/compta/OngletAnalyse";
 import OngletEmprunts from "@/components/compta/OngletEmprunts";
 import SuiviEcriture from "@/components/compta/SuiviEcriture";
+import ReglesBancaires from "@/components/compta/ReglesBancaires";
 import OngletSocial from "@/components/compta/OngletSocial";
 import OngletAnalytique, { type Section } from "@/components/compta/OngletAnalytique";
 import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
@@ -81,7 +82,7 @@ export default function JournalComptablePage() {
   // Rapprochement
   const [periodeRap, setPeriodeRap] = useState(new Date().toISOString().slice(0, 7));
   const [compteRap, setCompteRap] = useState("");
-  const [rap, setRap] = useState<{ compte: string; comptes: { compteBanque: string; banque: string }[]; releves: { id: string; date: string; libelle: string; montant: number; sens: string }[]; lignes: { id: string; date: string; libelle: string; debit: number; credit: number; validee: boolean }[]; liens: { id: string; ligneReleveId: string; ligneEcritureId: string; auto: boolean }[]; etat: { soldeJournal: number; soldeReleve: number; ecart: number; justifie: boolean; nonPointesJournal: number; nonPointesReleve: number } } | null>(null);
+  const [rap, setRap] = useState<{ compte: string; comptes: { compteBanque: string; banque: string }[]; releves: { id: string; date: string; libelle: string; montant: number; sens: string }[]; lignes: { id: string; date: string; libelle: string; debit: number; credit: number; validee: boolean }[]; liens: { id: string; ligneReleveId: string; ligneEcritureId: string; auto: boolean }[]; affectations?: Record<string, { compte: string; regle: string | null }>; etat: { soldeJournal: number; soldeReleve: number; ecart: number; justifie: boolean; nonPointesJournal: number; nonPointesReleve: number } } | null>(null);
   const [selReleve, setSelReleve] = useState<string | null>(null);
   const [selJournal, setSelJournal] = useState<string | null>(null);
 
@@ -484,7 +485,7 @@ export default function JournalComptablePage() {
                       {rap.releves.map((r) => { const lien = rap.liens.find((l) => l.ligneReleveId === r.id); return (
                         <tr key={r.id} className={`border-t border-slate-100 ${lien ? "text-slate-400" : ""} ${selReleve === r.id ? "bg-emerald-50" : ""}`}>
                           <td>{!lien && <input type="radio" name="rel" checked={selReleve === r.id} onChange={() => setSelReleve(r.id)} />}</td>
-                          <td>{r.date.slice(0, 10)}</td><td>{r.libelle}</td><td className="text-right">{r.sens === "IN" ? "+" : "−"}{fmt(r.montant)}</td>
+                          <td>{r.date.slice(0, 10)}</td><td>{r.libelle}{!lien && rap.affectations?.[r.id] && <span className={`ml-1 text-[10px] ${rap.affectations[r.id].regle ? "text-emerald-700" : "text-slate-400"}`} title={rap.affectations[r.id].regle ? `Règle « ${rap.affectations[r.id].regle} »` : "Proposition automatique"}>→ {rap.affectations[r.id].compte}</span>}</td><td className="text-right">{r.sens === "IN" ? "+" : "−"}{fmt(r.montant)}</td>
                           <td>{lien ? <button className="underline" onClick={() => actionRap({ action: "depointer", lienId: lien.id }, () => "Rapprochement défait.")}>défaire</button> : <button className="underline text-emerald-700" onClick={() => actionRap({ action: "creer", ligneReleveIds: [r.id] }, (d) => `${d.creees} écriture(s) créée(s) en brouillon dans le journal BQ.`)}>créer l&apos;écriture</button>}</td>
                         </tr>); })}
                       {!rap.releves.length && <tr><td className="text-slate-500 py-2">Aucun relevé importé pour ce mois : importez-le dans Relevés bancaires des dossiers.</td></tr>}
@@ -505,6 +506,7 @@ export default function JournalComptablePage() {
                   </table>
                 </div>
               </div>
+              <ReglesBancaires clientId={clientId} signaler={setMessage} surChangement={() => void chargerRap()} />
               <ConnexionsBancaires clientId={clientId} signaler={setMessage} />
               {rap.etat.nonPointesReleve > 0 && <button className="text-sm underline" onClick={() => actionRap({ action: "creer", ligneReleveIds: rap.releves.filter((r) => !rap.liens.some((l) => l.ligneReleveId === r.id)).map((r) => r.id) }, (d) => `${d.creees} écriture(s) créée(s) en brouillon dans le journal BQ.`)}>Créer en brouillon les écritures de toutes les lignes du relevé non rapprochées</button>}
             </>
