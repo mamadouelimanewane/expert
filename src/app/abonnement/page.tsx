@@ -13,7 +13,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
   const sp = await searchParams;
   const selected = sp.offre;
   const offer = publicOffers.find(item => item.id === selected);
-  // Un membre d'un cabinet connecté gère son abonnement : le formulaire de demande d'essai ne le concerne pas.
+  // Un membre d'un cabinet connecté voit le formulaire d'essai avec un avertissement (l'essai ouvre un nouveau cabinet).
   const session = await AuthService.getSession().catch(() => null);
   const connecte = !!session?.cabinetId && session.role !== "CLIENT";
   return (
@@ -26,7 +26,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
       <div className="mx-auto max-w-7xl px-5 pt-6 sm:px-8"><Link href="/decouvrir" className="inline-flex items-center gap-2 text-sm font-bold text-[#006b42]"><ArrowLeft size={16} /> Catalogue métier</Link></div>
       <GestionAbonnement offreInitiale={selected} retourPaiement={sp.paiement} echec={sp.echec === "1"} />
       <OffersSection subscriptionPage />
-      {!connecte && <div id="demande" className="mx-auto grid max-w-5xl items-start gap-8 px-5 py-10 sm:px-8 lg:grid-cols-[0.85fr_1.15fr]">
+      <div id="demande" className="mx-auto grid max-w-5xl items-start gap-8 px-5 py-10 sm:px-8 lg:grid-cols-[0.85fr_1.15fr]">
         <section>
           <p className="text-xs font-bold uppercase tracking-widest text-[#006b42]">Abonnements</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Votre demande{offer ? " · " + offer.name : ""}</h1>
@@ -34,10 +34,11 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
         </section>
         <section className="rounded-2xl border border-[#dce4de] bg-white p-5 shadow-sm sm:p-7">
           <h2 className="text-xl font-bold">Démarrer l’essai gratuit de {TRIAL_DAYS} jours</h2>
+          {connecte && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Vous êtes connecté avec un cabinet déjà ouvert : l&apos;essai gratuit sert à ouvrir un nouveau cabinet. Pour en ouvrir un autre (ou le faire tester à un confrère), utilisez une autre adresse e-mail que celle de votre compte.</p>}
           <p className="mb-5 mt-1 text-sm text-[#506359]">Les champs marqués obligatoires sont nécessaires à votre demande.</p>
           <TrialRequestForm key={selected} initialOffer={offer?.id} />
         </section>
-      </div>}
+      </div>
     </main>
   );
 }
