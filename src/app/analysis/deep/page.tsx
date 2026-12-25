@@ -84,7 +84,7 @@ export default function NeuralForensicsPage() {
                 const res = await fetch("/api/analysis/network", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ clientId: "default" })
+                    body: JSON.stringify({})
                 });
                 const data = await res.json();
                 if (data.success && data.network) {
@@ -104,7 +104,7 @@ export default function NeuralForensicsPage() {
             const res = await fetch("/api/analysis/network", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ clientId: "default" })
+                body: JSON.stringify({})
             });
             const data = await res.json();
             setTimeout(() => {

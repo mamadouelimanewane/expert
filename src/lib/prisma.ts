@@ -1,4 +1,5 @@
 import { Prisma, PrismaClient } from "@prisma/client";
+import { cloisonnerComptage, cloisonnerSelect } from "./tenant-agregats";
 import { headers } from "next/headers";
 import { isCabinetActif } from "./tenant";
 import { getPortalTenantContext } from "./tenant-context";
@@ -127,11 +128,11 @@ function scopeCountSelection(modelName: string, countSelection: any, cabinetId: 
   return { ...countSelection, select };
 }
 
-function scopeQuerySelections(modelName: string, args: Record<string, any>, cabinetId: string) {
+function scopeQuerySelections(modelName: string, args: Record<string, any>, cabinetId: string, operation = "") {
   const scoped = { ...args };
   if (scoped.include) scoped.include = scopeSelection(modelName, scoped.include, cabinetId);
-  if (scoped.select) scoped.select = scopeSelection(modelName, scoped.select, cabinetId);
-  if (scoped._count) scoped._count = scopeCountSelection(modelName, scoped._count, cabinetId);
+  if (scoped.select && cloisonnerSelect(operation)) scoped.select = scopeSelection(modelName, scoped.select, cabinetId);
+  if (scoped._count && cloisonnerComptage(operation)) scoped._count = scopeCountSelection(modelName, scoped._count, cabinetId);
   return scoped;
 }
 
@@ -306,14 +307,14 @@ export function construireClient(clientSystem: PrismaClient) {
             scoped.create = { ...input.create, clientId: portal.clientId, cabinetId: portal.cabinetId, type: "PORTAL_DASHBOARD" };
             scoped.update = { ...input.update, clientId: portal.clientId, cabinetId: portal.cabinetId, type: "PORTAL_DASHBOARD" };
           }
-          return query(scopeQuerySelections(model, scoped, portal.cabinetId) as typeof args);
+          return query(scopeQuerySelections(model, scoped, portal.cabinetId, operation) as typeof args);
         }
 
         if (sharedModels.has(model)) {
           if (!lecturesScoped.has(operation)) throw new Error("Écriture sur un catalogue partagé refusée.");
           if (!cabinetId) throw new Error("Contexte cabinet absent pour lire le catalogue partagé.");
           await validateSessionOwner(clientSystem, entetes, cabinetId);
-          return query(scopeQuerySelections(model, input, cabinetId) as typeof args);
+          return query(scopeQuerySelections(model, input, cabinetId, operation) as typeof args);
         }
 
         if (model === "Cabinet") {
@@ -325,7 +326,7 @@ export function construireClient(clientSystem: PrismaClient) {
           if (!cabinetId || !lecturesScoped.has(operation)) throw new Error("Accès global aux cabinets refusé.");
           await validateSessionOwner(clientSystem, entetes, cabinetId);
           const cabinetArgs = { ...input, where: { ...(input.where ?? {}), id: cabinetId } };
-          return query(scopeQuerySelections(model, cabinetArgs, cabinetId) as typeof args);
+          return query(scopeQuerySelections(model, cabinetArgs, cabinetId, operation) as typeof args);
         }
 
         if (!cabinetId && contexte === "auth" && model === "User" && operation === "findUnique") {
@@ -364,7 +365,7 @@ export function construireClient(clientSystem: PrismaClient) {
           const prepared = await prepareData(operation, input, cabinetId, model, clientSystem);
           Object.assign(scoping, prepared);
         }
-        return query(scopeQuerySelections(model, scoping, cabinetId) as typeof args);
+        return query(scopeQuerySelections(model, scoping, cabinetId, operation) as typeof args);
       },
     },
   });

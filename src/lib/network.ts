@@ -51,7 +51,11 @@ function risqueFacture(status: string): Node["risk"] {
 }
 
 export class NetworkService {
-    static async getNetworkData(clientId?: string) {
+    static async getNetworkData(clientIdDemande?: string) {
+        // Un identifiant qui n'est pas un ObjectId (ex. « default ») faisait
+        // échouer la requête Prisma (erreur 500) : il est simplement ignoré.
+        const clientId =
+            clientIdDemande && /^[a-f0-9]{24}$/i.test(clientIdDemande) ? clientIdDemande : undefined;
         const invoices = await prisma.invoice.findMany({
             where: clientId ? { clientId } : {},
             take: 10,

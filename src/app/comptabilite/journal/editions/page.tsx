@@ -18,7 +18,8 @@ function Editions() {
   const q = useSearchParams();
   const etat = q.get("etat") ?? "balance";
   const [d, setD] = useState<Record<string, unknown> & { entete?: Entete; error?: string } | null>(null);
-  useEffect(() => { fetch(`/api/compta/editions?${q.toString()}`).then((r) => r.json()).then(setD).catch(() => setD({ error: "Chargement impossible." })); }, [q]);
+  useEffect(() => { if (!q.get("clientId")) return; fetch(`/api/compta/editions?${q.toString()}`).then((r) => r.json()).then(setD).catch(() => setD({ error: "Chargement impossible." })); }, [q]);
+  if (!q.get("clientId")) return <p className="p-6 text-sm">Choisissez un dossier dans le <a className="underline text-blue-700" href="/comptabilite/journal">journal comptable</a>, puis ouvrez l&apos;onglet Éditions : cette page imprime les éditions légales d&apos;un dossier précis.</p>;
   if (!d) return <p className="p-6 text-sm">Chargement…</p>;
   if (d.error || !d.entete) return <p className="p-6 text-sm text-red-700">{d.error ?? "Erreur."}</p>;
   const e = d.entete;

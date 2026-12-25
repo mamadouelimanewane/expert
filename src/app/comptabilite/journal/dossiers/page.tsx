@@ -8,7 +8,7 @@ const f = (n: number) => Math.round(n).toLocaleString("fr-FR");
 
 export default function DossiersProductionPage() {
   const [exercice, setExercice] = useState(new Date().getFullYear());
-  const [d, setD] = useState<{ moisEcoules: number; dossiers: Dossier[]; sansJournal: number; error?: string } | null>(null);
+  const [d, setD] = useState<{ moisEcoules: number; dossiers: Dossier[]; sansJournal: number; error?: string; avertissements?: string[] } | null>(null);
   useEffect(() => { fetch(`/api/compta/dossiers?exercice=${exercice}`).then((r) => r.json()).then(setD).catch(() => setD({ moisEcoules: 0, dossiers: [], sansJournal: 0, error: "Chargement impossible." })); }, [exercice]);
   return (
     <div className="p-6 space-y-4">
@@ -37,6 +37,7 @@ export default function DossiersProductionPage() {
               {!d.dossiers.length && <tr><td colSpan={8} className="text-slate-500 py-4">Aucun dossier tenu dans le journal comptable sur cet exercice.</td></tr>}
             </tbody>
           </table>
+          {(d.avertissements?.length ?? 0) > 0 && <p className="text-xs text-amber-700">Données partielles : {d.avertissements!.join(" · ")}</p>}
           {d.sansJournal > 0 && <p className="text-xs text-slate-500">{d.sansJournal} dossier(s) actif(s) sans écriture dans le journal comptable sur cet exercice.</p>}
         </>
       )}

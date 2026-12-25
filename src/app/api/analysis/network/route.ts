@@ -7,7 +7,7 @@ export async function POST(request: Request) {
     if (denied) return denied;
 
     try {
-        const { clientId } = await request.json();
+        const { clientId } = await request.json().catch(() => ({}));
 
         const data = await NetworkService.getNetworkData(clientId);
 
