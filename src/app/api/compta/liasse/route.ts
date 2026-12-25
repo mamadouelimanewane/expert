@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { OBJECT_ID } from "@/lib/compta/ids";
@@ -8,6 +9,7 @@ import { mapperBalanceVersLiasse } from "@/lib/ohada/mapping-balance-liasse";
 // Brouillon des tableaux de la liasse (bilan actif, passif, compte de résultat) pré-rempli depuis la balance du journal.
 // Document de travail : ce n'est pas le dépôt officiel, dont le format dépend de l'administration fiscale.
 export async function GET(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { denied } = await requireStaff();
   if (denied) return denied;
   const u = new URL(req.url);

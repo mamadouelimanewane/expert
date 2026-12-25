@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
@@ -8,6 +9,7 @@ import { bornesExercice } from "@/lib/compta/serveur";
 
 // Budgets d'un dossier et suivi budget / réalisé jusqu'au mois choisi.
 export async function GET(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { denied } = await requireStaff();
   if (denied) return denied;
   const u = new URL(req.url);
@@ -27,6 +29,7 @@ export async function GET(req: Request) {
 const schema = z.object({ clientId: zId, exercice: z.number().int(), compte: z.string().regex(/^[67]\d{0,7}$/), sectionId: z.string().regex(/^[a-f0-9]{24}$/i).nullable().optional(), annuel: z.number().min(0).optional(), mensuel: z.array(z.number().min(0)).length(12).optional() }).refine((v) => v.annuel !== undefined || v.mensuel, { message: "Montant annuel ou 12 montants mensuels requis." });
 
 export async function POST(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);
   if (denied) return denied;
   const p = schema.safeParse(await req.json().catch(() => ({})));
@@ -39,6 +42,7 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);
   if (denied) return denied;
   const id = new URL(req.url).searchParams.get("id");

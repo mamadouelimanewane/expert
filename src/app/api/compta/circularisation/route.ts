@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
@@ -10,6 +11,7 @@ import { envoyerDemandeConfirmation } from "@/lib/audit/confirmations-serveur";
 // Circularisation depuis le journal comptable : soldes des tiers et des banques à la date d'arrêté, sélection au-dessus d'un seuil,
 // demandes de confirmation (page de réponse sécurisée du module d'audit) et rapprochement des réponses.
 export async function GET(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { denied } = await requireStaff();
   if (denied) return denied;
   const u = new URL(req.url);
@@ -31,6 +33,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);
   if (denied) return denied;
   const p = z.object({ clientId: zId, date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), envoyer: z.boolean().default(false), message: z.string().trim().max(2000).optional(), demandes: z.array(z.object({ type: z.enum(["CLIENT", "FOURNISSEUR", "BANQUE", "AUTRE"]), nom: z.string().trim().min(2).max(150), email: z.string().trim().email().max(200), compte: z.string().regex(/^\d{2,10}$/).optional(), solde: z.number() })).min(1).max(100) }).safeParse(await req.json().catch(() => ({})));

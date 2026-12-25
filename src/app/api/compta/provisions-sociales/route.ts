@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
@@ -11,6 +12,7 @@ const salarie = z.object({ nom: z.string().trim().min(1).max(80), salaireMensuel
 const schema = z.object({ clientId: zId, exercice: z.number().int(), type: z.enum(["CONGES", "IFC"]), salaries: z.array(salarie).min(1).max(500), tauxCharges: z.number().min(0).max(60).default(0), comptabiliser: z.boolean().default(false) });
 
 export async function POST(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);
   if (denied) return denied;
   const p = schema.safeParse(await req.json().catch(() => ({})));

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
@@ -10,6 +11,7 @@ import { bornesExercice, chargerParametres, creerEcriture } from "@/lib/compta/s
 const bornesMois = (p: string) => ({ gte: new Date(`${p}-01T00:00:00Z`), lt: new Date(Date.UTC(Number(p.slice(0, 4)), Number(p.slice(5, 7)), 1)) });
 
 export async function GET(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { denied } = await requireStaff();
   if (denied) return denied;
   const u = new URL(req.url);
@@ -39,6 +41,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);
   if (denied) return denied;
   const p = z.object({ clientId: zId, periode: z.string().regex(/^\d{4}-\d{2}$/) }).safeParse(await req.json().catch(() => ({})));

@@ -2,7 +2,21 @@
 import { NextResponse } from "next/server";
 import { prismaSystem } from "@/lib/prisma";
 import { consulterPaiement, ErreurVersus, versusConfigure } from "@/lib/paiements/versus";
-import { confirmationAbonnement, ILLIMITE, limitesCabinet, nouvelleFin, PLAN_DE_OFFRE, type Offre } from "./abonnement";
+import { accesPro, confirmationAbonnement, ILLIMITE, limitesCabinet, moduleProDe, nouvelleFin, PLAN_DE_OFFRE, type Offre } from "./abonnement";
+import { AuthService } from "@/lib/auth";
+import { notifierAbonnement } from "./notifications";
+
+/** Numéro de reçu continu par année sur la plateforme (R-2027-0001). */
+export async function prochainNumeroRecu(maintenant = new Date()) {
+  const annee = maintenant.getUTCFullYear();
+  for (let essai = 0; essai < 3; essai++) {
+    try {
+      const c = await prismaSystem.compteurRecu.upsert({ where: { annee }, create: { annee, dernier: 1 }, update: { dernier: { increment: 1 } } });
+      return `R-${annee}-${String(c.dernier).padStart(4, "0")}`;
+    } catch { /* création concurrente du compteur : on recommence */ }
+  }
+  throw new Error("Numérotation des reçus indisponible.");
+}
 
 /** Le paiement en ligne n'ouvre qu'une fois le cloisonnement des cabinets activé et Versus configuré. */
 export function paiementOuvert(): { ouvert: true } | { ouvert: false; raison: string } {
@@ -24,8 +38,12 @@ export async function activerPaiement(paiementId: string, montantRecu: number) {
   // Un changement d'offre repart d'aujourd'hui ; un renouvellement de la même offre prolonge la période en cours.
   const memeOffre = c?.plan === PLAN_DE_OFFRE[p.offre as Offre];
   const fin = nouvelleFin(memeOffre ? c?.abonnementFin : null, mois);
+  const debut = new Date(fin); debut.setUTCMonth(debut.getUTCMonth() - mois);
+  const numeroRecu = await prochainNumeroRecu();
+  await prismaSystem.paiementAbonnement.update({ where: { id: p.id }, data: { numeroRecu, periodeDebut: debut, periodeFin: fin } });
   await prismaSystem.cabinet.update({ where: { id: p.cabinetId }, data: { plan: PLAN_DE_OFFRE[p.offre as Offre], statut: "ACTIVE", abonnementFin: fin, periodicite: p.periodicite, maxCollaborateurs: p.utilisateurs, maxDossiers: ILLIMITE, lastPaidAt: new Date(), lastPaidMonths: mois } });
-  await journal(p.cabinetId, `Abonnement ${p.offre} activé jusqu'au ${fin.toISOString().slice(0, 10)} (${p.utilisateurs} utilisateur(s), ${p.montant} XOF, ${p.referenceExterne})`);
+  await journal(p.cabinetId, `Abonnement ${p.offre} activé jusqu'au ${fin.toISOString().slice(0, 10)} (${p.utilisateurs} utilisateur(s), ${p.montant} XOF, ${p.referenceExterne}, reçu ${numeroRecu})`);
+  await notifierAbonnement(p.cabinetId, { type: "PAYE", offre: p.offre, montant: p.montant, fin, numeroRecu, paiementId: p.id });
   return { active: true, fin };
 }
 
@@ -40,7 +58,7 @@ export async function verifierPaiement(paiementId: string): Promise<{ statut: st
   catch (e) { return { statut: "EN_ATTENTE", message: e instanceof ErreurVersus ? e.message : "Versus injoignable pour l'instant." }; }
   const v = confirmationAbonnement(confirmation, { referenceExterne: p.referenceExterne, montant: p.montant });
   if (!v.ok) {
-    if (v.definitif) { await prismaSystem.paiementAbonnement.updateMany({ where: { id: p.id, statut: "EN_ATTENTE" }, data: { statut: "ECHEC", message: v.raison } }); await journal(p.cabinetId, `Paiement ${p.referenceExterne} non retenu : ${v.raison}`); return { statut: "ECHEC", message: v.raison }; }
+    if (v.definitif) { await prismaSystem.paiementAbonnement.updateMany({ where: { id: p.id, statut: "EN_ATTENTE" }, data: { statut: "ECHEC", message: v.raison } }); await journal(p.cabinetId, `Paiement ${p.referenceExterne} non retenu : ${v.raison}`); await notifierAbonnement(p.cabinetId, { type: "ECHEC", offre: p.offre, montant: p.montant, raison: v.raison }); return { statut: "ECHEC", message: v.raison }; }
     return { statut: "EN_ATTENTE", message: v.raison };
   }
   const a = await activerPaiement(p.id, v.montant);
@@ -63,18 +81,35 @@ export async function refusLimite(cabinetId: string | null | undefined, type: "u
 /** Tâche quotidienne : abonnement échu depuis plus de 7 jours → retour à l'offre Gratuit (données conservées) ; pendant la grâce, statut « en retard ». */
 export async function echeancesAbonnements(maintenant = new Date()) {
   const { etatEcheance } = await import("./abonnement");
-  const cabinets = await prismaSystem.cabinet.findMany({ where: { abonnementFin: { not: null }, plan: { in: ["PRO", "PREMIUM"] } }, select: { id: true, plan: true, statut: true, abonnementFin: true } });
-  let enRetard = 0, retrogrades = 0;
+  const cabinets = await prismaSystem.cabinet.findMany({ where: { abonnementFin: { not: null }, plan: { in: ["PRO", "PREMIUM"] } }, select: { id: true, plan: true, statut: true, abonnementFin: true, rappelEcheanceAt: true } });
+  let enRetard = 0, retrogrades = 0, rappels = 0;
   for (const c of cabinets) {
     const e = etatEcheance(c, maintenant);
+    // Rappel à 7 jours puis le jour de l'échéance, une fois chacun.
+    const jours = Math.ceil((c.abonnementFin!.getTime() - maintenant.getTime()) / 86_400_000);
+    const dejaRappele = c.rappelEcheanceAt && maintenant.getTime() - c.rappelEcheanceAt.getTime() < 5 * 86_400_000;
+    if ((jours === 7 || jours === 0) && !dejaRappele) { await notifierAbonnement(c.id, { type: "ECHEANCE", offre: c.plan, fin: c.abonnementFin!, jours }); await prismaSystem.cabinet.update({ where: { id: c.id }, data: { rappelEcheanceAt: maintenant } }); rappels++; }
     if (e === "GRACE" && c.statut !== "PAST_DUE") { await prismaSystem.cabinet.update({ where: { id: c.id }, data: { statut: "PAST_DUE" } }); enRetard++; }
     if (e === "ECHU") {
       await prismaSystem.cabinet.update({ where: { id: c.id }, data: { plan: "STARTER", statut: "ACTIVE", abonnementFin: null } });
       await journal(c.id, "Abonnement échu depuis plus de 7 jours : retour à l'offre Gratuit, données conservées.");
+      await notifierAbonnement(c.id, { type: "RETROGRADE", offre: c.plan });
       retrogrades++;
     }
   }
   // Demandes de paiement restées en attente plus de 7 jours : annulées.
   const annules = await prismaSystem.paiementAbonnement.updateMany({ where: { statut: "EN_ATTENTE", createdAt: { lt: new Date(maintenant.getTime() - 7 * 86_400_000) } }, data: { statut: "ANNULE", message: "Demande expirée sans paiement." } });
-  return { enRetard, retrogrades, demandesExpirees: annules.count };
+  return { enRetard, retrogrades, rappels, demandesExpirees: annules.count };
+}
+
+
+/** Verrou des modules Pro pour un cabinet en offre Gratuit (actif avec SAAS_LIMITES_ACTIVES=actif). Les opérateurs passent. */
+export async function verrouModulePro(req: Request): Promise<NextResponse | null> {
+  if (process.env.SAAS_LIMITES_ACTIVES !== "actif") return null;
+  if (!moduleProDe(new URL(req.url).pathname)) return null;
+  const session = await AuthService.getSession().catch(() => null);
+  if (!session?.cabinetId) return null;
+  const c = await prismaSystem.cabinet.findUnique({ where: { id: session.cabinetId }, select: { plan: true, statut: true, trialExpiresAt: true, ordreVerifie: true, maxCollaborateurs: true, abonnementFin: true } });
+  if (!c || accesPro(c)) return null;
+  return NextResponse.json({ error: "Cette fonction fait partie de l'offre Pro. Passez à Pro depuis la page Abonnement pour l'utiliser.", offreRequise: "PRO" }, { status: 402 });
 }

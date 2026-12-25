@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { OBJECT_ID } from "@/lib/compta/ids";
@@ -9,6 +10,7 @@ export const maxDuration = 60;
 
 // Contrôles de révision automatiques de l'exercice (écritures validées).
 export async function GET(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { denied } = await requireStaff();
   if (denied) return denied;
   const u = new URL(req.url);

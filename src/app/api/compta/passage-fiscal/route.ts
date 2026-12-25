@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
@@ -9,6 +10,7 @@ import { propositionsPassage, totauxPassage, type LignePassage } from "@/lib/com
 
 // Tableau de passage résultat comptable → résultat fiscal, et simulation de l'impôt sur la base obtenue.
 export async function GET(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { denied } = await requireStaff();
   if (denied) return denied;
   const u = new URL(req.url);
@@ -30,6 +32,7 @@ export async function GET(req: Request) {
 
 const ligne = z.object({ type: z.enum(["REINTEGRATION", "DEDUCTION"]), libelle: z.string().trim().min(1).max(200), compte: z.string().regex(/^\d{2,12}$/).nullable().optional(), montant: z.number().min(0), origine: z.enum(["PROPOSITION", "SAISIE"]).optional() });
 export async function PUT(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);
   if (denied) return denied;
   const p = z.object({ clientId: zId, exercice: z.number().int(), lignes: z.array(ligne).max(200) }).safeParse(await req.json().catch(() => ({})));

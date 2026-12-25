@@ -7,7 +7,7 @@ type Etat = {
   offre: "GRATUIT" | "PRO" | "GOLD"; statut: string; essaiFin: string | null; abonnementFin: string | null; periodicite: string | null; echeance: string;
   limites: { offre: string; essai: boolean; utilisateurs: number; dossiers: number }; utilisation: { utilisateurs: number; dossiers: number };
   ordre: { verifie: boolean; demandeLe: string | null; numero: string | null }; paiement: { ouvert: boolean; raison?: string }; services: { id: number; nom: string }[];
-  paiements: { id: string; offre: string; periodicite: string; utilisateurs: number; montant: number; statut: string; message: string | null; lien: string | null; createdAt: string }[];
+  paiements: { id: string; offre: string; periodicite: string; utilisateurs: number; montant: number; statut: string; message: string | null; lien: string | null; createdAt: string; numeroRecu?: string | null }[];
   limitesActives: boolean; estAdmin: boolean;
 };
 const LIB: Record<string, string> = { GRATUIT: "Gratuit", PRO: "Pro", GOLD: "Gold" };
@@ -82,7 +82,7 @@ export function GestionAbonnement({ offreInitiale, retourPaiement, echec }: { of
 
       {e.paiements.length > 0 && <div className="rounded-2xl border border-[#dce4de] bg-white p-5 shadow-sm"><h3 className="text-lg font-bold mb-2">Historique des paiements</h3>
         <table className="w-full text-sm"><thead><tr className="text-left text-[#506359]"><th>Date</th><th>Offre</th><th>Utilisateurs</th><th className="text-right">Montant</th><th>Statut</th><th /></tr></thead>
-          <tbody>{e.paiements.map((p) => <tr key={p.id} className="border-t border-[#eef2ef]"><td>{dt(p.createdAt)}</td><td>{LIB[p.offre]} {p.periodicite === "ANNUEL" ? "annuel" : "mensuel"}</td><td>{p.utilisateurs}</td><td className="text-right">{xof(p.montant)}</td><td title={p.message ?? ""}>{ST[p.statut] ?? p.statut}</td><td>{p.statut === "EN_ATTENTE" && <span className="space-x-2">{p.lien && <a className="underline" href={p.lien}>payer</a>}<button className="underline" onClick={async () => { const d = await fetch(`/api/saas/subscribe?verifier=${p.id}`).then((r) => r.json()); setMsg({ ok: d.statut === "PAYE", t: d.statut === "PAYE" ? "Paiement confirmé : abonnement actif." : `Statut : ${ST[d.statut] ?? d.statut}${d.message ? ` — ${d.message}` : ""}` }); void charger(); }}>vérifier</button></span>}</td></tr>)}</tbody></table>
+          <tbody>{e.paiements.map((p) => <tr key={p.id} className="border-t border-[#eef2ef]"><td>{dt(p.createdAt)}</td><td>{LIB[p.offre]} {p.periodicite === "ANNUEL" ? "annuel" : "mensuel"}</td><td>{p.utilisateurs}</td><td className="text-right">{xof(p.montant)}</td><td title={p.message ?? ""}>{ST[p.statut] ?? p.statut}</td><td>{p.numeroRecu && <a className="underline" href={`/abonnement/recu/${p.id}`}>reçu {p.numeroRecu}</a>}{p.statut === "EN_ATTENTE" && <span className="space-x-2">{p.lien && <a className="underline" href={p.lien}>payer</a>}<button className="underline" onClick={async () => { const d = await fetch(`/api/saas/subscribe?verifier=${p.id}`).then((r) => r.json()); setMsg({ ok: d.statut === "PAYE", t: d.statut === "PAYE" ? "Paiement confirmé : abonnement actif." : `Statut : ${ST[d.statut] ?? d.statut}${d.message ? ` — ${d.message}` : ""}` }); void charger(); }}>vérifier</button></span>}</td></tr>)}</tbody></table>
       </div>}
     </section>
   );

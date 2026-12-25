@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
@@ -7,6 +8,7 @@ import { droitsDossier } from "@/lib/compta/droits";
 
 // Droits par dossier : saisie, validation, clôture, séparation des tâches.
 export async function GET(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff();
   if (denied) return denied;
   const clientId = new URL(req.url).searchParams.get("clientId");
@@ -17,6 +19,7 @@ export async function GET(req: Request) {
 
 const ids = z.array(zId).max(300);
 export async function PUT(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT"]);
   if (denied) return denied;
   const p = z.object({ clientId: zId, saisie: ids, validation: ids, cloture: ids, separationTaches: z.boolean() }).safeParse(await req.json().catch(() => ({})));

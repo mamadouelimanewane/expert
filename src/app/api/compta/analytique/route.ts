@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
@@ -7,6 +8,7 @@ import { resultatParSection } from "@/lib/compta/analytique";
 
 // Sections analytiques d'un dossier et résultat par section (écritures validées de l'exercice).
 export async function GET(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { denied } = await requireStaff();
   if (denied) return denied;
   const u = new URL(req.url);
@@ -23,6 +25,7 @@ export async function GET(req: Request) {
 const schema = z.object({ clientId: zId, axe: z.string().trim().min(1).max(30).transform((s) => s.toUpperCase().replace(/\s+/g, "_")), code: z.string().trim().min(1).max(20), libelle: z.string().trim().min(1).max(100) });
 
 export async function POST(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);
   if (denied) return denied;
   const p = schema.safeParse(await req.json().catch(() => ({})));
@@ -33,6 +36,7 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);
   if (denied) return denied;
   const p = z.object({ id: zId, actif: z.boolean().optional(), libelle: z.string().trim().min(1).max(100).optional() }).safeParse(await req.json().catch(() => ({})));

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
@@ -8,6 +9,7 @@ import { bornesExercice, chargerParametres } from "@/lib/compta/serveur";
 
 // Budget de trésorerie sur les 12 mois de l'exercice, comparé à la trésorerie réelle de chaque mois écoulé.
 export async function GET(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { denied } = await requireStaff();
   if (denied) return denied;
   const u = new URL(req.url);
@@ -36,6 +38,7 @@ export async function GET(req: Request) {
 
 const ligne = z.object({ mois: z.number().int().min(1).max(12), montant: z.number().min(0), libelle: z.string().trim().max(80) });
 export async function PUT(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);
   if (denied) return denied;
   const p = z.object({ clientId: zId, exercice: z.number().int(), hypotheses: z.object({ tresorerieInitiale: z.number(), croissancePct: z.number().min(-100).max(500), delaiClientsJours: z.number().min(0).max(365), delaiFournisseursJours: z.number().min(0).max(365), tauxTVA: z.number().min(0).max(30), investissements: z.array(ligne).max(50), financements: z.array(ligne).max(50), remboursementsMensuels: z.number().min(0) }) }).safeParse(await req.json().catch(() => ({})));

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { OBJECT_ID } from "@/lib/compta/ids";
@@ -7,6 +8,7 @@ import { executionFinancement, type RubriqueBudget } from "@/lib/compta/financem
 // Suivi par financement : chaque projet (convention de bailleur) a une section analytique d'axe FINANCEMENT au code du projet,
 // créée au besoin ; les dépenses ventilées sur cette section alimentent l'exécution budgétaire.
 export async function GET(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff();
   if (denied) return denied;
   const clientId = new URL(req.url).searchParams.get("clientId");

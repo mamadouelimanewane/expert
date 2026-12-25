@@ -1589,9 +1589,23 @@
  {
   "collection": "saas_payments",
   "champs": [
+   "numeroRecu"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "saas_payments",
+  "champs": [
    "cabinetId",
    "createdAt"
   ],
   "unique": false
+ },
+ {
+  "collection": "saas_receipt_counters",
+  "champs": [
+   "annee"
+  ],
+  "unique": true
  }
 ]

@@ -72,7 +72,7 @@ export const SECTION_PAR_PREFIXE: [string, string][] = [
     // Plateforme, sécurité & migration
     ["/admin", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/backoffice", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/cabinet-indisponible", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/settings", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/documentation", "PLATEFORME, SÉCURITÉ & MIGRATION"],
     ["/training", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/academy", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/academie", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/plan", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/securite", "PLATEFORME, SÉCURITÉ & MIGRATION"],
-    ["/partenaires", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/tarifs", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/comptabilite/migration", "PLATEFORME, SÉCURITÉ & MIGRATION"],
+    ["/partenaires", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/tarifs", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/abonnement", "PLATEFORME, SÉCURITÉ & MIGRATION"], ["/comptabilite/migration", "PLATEFORME, SÉCURITÉ & MIGRATION"],
 ];
 
 /** En-tête de section pour un chemin sans lien de menu correspondant. */

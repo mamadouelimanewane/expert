@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
@@ -9,6 +10,7 @@ import { bornesExercice, chargerParametres, creerEcriture } from "@/lib/compta/s
 // Amortissements dérogatoires : plan fiscal par bien, écart de l'exercice, écriture de dotation ou de reprise.
 const champs = { id: true, code: true, label: true, value: true, residualValue: true, usefulLifeYears: true, depreciationMethod: true, fiscalMethod: true, fiscalLifeYears: true, serviceDate: true, purchaseDate: true } as const;
 export async function GET(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { denied } = await requireStaff();
   if (denied) return denied;
   const u = new URL(req.url);
@@ -24,6 +26,7 @@ const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("comptabiliser"), clientId: zId, exercice: z.number().int() }),
 ]);
 export async function POST(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);
   if (denied) return denied;
   const p = schema.safeParse(await req.json().catch(() => ({})));

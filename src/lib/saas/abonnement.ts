@@ -68,3 +68,14 @@ export function etatEcheance(c: { plan: string; abonnementFin?: Date | null }, m
   if (t >= now) return "ACTIF";
   return now - t <= JOURS_GRACE * 86_400_000 ? "GRACE" : "ECHU";
 }
+
+/** Modules réservés à Pro (et Gold) : préfixes d'API. L'offre Gratuit garde le journal, la saisie, les états de base, le SMT et le SYCEBNL. */
+export const MODULES_PRO = [
+  "/api/compta/tft", "/api/compta/passage-fiscal", "/api/compta/cut-off", "/api/compta/tva-detail", "/api/compta/derogatoires", "/api/compta/rapprochement-paie",
+  "/api/compta/anomalies", "/api/compta/budget-tresorerie", "/api/compta/circularisation", "/api/compta/groupes", "/api/compta/liasse", "/api/compta/situation",
+  "/api/compta/emprunts", "/api/compta/subventions", "/api/compta/provisions-sociales", "/api/compta/archives", "/api/compta/revision", "/api/compta/consolidation",
+  "/api/compta/calendrier", "/api/compta/analytique", "/api/compta/budgets", "/api/compta/immobilisations", "/api/compta/droits", "/api/compta/gie", "/api/compta/financements",
+] as const;
+export const moduleProDe = (chemin: string) => MODULES_PRO.find((m) => chemin === m || chemin.startsWith(`${m}/`) || chemin.startsWith(`${m}-`)) ?? null;
+/** L'offre (essai compris) donne-t-elle accès aux modules Pro ? */
+export const accesPro = (c: Parameters<typeof limitesCabinet>[0], maintenant = new Date()) => limitesCabinet(c, maintenant).offre !== "GRATUIT";

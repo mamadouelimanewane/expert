@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
@@ -8,6 +9,7 @@ import { OBJECT_ID, zId } from "@/lib/compta/ids";
 const nomDe = (c: { companyName: string | null; firstName: string | null; lastName: string | null }) => c.companyName || `${c.firstName ?? ""} ${c.lastName ?? ""}`.trim();
 
 export async function GET(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { denied } = await requireStaff();
   if (denied) return denied;
   const clientId = new URL(req.url).searchParams.get("clientId");
@@ -20,6 +22,7 @@ export async function GET(req: Request) {
 
 const schema = z.object({ id: zId.optional(), nom: z.string().trim().min(2).max(120), societes: z.array(zId).min(2).max(50), meneId: zId.nullable().optional() });
 export async function POST(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT"]);
   if (denied) return denied;
   const p = schema.safeParse(await req.json().catch(() => ({})));
@@ -37,6 +40,7 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { denied } = await requireStaff(["ADMIN", "EXPERT"]);
   if (denied) return denied;
   const id = new URL(req.url).searchParams.get("id");

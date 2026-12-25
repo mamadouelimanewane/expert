@@ -31,3 +31,25 @@ describe("Offres Gratuit, Pro, Gold", () => {
     expect(confirmationAbonnement({ status: "COMPLETED", external_reference: ref, amount: 100 }, { referenceExterne: ref, montant: 30000 })).toMatchObject({ ok: false, definitif: true });
   });
 });
+
+import { moduleProDe, accesPro } from "@/lib/saas/abonnement";
+import { messageAbonnement } from "@/lib/saas/notifications";
+
+describe("Verrou Pro et e-mails", () => {
+  it("modules réservés à Pro", () => {
+    expect(moduleProDe("/api/compta/tft")).toBe("/api/compta/tft");
+    expect(moduleProDe("/api/compta/groupes/abc")).toBe("/api/compta/groupes");
+    expect(moduleProDe("/api/compta/revision-dossier")).toBe("/api/compta/revision");
+    expect(moduleProDe("/api/compta/ecritures")).toBeNull();
+    expect(moduleProDe("/api/compta/ebnl")).toBeNull();
+    expect(accesPro({ plan: "STARTER", statut: "ACTIVE", maxCollaborateurs: 1 })).toBe(false);
+    expect(accesPro({ plan: "STARTER", statut: "TRIAL", trialExpiresAt: new Date(Date.now() + 86400000), maxCollaborateurs: 1 })).toBe(true);
+    expect(accesPro({ plan: "PREMIUM", statut: "ACTIVE", maxCollaborateurs: 3 })).toBe(true);
+  });
+  it("messages d'abonnement", () => {
+    const m = messageAbonnement({ type: "PAYE", offre: "PRO", montant: 30000, fin: new Date("2027-03-01"), numeroRecu: "R-2027-0001", paiementId: "x" }, "Cabinet Test", "https://exemple.sn");
+    expect(m.sujet).toContain("Pro");
+    expect(m.texte).toContain("R-2027-0001");
+    expect(messageAbonnement({ type: "ECHEANCE", offre: "PREMIUM", fin: new Date("2027-03-01"), jours: 0 }, "C", "https://e").sujet).toContain("aujourd'hui");
+  });
+});

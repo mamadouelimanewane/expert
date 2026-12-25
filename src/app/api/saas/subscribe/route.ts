@@ -21,7 +21,7 @@ export async function GET(req: Request) {
     prismaSystem.cabinet.findUnique({ where: { id: session.cabinetId }, select: { nom: true, plan: true, statut: true, trialExpiresAt: true, ordreVerifie: true, ordreDemandeAt: true, numeroOrdre: true, maxCollaborateurs: true, abonnementFin: true, periodicite: true } }),
     prismaSystem.user.count({ where: { cabinetId: session.cabinetId, role: { not: "CLIENT" } } }),
     prismaSystem.client.count({ where: { cabinetId: session.cabinetId, isActive: true } }),
-    prismaSystem.paiementAbonnement.findMany({ where: { cabinetId: session.cabinetId }, orderBy: { createdAt: "desc" }, take: 24, select: { id: true, offre: true, periodicite: true, utilisateurs: true, montant: true, statut: true, message: true, lien: true, createdAt: true, confirmeAt: true } }),
+    prismaSystem.paiementAbonnement.findMany({ where: { cabinetId: session.cabinetId }, orderBy: { createdAt: "desc" }, take: 24, select: { id: true, offre: true, periodicite: true, utilisateurs: true, montant: true, statut: true, message: true, lien: true, createdAt: true, confirmeAt: true, numeroRecu: true } }),
   ]);
   if (!c) return NextResponse.json({ error: "Cabinet introuvable." }, { status: 404 });
   const ouverture = paiementOuvert();

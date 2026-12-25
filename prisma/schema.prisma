@@ -61,6 +61,8 @@ model Cabinet {
   /// Cabinet inscrit à l'Ordre ou centre de gestion agréé, vérifié par l'opérateur : dossiers sans limite en offre Gratuit
   ordreVerifie        Boolean    @default(false)
   ordreDemandeAt      DateTime?
+  /// Dernier rappel d'échéance envoyé (évite les doublons)
+  rappelEcheanceAt    DateTime?
   maxDossiers         Int        @default(25)
   maxCollaborateurs   Int        @default(2)
   /// Niveau d'IA choisi pour les tâches exigeantes : economique | equilibre | premium
@@ -4185,8 +4187,23 @@ model PaiementAbonnement {
   message          String?
   demandeParId     String?   @db.ObjectId
   confirmeAt       DateTime?
+  /// Numéro du reçu, attribué à la confirmation, continu sur la plateforme par année (R-2027-0001)
+  numeroRecu       String?   @unique
+  /// Période couverte par le paiement
+  periodeDebut     DateTime?
+  periodeFin       DateTime?
   createdAt        DateTime  @default(now())
 
   @@index([cabinetId, createdAt])
   @@map("saas_payments")
+}
+
+
+/// Compteur des reçus d'abonnement de la plateforme, par année
+model CompteurRecu {
+  id      String @id @default(auto()) @map("_id") @db.ObjectId
+  annee   Int    @unique
+  dernier Int    @default(0)
+
+  @@map("saas_receipt_counters")
 }
