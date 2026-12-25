@@ -45,7 +45,7 @@ export type EcritureProposee = { libelle: string; lignes: { compte: string; inti
 
 export function rapprocherImmobilisations(fichier: Immobilisation[], comptages: Comptage[], dateInventaire: Date) {
   const parCode = new Map<string, Comptage[]>();
-  for (const c of comptages) { const k = normaliserCode(c.code); parCode.set(k, [...(parCode.get(k) ?? []), c]); }
+  for (const c of comptages) { const k = normaliserCode(c.code); { const _l = parCode.get(k); if (_l) _l.push(c); else parCode.set(k, [c]); }; }
   const actifs = fichier.filter((i) => i.statut !== "DISPOSED");
   const codesFichier = new Set(actifs.map((i) => normaliserCode(i.code)));
 
@@ -88,7 +88,7 @@ export type ArticleTheorique = { code: string; libelle: string; quantite: number
 
 export function rapprocherStocks(theorique: ArticleTheorique[], comptages: Comptage[], doubleComptage: boolean) {
   const parCode = new Map<string, Comptage[]>();
-  for (const c of comptages) { const k = normaliserCode(c.code); parCode.set(k, [...(parCode.get(k) ?? []), c]); }
+  for (const c of comptages) { const k = normaliserCode(c.code); { const _l = parCode.get(k); if (_l) _l.push(c); else parCode.set(k, [c]); }; }
   const lignes = theorique.map((a) => {
     const cs = parCode.get(normaliserCode(a.code)) ?? [];
     const parEquipe = new Map<string, number>();

@@ -44,7 +44,7 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
  *  Résultat = recettes d'exploitation − dépenses d'exploitation + variation des créances − variation des dettes. */
 export function etatSMT(lignes: { ecritureId: string; compte: string; debit: number; credit: number }[], ouverture: number, creances: { debut: number; fin: number }, dettes: { debut: number; fin: number }) {
   const parEcriture = new Map<string, typeof lignes>();
-  for (const l of lignes) parEcriture.set(l.ecritureId, [...(parEcriture.get(l.ecritureId) ?? []), l]);
+  for (const l of lignes) { const _l = parEcriture.get(l.ecritureId); if (_l) _l.push(l); else parEcriture.set(l.ecritureId, [l]); };
   const montants = new Map<string, number>(RUBRIQUES_SMT.map((r) => [r.code, 0]));
   let autres = 0;
   for (const ls of parEcriture.values()) {

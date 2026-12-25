@@ -10,9 +10,9 @@ import { bornesExercice } from "@/lib/compta/serveur";
 async function calculer(clientId: string, exercice: number) {
   const { debut, fin } = await bornesExercice(clientId, exercice);
   const ecritures = await prisma.ecritureComptable.findMany({ where: { clientId, statut: "VALIDEE", date: { gte: debut, lte: fin } }, select: { id: true, journal: true, numero: true, date: true, piece: true, libelle: true } });
-  const lignes = await prisma.ligneEcriture.findMany({ where: { clientId, ecritureId: { in: ecritures.map((e) => e.id) } }, select: { ecritureId: true, compte: true, debit: true, credit: true, libelle: true } });
+  const lignes = await prisma.ligneEcriture.findMany({ where: { clientId, validee: true, date: { gte: debut, lte: fin } }, select: { ecritureId: true, compte: true, debit: true, credit: true, libelle: true } });
   const parE = new Map<string, typeof lignes>();
-  for (const l of lignes) parE.set(l.ecritureId, [...(parE.get(l.ecritureId) ?? []), l]);
+  for (const l of lignes) { const _l = parE.get(l.ecritureId); if (_l) _l.push(l); else parE.set(l.ecritureId, [l]); };
   return empreinteEcritures(ecritures.map((e) => ({ ...e, lignes: parE.get(e.id) ?? [] })));
 }
 

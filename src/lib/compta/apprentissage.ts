@@ -5,7 +5,7 @@ const mots = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u
 
 export function historiqueDepuisEcritures(lignes: { ecritureId: string; compte: string; tiersId?: string | null }[], ecritures: { id: string; libelle: string }[]): Hist[] {
   const parE = new Map<string, { compte: string; tiersId?: string | null }[]>();
-  for (const l of lignes) parE.set(l.ecritureId, [...(parE.get(l.ecritureId) ?? []), l]);
+  for (const l of lignes) { const _l = parE.get(l.ecritureId); if (_l) _l.push(l); else parE.set(l.ecritureId, [l]); };
   return ecritures.map((e) => {
     const ls = parE.get(e.id) ?? [];
     return { libelle: e.libelle, tiersIds: [...new Set(ls.map((l) => l.tiersId).filter(Boolean))] as string[], comptesGestion: [...new Set(ls.filter((l) => /^[67]/.test(l.compte)).map((l) => l.compte))] };

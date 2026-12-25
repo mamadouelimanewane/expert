@@ -51,7 +51,7 @@ export function extraireMentions(contenu: string, membres: { id: string; nom: st
   const parPrenom = new Map<string, string[]>();
   for (const m of membres) {
     const prenom = sansAccents(m.nom.split(/\s+/)[0] ?? "");
-    if (prenom) parPrenom.set(prenom, [...(parPrenom.get(prenom) ?? []), m.id]);
+    if (prenom) { const _l = parPrenom.get(prenom); if (_l) _l.push(m.id); else parPrenom.set(prenom, [m.id]); };
   }
   for (const m of membres) {
     const complet = sansAccents(m.nom.trim());

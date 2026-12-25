@@ -31,14 +31,14 @@ export function lettrageAutomatique(lignes: LigneLettrable[]): string[][] {
   for (const l of lignes) {
     if (!l.validee || l.lettrage) continue;
     const k = `${l.compte}|${l.tiersId ?? ""}`;
-    parCle.set(k, [...(parCle.get(k) ?? []), l]);
+    { const _l = parCle.get(k); if (_l) _l.push(l); else parCle.set(k, [l]); };
   }
   for (const liste of parCle.values()) {
     const libres = new Set(liste.map((l) => l.id));
     const prendre = (ids: string[]) => { ids.forEach((i) => libres.delete(i)); groupes.push(ids); };
     // 1. même pièce
     const parPiece = new Map<string, LigneLettrable[]>();
-    for (const l of liste) if (l.piece) parPiece.set(l.piece, [...(parPiece.get(l.piece) ?? []), l]);
+    for (const l of liste) if (l.piece) { const _l = parPiece.get(l.piece); if (_l) _l.push(l); else parPiece.set(l.piece, [l]); };
     for (const g of parPiece.values()) if (g.length >= 2 && g.some((l) => l.debit) && g.some((l) => l.credit) && g.reduce((s, l) => s + cents(l.debit) - cents(l.credit), 0) === 0) prendre(g.map((l) => l.id));
     // 2. paires de même montant
     const tri = [...liste].sort((a, b) => a.date.getTime() - b.date.getTime());

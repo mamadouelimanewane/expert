@@ -15,7 +15,7 @@ export async function construireRappels(cabinetId: string, maintenant = new Date
     prismaSystem.invoice.findMany({ where: { cabinetId, status: { in: ["SENT", "OVERDUE"] }, dueDate: { lt: maintenant } }, select: { id: true, clientId: true, invoiceNumber: true, dueDate: true, total: true, status: true }, take: 5000 }),
   ]);
   const parClient = new Map<string, ObjetRappel[]>();
-  const ajouter = (clientId: string, o: ObjetRappel) => parClient.set(clientId, [...(parClient.get(clientId) ?? []), o]);
+  const ajouter = (clientId: string, o: ObjetRappel) => { const _l = parClient.get(clientId); if (_l) _l.push(o); else parClient.set(clientId, [o]); };
   for (const o of declarationsARappeler(decls, maintenant, jours)) ajouter(decls.find((d) => d.id === o.id)!.clientId, o);
   // Quand les relances d'honoraires automatiques sont actives, les impayés sont suivis par le recouvrement (pas de double message).
   if (!reglage?.relanceHonorairesAuto) for (const o of facturesARappeler(factures, maintenant)) ajouter(factures.find((f) => f.id === o.id)!.clientId, o);

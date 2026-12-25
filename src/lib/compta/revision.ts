@@ -74,7 +74,7 @@ export function controlesRevision(p: { lignes: L[]; ecritures: E[]; brouillons: 
   for (const e of p.ecritures) {
     if (e.origine === "A_NOUVEAUX" || e.origine === "CONTREPASSATION") continue;
     const k = `${e.journal}|${e.date.toISOString().slice(0, 10)}|${Math.round((montantDe.get(e.id) ?? 0) * 100)}|${(e.piece ?? e.libelle).toLowerCase()}`;
-    parCle.set(k, [...(parCle.get(k) ?? []), e]);
+    { const _l = parCle.get(k); if (_l) _l.push(e); else parCle.set(k, [e]); };
   }
   const doublons = [...parCle.values()].filter((g) => g.length > 1);
   if (doublons.length) a.push({ code: "DOUBLONS", gravite: "ALERTE", titre: "Écritures en double possibles", detail: doublons.slice(0, 6).map((g) => `${g.map((e) => `${e.journal}${e.numero ?? ""}`).join(" = ")} (${g[0].piece ?? g[0].libelle}, ${fcfa(montantDe.get(g[0].id) ?? 0)})`).join(" ; "), action: "Contrepasser le doublon s'il est confirmé." });

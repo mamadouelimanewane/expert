@@ -8,7 +8,7 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export function editionJournaux(ecritures: EcritureEd[], lignes: LigneEd[], journal?: string | null) {
   const parEcriture = new Map<string, LigneEd[]>();
-  for (const l of lignes) parEcriture.set(l.ecritureId, [...(parEcriture.get(l.ecritureId) ?? []), l]);
+  for (const l of lignes) { const _l = parEcriture.get(l.ecritureId); if (_l) _l.push(l); else parEcriture.set(l.ecritureId, [l]); };
   const choisies = ecritures.filter((e) => !journal || e.journal === journal).sort((a, b) => a.journal.localeCompare(b.journal) || (a.numero ?? 0) - (b.numero ?? 0));
   const journaux = new Map<string, { journal: string; ecritures: (EcritureEd & { lignes: LigneEd[] })[]; debit: number; credit: number }>();
   for (const e of choisies) {
@@ -37,7 +37,7 @@ export function centralisateur(ecritures: EcritureEd[], lignes: LigneEd[]) {
 export function grandLivre(ecritures: EcritureEd[], lignes: LigneEd[]) {
   const eDe = new Map(ecritures.map((e) => [e.id, e]));
   const comptes = new Map<string, LigneEd[]>();
-  for (const l of lignes) comptes.set(l.compte, [...(comptes.get(l.compte) ?? []), l]);
+  for (const l of lignes) { const _l = comptes.get(l.compte); if (_l) _l.push(l); else comptes.set(l.compte, [l]); };
   return [...comptes.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([compte, ls]) => {
     let solde = 0;
     const mouvements = ls.sort((a, b) => a.date.getTime() - b.date.getTime()).map((l) => { solde += l.debit - l.credit; const e = eDe.get(l.ecritureId); return { date: l.date, journal: e?.journal ?? "", numero: e?.numero ?? null, piece: e?.piece ?? null, libelle: l.libelle, debit: l.debit, credit: l.credit, lettrage: l.lettrage ?? null, solde: r2(solde) }; });

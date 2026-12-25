@@ -65,7 +65,7 @@ export function scorerEcritures(ecritures: EcritureAuditee[], opts: { finExercic
     const couple = `${e.debitCompte.slice(0, 3)}/${e.creditCompte.slice(0, 3)}`;
     couples.set(couple, (couples.get(couple) ?? 0) + 1);
     const c = e.debitCompte.slice(0, 4);
-    parCompte.set(c, [...(parCompte.get(c) ?? []), e.montant]);
+    { const _l = parCompte.get(c); if (_l) _l.push(e.montant); else parCompte.set(c, [e.montant]); };
     const sig = `${e.date}|${Math.round(e.montant)}|${e.debitCompte}|${e.creditCompte}`;
     signatures.set(sig, (signatures.get(sig) ?? 0) + 1);
   }
