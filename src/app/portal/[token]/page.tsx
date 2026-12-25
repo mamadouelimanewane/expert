@@ -11,6 +11,7 @@ import { DemandesPortail } from "@/components/portail/DemandesPortail";
 import { FacturesPortail } from "@/components/portail/FacturesPortail";
 import { AssistantPortail, InstallerPortail } from "@/components/portail/InstallerPortail";
 import { enAttente, envoyerPiece, viderFile } from "@/lib/portail/envoi-photo";
+import { TableauBordPortail } from "@/components/portail/TableauBordPortail";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Portail client par segment (TPE, PME, grande entreprise).
@@ -43,7 +44,7 @@ const dateFr = (d: string) => new Date(d.length === 10 ? `${d}T00:00:00Z` : d).t
 const ACCENT: Record<Segment, string> = { TPE: "#C2410C", PME: "#006B3F", GRANDE_ENTREPRISE: "#1E3A5F" };
 const NOM_SEGMENT: Record<Segment, string> = { TPE: "Espace commerçant", PME: "Espace PME", GRANDE_ENTREPRISE: "Espace entreprise" };
 
-type Onglet = "accueil" | "pieces" | "demandes" | "factures" | "saisie" | "echeances" | "documents" | "messagerie";
+type Onglet = "accueil" | "chiffres" | "pieces" | "demandes" | "factures" | "saisie" | "echeances" | "documents" | "messagerie";
 
 export default function PortailClient() {
   const token = String(useParams()?.token ?? "");
@@ -85,6 +86,7 @@ export default function PortailClient() {
 
   const onglets: { id: Onglet; libelle: string; icone: typeof Home; visible: boolean; badge?: number }[] = [
     { id: "accueil", libelle: L.accueil, icone: Home, visible: true },
+    { id: "chiffres", libelle: "Mes chiffres", icone: Calendar, visible: !tpe },
     { id: "pieces", libelle: tpe ? "Mes reçus" : L.pieces, icone: Inbox, visible: m.has("pieces_demandees") || m.has("depot_pieces"), badge: piecesDemandees.length },
     { id: "demandes", libelle: "Demandes", icone: ListChecks, visible: m.has("pieces_demandees"), badge: demandesAFaire },
     { id: "factures", libelle: "Honoraires", icone: Receipt, visible: true, badge: facturesAPayer },
@@ -129,6 +131,7 @@ export default function PortailClient() {
           <Accueil d={d} accent={accent} aller={setOnglet} />
         )}
         {onglet === "accueil" && portail.segment !== "TPE" && <AssistantPortail token={token} />}
+        {onglet === "chiffres" && <TableauBordPortail token={token} accent={accent} />}
         {onglet === "pieces" && <Pieces token={token} d={d} accent={accent} rafraichir={charger} />}
         {onglet === "demandes" && <DemandesPortail token={token} accent={accent} onChange={setDemandesAFaire} />}
         {onglet === "factures" && <FacturesPortail token={token} accent={accent} onChange={setFacturesAPayer} />}

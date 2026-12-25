@@ -10,6 +10,7 @@ import OngletInventaire from "@/components/compta/OngletInventaire";
 import OngletCloture from "@/components/compta/OngletCloture";
 import OngletImmobilisations from "@/components/compta/OngletImmobilisations";
 import OngletDossierRevision from "@/components/compta/OngletDossierRevision";
+import OngletAssistant from "@/components/compta/OngletAssistant";
 import OngletAnalytique, { type Section } from "@/components/compta/OngletAnalytique";
 import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
 
@@ -21,7 +22,7 @@ type Ecriture = { id: string; journal: string; numero: number | null; date: stri
 type Verrou = { periode: string; cloture: boolean };
 type LigneBal = { compte: string; intitule: string; debit: number; credit: number; soldeDebiteur: number; soldeCrediteur: number };
 
-const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Immobilisations & provisions", "Analytique & budgets", "Révision", "Dossier de révision", "Inventaire & extournes", "Déclarations & états", "Clôture", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
+const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Immobilisations & provisions", "Analytique & budgets", "Révision", "Dossier de révision", "Assistant", "Inventaire & extournes", "Déclarations & états", "Clôture", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
 const fmt = (n: number) => (n ? n.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) : "");
 const vide = (): Ligne => ({ compte: "", libelle: "", debit: 0, credit: 0 });
 
@@ -391,6 +392,7 @@ export default function JournalComptablePage() {
         </table>
       )}
 
+      {clientId && onglet === "Assistant" && <OngletAssistant clientId={clientId} exercice={exercice} signaler={setMessage} />}
       {clientId && onglet === "Dossier de révision" && <OngletDossierRevision clientId={clientId} exercice={exercice} signaler={setMessage} />}
       {clientId && onglet === "Immobilisations & provisions" && <OngletImmobilisations clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Clôture" && <OngletCloture clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} allerA={(o) => setOnglet(o as (typeof ONGLETS)[number])} />}
