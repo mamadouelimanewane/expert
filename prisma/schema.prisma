@@ -3928,3 +3928,27 @@ model HistoriqueEcriture {
   @@map("accounting_entry_history")
   @@index([cabinetId, clientId, ecritureId])
 }
+
+/// Feuille de travail du dossier de révision électronique (un cycle d'un exercice), avec visas.
+model FeuilleRevision {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId    String?   @db.ObjectId
+  clientId     String    @db.ObjectId
+  exercice     Int
+  cycle        String
+  statut       String    @default("A_PREPARER") // A_PREPARER | PREPARE | REVU | VALIDE
+  travaux      String?   // diligences réalisées
+  conclusion   String?
+  pointsOuverts String[] @default([])
+  documents    String[]  @default([]) // identifiants de documents du dossier
+  prepareParId String?   @db.ObjectId
+  prepareLe    DateTime?
+  reviseParId  String?   @db.ObjectId
+  reviseLe     DateTime?
+  valideParId  String?   @db.ObjectId
+  valideLe     DateTime?
+  updatedAt    DateTime  @updatedAt
+
+  @@map("audit_workpapers")
+  @@unique([clientId, exercice, cycle])
+}

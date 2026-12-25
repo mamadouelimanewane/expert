@@ -27,6 +27,7 @@ export function etapesCloture(x: {
   brouillons: number; bloquants: number; alertes: number; relevesNonRapproches: number; immobilisations: number; dotationsFaites: boolean;
   comptesStock: boolean; stocksFaits: boolean; lignesDevise: boolean; ecartsFaits: boolean; paieSansEcriture: number; inventaire: number;
   impotComptabilise: boolean; resultatAvantImpot: number; moisOuverts: number; cloture: boolean;
+  cyclesValides?: number; cyclesTotal?: number;
 }): Etape[] {
   const e: Etape[] = [
     { code: "BROUILLONS", titre: "Toutes les écritures sont validées", etat: x.brouillons ? "A_FAIRE" : "OK", detail: x.brouillons ? `${x.brouillons} brouillon(s) à valider ou supprimer.` : "Aucun brouillon.", onglet: "Écritures" },
@@ -38,6 +39,7 @@ export function etapesCloture(x: {
     { code: "INVENTAIRE", titre: "Charges et produits rattachés à l'exercice", etat: x.inventaire ? "OK" : "ALERTE", detail: x.inventaire ? `${x.inventaire} écriture(s) d'inventaire.` : "Aucune écriture d'inventaire : vérifier factures non parvenues, à établir, charges et produits d'avance.", onglet: "Inventaire & extournes" },
     { code: "DEVISES", titre: "Écarts de conversion", etat: !x.lignesDevise ? "SANS_OBJET" : x.ecartsFaits ? "OK" : "A_FAIRE", detail: !x.lignesDevise ? "Aucune créance ou dette en devise." : x.ecartsFaits ? "Écarts constatés." : "Saisir les cours de clôture.", onglet: "Paie, immobilisations & stocks" },
     { code: "IMPOT", titre: "Impôt sur le résultat", etat: x.impotComptabilise ? "OK" : "A_FAIRE", detail: x.impotComptabilise ? "Impôt comptabilisé." : `Résultat avant impôt : ${Math.round(x.resultatAvantImpot).toLocaleString("fr-FR")} FCFA. Calculer et passer l'impôt.`, onglet: "Clôture" },
+    { code: "DOSSIER", titre: "Dossier de révision visé", etat: x.cyclesTotal === undefined ? "SANS_OBJET" : x.cyclesValides === x.cyclesTotal ? "OK" : "ALERTE", detail: x.cyclesTotal === undefined ? "" : `${x.cyclesValides ?? 0} cycle(s) validé(s) sur ${x.cyclesTotal}.`, onglet: "Dossier de révision" },
     { code: "PERIODES", titre: "Mois verrouillés", etat: x.moisOuverts ? "ALERTE" : "OK", detail: x.moisOuverts ? `${x.moisOuverts} mois encore ouvert(s) : la clôture les verrouillera.` : "Tous les mois sont verrouillés." },
     { code: "CLOTURE", titre: "Clôture de l'exercice", etat: x.cloture ? "OK" : "A_FAIRE", detail: x.cloture ? "Exercice clôturé, à-nouveaux générés." : "Clôturer une fois les étapes précédentes terminées.", onglet: "Périodes & clôture" },
   ];

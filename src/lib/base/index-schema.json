@@ -1471,5 +1471,14 @@
    "ecritureId"
   ],
   "unique": false
+ },
+ {
+  "collection": "audit_workpapers",
+  "champs": [
+   "clientId",
+   "exercice",
+   "cycle"
+  ],
+  "unique": true
  }
 ]

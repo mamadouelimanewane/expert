@@ -6,6 +6,7 @@ import { affectationResultat, ecritureImpot, ecritureProvisionChange, etapesClot
 import { isDeLExercice } from "@/lib/compta/fiscal-journal";
 import { controlesRevision } from "@/lib/compta/revision";
 import { bornesExercice, chargerParametres, creerEcriture } from "@/lib/compta/serveur";
+import { CYCLES } from "@/lib/compta/dossier-revision";
 
 export const maxDuration = 60;
 
@@ -31,7 +32,9 @@ async function etat(clientId: string, exercice: number) {
   const horsImpot = lignes.filter((l) => !l.compte.startsWith("89"));
   const is = client ? isDeLExercice(horsImpot, { pays: client.country, secteur: client.sector, regime: client.fiscalRegime }) : null;
   const ecartsLignes = fait.has(`ECARTS:${exercice}`) ? await prisma.ligneEcriture.findMany({ where: { ecritureId: modules.find((m) => m.sourceModule === `ECARTS:${exercice}`)!.id, compte: { startsWith: "478" } }, select: { debit: true } }) : [];
+  const cyclesValides = await prisma.feuilleRevision.count({ where: { clientId, exercice, statut: "VALIDE" } });
   const etapes = etapesCloture({
+    cyclesValides, cyclesTotal: CYCLES.length,
     brouillons, bloquants: anomalies.filter((a) => a.gravite === "BLOQUANT").length, alertes: anomalies.filter((a) => a.gravite === "ALERTE").length,
     relevesNonRapproches: releves.filter((r) => !rapproches.has(r.id)).length, immobilisations: immos, dotationsFaites: fait.has(`DOTATIONS:${exercice}`),
     comptesStock: lignes.some((l) => /^3[1-8]/.test(l.compte)), stocksFaits: fait.has(`STOCKS:${exercice}`), lignesDevise: lignes.some((l) => l.devise && /^4[0-7]/.test(l.compte)), ecartsFaits: fait.has(`ECARTS:${exercice}`),
