@@ -35,7 +35,16 @@ export default function SaisieRapide({ clientId, comptes, tiers, date, lignesCou
   const chargerPieces = useCallback(async () => { const d = await appelApi(`/api/compta/pieces-lues?clientId=${clientId}`, signaler); if (d) setPieces(d.pieces); }, [clientId, signaler]);
   useEffect(() => { if (mode === "modeles") void chargerModeles(); if (mode === "pieces") void chargerPieces(); }, [mode, chargerModeles, chargerPieces]);
 
+  const [suggestions, setSuggestions] = useState<{ compte: string; confiance: number; raison: string }[]>([]);
   const reglement = g.type === "REGLEMENT_CLIENT" || g.type === "REGLEMENT_FOURNISSEUR";
+  useEffect(() => {
+    if (reglement || (!g.tiersId && g.libelle.trim().length < 4)) { setSuggestions([]); return; }
+    const t = setTimeout(async () => {
+      const d = await fetch(`/api/compta/suggestions?clientId=${clientId}&classe=${g.type === "VENTE" ? "7" : "6"}&tiersId=${g.tiersId}&libelle=${encodeURIComponent(g.libelle)}`).then((r) => r.json()).catch(() => null);
+      setSuggestions(d?.suggestions ?? []);
+    }, 400);
+    return () => clearTimeout(t);
+  }, [clientId, g.tiersId, g.libelle, g.type, reglement]);
   const famille = g.type === "VENTE" || g.type === "REGLEMENT_CLIENT" ? "41" : "40";
   const t = tiers.find((x) => x.id === g.tiersId);
 
@@ -75,6 +84,7 @@ export default function SaisieRapide({ clientId, comptes, tiers, date, lignesCou
           {(reglement || g.type === "DEPENSE_CAISSE") && <label>Trésorerie<br /><select className={champ} value={g.compteTresorerie} onChange={(e) => setG({ ...g, compteTresorerie: e.target.value })}><option value="521100">521100 Banque</option><option value="571100">571100 Caisse</option><option value="585100">585100 Virement interne</option></select></label>}
           <label className="flex-1 min-w-40">Libellé<br /><input className={`${champ} w-full`} value={g.libelle} onChange={(e) => setG({ ...g, libelle: e.target.value })} /></label>
           <button className="px-3 py-1.5 rounded bg-emerald-600 text-white" onClick={preparerGuide}>Préparer l&apos;écriture</button>
+          {suggestions.length > 0 && <div className="w-full text-xs text-slate-600">Compte proposé : {suggestions.map((x) => <button key={x.compte} className={`ml-1 underline ${g.compteGestion === x.compte ? "font-bold text-emerald-700" : ""}`} title={x.raison} onClick={() => setG({ ...g, compteGestion: x.compte })}>{x.compte} ({x.confiance} %)</button>)} <span className="text-slate-400">— appris des écritures validées du dossier</span></div>}
         </div>
       )}
 

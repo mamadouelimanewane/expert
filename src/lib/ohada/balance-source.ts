@@ -30,20 +30,13 @@ export async function balanceJournalComptable(clientId: string, periode: string)
     const repere = fin ? new Date(fin.getTime() - 86_400_000) : new Date(Date.UTC(annee, 11, 31));
     const defini = await prisma.exerciceComptable.findFirst({ where: { clientId, debut: { lte: repere }, fin: { gte: repere } }, select: { code: true } });
     const exercice = defini?.code ?? annee;
-    const lignes = await prisma.ligneEcriture.findMany({
-        where: { clientId, exercice, validee: true, ...(fin ? { date: { lt: fin } } : {}) },
-        select: { compte: true, debit: true, credit: true, ecritureId: true },
-        take: 200000,
-    });
-    if (!lignes.length) return null;
-    const m = new Map<string, CompteBalance>();
-    for (const l of lignes) {
-        const c = m.get(l.compte) ?? { numero: l.compte, intitule: intituleCompte(l.compte) || l.compte, debit: 0, credit: 0 };
-        c.debit += l.debit; c.credit += l.credit;
-        m.set(l.compte, c);
-    }
-    const balance = [...m.values()].map((c) => ({ ...c, debit: Math.round(c.debit * 100) / 100, credit: Math.round(c.credit * 100) / 100 })).sort((a, b) => a.numero.localeCompare(b.numero));
-    return { balance, ecritures: new Set(lignes.map((l) => l.ecritureId)).size, lignes: lignes.length, exercice };
+    const where = { clientId, exercice, validee: true, ...(fin ? { date: { lt: fin } } : {}) };
+    const agregats = await prisma.ligneEcriture.groupBy({ by: ["compte"], where, _sum: { debit: true, credit: true }, _count: { _all: true } });
+    if (!agregats.length) return null;
+    const ecrituresDistinctes = await prisma.ligneEcriture.findMany({ where, select: { ecritureId: true }, distinct: ["ecritureId"], take: 200000 });
+    const balance: CompteBalance[] = agregats.map((g) => ({ numero: g.compte, intitule: intituleCompte(g.compte) || g.compte, debit: Math.round((g._sum.debit ?? 0) * 100) / 100, credit: Math.round((g._sum.credit ?? 0) * 100) / 100 })).sort((a, b) => a.numero.localeCompare(b.numero));
+    const lignes = { length: agregats.reduce((s, g) => s + g._count._all, 0) };
+    return { balance, ecritures: ecrituresDistinctes.length, lignes: lignes.length, exercice };
 }
 
 const SELECTION = {
