@@ -1496,5 +1496,35 @@
    "clientId"
   ],
   "unique": false
+ },
+ {
+  "collection": "accounting_grants",
+  "champs": [
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "accounting_entry_comments",
+  "champs": [
+   "ecritureId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "accounting_entry_comments",
+  "champs": [
+   "clientId",
+   "resolu"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "accounting_archives",
+  "champs": [
+   "clientId",
+   "exercice"
+  ],
+  "unique": false
  }
 ]

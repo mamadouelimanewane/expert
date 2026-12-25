@@ -3999,3 +3999,53 @@ model EmpruntComptable {
   @@map("accounting_loans")
   @@index([cabinetId, clientId])
 }
+
+
+/// Subvention d'investissement rattachée à une immobilisation, reprise au rythme des amortissements
+model SubventionInvestissement {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?  @db.ObjectId
+  clientId    String   @db.ObjectId
+  fixedAssetId String? @db.ObjectId
+  libelle     String
+  organisme   String?
+  montant     Float
+  dateOctroi  DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([clientId])
+  @@map("accounting_grants")
+}
+
+/// Commentaire de travail sur une écriture (questions, réponses entre collaborateurs)
+model CommentaireEcriture {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId  String?  @db.ObjectId
+  clientId   String   @db.ObjectId
+  ecritureId String   @db.ObjectId
+  auteurId   String?  @db.ObjectId
+  auteur     String
+  texte      String
+  resolu     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([ecritureId])
+  @@index([clientId, resolu])
+  @@map("accounting_entry_comments")
+}
+
+/// Archive scellée d'un exercice : empreinte SHA-256 des écritures validées
+model ArchiveExercice {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId       String?  @db.ObjectId
+  clientId        String   @db.ObjectId
+  exercice        Int
+  empreinte       String
+  nombreEcritures Int
+  totalDebit      Float
+  scelleePar      String?
+  createdAt       DateTime @default(now())
+
+  @@index([clientId, exercice])
+  @@map("accounting_archives")
+}

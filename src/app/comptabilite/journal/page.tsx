@@ -14,6 +14,8 @@ import OngletAssistant from "@/components/compta/OngletAssistant";
 import ConnexionsBancaires from "@/components/compta/ConnexionsBancaires";
 import OngletAnalyse from "@/components/compta/OngletAnalyse";
 import OngletEmprunts from "@/components/compta/OngletEmprunts";
+import SuiviEcriture from "@/components/compta/SuiviEcriture";
+import OngletSocial from "@/components/compta/OngletSocial";
 import OngletAnalytique, { type Section } from "@/components/compta/OngletAnalytique";
 import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
 
@@ -25,7 +27,7 @@ type Ecriture = { id: string; journal: string; numero: number | null; date: stri
 type Verrou = { periode: string; cloture: boolean };
 type LigneBal = { compte: string; intitule: string; debit: number; credit: number; soldeDebiteur: number; soldeCrediteur: number };
 
-const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Analyse financière", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Immobilisations & provisions", "Emprunts", "Analytique & budgets", "Révision", "Dossier de révision", "Assistant", "Inventaire & extournes", "Déclarations & états", "Clôture", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
+const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Analyse financière", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Immobilisations & provisions", "Emprunts", "Subventions, social & archives", "Analytique & budgets", "Révision", "Dossier de révision", "Assistant", "Inventaire & extournes", "Déclarations & états", "Clôture", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
 const fmt = (n: number) => (n ? n.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) : "");
 const vide = (): Ligne => ({ compte: "", libelle: "", debit: 0, credit: 0 });
 
@@ -52,6 +54,7 @@ export default function JournalComptablePage() {
   const [nbBrouillons, setNbBrouillons] = useState(0);
   const [recherche, setRecherche] = useState("");
   const [deviseOuverte, setDeviseOuverte] = useState<number | null>(null);
+  const [suivi, setSuivi] = useState<string | null>(null);
   const [historique, setHistorique] = useState<{ id: string; lignes: { action: string; createdAt: string; par: string | null; detail: Record<string, unknown> | null }[] } | null>(null);
   const [ventilOuverte, setVentilOuverte] = useState<number | null>(null);
   const [ecritures, setEcritures] = useState<Ecriture[]>([]);
@@ -379,12 +382,14 @@ export default function JournalComptablePage() {
                 <td className="text-right">{fmt(e.lignes.reduce((s, l) => s + l.debit, 0))}</td>
                 <td>{e.statut === "VALIDEE" ? <span className="text-emerald-700">Validée</span> : <span className="text-amber-700">Brouillon</span>}</td>
                 <td className="space-x-2 text-xs whitespace-nowrap">
+                  <button className="underline text-slate-500" onClick={() => setSuivi(suivi === e.id ? null : e.id)}>suivi</button>
                   <button className="underline text-slate-500" onClick={async () => { if (historique?.id === e.id) { setHistorique(null); return; } const d = await appel(`/api/compta/ecritures/${e.id}`); if (d) setHistorique({ id: e.id, lignes: d.historique }); }}>historique</button>
                   {e.statut === "BROUILLON" ? <><button className="underline" onClick={() => editer(e)}>Modifier</button><button className="underline text-emerald-700" onClick={() => action(e, "valider")}>Valider</button><button className="underline text-red-600" onClick={() => action(e, "supprimer")}>Supprimer</button></> : e.origine !== "A_NOUVEAUX" && <button className="underline" onClick={() => action(e, "contrepasser")}>Contrepasser</button>}
                 </td>
               </tr>
             ))}
             {!ecritures.length && <tr><td colSpan={8} className="text-slate-500 py-4">Aucune écriture sur l&apos;exercice.</td></tr>}
+            {suivi && clientId && <tr><td colSpan={8} className="bg-amber-50/50 p-2 text-xs"><SuiviEcriture key={suivi} clientId={clientId} ecritureId={suivi} signaler={setMessage} /></td></tr>}
             {historique && (
               <tr><td colSpan={8} className="bg-slate-50 p-2 text-xs">
                 <strong>Piste d&apos;audit</strong>
@@ -395,6 +400,7 @@ export default function JournalComptablePage() {
         </table>
       )}
 
+      {clientId && onglet === "Subventions, social & archives" && <OngletSocial clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Emprunts" && <OngletEmprunts clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Analyse financière" && <OngletAnalyse clientId={clientId} exercice={exercice} signaler={setMessage} />}
       {clientId && onglet === "Assistant" && <OngletAssistant clientId={clientId} exercice={exercice} signaler={setMessage} />}
