@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { appelApi, champ, type Message } from "./commun";
+import DroitsDossier from "./DroitsDossier";
 
 type Params = { comptes: Record<string, string>; tauxTVA: number; seuils: { joursTiersAnciens: number; tvaMin: number; tvaMax: number }; planStrict: boolean; fiscalite: { prorata: number; regimeTVA: "DEBITS" | "ENCAISSEMENTS"; tauxRetenues: Record<string, number> } };
 type Compte = { id: string; numero: string; intitule: string; actif: boolean };
@@ -88,6 +89,7 @@ export default function OngletParametres({ clientId, signaler, surChangement }: 
         </table>
         {liste.length > 300 && <p className="text-xs text-slate-500">300 premiers comptes affichés : affinez le filtre.</p>}
       </div>
+      <DroitsDossier clientId={clientId} signaler={signaler} />
     </div>
   );
 }

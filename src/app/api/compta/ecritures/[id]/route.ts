@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { refuserSiNonHabilite } from "@/lib/compta/droits";
 import { OBJECT_ID } from "@/lib/compta/ids";
 import { controlerEcriture, contrepasser, periodeDe } from "@/lib/compta/journal";
 import { creerEcriture, periodesVerrouillees, validerEcriture, assurerJournaux, ligneSchema, controlerReferences, donneesLigne, exerciceDeDate, tracerHistorique } from "@/lib/compta/serveur";
@@ -17,6 +18,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const e = await prisma.ecritureComptable.findFirst({ where: { id } });
   if (!e) return NextResponse.json({ error: "Écriture introuvable." }, { status: 404 });
   if (e.statut === "VALIDEE") return NextResponse.json({ error: "Écriture validée : elle ne se modifie plus, contrepassez-la." }, { status: 409 });
+  const refusSaisie = await refuserSiNonHabilite(e.clientId, session, "saisie");
+  if (refusSaisie) return refusSaisie;
   const p = maj.safeParse(await req.json().catch(() => ({})));
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   const journaux = (await assurerJournaux(e.clientId, session.cabinetId)).map((j) => j.code);
@@ -40,6 +43,8 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const e = await prisma.ecritureComptable.findFirst({ where: { id }, select: { statut: true, clientId: true, cabinetId: true, journal: true, libelle: true, date: true } });
   if (!e) return NextResponse.json({ error: "Écriture introuvable." }, { status: 404 });
   if (e.statut === "VALIDEE") return NextResponse.json({ error: "Une écriture validée ne se supprime pas : contrepassez-la." }, { status: 409 });
+  const refusSaisie = await refuserSiNonHabilite(e.clientId, session, "saisie");
+  if (refusSaisie) return refusSaisie;
   await tracerHistorique(id, e.clientId, e.cabinetId, "SUPPRESSION", session.id, { journal: e.journal, libelle: e.libelle, date: e.date, lignes: await prisma.ligneEcriture.findMany({ where: { ecritureId: id }, select: { compte: true, debit: true, credit: true } }) });
   await prisma.ligneEcriture.deleteMany({ where: { ecritureId: id } });
   await prisma.ecritureComptable.deleteMany({ where: { id } });
@@ -55,6 +60,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!OBJECT_ID.test(id)) return NextResponse.json({ error: "Introuvable." }, { status: 404 });
   const p = action.safeParse(await req.json().catch(() => ({})));
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
+  const cible = await prisma.ecritureComptable.findFirst({ where: { id }, select: { clientId: true } });
+  if (!cible) return NextResponse.json({ error: "Écriture introuvable." }, { status: 404 });
+  const refus = await refuserSiNonHabilite(cible.clientId, session, "validation", p.data.action === "valider" ? id : undefined);
+  if (refus) return refus;
   if (p.data.action === "valider") {
     const r = await validerEcriture(id, session.id);
     return "erreur" in r ? NextResponse.json({ error: r.erreur }, { status: 400 }) : NextResponse.json(r);

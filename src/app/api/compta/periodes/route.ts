@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { refuserSiNonHabilite } from "@/lib/compta/droits";
 import { zId } from "@/lib/compta/ids";
 
 // Verrouillage d'une période (mois) : plus aucune saisie ni validation n'y est possible.
@@ -12,6 +13,8 @@ export async function POST(req: Request) {
   const p = z.object({ clientId: zId, periode: z.string().regex(/^\d{4}-\d{2}$/), verrouiller: z.boolean() }).safeParse(await req.json().catch(() => ({})));
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   const { clientId, periode, verrouiller } = p.data;
+  const refus = await refuserSiNonHabilite(clientId, session, "cloture");
+  if (refus) return refus;
   const v = await prisma.periodeVerrouillee.findFirst({ where: { clientId, periode } });
   if (verrouiller) {
     const brouillons = await prisma.ecritureComptable.count({ where: { clientId, periode, statut: "BROUILLON" } });

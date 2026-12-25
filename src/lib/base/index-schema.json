@@ -1533,5 +1533,13 @@
    "clientId"
   ],
   "unique": false
+ },
+ {
+  "collection": "accounting_interim_statements",
+  "champs": [
+   "clientId",
+   "createdAt"
+  ],
+  "unique": false
  }
 ]

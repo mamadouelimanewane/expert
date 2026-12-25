@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { refuserSiNonHabilite } from "@/lib/compta/droits";
 import { OBJECT_ID, zId } from "@/lib/compta/ids";
 import { creerEcriture, ligneSchema } from "@/lib/compta/serveur";
 
@@ -34,6 +35,8 @@ export async function POST(req: Request) {
   const p = schema.safeParse(await req.json().catch(() => ({})));
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   if (!(await prisma.client.findFirst({ where: { id: p.data.clientId }, select: { id: true } }))) return NextResponse.json({ error: "Client introuvable." }, { status: 404 });
+  const refus = await refuserSiNonHabilite(p.data.clientId, session, p.data.valider ? "validation" : "saisie") ?? (p.data.valider ? await refuserSiNonHabilite(p.data.clientId, session, "saisie") : null);
+  if (refus) return refus;
   if (p.data.valider && session.role === "ASSISTANT") return NextResponse.json({ error: "La validation revient à un collaborateur, un expert ou un administrateur." }, { status: 403 });
   if (p.data.documentId) {
     if (!(await prisma.document.findFirst({ where: { id: p.data.documentId, clientId: p.data.clientId }, select: { id: true } }))) return NextResponse.json({ error: "Pièce introuvable dans ce dossier." }, { status: 404 });

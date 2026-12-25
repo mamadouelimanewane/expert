@@ -3882,6 +3882,10 @@ model ParametresCompta {
   planStrict Boolean  @default(false)
   /// { prorata (%), regimeTVA: DEBITS|ENCAISSEMENTS, tauxRetenues: { BRS, LOYER, NON_RESIDENT } }
   fiscalite  Json?
+  /// Système comptable : NORMAL ou SMT (système minimal de trésorerie)
+  systeme    String   @default("NORMAL")
+  /// Droits par dossier : { saisie: [userId], validation: [userId], cloture: [userId], separationTaches: bool } — liste vide = règle par rôle
+  droits     Json?
   updatedAt  DateTime @updatedAt
 
   @@map("accounting_settings")
@@ -4069,4 +4073,20 @@ model RegleBancaire {
 
   @@index([clientId])
   @@map("accounting_bank_rules")
+}
+
+/// Situation intermédiaire publiée sur le portail du client (instantané figé au moment de la publication)
+model SituationPubliee {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String   @db.ObjectId
+  exercice  Int
+  periode   String   // AAAA-MM : fin de la période couverte
+  donnees   Json
+  commentaire String?
+  publieePar String?
+  createdAt DateTime @default(now())
+
+  @@index([clientId, createdAt])
+  @@map("accounting_interim_statements")
 }

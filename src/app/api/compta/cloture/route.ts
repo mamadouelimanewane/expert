@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
+import { refuserSiNonHabilite } from "@/lib/compta/droits";
 import { zId } from "@/lib/compta/ids";
 import { aNouveaux, resultatExercice } from "@/lib/compta/journal";
 import { bornesExercice, creerEcriture } from "@/lib/compta/serveur";
@@ -13,6 +14,8 @@ export async function POST(req: Request) {
   const p = z.object({ clientId: zId, exercice: z.number().int().min(2000).max(2100) }).safeParse(await req.json().catch(() => ({})));
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   const { clientId, exercice } = p.data;
+  const refus = await refuserSiNonHabilite(clientId, session, "cloture");
+  if (refus) return refus;
   const brouillons = await prisma.ecritureComptable.count({ where: { clientId, exercice, statut: "BROUILLON" } });
   if (brouillons) return NextResponse.json({ error: `${brouillons} écriture(s) en brouillon : validez-les ou supprimez-les avant de clôturer.` }, { status: 409 });
   const bornes = await bornesExercice(clientId, exercice);
