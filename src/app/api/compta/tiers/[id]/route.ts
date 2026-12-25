@@ -19,7 +19,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   return NextResponse.json({ tiers: t, lignes: lignes.map((l) => { solde += l.debit - l.credit; const e = ecr.find((x) => x.id === l.ecritureId); return { ...l, journal: e?.journal, numero: e?.numero, piece: e?.piece, solde: Math.round(solde * 100) / 100 }; }) });
 }
 
-const maj = z.object({ nom: z.string().trim().min(1).max(120).optional(), telephone: z.string().trim().max(30).nullable().optional(), email: z.string().trim().email().nullable().optional().or(z.literal("")), ninea: z.string().trim().max(30).nullable().optional(), delaiPaiementJours: z.number().int().min(0).max(365).optional(), actif: z.boolean().optional() });
+const maj = z.object({ nonResident: z.boolean().optional(), nom: z.string().trim().min(1).max(120).optional(), telephone: z.string().trim().max(30).nullable().optional(), email: z.string().trim().email().nullable().optional().or(z.literal("")), ninea: z.string().trim().max(30).nullable().optional(), delaiPaiementJours: z.number().int().min(0).max(365).optional(), actif: z.boolean().optional() });
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR", "ASSISTANT"]);

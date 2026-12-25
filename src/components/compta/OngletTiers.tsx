@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { appelApi, champ, fmt, type Message } from "./commun";
 
 type Balance = { aEchoir: number; j0_30: number; j31_60: number; j61_90: number; plus90: number; solde: number } | null;
-type Tiers = { id: string; type: string; code: string; nom: string; compteCollectif: string; telephone: string | null; email: string | null; delaiPaiementJours: number; actif: boolean; balance: Balance };
+type Tiers = { id: string; type: string; code: string; nom: string; compteCollectif: string; telephone: string | null; email: string | null; delaiPaiementJours: number; actif: boolean; nonResident?: boolean; balance: Balance };
 type LigneReleve = { id: string; date: string; journal?: string; numero?: number; piece?: string; libelle: string; debit: number; credit: number; lettrage: string | null; solde: number; echeance: string | null };
 const TYPES = [["CLIENT", "Client"], ["FOURNISSEUR", "Fournisseur"], ["SALARIE", "Salarié"], ["AUTRE", "Autre"]] as const;
 
@@ -59,7 +59,7 @@ export default function OngletTiers({ clientId, signaler, surChangement }: { cli
         <tbody>
           {liste.map((t) => (
             <tr key={t.id} className="border-t border-slate-100">
-              <td>{t.code}</td><td><button className="underline" onClick={() => ouvrir(t)}>{t.nom}</button></td><td>{t.compteCollectif}</td>
+              <td>{t.code}</td><td><button className="underline" onClick={() => ouvrir(t)}>{t.nom}</button></td><td>{t.compteCollectif}{t.type === "FOURNISSEUR" && <label className="ml-2 text-[10px] text-slate-500" title="Fournisseur non résident : TVA autoliquidée sur ses prestations"><input type="checkbox" className="mr-0.5 align-middle" checked={!!t.nonResident} onChange={async (e) => { const r = await fetch(`/api/compta/tiers/${t.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nonResident: e.target.checked }) }); if (r.ok) void charger(); }} />non résident</label>}</td>
               <td className="text-right">{fmt(t.balance?.aEchoir ?? 0)}</td><td className="text-right">{fmt(t.balance?.j0_30 ?? 0)}</td><td className="text-right">{fmt(t.balance?.j31_60 ?? 0)}</td><td className="text-right">{fmt(t.balance?.j61_90 ?? 0)}</td><td className="text-right text-red-700">{fmt(t.balance?.plus90 ?? 0)}</td><td className="text-right font-medium">{fmt(t.balance?.solde ?? 0) || "0"}</td>
             </tr>
           ))}

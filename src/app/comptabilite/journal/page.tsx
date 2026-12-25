@@ -20,6 +20,7 @@ import OngletSMT from "@/components/compta/OngletSMT";
 import OngletSituation from "@/components/compta/OngletSituation";
 import OngletCalendrierLiasse from "@/components/compta/OngletCalendrierLiasse";
 import OngletFinExercicePlus from "@/components/compta/OngletFinExercicePlus";
+import OngletTvaPaie from "@/components/compta/OngletTvaPaie";
 import OngletSocial from "@/components/compta/OngletSocial";
 import OngletAnalytique, { type Section } from "@/components/compta/OngletAnalytique";
 import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
@@ -32,7 +33,7 @@ type Ecriture = { id: string; journal: string; numero: number | null; date: stri
 type Verrou = { periode: string; cloture: boolean };
 type LigneBal = { compte: string; intitule: string; debit: number; credit: number; soldeDebiteur: number; soldeCrediteur: number };
 
-const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Situation intermédiaire", "Analyse financière", "Trésorerie simplifiée (SMT)", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Immobilisations & provisions", "Emprunts", "Subventions, social & archives", "Analytique & budgets", "Révision", "Dossier de révision", "Assistant", "Inventaire & extournes", "Flux, fiscal & cut-off", "Déclarations & états", "Calendrier fiscal & liasse", "Clôture", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
+const ONGLETS = ["Saisie", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Situation intermédiaire", "Analyse financière", "Trésorerie simplifiée (SMT)", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Immobilisations & provisions", "Emprunts", "Subventions, social & archives", "Analytique & budgets", "Révision", "Dossier de révision", "Assistant", "Inventaire & extournes", "Flux, fiscal & cut-off", "TVA, dérogatoires & paie", "Déclarations & états", "Calendrier fiscal & liasse", "Clôture", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
 const fmt = (n: number) => (n ? n.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) : "");
 const vide = (): Ligne => ({ compte: "", libelle: "", debit: 0, credit: 0 });
 
@@ -406,6 +407,7 @@ export default function JournalComptablePage() {
       )}
 
       {clientId && onglet === "Subventions, social & archives" && <OngletSocial clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
+      {clientId && onglet === "TVA, dérogatoires & paie" && <OngletTvaPaie clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Flux, fiscal & cut-off" && <OngletFinExercicePlus clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Calendrier fiscal & liasse" && <OngletCalendrierLiasse clientId={clientId} exercice={exercice} signaler={setMessage} ouvrirDeclarations={() => setOnglet("Déclarations & états")} />}
       {clientId && onglet === "Situation intermédiaire" && <OngletSituation clientId={clientId} exercice={exercice} signaler={setMessage} />}

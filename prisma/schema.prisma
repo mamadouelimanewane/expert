@@ -1327,6 +1327,9 @@ model FixedAsset {
 
   @@map("fixed_assets")
   @@index([cabinetId])
+  /// Plan fiscal s'il diffère du plan comptable (amortissements dérogatoires)
+  fiscalMethod     String?
+  fiscalLifeYears  Int?
 }
 
 // Centre de requetes client (justificatifs, signatures, informations
@@ -3799,6 +3802,8 @@ model TiersComptable {
   email            String?
   ninea            String?
   delaiPaiementJours Int    @default(30)
+  /// Fournisseur non résident : TVA sur ses prestations autoliquidée par le client
+  nonResident      Boolean  @default(false)
   actif            Boolean  @default(true)
   createdAt        DateTime @default(now())
 
