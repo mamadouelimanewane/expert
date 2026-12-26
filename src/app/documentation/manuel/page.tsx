@@ -17,6 +17,8 @@ import {
     ArrowRight
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
+import Link from "next/link";
+import { TELEPHONE_AFFICHE, TELEPHONE_LIEN, WHATSAPP_LIEN } from "@/lib/contact";
 
 const SECTIONS = [
     {
@@ -170,14 +172,9 @@ export default function UserManualPage() {
                     </div>
                 </div>
 
-                <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                    <input
-                        type="text"
-                        placeholder="Rechercher une aide..."
-                        className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/5 rounded-xl text-sm focus:border-primary/50 transition-all outline-none"
-                    />
-                </div>
+                <Link href="/aide" className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-200 hover:border-primary/50">
+                    <Search className="w-4 h-4 text-slate-400" /> Poser une question à l&apos;assistant
+                </Link>
 
                 <nav className="flex flex-col gap-2">
                     {SECTIONS.map((section) => {
@@ -201,6 +198,11 @@ export default function UserManualPage() {
                         );
                     })}
                 </nav>
+
+                <div className="mt-auto rounded-xl border border-white/10 bg-white/5 p-4 text-xs text-slate-300">
+                    <p className="font-bold text-white">Besoin de parler à quelqu&apos;un ?</p>
+                    <p className="mt-1">Appelez le <a href={TELEPHONE_LIEN} className="font-bold text-white underline">{TELEPHONE_AFFICHE}</a> ou <a href={WHATSAPP_LIEN} target="_blank" rel="noopener noreferrer" className="font-bold text-white underline">écrivez-nous sur WhatsApp</a>.</p>
+                </div>
 
                 <div className="mt-auto p-6 bg-primary/10 border border-primary/20 rounded-[30px] space-y-4">
                     <div className="flex items-center gap-3">

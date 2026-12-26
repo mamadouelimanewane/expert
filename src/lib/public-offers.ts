@@ -17,6 +17,6 @@ export const publicOffers = [
   },
   {
     id: "gold", name: "Gold · Agents IA", audience: "Cabinets et groupes avec agents IA", price: xof(PRIX_GOLD), annual: parAn(PRIX_GOLD),
-    features: ["Tout Pro", "Agents de clôture, pointage et risques d’audit", "Demandes clients et relances assistées", "Collègue IA et agents personnalisés", "Audit de groupe et consolidation", credits(CREDITS_IA_PAR_NIVEAU.gold)],
+    features: ["Tout Pro", "Agent analyste (chiffres vérifiés) et missions planifiées", "Agents de clôture, pointage, trésorerie et risques d’audit", "Collègue IA, agents personnalisés et connaissances du cabinet", "Audit de groupe et consolidation", credits(CREDITS_IA_PAR_NIVEAU.gold)],
   },
 ] as const;

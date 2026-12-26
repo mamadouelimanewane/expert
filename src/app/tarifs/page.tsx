@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TELEPHONE_AFFICHE, TELEPHONE_LIEN, WHATSAPP_LIEN } from "@/lib/contact";
 import { Check, ArrowRight } from "lucide-react";
 import { MarketingShell } from "@/components/home/MarketingShell";
 import { creditsTache, NIVEAUX, PACKS_IA, TACHES_TYPES } from "@/lib/ia/tarification";
@@ -152,6 +153,10 @@ export default function TarifsPage() {
             <div>
               <dt className="font-semibold">Les prix sont-ils hors taxes ?</dt>
               <dd className="mt-1 text-stone-600">Oui, tous les prix sont indiqués hors taxes, en francs CFA (XOF).</dd>
+            </div>
+            <div>
+              <dt className="font-semibold">Comment vous joindre ?</dt>
+              <dd className="mt-1 text-stone-600">Par téléphone au <a href={TELEPHONE_LIEN} className="font-semibold text-[#006B3F] underline">{TELEPHONE_AFFICHE}</a> ou <a href={WHATSAPP_LIEN} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#006B3F] underline">sur WhatsApp</a>, pour une question, une démonstration ou une offre sur devis.</dd>
             </div>
           </dl>
         </div>

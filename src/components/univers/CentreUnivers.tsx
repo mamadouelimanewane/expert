@@ -42,7 +42,7 @@ export function CentreUnivers({ variante = "complet" }: { variante?: "accueil" |
         {q.trim() && (
           <div className="mt-3" aria-live="polite">
             {resultats.length === 0
-              ? <p className="text-sm text-muted-foreground">Aucun écran ne correspond. Essayez un autre mot, ou parcourez les univers ci-dessous.</p>
+              ? <p className="text-sm text-muted-foreground">Aucun écran ne porte ce nom. <Link href={`/aide?q=${encodeURIComponent(q.trim())}`} className="font-bold text-primary">Poser la question à l&apos;assistant d&apos;aide</Link>, ou parcourez les univers ci-dessous.</p>
               : <ul className="grid gap-2 sm:grid-cols-2">
                   {resultats.map((r) => { const u = universParId(r.univers)!; return (
                     <li key={r.href}>

@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { TELEPHONE_AFFICHE, TELEPHONE_LIEN, WHATSAPP_LIEN } from "@/lib/contact";
 import Link from "next/link";
 import { ArrowRight, HelpCircle, Loader2, Send } from "lucide-react";
 import { toast } from "@/lib/toast";
@@ -10,10 +12,12 @@ import type { Parcours } from "@/lib/navigation/univers";
 type Reponse = { question: string; reponse: string | null; ecrans: { href: string; label: string; desc?: string; univers: string; groupe: string }[]; parcours: Parcours[] };
 const EXEMPLES = ["Comment déclarer la TVA du mois ?", "Où importer les relevés bancaires ?", "Comment faire la paie et payer les salariés ?", "Comment produire la liasse fiscale ?", "Comment relancer un client pour des pièces ?"];
 
-export default function AidePage() {
+function Aide() {
   const [question, setQuestion] = useState("");
   const [occupe, setOccupe] = useState(false);
   const [r, setR] = useState<Reponse | null>(null);
+  const params = useSearchParams();
+  const lance = useRef(false);
   const demander = async (q = question) => {
     if (q.trim().length < 3) return;
     setQuestion(q); setOccupe(true);
@@ -24,6 +28,8 @@ export default function AidePage() {
       setR(d);
     } finally { setOccupe(false); }
   };
+  // Question transmise dans l'adresse (?q=…) : posée automatiquement à l'ouverture.
+  useEffect(() => { const q = params.get("q"); if (q && !lance.current) { lance.current = true; void demander(q); } });
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <header>
@@ -54,6 +60,14 @@ export default function AidePage() {
           )}
         </section>
       )}
+      <aside className="rounded-2xl border border-border bg-card p-4 text-sm">
+        <p className="font-bold">Besoin de parler à quelqu&apos;un ?</p>
+        <p className="mt-1 text-muted-foreground">L&apos;équipe Cabinet 360 répond au <a href={TELEPHONE_LIEN} className="font-semibold text-primary">{TELEPHONE_AFFICHE}</a>, par téléphone ou <a href={WHATSAPP_LIEN} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary">sur WhatsApp</a>.</p>
+      </aside>
     </div>
   );
+}
+
+export default function AidePage() {
+  return <Suspense fallback={null}><Aide /></Suspense>;
 }

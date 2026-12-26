@@ -108,7 +108,7 @@ export default function HomePage() {
       <UniversAccueil />
       <AgentsAccueil />
       <ClientsOnglets />
-      <OffersSection />
+      <OffersSection accueil />
       <FaqAccueil />
 
       <section className="bg-[#006b42] text-white" aria-labelledby="final-titre">
