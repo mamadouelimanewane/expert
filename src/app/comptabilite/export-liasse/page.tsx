@@ -122,6 +122,15 @@ export default function ExportLiassePage() {
       setInfoDgid(`Modèle SMT de la DGID rempli : identification, fiche de dépôt, bilan SMT, compte de résultat SMT, état des créances et des dettes. À compléter : dirigeants, activités, informations obligatoires, état des stocks, suivi du matériel, cases de certification.${alertes ? ` À vérifier : ${alertes}.` : ""}${manquants ? ` Non placé : ${manquants}` : ""}`);
     } finally { setDgid(false); }
   };
+  const smtCoteIvoire = async () => {
+    setInfoDgid(null); setErreur(null);
+    const r = await fetch(`/api/comptabilite/liasse-ci?clientId=${clientId}&exercice=${exercice}`);
+    if (!r.ok) { const x = await r.json().catch(() => ({})); setErreur(x.error ?? "Erreur."); return; }
+    const alertes = decodeURIComponent(r.headers.get("X-Alertes") ?? "");
+    const blob = await r.blob();
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `SMT Cote d'Ivoire ${d?.identification.raisonSociale ?? ""} ${exercice}.xlsx`; a.click(); URL.revokeObjectURL(a.href);
+    setInfoDgid(`Liasse SMT de Côte d'Ivoire (imprimé de la DGI reproduit) : page de garde, fiche d'identification, bilan, variation de l'avoir net, compte de résultat, immobilisations, emprunts et détail des charges. À compléter : centre des impôts, régime fiscal, codes, signataires, inventaire des stocks, effectifs.${alertes ? ` À vérifier : ${alertes}` : ""}`);
+  };
   const ok = d?.concordance.every((c) => c.ok);
   return (
     <div className="space-y-4 p-6 text-sm">
@@ -140,6 +149,7 @@ export default function ExportLiassePage() {
         <button type="button" className="rounded border border-slate-300 px-3 py-1.5 disabled:opacity-50" disabled={!d} onClick={() => void annexeDgid("amortissements")}>Annexe : compte d&apos;amortissement</button>
         <button type="button" className="rounded border border-slate-300 px-3 py-1.5 disabled:opacity-50" disabled={!d} onClick={() => void annexeDgid("provisions")}>Annexe : provisions</button>
         <button type="button" className="rounded bg-slate-600 px-3 py-1.5 text-white disabled:opacity-50" disabled={!d || dgid} onClick={() => void modeleSmt()}>Modèle DGID système minimal (SMT)</button>
+        <button type="button" className="rounded border border-slate-300 px-3 py-1.5 disabled:opacity-50" disabled={!d} onClick={() => void smtCoteIvoire()}>Côte d&apos;Ivoire : SMT (DGI)</button>
       </div>
       {modeleCabinet !== undefined && !modeleRequis && (
         <p className="text-xs text-slate-500 print:hidden">Modèle officiel DGID utilisé : {modeleCabinet ? `version déposée par le cabinet le ${new Date(modeleCabinet.deposeLe).toLocaleDateString("fr-FR")} (${modeleCabinet.nom})` : modeleLivre ? "version livrée avec l'application (Sen-ETAFI)" : "aucun"} — <button type="button" className="underline" onClick={() => setModeleRequis(true)}>déposer une version plus récente</button> · modèles vierges : <a className="underline" href="/modeles-dgid/systeme-normal.xlsx">système normal</a>, <a className="underline" href="/modeles-dgid/smt.xlsx">SMT</a>, <a className="underline" href="/modeles-dgid/liste-clients.xlsx">liste des clients</a>, <a className="underline" href="/modeles-dgid/liste-sous-traitants.xlsx">sous-traitants</a></p>
