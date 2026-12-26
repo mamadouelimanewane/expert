@@ -7,6 +7,7 @@ import { ecritureDotations, ecritureHonoraires, ecriturePaie, ecritureVariationS
 import { bornesExercice, chargerParametres, creerEcriture } from "@/lib/compta/serveur";
 import { COLLECTIF_PAR_TYPE, prochainCodeTiers } from "@/lib/compta/tiers";
 import { ecartsDeConversion } from "@/lib/compta/devises";
+import { genererSalaires } from "@/lib/compta/paie-compta-serveur";
 
 export const maxDuration = 120;
 
@@ -74,8 +75,10 @@ export async function POST(req: Request) {
     if (!per || !["VALIDATED", "PAID"].includes(per.status)) return NextResponse.json({ error: "Période de paie validée introuvable." }, { status: 404 });
     const cle = `${b.action === "paie" ? "PAIE" : "PAIE_PAIEMENT"}:${per.id}`;
     if ((await deja(b.clientId, [cle])).size) return NextResponse.json({ error: "Écriture déjà générée pour cette période." }, { status: 409 });
+    // Écriture de salaires : même moteur que « Paie → comptabilité » (détail par organisme, retenues, réglages du dossier).
+    if (b.action === "paie") { const g = await genererSalaires(session, b.clientId, per.id, b.date); return "erreur" in g && g.erreur ? NextResponse.json({ error: g.erreur }, { status: g.statut ?? 400 }) : NextResponse.json({ ecriture: (g as { ecriture?: unknown }).ecriture, avertissement: ((g as { avertissements?: string[] }).avertissements ?? []).join(" ") || null }, { status: 201 }); }
+    if (await prisma.ecritureComptable.findFirst({ where: { clientId: b.clientId, sourceModule: { startsWith: `PAIE_REGL:${per.id}:` } }, select: { id: true } })) return NextResponse.json({ error: "Des règlements de salaires de cette période sont déjà comptabilisés bulletin par bulletin (Paie → comptabilité)." }, { status: 409 });
     const e = ecriturePaie(per.payslips, per.periodName, comptes);
-    if (b.action === "paie") return repondre(await creerEcriture({ ...base, journal: "OD", date: b.date, piece: `PAIE-${per.periodName}`.slice(0, 60), libelle: `Salaires ${per.periodName}`, lignes: e.lignes, sourceModule: cle }), { avertissement: e.avertissement });
     const net = e.totaux.netCalcule;
     return repondre(await creerEcriture({ ...base, journal: b.compteTresorerie.startsWith("57") ? "CA" : "BQ", date: b.date, piece: `PAIE-${per.periodName}`.slice(0, 60), libelle: `Paiement des salaires ${per.periodName}`, lignes: [{ compte: comptes.personnel, libelle: "Salaires nets", debit: net, credit: 0 }, { compte: b.compteTresorerie, libelle: "Salaires nets", debit: 0, credit: net }], sourceModule: cle }));
   }

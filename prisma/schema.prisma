@@ -1306,6 +1306,8 @@ model Payslip {
   paiementLe      DateTime?
   paiementRef     String?
   paiementMotif   String?
+  /// Écriture comptable de règlement de ce bulletin (liaison paie → comptabilité).
+  reglementEcritureId String? @db.ObjectId
 
   // Relations
   employeeId String   @db.ObjectId
@@ -3963,6 +3965,8 @@ model ParametresCompta {
   systeme    String   @default("NORMAL")
   /// Droits par dossier : { saisie: [userId], validation: [userId], cloture: [userId], separationTaches: bool } — liste vide = règle par rôle
   droits     Json?
+  /// Liaison paie → comptabilité : { detail, parSalarie, auto, comptes: { retraite, securiteSociale, autresOrganismes, … } }
+  paie       Json?
   updatedAt  DateTime @updatedAt
 
   @@map("accounting_settings")
@@ -4742,6 +4746,8 @@ model AvanceSalaire {
   echeancier    Json
   statut        String   @default("EN_COURS") // EN_COURS, SOLDE, ANNULE
   modeVersement String?
+  /// Écriture comptable du versement de l'avance (D 421 / C trésorerie).
+  ecritureId    String?  @db.ObjectId
   notes         String?
   creeParId     String?  @db.ObjectId
   createdAt     DateTime @default(now())

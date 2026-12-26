@@ -37,7 +37,7 @@ export default function OngletModules({ clientId, exercice, signaler, surChangem
       </div>
 
       <div className={carte}>
-        <h3 className="font-semibold text-sm">Paie</h3>
+        <h3 className="font-semibold text-sm">Paie <a href={`/payroll/comptabilite?clientId=${clientId}`} className="ml-2 text-xs font-normal text-primary underline">liaison détaillée : organismes, règlements par salarié, avances, reversements, concordance →</a></h3>
         <div className="flex gap-2 items-end text-sm">
           <label>Date de l&apos;écriture<br /><input type="date" className={champ} value={datePaie} onChange={(e) => setDatePaie(e.target.value)} /></label>
           <label>Paiement par<br /><select className={champ} value={tresoPaie} onChange={(e) => setTresoPaie(e.target.value)}><option value="521100">Banque</option><option value="571100">Caisse</option></select></label>

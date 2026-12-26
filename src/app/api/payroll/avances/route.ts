@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { requireStaff, requireWriteAccess } from "@/lib/api-auth";
 import { AuditService } from "@/lib/audit";
 import { echeancier, soldeAvance, type Echeance } from "@/lib/payroll/retenues";
+import { contextePaieCompta, genererAvance } from "@/lib/compta/paie-compta-serveur";
 
 const ID = z.string().regex(/^[0-9a-f]{24}$/);
 
@@ -48,5 +49,7 @@ export async function POST(req: Request) {
   const libelle = b.libelle || ({ ACOMPTE: "Acompte sur salaire", AVANCE: "Avance sur salaire", PRET: "Prêt au salarié" } as const)[b.type];
   const a = await prisma.avanceSalaire.create({ data: { cabinetId: session.cabinetId, clientId: b.clientId, employeeId: b.employeeId, type: b.type, libelle, dateOctroi: new Date(`${b.dateOctroi}T00:00:00Z`), montant: Math.round(b.montant), echeancier: echeancier(Math.round(b.montant), n, b.premierMois), modeVersement: b.modeVersement ?? null, notes: b.notes ?? null, creeParId: session.id } });
   await AuditService.log({ action: "CREATE", entity: "AVANCE_SALAIRE", entityId: a.id, newValue: { type: b.type, montant: b.montant, echeances: n, salarie: `${e.firstName} ${e.lastName}` }, details: `${libelle} accordé(e) à ${e.firstName} ${e.lastName}` });
-  return NextResponse.json({ avance: a }, { status: 201 });
+  let comptabilite: unknown = null;
+  try { if ((await contextePaieCompta(b.clientId)).cp.auto) comptabilite = await genererAvance(session, a.id, b.dateOctroi); } catch { comptabilite = { erreur: "Versement non comptabilisé automatiquement." }; }
+  return NextResponse.json({ avance: a, comptabilite }, { status: 201 });
 }

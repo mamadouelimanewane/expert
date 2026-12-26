@@ -162,6 +162,9 @@ export function HistoriquePaie({ clientId, version = 0, onChange }: { clientId: 
                     <a href={`/payroll/declarations/${p.id}`} target="_blank" rel="noopener" title="Bordereaux de déclarations sociales et fiscales pré-remplis" className={cn(lien, "text-primary hover:bg-primary/10")}>
                       <Landmark className="w-4 h-4" /> Déclarations
                     </a>
+                    <a href={`/payroll/comptabilite?clientId=${clientId}`} title="Écritures comptables de la paie (salaires, règlements, reversements)" className={cn(lien, "text-primary hover:bg-primary/10")}>
+                        Compta
+                    </a>
                     <a href={`/payroll/virements/${p.id}`} title="Ordre de virement, fichiers banque et Mobile Money, suivi des règlements" className={cn(lien, "text-primary hover:bg-primary/10")}>
                         Virements
                     </a>

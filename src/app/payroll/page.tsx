@@ -274,7 +274,8 @@ export default function PayrollDashboard() {
                 <input type="month" value={moisPaie} onChange={(e) => { setMoisPaie(e.target.value); setVariables(null); setIsPaid(false); }} className="rounded-lg border border-white/10 bg-slate-950/50 px-2 py-1 text-white" />
               </label>
               <span className="text-xs text-slate-500">Période : {libelleMois(moisPaie)}</span>
-              <Link href={`/payroll/avances?clientId=${selectedClient}`} className="ml-auto rounded-xl border border-white/10 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/5">Acomptes, prêts et retenues</Link>
+              <Link href={`/payroll/comptabilite?clientId=${selectedClient}`} className="ml-auto rounded-xl border border-white/10 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/5">Paie → comptabilité</Link>
+              <Link href={`/payroll/avances?clientId=${selectedClient}`} className=" rounded-xl border border-white/10 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/5">Acomptes, prêts et retenues</Link>
               <a href={`/api/payroll/etat-annuel?clientId=${selectedClient}&annee=${Number(moisPaie.slice(0, 4)) - 1}`} className="rounded-xl border border-white/10 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/5">État annuel {Number(moisPaie.slice(0, 4)) - 1}</a>
               <a href={`/api/payroll/etat-annuel?clientId=${selectedClient}&annee=${moisPaie.slice(0, 4)}`} className="rounded-xl border border-white/10 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/5">État {moisPaie.slice(0, 4)} (en cours)</a>
             </div>

@@ -29,6 +29,7 @@ export default function PaieCabinetPage() {
       {d?.dossier && <>
         <div className="flex flex-wrap items-center gap-3">
           <Link href={`/payroll?clientId=${d.dossier.id}`} className={bouton}>Calculer la paie du mois</Link>
+          <Link href={`/payroll/comptabilite?clientId=${d.dossier.id}`} className="rounded-xl border border-border px-4 py-2 text-sm font-bold">Paie → comptabilité (règlements, reversements, réglages)</Link>
           <label className="text-xs font-semibold text-muted-foreground">Date des écritures<input type="date" className={`${champ} ml-2 inline w-44`} value={date} onChange={(e) => setDate(e.target.value)} /></label>
           <span className="text-xs text-muted-foreground">Moteur de paie : {d.dossier.country === "CI" ? "Côte d'Ivoire" : d.dossier.country === "SN" ? "Sénégal" : d.dossier.country}</span>
         </div>

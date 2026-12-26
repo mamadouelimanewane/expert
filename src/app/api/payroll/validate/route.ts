@@ -5,6 +5,7 @@ import { calculatePayroll, estPaysSupporte, PAYS_SUPPORTES, obtenirReglesPaie } 
 import { AuditService } from "@/lib/audit";
 import { moisDePeriode } from "@/lib/payroll/periode";
 import { calculerRetenues, imputerRetenues, retenuesOuvertes, type RetenueManuelle } from "@/lib/payroll/retenues-serveur";
+import { contextePaieCompta, genererSalaires } from "@/lib/compta/paie-compta-serveur";
 
 /**
  * Valide une période de paie et enregistre les bulletins.
@@ -150,7 +151,16 @@ export async function POST(req: Request) {
             details: `Paie validée : ${periodName} (${payslips.length} bulletins)`,
         });
 
-        return NextResponse.json({ success: true, period, payslips, paymentDisbursed: false, reglesPaie });
+        // Liaison paie → comptabilité : écriture de salaires passée en brouillon si le dossier l'a demandé.
+        let comptabilite: { ecritureId?: string; erreur?: string } | null = null;
+        try {
+            if ((await contextePaieCompta(clientId)).cp.auto) {
+                const g = await genererSalaires(session, clientId, period.id);
+                comptabilite = "erreur" in g && g.erreur ? { erreur: g.erreur } : { ecritureId: (g as { ecriture?: { id: string } }).ecriture?.id };
+            }
+        } catch { comptabilite = { erreur: "Écriture de salaires non générée : à passer depuis « Paie → comptabilité »." }; }
+
+        return NextResponse.json({ success: true, period, payslips, paymentDisbursed: false, reglesPaie, comptabilite });
     } catch (error) {
         console.error("[Payroll Validate] Error:", error);
         return NextResponse.json({ error: "Erreur serveur" }, { status: 500 });
