@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Landmark, Menu } from "lucide-react";
+import { ArrowRight, ChevronDown, Landmark, Menu, MessageCircle, Phone } from "lucide-react";
 import { CabinetHeroVideo } from "@/components/public/CabinetHeroVideo";
 import { OffersSection } from "@/components/public/OffersSection";
 import { ApercuProduit } from "@/components/home/ApercuProduit";
@@ -8,6 +8,7 @@ import { AgentsAccueil } from "@/components/home/AgentsAccueil";
 import { ClientsOnglets } from "@/components/home/ClientsOnglets";
 import { FaqAccueil } from "@/components/home/FaqAccueil";
 import { NOMBRE_ECRANS_UNIVERS, PARCOURS, UNIVERS } from "@/lib/navigation/univers";
+import { TELEPHONE_AFFICHE, TELEPHONE_LIEN, WHATSAPP_LIEN } from "@/lib/contact";
 
 // Page d'accueil publique : une action principale (l'essai gratuit), la puissance visible dès le
 // premier écran, puis dans l'ordre : l'application (univers et parcours), les agents IA et leurs
@@ -118,13 +119,15 @@ export default function HomePage() {
           </div>
           <div className="flex flex-wrap gap-3">
             <Link href={ESSAI} className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3.5 font-extrabold text-[#006b42] hover:bg-[#e8f3eb]">Démarrer l&apos;essai gratuit <ArrowRight size={18} /></Link>
-            <Link href="/decouvrir" className="inline-flex items-center gap-2 rounded-xl border-2 border-white/70 px-5 py-3.5 font-bold text-white hover:bg-[#005535]">Voir tous les outils</Link>
+            <a href={WHATSAPP_LIEN} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border-2 border-white/70 px-5 py-3.5 font-bold text-white hover:bg-[#005535]"><MessageCircle size={18} /> Nous écrire sur WhatsApp</a>
           </div>
+          <p className="w-full text-sm text-white/85">Une question avant de vous lancer ? Appelez-nous au <a href={TELEPHONE_LIEN} className="font-bold text-white underline underline-offset-2">{TELEPHONE_AFFICHE}</a> ou écrivez-nous sur WhatsApp.</p>
         </div>
       </section>
 
       <footer id="ecosysteme" className="mx-auto flex max-w-7xl flex-wrap items-center gap-5 px-5 py-8 text-sm text-[#506359] sm:px-8">
         <span className="mr-auto font-bold text-[#192c25]">Cabinet 360</span>
+        <a href={WHATSAPP_LIEN} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-[#006b42]"><MessageCircle size={15} /> WhatsApp</a><a href={TELEPHONE_LIEN} className="inline-flex items-center gap-1"><Phone size={15} /> {TELEPHONE_AFFICHE}</a>
         <Link href="/decouvrir">Catalogue des outils</Link><Link href="/tarifs">Tarifs</Link><Link href="/abonnement">Abonnement</Link><Link href="/login">Se connecter</Link>
         <span className="flex w-full flex-wrap gap-4 border-t border-[#dce4de] pt-4 text-xs"><Link href="/conditions">Conditions d&apos;utilisation</Link><Link href="/mentions-legales">Mentions légales</Link><Link href="/confidentialite">Confidentialité</Link><Link href="/securite">Sécurité</Link></span>
       </footer>

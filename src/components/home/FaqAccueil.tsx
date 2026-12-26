@@ -1,3 +1,5 @@
+import { TELEPHONE_AFFICHE } from "@/lib/contact";
+
 const QUESTIONS = [
   { q: "Puis-je essayer avant de m'engager ?", r: "Oui : l'essai gratuit dure 7 jours, avec les droits de l'offre Pro. L'offre Gratuit reste ensuite disponible sans limite de durée (1 utilisateur, 3 dossiers), et les cabinets inscrits à l'Ordre ont des dossiers illimités." },
   { q: "Comment reprendre mes dossiers depuis un autre logiciel ?", r: "L'écran de reprise importe vos balances, grands livres et fichiers d'écritures. L'agent de paramétrage propose ensuite les comptes manquants et les règles d'imputation, que vous validez." },
@@ -5,6 +7,7 @@ const QUESTIONS = [
   { q: "Que fait exactement l'intelligence artificielle ?", r: "Elle lit les pièces, propose des imputations, rédige des notes d'analyse et des scénarios. Elle ne valide aucune écriture, ne dépose aucune déclaration et ne paie rien : l'expert relit et décide. Les chiffres de ses notes sont revérifiés dans les écritures." },
   { q: "Faut-il une formation pour démarrer ?", r: "Les écrans sont rangés par univers métier, des parcours guidés mènent pas à pas des tâches courantes, et l'assistant « Comment faire… ? » répond aux questions. L'Académie Cabinet 360 propose aussi des cours et un certificat." },
   { q: "Comment se passe le paiement ?", r: "Par utilisateur et par mois, en mensuel ou en annuel (deux mois offerts). Le paiement en ligne passe par un prestataire de paiement local ; un reçu est émis à chaque règlement." },
+  { q: "Comment vous joindre ?", r: `Par téléphone ou sur WhatsApp au ${TELEPHONE_AFFICHE}, pour une question, une démonstration ou l'accompagnement de votre cabinet.` },
 ];
 
 export function FaqAccueil() {
