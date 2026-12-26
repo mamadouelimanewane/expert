@@ -21,7 +21,7 @@ export async function POST(req: Request) {
       reponse = (await completer(
         `Tu es l'assistant d'aide de Cabinet 360, logiciel des cabinets d'expertise comptable. Réponds en 2 à 4 phrases simples à la question du collaborateur en t'appuyant UNIQUEMENT sur les écrans et parcours fournis : nomme l'écran à ouvrir (son libellé exact) et l'ordre des étapes. N'invente aucun écran, aucun menu et aucune fonction. Si rien ne répond vraiment à la question, dis-le simplement.`,
         JSON.stringify({ question, ecrans: trouve.ecrans.map((e) => ({ libelle: e.label, description: e.desc, univers: e.univers })), parcours: trouve.parcours.map((p) => ({ titre: p.titre, etapes: p.etapes.map((e) => e.titre) })) }),
-        { maxTokens: 300, fonction: "agent-aide", qualite: "standard", contexte: { cabinetId: session.cabinetId, userId: session.id } },
+        { maxTokens: 1500, fonction: "agent-aide", qualite: "standard", contexte: { cabinetId: session.cabinetId, userId: session.id } },
       )).trim();
     } catch (e) { reponse = null; avertissement = `Réponse rédigée indisponible : ${e instanceof Error ? e.message.slice(0, 160) : "IA indisponible"}`; }
   }

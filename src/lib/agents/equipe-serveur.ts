@@ -82,7 +82,7 @@ export async function analyserUnDossier(p: { cabinetId: string; clientId: string
     try {
       const fiches = connaissancesPertinentes(await connaissancesDuCabinet(p.cabinetId), `analyse mensuelle ${client} ${c.sector ?? ""} ${a.constats.map((x) => x.titre).join(" ")}`);
       const donnees = JSON.stringify({ dossier: client, secteur: c.sector, moisDeReference: a.reference, faits: a.faits, constatsCalcules: a.constats.map((x) => ({ niveau: x.niveau, titre: x.titre, faits: x.faits })) });
-      const opts = { maxTokens: 900, reglesCabinet: true, fonction: "agent-analyste", qualite: "standard" as const, masquer: [client], contexte: { cabinetId: p.cabinetId, userId: p.userId ?? null } };
+      const opts = { maxTokens: 3000, reglesCabinet: true, fonction: "agent-analyste", qualite: "standard" as const, masquer: [client], contexte: { cabinetId: p.cabinetId, userId: p.userId ?? null } };
       let texte = (await completer(CONSIGNE_ANALYSTE + blocConnaissances(fiches), donnees, opts)).trim();
       verification = verifierNote(texte, a.faits);
       // Superviseur : une seconde rédaction si des chiffres ne se retrouvent pas dans les faits.
@@ -138,7 +138,7 @@ export async function planifierTresorerie(p: { cabinetId: string; clientId: stri
       const brut = await completer(
         `Tu es l'agent planificateur d'un cabinet d'expertise comptable. À partir de trois scénarios de trésorerie calculés, propose au plus 5 actions concrètes et réalistes pour le dirigeant (relances, échéanciers fiscaux et sociaux, report de dépenses, découvert ou crédit de campagne, négociation fournisseurs). Ne cite aucun chiffre absent des données. Réponds en JSON : {"recommandations": ["…"]}. L'expert et le dirigeant décident.`,
         JSON.stringify({ dossier: client, scenarios, delaiClientsJours: ra.delaiClientsJours, delaiFournisseursJours: ra.delaiFournisseursJours }),
-        { maxTokens: 700, json: true, reglesCabinet: true, fonction: "agent-planificateur", qualite: "standard", masquer: [client], contexte: { cabinetId: p.cabinetId, userId: p.userId ?? null } },
+        { maxTokens: 2500, json: true, reglesCabinet: true, fonction: "agent-planificateur", qualite: "standard", masquer: [client], contexte: { cabinetId: p.cabinetId, userId: p.userId ?? null } },
       );
       const j = JSON.parse(extraireJson(brut)) as { recommandations?: unknown };
       recommandations = Array.isArray(j.recommandations) ? j.recommandations.filter((x): x is string => typeof x === "string").slice(0, 5) : [];
