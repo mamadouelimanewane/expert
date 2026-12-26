@@ -4335,3 +4335,24 @@ model EngagementHorsBilan {
   @@index([clientId])
   @@map("accounting_off_balance_commitments")
 }
+
+/// Ajustement proposé lors de la révision : accepté (écriture brouillon générée), refusé (anomalie non corrigée) ou en suspens.
+model AjustementRevision {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?  @db.ObjectId
+  clientId    String   @db.ObjectId
+  exercice    Int
+  libelle     String
+  nature      String   @default("FACTUELLE") // FACTUELLE | JUGEMENT | EXTRAPOLEE
+  cycle       String?
+  lignes      Json     // [{ compte, libelle, debit, credit }]
+  statut      String   @default("PROPOSE") // PROPOSE | ACCEPTE | REFUSE
+  motif       String?
+  ecritureId  String?  @db.ObjectId
+  creeParId   String?  @db.ObjectId
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([cabinetId, clientId, exercice])
+  @@map("audit_adjustments")
+}

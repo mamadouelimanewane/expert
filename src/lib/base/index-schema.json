@@ -1673,5 +1673,14 @@
    "clientId"
   ],
   "unique": false
+ },
+ {
+  "collection": "audit_adjustments",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "exercice"
+  ],
+  "unique": false
  }
 ]

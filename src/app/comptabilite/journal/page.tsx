@@ -27,6 +27,7 @@ import SelecteurGroupe from "@/components/compta/SelecteurGroupe";
 import OngletSocial from "@/components/compta/OngletSocial";
 import OngletAnnexe from "@/components/compta/OngletAnnexe";
 import OngletRisques from "@/components/compta/OngletRisques";
+import OngletSyntheseRevision from "@/components/compta/OngletSyntheseRevision";
 import OngletAnalytique, { type Section } from "@/components/compta/OngletAnalytique";
 import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
 
@@ -38,7 +39,7 @@ type Ecriture = { id: string; journal: string; numero: number | null; date: stri
 type Verrou = { periode: string; cloture: boolean };
 type LigneBal = { compte: string; intitule: string; debit: number; credit: number; soldeDebiteur: number; soldeCrediteur: number };
 
-const ONGLETS = ["Saisie", "Entité (société, ONG, GIE)", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Situation intermédiaire", "Analyse financière", "Trésorerie simplifiée (SMT)", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Immobilisations & provisions", "Emprunts", "Subventions, social & archives", "Analytique & budgets", "Révision", "Contrôles, budget & circularisation", "Dossier de révision", "Assistant", "Inventaire & extournes", "Flux, fiscal & cut-off", "TVA, dérogatoires & paie", "Déclarations & états", "Annexe & capitaux propres", "Provisions, engagements & impôt", "Calendrier fiscal & liasse", "Clôture", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
+const ONGLETS = ["Saisie", "Entité (société, ONG, GIE)", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Situation intermédiaire", "Analyse financière", "Trésorerie simplifiée (SMT)", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Immobilisations & provisions", "Emprunts", "Subventions, social & archives", "Analytique & budgets", "Révision", "Contrôles, budget & circularisation", "Dossier de révision", "Synthèse de révision", "Assistant", "Inventaire & extournes", "Flux, fiscal & cut-off", "TVA, dérogatoires & paie", "Déclarations & états", "Annexe & capitaux propres", "Provisions, engagements & impôt", "Calendrier fiscal & liasse", "Clôture", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
 const fmt = (n: number) => (n ? n.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) : "");
 const vide = (): Ligne => ({ compte: "", libelle: "", debit: 0, credit: 0 });
 
@@ -414,6 +415,7 @@ export default function JournalComptablePage() {
       )}
 
       {clientId && onglet === "Annexe & capitaux propres" && <OngletAnnexe clientId={clientId} exercice={exercice} signaler={setMessage} />}
+      {clientId && onglet === "Synthèse de révision" && <OngletSyntheseRevision clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Provisions, engagements & impôt" && <OngletRisques clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Subventions, social & archives" && <OngletSocial clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Entité (société, ONG, GIE)" && <OngletEntite clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
