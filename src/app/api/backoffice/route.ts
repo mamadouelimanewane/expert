@@ -8,12 +8,13 @@ import { ILLIMITE, limitesCabinet, nouvelleFin, offreDePlan, PLAN_DE_OFFRE } fro
 import { isEmailSendConfigured } from "@/lib/email-send";
 import { versusConfigure } from "@/lib/paiements/versus";
 import { supprimerCabinet, suppressionPossible } from "@/lib/saas/cloture";
+import { journalOperateur } from "@/lib/securite/journal-operateur";
 
 // Back-office de la plateforme (opérateurs PLATEFORME_ADMINS) : synthèse, cabinets, journal, configuration.
 const debutMois = () => { const d = new Date(); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)); };
 
 export async function GET(req: Request) {
-  const { denied } = await requireOperateur();
+  const { session, denied } = await requireOperateur();
   if (denied) return denied;
   const u = new URL(req.url), vue = u.searchParams.get("vue") ?? "synthese";
 
@@ -65,9 +66,31 @@ export async function GET(req: Request) {
       prismaSystem.client.count({ where: { cabinetId: id, isActive: true } }),
       prismaSystem.demandeEssai.findFirst({ where: { cabinetConvertiId: id }, select: { name: true, email: true, createdAt: true, message: true } }).catch(() => null),
     ]);
+    // Vue de diagnostic : seulement si le cabinet a accordé un accès du support en cours.
+    const acces = await prismaSystem.accesSupport.findFirst({ where: { cabinetId: id, revoqueLe: null, fin: { gt: new Date() } }, orderBy: { debut: "desc" } });
+    let diagnostic: unknown = null;
+    if (acces) {
+      const [clients, ecritures, documents, bulletins] = await Promise.all([
+        prismaSystem.client.findMany({ where: { cabinetId: id }, select: { id: true, companyName: true, firstName: true, lastName: true, isActive: true }, orderBy: { companyName: "asc" }, take: 200 }),
+        prismaSystem.ecritureComptable.groupBy({ by: ["clientId", "statut"], where: { cabinetId: id }, _count: { _all: true }, _max: { date: true } }),
+        prismaSystem.document.count({ where: { cabinetId: id } }),
+        prismaSystem.payslip.count({ where: { cabinetId: id } }),
+      ]);
+      diagnostic = {
+        fin: acces.fin, motif: acces.motif, documents, bulletins,
+        dossiers: clients.map((cl) => { const e = ecritures.filter((x) => x.clientId === cl.id); return { nom: cl.companyName || `${cl.firstName ?? ""} ${cl.lastName ?? ""}`.trim() || "—", actif: cl.isActive, brouillons: e.find((x) => x.statut === "BROUILLON")?._count._all ?? 0, validees: e.find((x) => x.statut === "VALIDEE")?._count._all ?? 0, derniere: e.reduce<Date | null>((m, x) => (x._max.date && (!m || x._max.date > m) ? x._max.date : m), null) }; }),
+      };
+      await prismaSystem.accesSupport.update({ where: { id: acces.id }, data: { utiliseLe: new Date() } });
+      await journalOperateur(session.email, "SUPPORT_CONSULTATION", `Vue de diagnostic (accès accordé jusqu'au ${acces.fin.toISOString()})`, id);
+      if (!acces.utiliseLe) {
+        await prismaSystem.evenementSecurite.create({ data: { type: "SUPPORT_CONSULTE", adresse: "support Cabinet 360", cabinetId: id } }).catch(() => undefined);
+        const admins = utilisateurs.filter((x) => x.role === "ADMIN" && x.isActive);
+        if (admins.length) await prismaSystem.notification.createMany({ data: admins.map((a) => ({ cabinetId: id, userId: a.id, type: "INFO" as const, title: "Le support a consulté votre cabinet", message: `Consultation en lecture seule dans le cadre de l'accès accordé (« ${acces.motif} »).`, lien: "/settings/securite-cabinet" })) }).catch(() => undefined);
+      }
+    }
     const parMois: Record<string, number> = {};
     for (const x of ia) { const m = x.createdAt.toISOString().slice(0, 7); parMois[m] = (parMois[m] ?? 0) + (x.credits ?? 0); }
-    return NextResponse.json({ cabinet: { ...c, offre: offreDePlan(c.plan), limites: limitesCabinet(c), demo: SLUGS_DEMO.has(c.slug) }, utilisateurs, paiements, journal, iaParMois: parMois, dossiers, demandeEssai, suppression: suppressionPossible(c) });
+    return NextResponse.json({ cabinet: { ...c, offre: offreDePlan(c.plan), limites: limitesCabinet(c), demo: SLUGS_DEMO.has(c.slug) }, utilisateurs, paiements, journal, iaParMois: parMois, dossiers, demandeEssai, suppression: suppressionPossible(c), diagnostic, accesSupport: !!acces });
   }
 
   if (vue === "journal") {
@@ -118,6 +141,7 @@ export async function POST(req: Request) {
     if (b.confirmation !== c.slug) return NextResponse.json({ error: "Pour confirmer, saisissez exactement l'identifiant du cabinet." }, { status: 400 });
     if (SLUGS_DEMO.has(c.slug)) return NextResponse.json({ error: "Les cabinets de démonstration se gèrent depuis l'onglet Démonstrations." }, { status: 409 });
     const bilan = await supprimerCabinet(c.id);
+    await journalOperateur(session.email, "SUPPRESSION_CABINET", `${c.nom} (${c.slug})`, c.id);
     await prismaSystem.auditLog.create({ data: { cabinetId: c.id, userId: session.id, action: "BACKOFFICE_SUPPRESSION", entity: "Cabinet", entityId: c.id, details: `Cabinet ${c.nom} supprimé définitivement : ${Object.entries(bilan).map(([k, v]) => `${k} ${v}`).join(", ")}` } }).catch(() => undefined);
     return NextResponse.json({ ok: true, message: "Cabinet et données supprimés définitivement (reçus et journal conservés)." });
   }
@@ -144,6 +168,7 @@ export async function POST(req: Request) {
     texte = b.verifie ? "Inscription à l'Ordre vérifiée" : "Vérification de l'Ordre retirée";
   }
   await prismaSystem.cabinet.update({ where: { id: c.id }, data });
+  await journalOperateur(session.email, `CABINET_${b.action.toUpperCase()}`, `${texte} — ${c.nom}`, c.id);
   await prismaSystem.auditLog.create({ data: { cabinetId: c.id, userId: session.id, action: "BACKOFFICE_CABINET", entity: "Cabinet", entityId: c.id, details: `${texte} — ${c.nom}` } }).catch(() => undefined);
   return NextResponse.json({ ok: true, message: texte });
 }

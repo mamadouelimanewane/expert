@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { rattacherParrain } from "@/lib/commercial/pilotage-serveur";
 import { ESSAI_CABINET_JOURS } from "@/lib/trial-duration";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
@@ -44,6 +45,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   let envoye = true;
   try { await envoyerLien(email, prenom || d.name, jeton, "INVITATION", cabinet.nom); } catch { envoye = false; }
   await prismaSystem.demandeEssai.update({ where: { id }, data: { statut: "CONVERTIE", cabinetConvertiId: cabinet.id, convertieLe: new Date() } });
+  await rattacherParrain(cabinet.id, d.codeParrainage).catch(() => undefined);
   await journaliser("PROSPECT_CONVERTI", email, { cabinetId: cabinet.id, userId: session.id });
   return NextResponse.json({ ok: true, cabinet: { id: cabinet.id, slug, nom: cabinet.nom }, envoye, lien: envoye ? undefined : lienDefinition(jeton) });
 }

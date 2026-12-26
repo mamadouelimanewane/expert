@@ -1,4 +1,5 @@
 // Abonnements : ouverture du paiement, confirmation auprès de Versus, activation, contrôle des limites.
+import { parrainageAcquis } from "@/lib/commercial/pilotage-serveur";
 import { NextResponse } from "next/server";
 import { prismaSystem } from "@/lib/prisma";
 import { consulterPaiement, ErreurVersus, versusConfigure } from "@/lib/paiements/versus";
@@ -44,6 +45,7 @@ export async function activerPaiement(paiementId: string, montantRecu: number, s
   await prismaSystem.cabinet.update({ where: { id: p.cabinetId }, data: { plan: PLAN_DE_OFFRE[p.offre as Offre], statut: "ACTIVE", abonnementFin: fin, periodicite: p.periodicite, maxCollaborateurs: p.utilisateurs, maxDossiers: ILLIMITE, lastPaidAt: new Date(), lastPaidMonths: mois } });
   await journal(p.cabinetId, `Abonnement ${p.offre} activé jusqu'au ${fin.toISOString().slice(0, 10)} (${p.utilisateurs} utilisateur(s), ${p.montant} XOF, ${p.referenceExterne}, reçu ${numeroRecu})`);
   await notifierAbonnement(p.cabinetId, { type: "PAYE", offre: p.offre, montant: p.montant, fin, numeroRecu, paiementId: p.id });
+  await parrainageAcquis(p.cabinetId);
   return { active: true, fin };
 }
 

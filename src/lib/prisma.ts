@@ -5,6 +5,7 @@ import { isCabinetActif } from "./tenant";
 import { getPortalTenantContext } from "./tenant-context";
 import { auditLogOperationAllowed, auditReviewEventOperationAllowed } from "./audit-log-policy";
 import { TENANT_MODEL_NAMES } from "./tenant-models";
+import { ipAutorisee, ipDeRequete } from "./securite/ip";
 
 const models = Prisma.dmmf.datamodel.models;
 const tenantModels = TENANT_MODEL_NAMES;
@@ -53,10 +54,15 @@ async function validateSessionOwner(
     const valid = (async () => {
       const user = await client.user.findFirst({
         where: { id: userId, cabinetId, isActive: true },
-        select: { id: true, role: true },
+        select: { id: true, role: true, sessionsRevoqueesLe: true },
       });
       if (!user || user.role !== role) return false;
+      // Déconnexion forcée par un opérateur ou l'administrateur : les sessions ouvertes avant sont refusées.
+      const iat = Number(requestHeaders.get("x-c360-session-iat"));
+      if (user.sessionsRevoqueesLe && (!iat || iat * 1000 < user.sessionsRevoqueesLe.getTime())) return false;
       const cabinet = await client.cabinet.findUnique({ where: { id: cabinetId } });
+      // Liste d'adresses IP du cabinet : appliquée à chaque requête, pas seulement à la connexion.
+      if (cabinet && !ipAutorisee((cabinet as { ipAutorisees?: string[] }).ipAutorisees, ipDeRequete(requestHeaders))) return false;
       return Boolean(cabinet && isCabinetActif(cabinet as any));
     })();
     entry = { expiresAt: now + 60_000, valid };

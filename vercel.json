@@ -10,6 +10,10 @@
     {
       "path": "/api/webhooks/cron/quotidien",
       "schedule": "13 7 * * *"
+    },
+    {
+      "path": "/api/webhooks/cron/sauvegarde",
+      "schedule": "17 2 * * *"
     }
   ]
 }

@@ -11,7 +11,11 @@ export function TrialRequestForm({ initialOffer }: { initialOffer?: string }) {
   const [loading, setLoading] = useState(false);
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = Object.fromEntries(new FormData(event.currentTarget));
+    const data: Record<string, unknown> = Object.fromEntries(new FormData(event.currentTarget));
+    // Origine (lien de campagne utm_source ou référent) et code de parrainage (?parrain=CODE).
+    const params = new URLSearchParams(window.location.search);
+    data.source = (params.get("utm_source") || (document.referrer && !document.referrer.startsWith(window.location.origin) ? new URL(document.referrer).hostname : "")).slice(0, 60);
+    data.codeParrainage = (params.get("parrain") || "").toUpperCase().slice(0, 8);
     setLoading(true);
     setError("");
     try {

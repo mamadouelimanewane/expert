@@ -1,5 +1,6 @@
 import { prismaSystem } from "@/lib/prisma";
 import { cleTentative, dureeVerrouMinutes, masquerAdresse } from "./regles";
+import { surveillerEchec, surveillerExport } from "./surveillance-plateforme";
 import { consommerCodeSecours, dechiffrer, verifierTotp } from "./totp";
 
 // Contrôles de connexion côté serveur : verrouillage progressif, double
@@ -8,6 +9,8 @@ import { consommerCodeSecours, dechiffrer, verifierTotp } from "./totp";
 export async function journaliser(type: string, email: string, extra: { cabinetId?: string | null; userId?: string | null; ip?: string | null } = {}) {
   try {
     await prismaSystem.evenementSecurite.create({ data: { type, adresse: masquerAdresse(email), cabinetId: extra.cabinetId ?? null, userId: extra.userId ?? null, ip: extra.ip ?? null } });
+    if (type === "ECHEC" || type === "VERROU" || type === "2FA_ECHEC") await surveillerEchec(extra.cabinetId ?? null, extra.ip ?? null);
+    if (type === "EXPORT_COMPLET") await surveillerExport(extra.cabinetId ?? null);
   } catch (e) { console.error("Journal de sécurité :", e); }
 }
 

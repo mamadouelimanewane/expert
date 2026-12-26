@@ -19,7 +19,7 @@ const operateurs = () => (process.env.PLATEFORME_ADMINS ?? "").split(",").map((e
 
 export class DemandeEnDouble extends Error {}
 
-type Entree = { name: string; email: string; cabinet: string; message: string; offer?: string };
+type Entree = { name: string; email: string; cabinet: string; message: string; offer?: string; source?: string; codeParrainage?: string };
 
 /** Enregistre la demande (une par adresse), prévient les opérateurs et envoie le lien de confirmation. */
 export async function registerTrial(input: Entree) {
@@ -31,7 +31,7 @@ export async function registerTrial(input: Entree) {
   const confirmation = randomBytes(24).toString("base64url");
   const token = await encode({ secret: key, token: { purpose: "registered-trial", id, tokenId }, maxAge: seconds });
   if (await prismaSystem.demandeEssai.findUnique({ where: { id }, select: { id: true } })) throw new DemandeEnDouble();
-  await prismaSystem.demandeEssai.create({ data: { id, ...input, offer: input.offer || null, createdAt, expiresAt, tokenHash: sha(tokenId), statut: "NOUVELLE", jetonConfirmation: sha(confirmation) } });
+  await prismaSystem.demandeEssai.create({ data: { id, ...input, offer: input.offer || null, source: input.source || null, codeParrainage: input.codeParrainage || null, createdAt, expiresAt, tokenHash: sha(tokenId), statut: "NOUVELLE", jetonConfirmation: sha(confirmation) } });
   await notifier(input, confirmation).catch(() => {});
   return token;
 }

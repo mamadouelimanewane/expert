@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prismaSystem } from "@/lib/prisma";
 import { requireOperateur } from "@/lib/securite/operateur";
+import { journalOperateur } from "@/lib/securite/journal-operateur";
 import { annulerPaiementAbonnement, enregistrerPaiementHorsLigne, verifierPaiement } from "@/lib/saas/abonnement-serveur";
 import { montantAbonnement } from "@/lib/saas/abonnement";
 
@@ -31,6 +32,7 @@ export async function POST(req: Request) {
   ]).safeParse(await req.json().catch(() => ({})));
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   if (p.data.action === "verifier") return NextResponse.json(await verifierPaiement(p.data.paiementId));
+  await journalOperateur(session.email, `ABONNEMENT_${p.data.action.toUpperCase()}`, JSON.stringify(p.data), "cabinetId" in p.data ? p.data.cabinetId : null);
   if (p.data.action === "horsLigne") {
     const b = p.data;
     const montant = b.montant ?? montantAbonnement(b.offre, b.periodicite, b.utilisateurs).montant;

@@ -67,6 +67,14 @@ model Cabinet {
   clotureDemandeeAt   DateTime?
   clotureMotif        String?
   clotureLe           DateTime?
+  /// Sécurité : adresses IP autorisées (vide = toutes) et double authentification exigée des associés et administrateurs
+  ipAutorisees        String[]  @default([])
+  deuxFacteursObligatoire Boolean @default(false)
+  /// Commercial : code de parrainage, parrain, désinscription des messages, étape de la séquence d'accueil
+  codeParrainage      String?
+  parrainCabinetId    String?   @db.ObjectId
+  marketingDesinscritLe DateTime?
+  sequenceAccueilEtape Int      @default(0)
   maxDossiers         Int        @default(25)
   maxCollaborateurs   Int        @default(2)
   /// Niveau d'IA choisi pour les tâches exigeantes : economique | equilibre | premium
@@ -103,6 +111,8 @@ enum UserRole {
 }
 
 model User {
+  /// Déconnexion forcée : toute session ouverte avant cette date est refusée
+  sessionsRevoqueesLe DateTime?
   id          String    @id @default(auto()) @map("_id") @db.ObjectId
   email       String    @unique
   password    String
@@ -3700,6 +3710,10 @@ model DemandeEssai {
   cabinetConvertiId String?   @db.ObjectId
   convertieLe       DateTime?
   relanceeLe        DateTime?
+  /// Origine du prospect (utm_source ou référent) et code de parrainage saisi
+  source            String?
+  codeParrainage    String?
+  desinscritLe      DateTime?
 
   @@map("catalogue_trial_requests")
 }
@@ -4792,4 +4806,159 @@ model RetenueSalaire {
   @@map("retenues_salaire")
   @@index([cabinetId, clientId])
   @@index([employeeId])
+}
+
+
+// ─── Administration de la plateforme : sauvegardes, sécurité, commercial ───
+
+/// Sauvegarde chiffrée de la base (un fichier GridFS par collection).
+model Sauvegarde {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  type          String    // QUOTIDIENNE | MENSUELLE | MANUELLE
+  statut        String    // EN_COURS | REUSSIE | ECHEC | SUPPRIMEE
+  destination   String    // SEPAREE | MEME_BASE
+  debut         DateTime  @default(now())
+  fin           DateTime?
+  collections   Json?     // [{ nom, documents, octets, sha256, fichierId }]
+  documents     Int       @default(0)
+  octets        Int       @default(0)
+  erreur        String?
+  declencheePar String?
+  testeLe       DateTime?
+  testResultat  Json?     // { ok, verifiees, ecarts: [] }
+  conserverJusqua DateTime?
+
+  @@index([debut])
+}
+
+/// Contrôles automatiques de la plateforme (cloisonnement des données, test de restauration…).
+model ControlePlateforme {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  type      String   // CLOISONNEMENT | RESTAURATION
+  statut    String   // OK | ANOMALIE | ECHEC
+  resume    String
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([type, createdAt])
+}
+
+/// Alerte de sécurité ouverte pour les opérateurs.
+model AlerteSecurite {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  type          String    // ECHECS_MASSIFS | EXPORT_MASSIF | SUPPRESSIONS_SERIE | OPERATEUR_SANS_2FA | CLOISONNEMENT | SAUVEGARDE
+  gravite       String    // INFO | ATTENTION | CRITIQUE
+  cabinetCible  String?   @db.ObjectId
+  message       String
+  cle           String    // anti-doublon : une alerte ouverte par clé
+  createdAt     DateTime  @default(now())
+  traiteeLe     DateTime?
+  traiteePar    String?
+  notifieeLe    DateTime?
+
+  @@index([cle, traiteeLe])
+  @@index([createdAt])
+}
+
+/// Journal des actions opérateurs, chaîné par empreinte (toute modification casse la chaîne).
+model JournalOperateur {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt     DateTime @default(now())
+  operateur     String
+  action        String
+  cabinetCible  String?  @db.ObjectId
+  details       String
+  hashPrecedent String
+  hash          String
+
+  @@index([createdAt])
+}
+
+/// Accès du support accordé par un cabinet : limité dans le temps, révocable, inscrit au journal.
+model AccesSupport {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId     String    @db.ObjectId
+  accordeParId  String    @db.ObjectId
+  motif         String
+  lectureSeule  Boolean   @default(true)
+  debut         DateTime  @default(now())
+  fin           DateTime
+  revoqueLe     DateTime?
+  utiliseLe     DateTime?
+
+  @@index([cabinetId, fin])
+}
+
+/// Paramètres globaux de la plateforme (clé → valeur JSON).
+model ParametrePlateforme {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cle       String   @unique
+  valeur    Json
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+}
+
+/// Contenu marketing rédigé avec l'IA puis relu par un opérateur.
+model ContenuMarketing {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  format    String   // ARTICLE | LINKEDIN | FICHE | EMAIL
+  sujet     String
+  pays      String?
+  titre     String
+  texte     String
+  statut    String   @default("BROUILLON") // BROUILLON | VALIDE | ARCHIVE
+  creePar   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([createdAt])
+}
+
+/// Campagne d'e-mails vers les cabinets (segment choisi, envoi validé par un opérateur).
+model CampagneMarketing {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  titre       String
+  segment     String    // TOUS | ESSAIS | GRATUIT | PAYANTS | PROSPECTS
+  pays        String?
+  objet       String
+  texte       String
+  statut      String    @default("BROUILLON") // BROUILLON | ENVOYEE
+  creePar     String
+  envoyeeLe   DateTime?
+  envoyes     Int       @default(0)
+  ignores     Int       @default(0)
+  createdAt   DateTime  @default(now())
+
+  @@index([createdAt])
+}
+
+/// Trace de chaque message commercial envoyé.
+model EnvoiMarketing {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  type         String   // RELANCE | CAMPAGNE | SEQUENCE
+  campagneId   String?  @db.ObjectId
+  cabinetCible String?  @db.ObjectId
+  demandeId    String?
+  destinataire String   // masqué
+  objet        String
+  envoyePar    String
+  createdAt    DateTime @default(now())
+
+  @@index([cabinetCible, createdAt])
+  @@index([createdAt])
+}
+
+/// Parrainage entre cabinets : la récompense est accordée par un opérateur.
+model Parrainage {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  parrainId    String    @db.ObjectId
+  filleulId    String    @db.ObjectId
+  statut       String    @default("EN_ATTENTE") // EN_ATTENTE | ACQUIS | RECOMPENSE | REFUSE
+  acquisLe     DateTime?
+  recompenseLe DateTime?
+  recompensePar String?
+  createdAt    DateTime  @default(now())
+
+  @@index([parrainId])
+  @@index([filleulId])
 }

@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 import prisma, { prismaSystem } from "./prisma";
 import { isCabinetActif } from "./tenant";
 import { DUREE_SESSION_HEURES, ROLES_2FA_OBLIGATOIRE } from "./securite/regles";
+import { ipAutorisee } from "./securite/ip";
 import { effacerEchecs, journaliser, noterEchec, verifierSecondFacteur, verrouRestant } from "./securite/connexion";
 
 // Empreinte bcrypt d'une valeur qui n'est le mot de passe d'aucun compte :
@@ -78,6 +79,11 @@ async function authentifierReel(credentials: Record<string, string> | undefined,
   if (!user.cabinetId) throw new Error(ECHEC);
   const cabinet = await prisma.cabinet.findUnique({ where: { id: user.cabinetId } });
   if (!cabinet || !isCabinetActif(cabinet as any)) throw new Error(ECHEC);
+  // Liste d'adresses IP du cabinet (facultative) : vérifiée après le mot de passe.
+  if (!ipAutorisee((cabinet as { ipAutorisees?: string[] }).ipAutorisees, ip)) {
+    await journaliser("IP_REFUSEE", emailNormalise, { ip, cabinetId: user.cabinetId, userId: user.id });
+    throw new Error("Connexion refusée depuis ce réseau : votre cabinet limite l'accès à certaines adresses IP.");
+  }
 
   // Double authentification : le mot de passe seul ne suffit plus.
   if (user.totpActif) {
@@ -94,7 +100,7 @@ async function authentifierReel(credentials: Record<string, string> | undefined,
   await prismaSystem.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } }).catch(() => {});
 
   return {
-    a2faManquante: ROLES_2FA_OBLIGATOIRE.includes(user.role) && !user.totpActif,
+    a2faManquante: (ROLES_2FA_OBLIGATOIRE.includes(user.role) || ((cabinet as { deuxFacteursObligatoire?: boolean }).deuxFacteursObligatoire === true && user.role !== "CLIENT")) && !user.totpActif,
     id: user.id,
     email: user.email,
     name: `${user.firstName} ${user.lastName}`,

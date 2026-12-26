@@ -148,6 +148,8 @@ export default withAuth(
     enTetesRequete.delete("x-c360-role");
     enTetesRequete.delete("x-c360-request-id");
     enTetesRequete.delete("x-c360-context");
+    enTetesRequete.delete("x-c360-session-iat");
+    if (typeof token?.iat === "number") enTetesRequete.set("x-c360-session-iat", String(token.iat));
     if (isObjectId(token?.cabinetId)) {
       enTetesRequete.set("x-c360-cabinet-id", token.cabinetId);
     }

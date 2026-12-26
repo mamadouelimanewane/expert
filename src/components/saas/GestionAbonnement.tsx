@@ -1,5 +1,6 @@
 "use client";
 
+import { ParrainageCabinet } from "./ParrainageCabinet";
 import { useCallback, useEffect, useState } from "react";
 import { MOIS_OFFERTS_ANNUEL, PRIX_GOLD, PRIX_PRO, prixAnnuel } from "@/lib/commercial/offres";
 
@@ -83,6 +84,8 @@ export function GestionAbonnement({ offreInitiale, retourPaiement, echec }: { of
         {e.paiement.ouvert ? <button disabled={envoi || choix.utilisateurs < e.utilisation.utilisateurs} className="rounded-xl bg-[#006b42] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50" onClick={payer}>{envoi ? "Préparation du paiement…" : "Payer avec Versus"}</button> : <p className="text-sm text-amber-800 bg-amber-50 rounded p-2">{e.paiement.raison}</p>}
         <p className="text-xs text-[#506359]">Vous êtes redirigé vers la page de paiement sécurisée de Versus (mobile money, carte). L&apos;abonnement s&apos;active quand Versus confirme le paiement ; un renouvellement de la même offre s&apos;ajoute à la période en cours.</p>
       </div>}
+
+      {e.estAdmin && <ParrainageCabinet />}
 
       {e.estAdmin && <div className="rounded-2xl border border-[#dce4de] bg-white p-5 shadow-sm space-y-2 text-sm">
         <h3 className="text-lg font-bold">Clôturer le cabinet</h3>

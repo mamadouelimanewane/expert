@@ -1879,5 +1879,100 @@
    "employeeId"
   ],
   "unique": false
+ },
+ {
+  "collection": "Sauvegarde",
+  "champs": [
+   "debut"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "ControlePlateforme",
+  "champs": [
+   "type",
+   "createdAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "AlerteSecurite",
+  "champs": [
+   "cle",
+   "traiteeLe"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "AlerteSecurite",
+  "champs": [
+   "createdAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "JournalOperateur",
+  "champs": [
+   "createdAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "AccesSupport",
+  "champs": [
+   "cabinetId",
+   "fin"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "ParametrePlateforme",
+  "champs": [
+   "cle"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "ContenuMarketing",
+  "champs": [
+   "createdAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "CampagneMarketing",
+  "champs": [
+   "createdAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "EnvoiMarketing",
+  "champs": [
+   "cabinetCible",
+   "createdAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "EnvoiMarketing",
+  "champs": [
+   "createdAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "Parrainage",
+  "champs": [
+   "parrainId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "Parrainage",
+  "champs": [
+   "filleulId"
+  ],
+  "unique": false
  }
 ]

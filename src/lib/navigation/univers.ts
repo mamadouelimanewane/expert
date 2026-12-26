@@ -770,6 +770,7 @@ export const UNIVERS: Univers[] = [
           e("/settings/security", "Sécurité"),
           e("/settings/double-authentification", "Double authentification"),
           e("/settings/journal-connexions", "Journal des connexions"),
+          e("/settings/securite-cabinet", "Sécurité du cabinet"),
           e("/securite", "Sécurité et confidentialité"),
         ],
       },
@@ -831,7 +832,7 @@ export const UNIVERS: Univers[] = [
  * alias qui redirigent vers un autre écran (déjà classé), accueil.
  */
 export const ECRANS_HORS_UNIVERS = new Set([
-  "/", "/bi", "/admin/saas", "/univers", "/parcours", "/login", "/mot-de-passe-oublie", "/cabinet-indisponible", "/tableau-de-bord-essai",
+  "/", "/bi", "/admin/saas", "/desinscription", "/univers", "/parcours", "/login", "/mot-de-passe-oublie", "/cabinet-indisponible", "/tableau-de-bord-essai",
   "/mes-espaces", "/decouvrir", "/outils", "/conditions", "/confidentialite", "/mentions-legales", "/accord-traitement",
   "/preparation", "/presentation",
   // Alias (redirections)

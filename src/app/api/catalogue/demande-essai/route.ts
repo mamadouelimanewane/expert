@@ -10,6 +10,8 @@ const schema = z.object({
   cabinet: z.string().trim().min(2).max(160),
   offer: z.enum(["", "gratuit", "pro", "gold", "essai", "cabinet", "essentiel", "complet"]).default(""),
   message: z.string().trim().max(1500).default(""),
+  source: z.string().trim().max(60).regex(/^[\w.\-]*$/).optional().catch(undefined),
+  codeParrainage: z.string().trim().toUpperCase().regex(/^[A-HJ-NP-Z2-9]{8}$/).optional().catch(undefined),
 });
 
 export async function POST(request: Request) {
