@@ -25,7 +25,8 @@ export async function POST(req: Request) {
   const email = p.data.email.toLowerCase();
   if ((p.data as { role?: string }).role !== "CLIENT") { const limite = await refusLimite(session.cabinetId, "utilisateurs"); if (limite) return limite; }
   const existant = await prismaSystem.user.findUnique({ where: { email }, select: { id: true, cabinetId: true, isActive: true, firstName: true } });
-  if (existant && (existant.cabinetId !== session.cabinetId || existant.isActive)) return NextResponse.json({ error: "Un compte existe déjà avec cette adresse." }, { status: 409 });
+  // Message identique dans tous les cas : il ne révèle pas si l'adresse a un compte dans un autre cabinet.
+  if (existant && (existant.cabinetId !== session.cabinetId || existant.isActive)) return NextResponse.json({ error: "Cette adresse ne peut pas être invitée. Si la personne utilise déjà Cabinet 360, demandez-lui une autre adresse ou contactez l'équipe." }, { status: 409 });
   const cabinet = await prismaSystem.cabinet.findUnique({ where: { id: session.cabinetId ?? "" }, select: { nom: true } });
   const user = existant ?? await prismaSystem.user.create({
     data: { ...p.data, email, cabinetId: session.cabinetId, isActive: false, password: await bcrypt.hash(randomBytes(24).toString("base64url"), 12) },

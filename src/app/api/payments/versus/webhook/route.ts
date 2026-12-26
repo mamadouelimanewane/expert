@@ -51,8 +51,7 @@ export async function POST(request: Request) {
     const p = await prismaSystem.paiementAbonnement.findUnique({ where: { id: paiementAbo }, select: { id: true, referenceVersus: true, referenceExterne: true } });
     if (!p || p.referenceExterne !== refExterne) return NextResponse.json({ status: "ACK", traite: false, raison: "abonnement_inconnu" });
     const refNotif = String(champ(payload, "reference", "payment_reference") ?? "");
-    if (!p.referenceVersus && /^[A-Za-z0-9._:-]{1,100}$/.test(refNotif)) await prismaSystem.paiementAbonnement.update({ where: { id: p.id }, data: { referenceVersus: refNotif } });
-    const r = await verifierPaiement(p.id);
+    const r = await verifierPaiement(p.id, { referenceProposee: !p.referenceVersus && /^[A-Za-z0-9._:-]{1,100}$/.test(refNotif) ? refNotif : undefined });
     if (r.statut === "EN_ATTENTE" && /injoignable|indisponible/i.test(r.message)) return NextResponse.json({ error: r.message }, { status: 502 });
     return NextResponse.json({ status: "ACK", traite: r.statut === "PAYE", raison: r.message });
   }

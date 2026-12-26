@@ -9,6 +9,8 @@ type Etat = {
   ordre: { verifie: boolean; demandeLe: string | null; numero: string | null }; paiement: { ouvert: boolean; raison?: string }; services: { id: number; nom: string }[];
   paiements: { id: string; offre: string; periodicite: string; utilisateurs: number; montant: number; statut: string; message: string | null; lien: string | null; createdAt: string; numeroRecu?: string | null }[];
   limitesActives: boolean; estAdmin: boolean;
+  depassement?: { utilisateurs: number; dossiers: number } | null;
+  cloture?: { demandeeLe: string; motif: string | null } | null;
 };
 const LIB: Record<string, string> = { GRATUIT: "Gratuit", PRO: "Pro", GOLD: "Gold" };
 const ST: Record<string, string> = { EN_ATTENTE: "en attente de paiement", PAYE: "payé", ECHEC: "échoué", ANNULE: "annulé" };
@@ -21,6 +23,7 @@ export function GestionAbonnement({ offreInitiale, retourPaiement, echec }: { of
   const [choix, setChoix] = useState({ offre: (offreInitiale === "gold" ? "GOLD" : "PRO") as "PRO" | "GOLD", periodicite: "MENSUEL" as "MENSUEL" | "ANNUEL", utilisateurs: 1, serviceId: 0, numero: "" });
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [envoi, setEnvoi] = useState(false);
+  const [clot, setClot] = useState({ ouvert: false, motif: "", confirmation: "" });
   const charger = useCallback(async () => {
     const r = await fetch("/api/saas/subscribe");
     if (!r.ok) { setE(null); return; }
@@ -60,6 +63,7 @@ export function GestionAbonnement({ offreInitiale, retourPaiement, echec }: { of
           <span>Utilisateurs : {barre(e.utilisation.utilisateurs, e.limites.utilisateurs)}</span>
           <span>Dossiers actifs : {barre(e.utilisation.dossiers, e.limites.dossiers)}</span>
         </div>
+        {e.depassement && <p className="text-sm text-amber-800 bg-amber-50 rounded p-2">Le cabinet dépasse les limites de son offre{e.depassement.utilisateurs ? ` de ${e.depassement.utilisateurs} utilisateur(s)` : ""}{e.depassement.utilisateurs && e.depassement.dossiers ? " et" : ""}{e.depassement.dossiers ? ` de ${e.depassement.dossiers} dossier(s)` : ""}. Les comptes et dossiers existants restent ouverts et rien n&apos;est perdu, mais aucun nouvel utilisateur ni dossier ne peut être ajouté tant que le cabinet est au-delà de ses limites : passez à une offre supérieure, ou désactivez des comptes ou archivez des dossiers.</p>}
         {!e.limitesActives && <p className="text-xs text-[#506359]">Phase de test : les limites ne bloquent pas encore la création d&apos;utilisateurs ou de dossiers.</p>}
         {e.offre === "GRATUIT" && <div className="text-sm">{e.ordre.verifie ? <span className="text-[#006b42]">Cabinet inscrit à l&apos;Ordre vérifié : dossiers sans limite.</span> : e.ordre.demandeLe ? <span>Vérification de l&apos;inscription à l&apos;Ordre demandée le {dt(e.ordre.demandeLe)} : en cours.</span> : e.estAdmin && <button className="underline text-[#006b42]" onClick={async () => { const r = await fetch("/api/saas/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "ordre" }) }); const d = await r.json().catch(() => ({})); setMsg({ ok: r.ok, t: r.ok ? "Demande envoyée : l'équipe vérifie votre inscription à l'Ordre." : d.error }); void charger(); }}>Cabinet inscrit à l&apos;Ordre ? Demander l&apos;accès sans limite de dossiers</button>}</div>}
       </div>
@@ -78,6 +82,19 @@ export function GestionAbonnement({ offreInitiale, retourPaiement, echec }: { of
         <p className="text-sm">Total : <strong>{xof(total)}</strong> HT pour {choix.periodicite === "ANNUEL" ? "12 mois" : "1 mois"}, {choix.utilisateurs} utilisateur(s).{choix.utilisateurs < e.utilisation.utilisateurs && <span className="text-red-700"> Le cabinet compte {e.utilisation.utilisateurs} utilisateurs.</span>}</p>
         {e.paiement.ouvert ? <button disabled={envoi || choix.utilisateurs < e.utilisation.utilisateurs} className="rounded-xl bg-[#006b42] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50" onClick={payer}>{envoi ? "Préparation du paiement…" : "Payer avec Versus"}</button> : <p className="text-sm text-amber-800 bg-amber-50 rounded p-2">{e.paiement.raison}</p>}
         <p className="text-xs text-[#506359]">Vous êtes redirigé vers la page de paiement sécurisée de Versus (mobile money, carte). L&apos;abonnement s&apos;active quand Versus confirme le paiement ; un renouvellement de la même offre s&apos;ajoute à la période en cours.</p>
+      </div>}
+
+      {e.estAdmin && <div className="rounded-2xl border border-[#dce4de] bg-white p-5 shadow-sm space-y-2 text-sm">
+        <h3 className="text-lg font-bold">Clôturer le cabinet</h3>
+        {e.cloture ? (<>
+          <p className="text-amber-800">Clôture demandée le {dt(e.cloture.demandeeLe)}{e.cloture.motif ? ` (${e.cloture.motif})` : ""}. L&apos;équipe la traite : l&apos;accès sera coupé à la clôture, les données conservées {30} jours, puis supprimées définitivement.</p>
+          <button className="underline text-[#006b42]" onClick={async () => { const r = await fetch("/api/saas/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "annulerCloture" }) }); setMsg({ ok: r.ok, t: r.ok ? "Demande de clôture retirée." : "Action impossible." }); void charger(); }}>Retirer la demande de clôture</button>
+        </>) : !clot.ouvert ? <button className="underline text-red-700" onClick={() => setClot({ ...clot, ouvert: true })}>Demander la clôture du cabinet…</button> : (<>
+          <p>Avant de clôturer, téléchargez l&apos;<a className="underline text-[#006b42]" href="/api/cabinet/export-complet" download>export complet des données du cabinet</a>. À la clôture, plus personne ne peut se connecter ; les données sont conservées 30 jours (vous pouvez encore revenir), puis supprimées définitivement. Les reçus d&apos;abonnement sont conservés par la plateforme.</p>
+          <label className="block">Motif<input className="block w-full border rounded px-2 py-1" value={clot.motif} onChange={(x) => setClot({ ...clot, motif: x.target.value })} /></label>
+          <label className="block">Pour confirmer, saisissez le nom du cabinet<input className="block w-full border rounded px-2 py-1" value={clot.confirmation} onChange={(x) => setClot({ ...clot, confirmation: x.target.value })} /></label>
+          <div className="flex gap-2"><button className="rounded-xl bg-red-700 px-4 py-2 font-bold text-white disabled:opacity-50" disabled={clot.motif.trim().length < 3 || !clot.confirmation.trim()} onClick={async () => { const r = await fetch("/api/saas/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "cloture", motif: clot.motif, confirmation: clot.confirmation }) }); const x = await r.json().catch(() => ({})); setMsg({ ok: r.ok, t: r.ok ? "Demande de clôture envoyée à l'équipe." : x.error ?? "Action impossible." }); if (r.ok) setClot({ ouvert: false, motif: "", confirmation: "" }); void charger(); }}>Demander la clôture</button><button className="underline" onClick={() => setClot({ ouvert: false, motif: "", confirmation: "" })}>Annuler</button></div>
+        </>)}
       </div>}
 
       {e.paiements.length > 0 && <div className="rounded-2xl border border-[#dce4de] bg-white p-5 shadow-sm"><h3 className="text-lg font-bold mb-2">Historique des paiements</h3>

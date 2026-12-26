@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refusLimite } from "@/lib/saas/abonnement-serveur";
 import { estOperateurSession } from "@/lib/ia/compteur";
 import { z } from "zod";
 import { prismaSystem } from "@/lib/prisma";
@@ -48,6 +49,14 @@ export async function PATCH(
     // Strict : sans cabinet valide des deux côtés et identique, refus (seul un opérateur de plateforme passe outre).
     if (!estOperateurSession(session) && (!session.cabinetId || !cible.cabinetId || cible.cabinetId !== session.cabinetId)) {
       return NextResponse.json({ error: "Compte hors périmètre cabinet." }, { status: 403 });
+    }
+
+    // Réactiver un compte, ou faire d'un compte client un collaborateur, consomme une place de l'abonnement.
+    const devientCollaborateur = (parsed.data.isActive === true && !cible.isActive && (parsed.data.role ?? cible.role) !== "CLIENT")
+      || (cible.role === "CLIENT" && parsed.data.role !== undefined && parsed.data.role !== "CLIENT" && (parsed.data.isActive ?? cible.isActive));
+    if (devientCollaborateur) {
+      const limite = await refusLimite(cible.cabinetId, "utilisateurs");
+      if (limite) return limite;
     }
 
     const updated = await prismaSystem.user.update({

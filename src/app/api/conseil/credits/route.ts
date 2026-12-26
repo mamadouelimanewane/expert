@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
+import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 
 // GET : dossiers de crédit du cabinet.
-export async function GET() {
+export async function GET(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff();
   if (denied) return denied;
   const dossiers = await prisma.dossierCredit.findMany({ where: { cabinetId: session.cabinetId }, orderBy: { updatedAt: "desc" }, take: 500, select: { id: true, nom: true, banque: true, objet: true, montant: true, statut: true, pays: true, clientId: true, updatedAt: true } });
@@ -21,6 +23,7 @@ const creation = z.object({
 
 // POST : nouveau dossier pour un client du cabinet (activité tirée de ses comptes ou relevés) ou un porteur (fichier déposé).
 export async function POST(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);
   if (denied) return denied;
   const p = creation.safeParse(await req.json().catch(() => null));

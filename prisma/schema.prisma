@@ -63,6 +63,10 @@ model Cabinet {
   ordreDemandeAt      DateTime?
   /// Dernier rappel d'échéance envoyé (évite les doublons)
   rappelEcheanceAt    DateTime?
+  /// Clôture demandée par l'administrateur du cabinet (motif), puis prononcée par un opérateur
+  clotureDemandeeAt   DateTime?
+  clotureMotif        String?
+  clotureLe           DateTime?
   maxDossiers         Int        @default(25)
   maxCollaborateurs   Int        @default(2)
   /// Niveau d'IA choisi pour les tâches exigeantes : economique | equilibre | premium
@@ -4255,6 +4259,12 @@ model PaiementAbonnement {
   /// Période couverte par le paiement
   periodeDebut     DateTime?
   periodeFin       DateTime?
+  /// EN_LIGNE (Versus) ou règlement hors ligne enregistré par un opérateur : VIREMENT, ESPECES, CHEQUE, MOBILE_MONEY
+  modeReglement    String?   @default("EN_LIGNE")
+  /// Annulation ou remboursement d'un paiement confirmé (le reçu reste numéroté, marqué annulé)
+  annuleAt         DateTime?
+  annuleMotif      String?
+  annuleParId      String?   @db.ObjectId
   createdAt        DateTime  @default(now())
 
   @@index([cabinetId, createdAt])

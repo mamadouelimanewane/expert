@@ -817,7 +817,6 @@ export const UNIVERS: Univers[] = [
         titre: "Gestion de la plateforme (opérateurs)",
         ecrans: [
           e("/backoffice", "Back-office de la plateforme"),
-          e("/admin/saas", "Cabinets abonnés"),
           e("/admin/prospects", "Prospects et essais"),
           e("/admin/demo", "Cabinets de démonstration"),
           e("/admin/erreurs", "Erreurs de l'application"),
@@ -832,7 +831,7 @@ export const UNIVERS: Univers[] = [
  * alias qui redirigent vers un autre écran (déjà classé), accueil.
  */
 export const ECRANS_HORS_UNIVERS = new Set([
-  "/", "/bi", "/univers", "/parcours", "/login", "/mot-de-passe-oublie", "/cabinet-indisponible", "/tableau-de-bord-essai",
+  "/", "/bi", "/admin/saas", "/univers", "/parcours", "/login", "/mot-de-passe-oublie", "/cabinet-indisponible", "/tableau-de-bord-essai",
   "/mes-espaces", "/decouvrir", "/outils", "/conditions", "/confidentialite", "/mentions-legales", "/accord-traitement",
   "/preparation", "/presentation",
   // Alias (redirections)

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
@@ -21,7 +22,8 @@ async function charger(id: string, cabinetId: string | null | undefined) {
 }
 
 // GET : derniers travaux de l'assistant (relecture, recherches) et disponibilité de la recherche sur internet.
-export async function GET(_req: Request, { params }: Params) {
+export async function GET(req: Request, { params }: Params) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff();
   if (denied) return denied;
   const { id } = await params;
@@ -40,6 +42,7 @@ const corps = z.discriminatedUnion("action", [
 // POST : l'assistant propose, le cabinet décide. Les hypothèses proposées ne sont pas enregistrées ici ; la relecture et
 // les recherches sont gardées dans le projet pour la traçabilité.
 export async function POST(req: Request, { params }: Params) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);
   if (denied) return denied;
   const { id } = await params;

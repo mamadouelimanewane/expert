@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
@@ -10,7 +11,8 @@ type Params = { params: Promise<{ id: string }> };
 const ECRITURE = ["ADMIN", "EXPERT", "COLLABORATOR"] as const;
 
 // GET : projet, calcul du modèle financier, scénarios et sensibilités.
-export async function GET(_req: Request, { params }: Params) {
+export async function GET(req: Request, { params }: Params) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff();
   if (denied) return denied;
   const { id } = await params;
@@ -38,6 +40,7 @@ const maj = z.object({
 
 // PUT : mise à jour partielle (informations, statut, hypothèses, sections rédigées).
 export async function PUT(req: Request, { params }: Params) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff(ECRITURE);
   if (denied) return denied;
   const { id } = await params;

@@ -47,12 +47,14 @@ export function paiementIdDepuisReference(ref: unknown): string | null {
 }
 
 /** La confirmation obtenue de Versus active-t-elle l'abonnement ? Même exigence que pour les factures. */
-export function confirmationAbonnement(confirmation: unknown, attendu: { referenceExterne: string; montant: number }): { ok: true; montant: number } | { ok: false; raison: string; definitif: boolean } {
+export function confirmationAbonnement(confirmation: unknown, attendu: { referenceExterne: string; montant: number; exigerReference?: boolean }): { ok: true; montant: number } | { ok: false; raison: string; definitif: boolean } {
   const statut = statutVersus(champ(confirmation, "status", "transaction_status", "state"));
   if (statut === "PENDING" || statut === "INCONNU") return { ok: false, raison: `paiement ${statut === "PENDING" ? "en cours" : "au statut inconnu"}`, definitif: false };
   if (statut !== "COMPLETED") return { ok: false, raison: `paiement ${statut}`, definitif: true };
   const ref = champ(confirmation, "external_reference", "externalReference");
   if (typeof ref === "string" && ref !== attendu.referenceExterne) return { ok: false, raison: "référence différente", definitif: true };
+  // Référence de paiement venue d'une notification (et non de notre demande) : la confirmation doit porter notre référence.
+  if (attendu.exigerReference && ref !== attendu.referenceExterne) return { ok: false, raison: "confirmation sans notre référence", definitif: false };
   const devise = String(champ(confirmation, "currency") ?? "XOF").toUpperCase();
   if (devise !== "XOF") return { ok: false, raison: `devise ${devise}`, definitif: true };
   const brut = champ(confirmation, "amount", "paid_amount");
@@ -83,3 +85,14 @@ export const MODULES_PRO = [
 export const moduleProDe = (chemin: string) => MODULES_PRO.find((m) => chemin === m || chemin.startsWith(`${m}/`) || chemin.startsWith(`${m}-`)) ?? null;
 /** L'offre (essai compris) donne-t-elle accès aux modules Pro ? */
 export const accesPro = (c: Parameters<typeof limitesCabinet>[0], maintenant = new Date()) => limitesCabinet(c, maintenant).offre !== "GRATUIT";
+
+
+/**
+ * Dépassement des limites de l'offre (par exemple après un retour à l'offre Gratuit) : les comptes et dossiers
+ * existants restent ouverts et aucune donnée n'est perdue, mais aucun nouvel utilisateur ni dossier ne peut être
+ * ajouté tant que le cabinet est au-delà de ses limites (contrôle refusLimite). Le cabinet est prévenu.
+ */
+export function depassementOffre(l: { utilisateurs: number; dossiers: number }, utilisation: { utilisateurs: number; dossiers: number }) {
+  const u = Math.max(0, utilisation.utilisateurs - l.utilisateurs), d = Math.max(0, utilisation.dossiers - l.dossiers);
+  return u || d ? { utilisateurs: u, dossiers: d } : null;
+}

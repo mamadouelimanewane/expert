@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ESSAI_CABINET_JOURS } from "@/lib/trial-duration";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
@@ -24,7 +25,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
 const slugDe = (nom: string) => nom.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "cabinet";
 
-// Conversion : crée le cabinet (essai de 30 jours) et invite le demandeur comme administrateur. Il choisit son mot de passe.
+// Conversion : crée le cabinet (essai de ESSAI_CABINET_JOURS jours) et invite le demandeur comme administrateur. Il choisit son mot de passe.
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { session, denied } = await requireOperateur();
   if (denied) return denied;
@@ -36,7 +37,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   if (await prismaSystem.user.findUnique({ where: { email }, select: { id: true } })) return NextResponse.json({ error: "Un compte existe déjà avec cette adresse : rattachez-le à la main." }, { status: 409 });
   let slug = slugDe(d.cabinet);
   for (let i = 2; await prismaSystem.cabinet.findUnique({ where: { slug }, select: { id: true } }); i++) slug = `${slugDe(d.cabinet)}-${i}`;
-  const cabinet = await prismaSystem.cabinet.create({ data: { nom: d.cabinet, slug, statut: "TRIAL", trialExpiresAt: new Date(Date.now() + 30 * 86_400_000), email } });
+  const cabinet = await prismaSystem.cabinet.create({ data: { nom: d.cabinet, slug, statut: "TRIAL", trialExpiresAt: new Date(Date.now() + ESSAI_CABINET_JOURS * 86_400_000), email } });
   const [prenom, ...reste] = d.name.trim().split(/\s+/);
   const user = await prismaSystem.user.create({ data: { firstName: prenom || d.name, lastName: reste.join(" ") || "-", email, role: "ADMIN", isActive: false, cabinetId: cabinet.id, password: await bcrypt.hash(randomBytes(24).toString("base64url"), 12) } });
   const jeton = await creerJeton(user.id, "INVITATION");

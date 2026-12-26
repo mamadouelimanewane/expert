@@ -30,18 +30,15 @@ export interface CabinetSubscription {
 // 2. VÉRIFICATION DU PLAN SAAS
 //
 // Vérifie si le cabinet a le droit d'accès :
-//   - Statut ACTIVE  : toujours autorisé.
-//   - Statut TRIAL   : autorisé si trialExpiresAt est dans le futur.
-//   - Statut PAST_DUE / CANCELLED : accès refusé, retourne false.
+//   - ACTIVE, TRIAL (même expiré : offre Gratuit), PAST_DUE (délai de grâce) : accès maintenu.
+//   - CANCELLED (cabinet suspendu ou clôturé) : accès refusé.
 // ---------------------------------------------------------------------------
 
-export function isCabinetActif(sub: CabinetSubscription): boolean {
-  if (sub.statut === "ACTIVE") return true;
-  if (sub.statut === "TRIAL") {
-    if (!sub.trialExpiresAt) return false;
-    return sub.trialExpiresAt > new Date();
-  }
-  return false;
+export function isCabinetActif(sub: Pick<CabinetSubscription, "statut" | "trialExpiresAt">): boolean {
+  // Seule la suspension (CANCELLED, décidée par un opérateur ou à la clôture du cabinet) coupe l'accès.
+  // Essai expiré : le cabinet continue en offre Gratuit. Abonnement échu (PAST_DUE) : 7 jours de grâce avec
+  // ses droits, puis retour à Gratuit ; les droits de l'offre sont appliqués par limitesCabinet.
+  return sub.statut === "TRIAL" || sub.statut === "ACTIVE" || sub.statut === "PAST_DUE";
 }
 
 // Jours restants dans la période d'essai (-1 si abonnement actif, 0 si expiré)

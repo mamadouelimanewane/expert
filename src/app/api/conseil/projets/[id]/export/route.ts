@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import prisma from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { isObjectId } from "@/lib/tenant-security";
@@ -9,7 +10,8 @@ import { classeurBusinessPlan } from "@/lib/conseil/business-plan-classeur";
 type Params = { params: Promise<{ id: string }> };
 
 // GET : business plan en classeur Excel.
-export async function GET(_req: Request, { params }: Params) {
+export async function GET(req: Request, { params }: Params) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff();
   if (denied) return denied;
   const { id } = await params;

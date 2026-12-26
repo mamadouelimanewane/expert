@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
@@ -7,7 +8,8 @@ import { hypothesesVierges } from "@/lib/conseil/business-plan";
 const ECRITURE = ["ADMIN", "EXPERT", "COLLABORATOR"] as const;
 
 // GET : projets du cabinet (Études & Business plans).
-export async function GET() {
+export async function GET(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff();
   if (denied) return denied;
   const projets = await prisma.projetConseil.findMany({ where: { cabinetId: session.cabinetId }, orderBy: { updatedAt: "desc" }, take: 500, select: { id: true, nom: true, secteur: true, pays: true, statut: true, clientId: true, porteur: true, updatedAt: true } });
@@ -28,6 +30,7 @@ const creation = z.object({
 
 // POST : nouveau projet, pour un client du cabinet ou un porteur de projet hors clientèle.
 export async function POST(req: Request) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff(ECRITURE);
   if (denied) return denied;
   const p = creation.safeParse(await req.json().catch(() => null));

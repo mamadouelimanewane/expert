@@ -7,6 +7,7 @@ import { SLUGS_DEMO } from "@/lib/demo/jeu-demo";
 import { ILLIMITE, limitesCabinet, nouvelleFin, offreDePlan, PLAN_DE_OFFRE } from "@/lib/saas/abonnement";
 import { isEmailSendConfigured } from "@/lib/email-send";
 import { versusConfigure } from "@/lib/paiements/versus";
+import { supprimerCabinet, suppressionPossible } from "@/lib/saas/cloture";
 
 // Back-office de la plateforme (opérateurs PLATEFORME_ADMINS) : synthèse, cabinets, journal, configuration.
 const debutMois = () => { const d = new Date(); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)); };
@@ -38,7 +39,7 @@ export async function GET(req: Request) {
 
   if (vue === "cabinets") {
     const q = (u.searchParams.get("q") ?? "").trim();
-    const cabinets = await prismaSystem.cabinet.findMany({ where: q ? { OR: [{ nom: { contains: q, mode: "insensitive" } }, { raisonSociale: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }] } : {}, orderBy: { createdAt: "desc" }, take: 300, select: { id: true, slug: true, nom: true, raisonSociale: true, email: true, phone: true, pays: true, plan: true, statut: true, trialExpiresAt: true, abonnementFin: true, periodicite: true, maxCollaborateurs: true, ordreVerifie: true, ordreDemandeAt: true, numeroOrdre: true, createdAt: true, lastPaidAt: true } });
+    const cabinets = await prismaSystem.cabinet.findMany({ where: q ? { OR: [{ nom: { contains: q, mode: "insensitive" } }, { raisonSociale: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }] } : {}, orderBy: { createdAt: "desc" }, take: 300, select: { id: true, slug: true, nom: true, raisonSociale: true, email: true, phone: true, pays: true, plan: true, statut: true, trialExpiresAt: true, abonnementFin: true, periodicite: true, maxCollaborateurs: true, ordreVerifie: true, ordreDemandeAt: true, numeroOrdre: true, createdAt: true, lastPaidAt: true, clotureDemandeeAt: true, clotureMotif: true, clotureLe: true } });
     const ids = cabinets.map((c) => c.id);
     const [users, clients, ia] = await Promise.all([
       prismaSystem.user.groupBy({ by: ["cabinetId"], where: { cabinetId: { in: ids }, role: { not: "CLIENT" } }, _count: { _all: true } }),
@@ -47,6 +48,26 @@ export async function GET(req: Request) {
     ]);
     const n = (l: { cabinetId: string | null; _count: { _all: number } }[], id: string) => l.find((x) => x.cabinetId === id)?._count._all ?? 0;
     return NextResponse.json({ cabinets: cabinets.map((c) => ({ ...c, offre: offreDePlan(c.plan), demo: SLUGS_DEMO.has(c.slug), utilisateurs: n(users, c.id), dossiers: n(clients, c.id), creditsIAMois: (ia as { cabinetId: string | null; _sum: { credits: number | null } }[]).find((x) => x.cabinetId === c.id)?._sum.credits ?? 0, limites: limitesCabinet(c) })) });
+  }
+
+  // Fiche d'un cabinet : offre, utilisateurs, paiements, consommation IA sur 6 mois, journal.
+  if (vue === "fiche") {
+    const id = u.searchParams.get("id") ?? "";
+    if (!/^[a-f0-9]{24}$/i.test(id)) return NextResponse.json({ error: "Identifiant invalide." }, { status: 400 });
+    const c = await prismaSystem.cabinet.findUnique({ where: { id } });
+    if (!c) return NextResponse.json({ error: "Cabinet introuvable." }, { status: 404 });
+    const il6mois = new Date(Date.now() - 183 * 86_400_000);
+    const [utilisateurs, paiements, journal, ia, dossiers, demandeEssai] = await Promise.all([
+      prismaSystem.user.findMany({ where: { cabinetId: id }, orderBy: { createdAt: "asc" }, select: { id: true, firstName: true, lastName: true, email: true, role: true, isActive: true, lastLoginAt: true, totpActif: true, createdAt: true } }),
+      prismaSystem.paiementAbonnement.findMany({ where: { cabinetId: id }, orderBy: { createdAt: "desc" }, take: 50, select: { id: true, offre: true, periodicite: true, utilisateurs: true, montant: true, statut: true, numeroRecu: true, modeReglement: true, createdAt: true, confirmeAt: true, periodeFin: true, annuleMotif: true } }),
+      prismaSystem.auditLog.findMany({ where: { cabinetId: id, OR: [{ action: { startsWith: "SAAS" } }, { action: { startsWith: "BACKOFFICE" } }, { action: "PAYMENT_WEBHOOK" }] }, orderBy: { createdAt: "desc" }, take: 50, select: { id: true, action: true, details: true, createdAt: true } }),
+      prismaSystem.usageIA.findMany({ where: { cabinetId: id, createdAt: { gte: il6mois } }, select: { credits: true, createdAt: true } }).catch(() => [] as { credits: number; createdAt: Date }[]),
+      prismaSystem.client.count({ where: { cabinetId: id, isActive: true } }),
+      prismaSystem.demandeEssai.findFirst({ where: { cabinetConvertiId: id }, select: { name: true, email: true, createdAt: true, message: true } }).catch(() => null),
+    ]);
+    const parMois: Record<string, number> = {};
+    for (const x of ia) { const m = x.createdAt.toISOString().slice(0, 7); parMois[m] = (parMois[m] ?? 0) + (x.credits ?? 0); }
+    return NextResponse.json({ cabinet: { ...c, offre: offreDePlan(c.plan), limites: limitesCabinet(c), demo: SLUGS_DEMO.has(c.slug) }, utilisateurs, paiements, journal, iaParMois: parMois, dossiers, demandeEssai, suppression: suppressionPossible(c) });
   }
 
   if (vue === "journal") {
@@ -78,6 +99,9 @@ const action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("essai"), cabinetId: z.string().regex(/^[a-f0-9]{24}$/i), jours: z.number().int().min(1).max(180) }),
   z.object({ action: z.literal("statut"), cabinetId: z.string().regex(/^[a-f0-9]{24}$/i), statut: z.enum(["ACTIVE", "CANCELLED"]) }),
   z.object({ action: z.literal("ordre"), cabinetId: z.string().regex(/^[a-f0-9]{24}$/i), verifie: z.boolean() }),
+  z.object({ action: z.literal("cloturer"), cabinetId: z.string().regex(/^[a-f0-9]{24}$/i) }),
+  z.object({ action: z.literal("rouvrir"), cabinetId: z.string().regex(/^[a-f0-9]{24}$/i) }),
+  z.object({ action: z.literal("supprimer"), cabinetId: z.string().regex(/^[a-f0-9]{24}$/i), confirmation: z.string().trim() }),
 ]);
 
 export async function POST(req: Request) {
@@ -86,8 +110,17 @@ export async function POST(req: Request) {
   const p = action.safeParse(await req.json().catch(() => ({})));
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   const b = p.data;
-  const c = await prismaSystem.cabinet.findUnique({ where: { id: b.cabinetId }, select: { id: true, nom: true, plan: true, abonnementFin: true, trialExpiresAt: true, maxCollaborateurs: true } });
+  const c = await prismaSystem.cabinet.findUnique({ where: { id: b.cabinetId }, select: { id: true, nom: true, slug: true, plan: true, statut: true, abonnementFin: true, trialExpiresAt: true, maxCollaborateurs: true, clotureLe: true } });
   if (!c) return NextResponse.json({ error: "Cabinet introuvable." }, { status: 404 });
+  if (b.action === "supprimer") {
+    const sp = suppressionPossible(c);
+    if (!sp.possible) return NextResponse.json({ error: sp.raison }, { status: 409 });
+    if (b.confirmation !== c.slug) return NextResponse.json({ error: "Pour confirmer, saisissez exactement l'identifiant du cabinet." }, { status: 400 });
+    if (SLUGS_DEMO.has(c.slug)) return NextResponse.json({ error: "Les cabinets de démonstration se gèrent depuis l'onglet Démonstrations." }, { status: 409 });
+    const bilan = await supprimerCabinet(c.id);
+    await prismaSystem.auditLog.create({ data: { cabinetId: c.id, userId: session.id, action: "BACKOFFICE_SUPPRESSION", entity: "Cabinet", entityId: c.id, details: `Cabinet ${c.nom} supprimé définitivement : ${Object.entries(bilan).map(([k, v]) => `${k} ${v}`).join(", ")}` } }).catch(() => undefined);
+    return NextResponse.json({ ok: true, message: "Cabinet et données supprimés définitivement (reçus et journal conservés)." });
+  }
   let data: Record<string, unknown> = {}, texte = "";
   if (b.action === "offre") {
     // Changement d'offre manuel (geste commercial, paiement hors ligne) : tracé au journal.
@@ -97,6 +130,12 @@ export async function POST(req: Request) {
     const depart = c.trialExpiresAt && c.trialExpiresAt.getTime() > Date.now() ? c.trialExpiresAt : new Date();
     data = { statut: "TRIAL", trialExpiresAt: new Date(depart.getTime() + b.jours * 86_400_000) };
     texte = `Essai prolongé de ${b.jours} jours`;
+  } else if (b.action === "cloturer") {
+    data = { statut: "CANCELLED", clotureLe: new Date() };
+    texte = "Cabinet clôturé : accès coupé, données conservées avant suppression";
+  } else if (b.action === "rouvrir") {
+    data = { statut: "ACTIVE", clotureLe: null, clotureDemandeeAt: null, clotureMotif: null };
+    texte = "Clôture annulée : cabinet rouvert";
   } else if (b.action === "statut") {
     data = { statut: b.statut };
     texte = b.statut === "CANCELLED" ? "Cabinet suspendu" : "Cabinet réactivé";

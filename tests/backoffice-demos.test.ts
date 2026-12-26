@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { indicateursPlateforme } from "@/lib/backoffice/indicateurs";
 import { PROFILS_DEMO, SLUGS_DEMO, CLIENTS } from "@/lib/demo/jeu-demo";
 import { limitesCabinet } from "@/lib/saas/abonnement";
+import { prixAnnuel } from "@/lib/commercial/offres";
 
 describe("Back-office", () => {
   it("revenu récurrent sur les abonnements actifs, démonstrations exclues", () => {
@@ -13,7 +14,8 @@ describe("Back-office", () => {
       { plan: "STARTER", statut: "TRIAL", maxCollaborateurs: 1, trialExpiresAt: new Date("2027-01-20"), abonnementFin: null, periodicite: null, createdAt: new Date("2027-01-10") },
       { plan: "PREMIUM", statut: "ACTIVE", maxCollaborateurs: 10, trialExpiresAt: null, abonnementFin: fin, periodicite: "ANNUEL", createdAt: new Date("2027-01-01"), slug: "demo-teranga" },
     ], now, (s) => !!s && SLUGS_DEMO.has(s));
-    expect(i.mrr).toBe(3 * 10000 + 2 * 50000);
+    // L'annuel compte au montant réellement payé ramené au mois (10 mois de prix pour 12).
+    expect(i.mrr).toBe(3 * 10000 + Math.round((prixAnnuel(50000) / 12) * 2));
     expect(i.cabinets).toBe(3);
     expect(i.parOffre).toEqual({ GRATUIT: 1, PRO: 1, GOLD: 1 });
     expect(i.essaisQuiExpirent).toBe(1);

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prismaSystem } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { demanderPaiement, ErreurVersus, listerServices } from "@/lib/paiements/versus";
-import { LIBELLE_OFFRE, limitesCabinet, montantAbonnement, offreDePlan, referenceAbonnement, etatEcheance } from "@/lib/saas/abonnement";
+import { depassementOffre, LIBELLE_OFFRE, limitesCabinet, montantAbonnement, offreDePlan, referenceAbonnement, etatEcheance } from "@/lib/saas/abonnement";
 import { paiementOuvert, verifierPaiement } from "@/lib/saas/abonnement-serveur";
 
 // Abonnement du cabinet : offre en cours, utilisation, historique ; paiement d'une offre Pro ou Gold par Versus.
@@ -18,8 +18,8 @@ export async function GET(req: Request) {
     return NextResponse.json(await verifierPaiement(p.id));
   }
   const [c, utilisateurs, dossiers, paiements] = await Promise.all([
-    prismaSystem.cabinet.findUnique({ where: { id: session.cabinetId }, select: { nom: true, plan: true, statut: true, trialExpiresAt: true, ordreVerifie: true, ordreDemandeAt: true, numeroOrdre: true, maxCollaborateurs: true, abonnementFin: true, periodicite: true } }),
-    prismaSystem.user.count({ where: { cabinetId: session.cabinetId, role: { not: "CLIENT" } } }),
+    prismaSystem.cabinet.findUnique({ where: { id: session.cabinetId }, select: { nom: true, plan: true, statut: true, trialExpiresAt: true, ordreVerifie: true, ordreDemandeAt: true, numeroOrdre: true, maxCollaborateurs: true, abonnementFin: true, periodicite: true, clotureDemandeeAt: true, clotureMotif: true } }),
+    prismaSystem.user.count({ where: { cabinetId: session.cabinetId, role: { not: "CLIENT" }, isActive: true } }),
     prismaSystem.client.count({ where: { cabinetId: session.cabinetId, isActive: true } }),
     prismaSystem.paiementAbonnement.findMany({ where: { cabinetId: session.cabinetId }, orderBy: { createdAt: "desc" }, take: 24, select: { id: true, offre: true, periodicite: true, utilisateurs: true, montant: true, statut: true, message: true, lien: true, createdAt: true, confirmeAt: true, numeroRecu: true } }),
   ]);
@@ -29,7 +29,7 @@ export async function GET(req: Request) {
   if (ouverture.ouvert) services = await listerServices().catch(() => []);
   return NextResponse.json({
     offre: offreDePlan(c.plan), statut: c.statut, essaiFin: c.trialExpiresAt, abonnementFin: c.abonnementFin, periodicite: c.periodicite, echeance: etatEcheance(c),
-    limites: limitesCabinet(c), utilisation: { utilisateurs, dossiers }, ordre: { verifie: c.ordreVerifie, demandeLe: c.ordreDemandeAt, numero: c.numeroOrdre },
+    limites: limitesCabinet(c), utilisation: { utilisateurs, dossiers }, depassement: depassementOffre(limitesCabinet(c), { utilisateurs, dossiers }), cloture: c.clotureDemandeeAt ? { demandeeLe: c.clotureDemandeeAt, motif: c.clotureMotif } : null, ordre: { verifie: c.ordreVerifie, demandeLe: c.ordreDemandeAt, numero: c.numeroOrdre },
     paiement: ouverture, services, paiements, limitesActives: process.env.SAAS_LIMITES_ACTIVES === "actif", estAdmin: session.role === "ADMIN",
   });
 }
@@ -37,6 +37,8 @@ export async function GET(req: Request) {
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("payer"), offre: z.enum(["PRO", "GOLD"]), periodicite: z.enum(["MENSUEL", "ANNUEL"]), utilisateurs: z.number().int().min(1).max(500), serviceId: z.number().int().positive().optional(), numeroCompte: z.string().trim().regex(/^\+?\d{6,15}$/).optional() }),
   z.object({ action: z.literal("ordre") }),
+  z.object({ action: z.literal("cloture"), motif: z.string().trim().min(3).max(500), confirmation: z.string().trim().min(1).max(200) }),
+  z.object({ action: z.literal("annulerCloture") }),
 ]);
 
 export async function POST(req: Request) {
@@ -48,6 +50,18 @@ export async function POST(req: Request) {
   const b = p.data;
   const cabinet = await prismaSystem.cabinet.findUnique({ where: { id: session.cabinetId }, select: { id: true, nom: true, raisonSociale: true, numeroOrdre: true, email: true, phone: true, ordreVerifie: true } });
   if (!cabinet) return NextResponse.json({ error: "Cabinet introuvable." }, { status: 404 });
+
+  if (b.action === "cloture") {
+    if (![cabinet.nom, cabinet.raisonSociale].filter(Boolean).some((n) => n!.trim().toLowerCase() === b.confirmation.toLowerCase())) return NextResponse.json({ error: "Pour confirmer, saisissez exactement le nom du cabinet." }, { status: 400 });
+    await prismaSystem.cabinet.update({ where: { id: cabinet.id }, data: { clotureDemandeeAt: new Date(), clotureMotif: b.motif } });
+    await prismaSystem.auditLog.create({ data: { cabinetId: cabinet.id, userId: session.id, action: "SAAS_CLOTURE_DEMANDE", entity: "Cabinet", entityId: cabinet.id, details: `Clôture du cabinet demandée : ${b.motif}` } }).catch(() => undefined);
+    return NextResponse.json({ ok: true });
+  }
+  if (b.action === "annulerCloture") {
+    await prismaSystem.cabinet.update({ where: { id: cabinet.id }, data: { clotureDemandeeAt: null, clotureMotif: null } });
+    await prismaSystem.auditLog.create({ data: { cabinetId: cabinet.id, userId: session.id, action: "SAAS_CLOTURE_ANNULEE", entity: "Cabinet", entityId: cabinet.id, details: "Demande de clôture retirée" } }).catch(() => undefined);
+    return NextResponse.json({ ok: true });
+  }
 
   if (b.action === "ordre") {
     if (cabinet.ordreVerifie) return NextResponse.json({ error: "Inscription à l'Ordre déjà vérifiée." }, { status: 409 });

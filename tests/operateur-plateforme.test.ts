@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 // Les routes de plateforme (tous les cabinets) n'acceptent que les opérateurs, jamais le seul rôle ADMIN d'un cabinet.
 describe("Routes de plateforme réservées aux opérateurs", () => {
-  for (const f of ["src/app/api/admin/cabinets/route.ts", "src/app/api/admin/cabinets/[id]/route.ts", "src/app/api/admin/seed-demo/route.ts", "src/app/api/admin/reset-passwords/route.ts", "src/app/api/admin/erreurs/route.ts"]) {
+  for (const f of ["src/app/api/backoffice/route.ts", "src/app/api/admin/abonnements/route.ts", "src/app/api/admin/seed-demo/route.ts", "src/app/api/admin/reset-passwords/route.ts", "src/app/api/admin/erreurs/route.ts"]) {
     it(f, () => {
       const s = readFileSync(f, "utf8");
       expect(/requireOperateur|estOperateur/.test(s)).toBe(true);

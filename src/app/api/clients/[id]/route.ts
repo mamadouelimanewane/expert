@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refusLimite } from "@/lib/saas/abonnement-serveur";
 import prisma from "@/lib/prisma";
 import { AuditService } from "@/lib/audit";
 import { estIntrouvable, requireStaff, requireWriteAccess } from "@/lib/api-auth";
@@ -53,6 +54,11 @@ export async function PATCH(request: Request, { params }: Params) {
         const avant = await prisma.client.findFirst({ where: { id, cabinetId: session.cabinetId }, omit: { portalToken: true } });
         if (!avant) {
             return NextResponse.json({ error: "Client introuvable" }, { status: 404 });
+        }
+        // Réactiver un dossier archivé compte dans le plafond de l'offre, comme une création.
+        if (data.isActive === true && !avant.isActive) {
+            const limite = await refusLimite(session.cabinetId, "dossiers");
+            if (limite) return limite;
         }
         const result = await prisma.client.updateMany({
             where: { id, cabinetId: session.cabinetId },

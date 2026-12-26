@@ -28,10 +28,10 @@ export function paiementOuvert(): { ouvert: true } | { ouvert: false; raison: st
 const journal = (cabinetId: string, details: string) => prismaSystem.auditLog.create({ data: { cabinetId, action: "SAAS_PAYMENT", entity: "Cabinet", entityId: cabinetId, details } }).catch(() => undefined);
 
 /** Active l'abonnement d'un paiement confirmé ; une confirmation rejouée n'active pas deux fois. */
-export async function activerPaiement(paiementId: string, montantRecu: number) {
+export async function activerPaiement(paiementId: string, montantRecu: number, source = "Versus") {
   const p = await prismaSystem.paiementAbonnement.findUnique({ where: { id: paiementId } });
   if (!p) return { active: false, raison: "paiement introuvable" };
-  const transition = await prismaSystem.paiementAbonnement.updateMany({ where: { id: p.id, statut: "EN_ATTENTE" }, data: { statut: "PAYE", confirmeAt: new Date(), message: `Confirmé par Versus (${montantRecu} XOF)` } });
+  const transition = await prismaSystem.paiementAbonnement.updateMany({ where: { id: p.id, statut: "EN_ATTENTE" }, data: { statut: "PAYE", confirmeAt: new Date(), message: `Confirmé ${source === "Versus" ? "par Versus" : source} (${montantRecu} XOF)` } });
   if (transition.count !== 1) return { active: false, raison: "déjà traité" };
   const c = await prismaSystem.cabinet.findUnique({ where: { id: p.cabinetId }, select: { abonnementFin: true, plan: true } });
   const mois = p.periodicite === "ANNUEL" ? 12 : 1;
@@ -48,15 +48,19 @@ export async function activerPaiement(paiementId: string, montantRecu: number) {
 }
 
 /** Redemande le statut à Versus (source de vérité) et active si le paiement est complet. */
-export async function verifierPaiement(paiementId: string): Promise<{ statut: string; message: string; fin?: Date }> {
+export async function verifierPaiement(paiementId: string, opts: { referenceProposee?: string } = {}): Promise<{ statut: string; message: string; fin?: Date }> {
   const p = await prismaSystem.paiementAbonnement.findUnique({ where: { id: paiementId } });
   if (!p) return { statut: "INTROUVABLE", message: "Paiement introuvable." };
   if (p.statut !== "EN_ATTENTE") return { statut: p.statut, message: p.message ?? "" };
-  if (!p.referenceVersus) return { statut: "EN_ATTENTE", message: "Référence Versus absente : la confirmation arrivera par notification." };
+  // Une référence reçue par notification n'est retenue que si Versus confirme qu'elle porte notre référence.
+  const proposee = !p.referenceVersus && opts.referenceProposee ? opts.referenceProposee : null;
+  const refVersus = p.referenceVersus ?? proposee;
+  if (!refVersus) return { statut: "EN_ATTENTE", message: "Référence Versus absente : la confirmation arrivera par notification." };
   let confirmation: unknown;
-  try { confirmation = await consulterPaiement(p.referenceVersus); }
+  try { confirmation = await consulterPaiement(refVersus); }
   catch (e) { return { statut: "EN_ATTENTE", message: e instanceof ErreurVersus ? e.message : "Versus injoignable pour l'instant." }; }
-  const v = confirmationAbonnement(confirmation, { referenceExterne: p.referenceExterne, montant: p.montant });
+  const v = confirmationAbonnement(confirmation, { referenceExterne: p.referenceExterne, montant: p.montant, exigerReference: !!proposee });
+  if (v.ok && proposee) await prismaSystem.paiementAbonnement.update({ where: { id: p.id }, data: { referenceVersus: proposee } });
   if (!v.ok) {
     if (v.definitif) { await prismaSystem.paiementAbonnement.updateMany({ where: { id: p.id, statut: "EN_ATTENTE" }, data: { statut: "ECHEC", message: v.raison } }); await journal(p.cabinetId, `Paiement ${p.referenceExterne} non retenu : ${v.raison}`); await notifierAbonnement(p.cabinetId, { type: "ECHEC", offre: p.offre, montant: p.montant, raison: v.raison }); return { statut: "ECHEC", message: v.raison }; }
     return { statut: "EN_ATTENTE", message: v.raison };
@@ -71,7 +75,7 @@ export async function refusLimite(cabinetId: string | null | undefined, type: "u
   const c = await prismaSystem.cabinet.findUnique({ where: { id: cabinetId }, select: { plan: true, statut: true, trialExpiresAt: true, ordreVerifie: true, maxCollaborateurs: true, abonnementFin: true } });
   if (!c) return null;
   const l = limitesCabinet(c);
-  const actuel = type === "dossiers" ? await prismaSystem.client.count({ where: { cabinetId, isActive: true } }) : await prismaSystem.user.count({ where: { cabinetId, role: { not: "CLIENT" } } });
+  const actuel = type === "dossiers" ? await prismaSystem.client.count({ where: { cabinetId, isActive: true } }) : await prismaSystem.user.count({ where: { cabinetId, role: { not: "CLIENT" }, isActive: true } });
   const max = type === "dossiers" ? l.dossiers : l.utilisateurs;
   if (actuel < max) return null;
   const texte = type === "dossiers" ? `L'offre ${l.offre === "GRATUIT" ? "Gratuit" : l.offre} comprend ${max} dossiers actifs.` : `Votre abonnement comprend ${max} utilisateur(s).`;
@@ -97,9 +101,25 @@ export async function echeancesAbonnements(maintenant = new Date()) {
       retrogrades++;
     }
   }
+  // Essais : rappel à 3 jours et le dernier jour, puis passage en offre Gratuit (données conservées).
+  let essaisTermines = 0, rappelsEssai = 0;
+  const essais = await prismaSystem.cabinet.findMany({ where: { statut: "TRIAL" }, select: { id: true, plan: true, trialExpiresAt: true, abonnementFin: true, rappelEcheanceAt: true } });
+  for (const c of essais) {
+    if (!c.trialExpiresAt) continue;
+    const jours = Math.ceil((c.trialExpiresAt.getTime() - maintenant.getTime()) / 86_400_000);
+    const dejaRappele = c.rappelEcheanceAt && maintenant.getTime() - c.rappelEcheanceAt.getTime() < 2 * 86_400_000;
+    if ((jours === 3 || jours === 1) && !dejaRappele) { await notifierAbonnement(c.id, { type: "ESSAI_PROCHE", fin: c.trialExpiresAt, jours }); await prismaSystem.cabinet.update({ where: { id: c.id }, data: { rappelEcheanceAt: maintenant } }); rappelsEssai++; }
+    if (c.trialExpiresAt.getTime() <= maintenant.getTime()) {
+      // Un abonnement payé en cours reste acquis ; sinon le cabinet passe en Gratuit.
+      await prismaSystem.cabinet.update({ where: { id: c.id }, data: c.abonnementFin && c.abonnementFin.getTime() > maintenant.getTime() ? { statut: "ACTIVE" } : { statut: "ACTIVE", plan: "STARTER", abonnementFin: null } });
+      await journal(c.id, "Essai terminé : passage en offre Gratuit, données conservées.");
+      await notifierAbonnement(c.id, { type: "ESSAI_TERMINE" });
+      essaisTermines++;
+    }
+  }
   // Demandes de paiement restées en attente plus de 7 jours : annulées.
   const annules = await prismaSystem.paiementAbonnement.updateMany({ where: { statut: "EN_ATTENTE", createdAt: { lt: new Date(maintenant.getTime() - 7 * 86_400_000) } }, data: { statut: "ANNULE", message: "Demande expirée sans paiement." } });
-  return { enRetard, retrogrades, rappels, demandesExpirees: annules.count };
+  return { enRetard, retrogrades, rappels, essaisTermines, rappelsEssai, demandesExpirees: annules.count };
 }
 
 
@@ -112,4 +132,34 @@ export async function verrouModulePro(req: Request): Promise<NextResponse | null
   const c = await prismaSystem.cabinet.findUnique({ where: { id: session.cabinetId }, select: { plan: true, statut: true, trialExpiresAt: true, ordreVerifie: true, maxCollaborateurs: true, abonnementFin: true } });
   if (!c || accesPro(c)) return null;
   return NextResponse.json({ error: "Cette fonction fait partie de l'offre Pro. Passez à Pro depuis la page Abonnement pour l'utiliser.", offreRequise: "PRO" }, { status: 402 });
+}
+
+
+export type PaiementHorsLigne = { cabinetId: string; offre: "PRO" | "GOLD"; periodicite: "MENSUEL" | "ANNUEL"; utilisateurs: number; montant: number; mode: "VIREMENT" | "ESPECES" | "CHEQUE" | "MOBILE_MONEY"; reference?: string; operateurId: string };
+
+/** Règlement reçu hors ligne (virement, espèces, chèque, Mobile Money) : paiement enregistré, reçu numéroté, offre activée. */
+export async function enregistrerPaiementHorsLigne(p: PaiementHorsLigne) {
+  const c = await prismaSystem.cabinet.findUnique({ where: { id: p.cabinetId }, select: { id: true } });
+  if (!c) return { erreur: "Cabinet introuvable." };
+  const ref = `horsligne-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const paiement = await prismaSystem.paiementAbonnement.create({ data: { cabinetId: p.cabinetId, offre: p.offre, periodicite: p.periodicite, utilisateurs: p.utilisateurs, montant: Math.round(p.montant), referenceExterne: ref, referenceVersus: p.reference?.slice(0, 100) || null, modeReglement: p.mode, demandeParId: p.operateurId } });
+  const a = await activerPaiement(paiement.id, Math.round(p.montant), `hors ligne (${p.mode.toLowerCase().replace("_", " ")}${p.reference ? `, réf. ${p.reference}` : ""}) par un opérateur`);
+  return { paiementId: paiement.id, fin: a.fin };
+}
+
+/** Annulation ou remboursement d'un paiement confirmé : la période payée est retirée, le reçu reste numéroté et marqué annulé. */
+export async function annulerPaiementAbonnement(paiementId: string, motif: string, operateurId: string, maintenant = new Date()) {
+  const p = await prismaSystem.paiementAbonnement.findUnique({ where: { id: paiementId } });
+  if (!p) return { erreur: "Paiement introuvable." };
+  if (p.statut !== "PAYE") return { erreur: "Seul un paiement confirmé peut être annulé." };
+  const t = await prismaSystem.paiementAbonnement.updateMany({ where: { id: p.id, statut: "PAYE" }, data: { statut: "ANNULE", annuleAt: maintenant, annuleMotif: motif.slice(0, 300), annuleParId: operateurId } });
+  if (t.count !== 1) return { erreur: "Paiement déjà traité." };
+  const c = await prismaSystem.cabinet.findUnique({ where: { id: p.cabinetId }, select: { abonnementFin: true } });
+  if (c?.abonnementFin) {
+    const fin = new Date(c.abonnementFin);
+    fin.setUTCMonth(fin.getUTCMonth() - (p.periodicite === "ANNUEL" ? 12 : 1));
+    await prismaSystem.cabinet.update({ where: { id: p.cabinetId }, data: fin.getTime() > maintenant.getTime() ? { abonnementFin: fin } : { abonnementFin: null, plan: "STARTER", statut: "ACTIVE" } });
+  }
+  await journal(p.cabinetId, `Paiement ${p.numeroRecu ?? p.referenceExterne} annulé par un opérateur (${p.montant} XOF) : ${motif}`);
+  return { ok: true };
 }

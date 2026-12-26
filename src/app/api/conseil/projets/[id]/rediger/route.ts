@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
@@ -13,6 +14,7 @@ type Params = { params: Promise<{ id: string }> };
 // POST { section } : proposition de texte pour une section du business plan. L'agent propose, l'expert décide :
 // le texte est renvoyé pour relecture, rien n'est enregistré ici. Aucune recherche sur internet.
 export async function POST(req: Request, { params }: Params) {
+  { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);
   if (denied) return denied;
   const { id } = await params;

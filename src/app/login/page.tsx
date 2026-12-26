@@ -61,12 +61,9 @@ function LoginContent() {
             }
             setIsLoading(false);
         } else {
-            const emailLower = email.trim().toLowerCase();
             const retour = searchParams.get("retour");
             if (retour && /^\/[a-z0-9][a-z0-9/-]*\?espace=[a-z]+$/.test(retour) && !retour.includes("//")) {
                 router.push(retour);
-            } else if (emailLower === "admin@cabinet360.com" || emailLower.startsWith("admin@")) {
-                router.push("/admin/saas");
             } else {
                 router.push("/bi");
             }
