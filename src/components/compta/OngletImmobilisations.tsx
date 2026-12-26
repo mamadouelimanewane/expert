@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import ImmobilisationsAvancees from "./ImmobilisationsAvancees";
 import { appelApi, champ, fmt, type Message } from "./commun";
 
 type LigneImmo = { id: string; compte: string; libelle: string; debit: number; date: string };
@@ -83,6 +84,7 @@ export default function OngletImmobilisations({ clientId, exercice, signaler, su
           </>
         )}
       </div>
+      <ImmobilisationsAvancees clientId={clientId} exercice={exercice} signaler={signaler} surChangement={surChangement} />
     </div>
   );
 }

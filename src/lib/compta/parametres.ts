@@ -53,7 +53,8 @@ export const FISCALITE_PAR_DEFAUT = { prorata: 100, regimeTVA: "DEBITS" as "DEBI
 export type Fiscalite = typeof FISCALITE_PAR_DEFAUT;
 export const LIBELLES_RETENUES: Record<string, string> = { BRS: "BRS (prestations de services)", LOYER: "Retenue sur loyers", NON_RESIDENT: "Prestataire non résident" };
 
-export const SEUILS_PAR_DEFAUT = { joursTiersAnciens: 180, tvaMin: 0.5, tvaMax: 1.2 };
+/** seuilSignification / seuilInsignifiant : 0 tant que l'expert ne les a pas fixés (montants en devise du dossier). */
+export const SEUILS_PAR_DEFAUT = { joursTiersAnciens: 180, tvaMin: 0.5, tvaMax: 1.2, seuilSignification: 0, seuilInsignifiant: 0 };
 export type Seuils = typeof SEUILS_PAR_DEFAUT;
 
 export const TVA_PAR_PAYS: Record<string, number> = { SN: 18, CI: 18, BJ: 18, BF: 18, ML: 18, TG: 18, GN: 18, NE: 19, CM: 19.25, GA: 18, CG: 18, TD: 18 };

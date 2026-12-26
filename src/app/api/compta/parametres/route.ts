@@ -20,7 +20,7 @@ const schema = z.object({
   clientId: zId,
   comptes: z.record(z.enum(cles), z.string().regex(/^[1-9]\d{1,11}$/)).optional(),
   tauxTVA: z.number().min(0).max(30).nullable().optional(),
-  seuils: z.object({ joursTiersAnciens: z.number().int().min(30).max(730).optional(), tvaMin: z.number().min(0).max(1).optional(), tvaMax: z.number().min(1).max(3).optional() }).optional(),
+  seuils: z.object({ joursTiersAnciens: z.number().int().min(30).max(730).optional(), tvaMin: z.number().min(0).max(1).optional(), tvaMax: z.number().min(1).max(3).optional(), seuilSignification: z.number().min(0).max(1e13).optional(), seuilInsignifiant: z.number().min(0).max(1e13).optional() }).optional(),
   planStrict: z.boolean().optional(),
   structure: z.enum(["SOCIETE", "EBNL", "GIE"]).nullable().optional(),
   fiscalite: z.object({ prorata: z.number().min(0).max(100), regimeTVA: z.enum(["DEBITS", "ENCAISSEMENTS"]), tauxRetenues: z.record(z.string(), z.number().min(0).max(50)) }).optional(),
@@ -35,6 +35,9 @@ export async function PUT(req: Request) {
   if (!(await prisma.client.findFirst({ where: { id: clientId }, select: { id: true } }))) return NextResponse.json({ error: "Client introuvable." }, { status: 404 });
   if (data.planStrict && !(await prisma.compteDossier.count({ where: { clientId } }))) return NextResponse.json({ error: "Initialisez d'abord le plan de comptes du dossier." }, { status: 409 });
   const existant = await prisma.parametresCompta.findFirst({ where: { clientId } });
+  // Fusion : les réglages enregistrés ailleurs (échéancier des acomptes, seuil de signification) ne sont pas effacés.
+  if (existant && data.fiscalite) data.fiscalite = { ...((existant.fiscalite as object) ?? {}), ...data.fiscalite };
+  if (existant && data.seuils) data.seuils = { ...((existant.seuils as object) ?? {}), ...data.seuils };
   if (existant) await prisma.parametresCompta.update({ where: { id: existant.id }, data });
   else await prisma.parametresCompta.create({ data: { ...data, clientId, cabinetId: session.cabinetId } });
   return NextResponse.json({ parametres: await chargerParametres(clientId) });

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { significativite } from "@/lib/compta/cloture-avancee";
 import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
@@ -29,5 +30,9 @@ export async function GET(req: Request) {
   const maintenant = new Date(), courant = maintenant.toISOString().slice(0, 7);
   const { tauxTVA, seuils } = await chargerParametres(clientId);
   const anomalies = controlesRevision({ lignes, ecritures, brouillons, moisClos: verrous.map((v) => v.periode), moisEcoules: bornes.mois.filter((m) => m < courant), maintenant, tauxTVA, seuils });
-  return NextResponse.json({ anomalies, ecritures: ecritures.length, lignes: lignes.length, tauxTVA });
+  // Seuil de signification fixé par l'expert : chaque anomalie chiffrée est classée, les insignifiantes passent en fin de liste.
+  const ordre = { SIGNIFICATIF: 0, A_EXAMINER: 1, SANS_SEUIL: 1, INSIGNIFIANT: 2 } as const;
+  const classees = anomalies.map((a) => ({ ...a, significativite: a.montant != null ? significativite(a.montant, seuils.seuilSignification, seuils.seuilInsignifiant) : "SANS_SEUIL" as const }))
+    .sort((a, b) => ordre[a.significativite] - ordre[b.significativite]);
+  return NextResponse.json({ anomalies: classees, ecritures: ecritures.length, lignes: lignes.length, tauxTVA, seuilSignification: seuils.seuilSignification, seuilInsignifiant: seuils.seuilInsignifiant });
 }

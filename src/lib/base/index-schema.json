@@ -1629,5 +1629,49 @@
    "cabinetId"
   ],
   "unique": false
+ },
+ {
+  "collection": "accounting_annex_notes",
+  "champs": [
+   "clientId",
+   "exercice",
+   "numero"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "accounting_annex_notes",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "accounting_risk_provisions",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "accounting_risk_provisions",
+  "champs": [
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "accounting_off_balance_commitments",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "accounting_off_balance_commitments",
+  "champs": [
+   "clientId"
+  ],
+  "unique": false
  }
 ]

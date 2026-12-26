@@ -1343,6 +1343,12 @@ model FixedAsset {
   /// Plan fiscal s'il diffère du plan comptable (amortissements dérogatoires)
   fiscalMethod     String?
   fiscalLifeYears  Int?
+  /// Composant d'une immobilisation décomposée (approche par composants) : identifiant de la structure
+  parentId         String?  @db.ObjectId
+  /// Réévaluations successives : [{ date, ancienneValeur, nouvelleValeur, ecart, ecritureId }]
+  reevaluations    Json?
+  /// Dépréciation cumulée comptabilisée après test de dépréciation (compte 29)
+  depreciationCumulee Float @default(0)
 }
 
 // Centre de requetes client (justificatifs, signatures, informations
@@ -4259,4 +4265,73 @@ model ConnaissanceCabinet {
 
   @@index([cabinetId])
   @@map("cabinet_knowledge")
+}
+
+
+/// Notes annexes rédigées par le cabinet (notes déclaratives et commentaires des notes calculées), par exercice.
+model NoteAnnexeSaisie {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String   @db.ObjectId
+  exercice  Int
+  numero    String
+  texte     String
+  majParId  String?  @db.ObjectId
+  updatedAt DateTime @updatedAt
+
+  @@unique([clientId, exercice, numero])
+  @@index([cabinetId])
+  @@map("accounting_annex_notes")
+}
+
+/// Registre des provisions pour risques et charges (litiges, garanties, restructurations…).
+model ProvisionRisque {
+  id                 String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId          String?  @db.ObjectId
+  clientId           String   @db.ObjectId
+  libelle            String
+  /// LITIGE | GARANTIE | PERTE_CHANGE | IMPOT | RESTRUCTURATION | AMENDE | AUTRE
+  nature             String
+  /// EXPLOITATION | FINANCIERE | HAO
+  typeCharge         String   @default("EXPLOITATION")
+  compte             String
+  justification      String?
+  dateOrigine        DateTime
+  /// Estimation retenue à chaque clôture : { "2026": 500000 }
+  estimations        Json?
+  /// Montant cumulé comptabilisé (dotations − reprises passées par le registre)
+  comptabilise       Float    @default(0)
+  /// ACTIVE | SOLDEE
+  statut             String   @default("ACTIVE")
+  creeParId          String?  @db.ObjectId
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([cabinetId])
+  @@index([clientId])
+  @@map("accounting_risk_provisions")
+}
+
+/// Registre des engagements hors bilan (cautions, avals, sûretés, crédit-bail…), donnés ou reçus.
+model EngagementHorsBilan {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId    String?   @db.ObjectId
+  clientId     String    @db.ObjectId
+  /// DONNE | RECU
+  sens         String
+  /// CAUTION | AVAL | HYPOTHEQUE | NANTISSEMENT | GAGE | CREDIT_BAIL | EFFETS_ESCOMPTES | AUTRE
+  nature       String
+  beneficiaire String
+  montant      Float
+  dateDebut    DateTime
+  echeance     DateTime?
+  description  String?
+  actif        Boolean   @default(true)
+  creeParId    String?   @db.ObjectId
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([cabinetId])
+  @@index([clientId])
+  @@map("accounting_off_balance_commitments")
 }
