@@ -12,7 +12,6 @@ import {
   Users,
   LayoutGrid,
   X,
-  ChevronUp,
   Briefcase,
   TrendingUp,
   ShieldAlert,
