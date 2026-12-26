@@ -10,7 +10,29 @@ import { calculerLiasseDossier } from "@/lib/ohada/liasse-serveur";
 import { MODELES_DGID, remplissageModeleNormal } from "@/lib/ohada/modele-dgid";
 import { remplissageNotes } from "@/lib/ohada/notes-dgid";
 import { remplissageListeClients, remplissageListeSousTraitants } from "@/lib/ohada/annexes-dgid";
+import { remplissageModeleSMT, type SoldeTiers } from "@/lib/ohada/smt-dgid";
+import { remplissageCompteAmortissement, remplissageProvisions } from "@/lib/ohada/amort-prov-dgid";
+import { etatSMT } from "@/lib/compta/smt";
+import { intituleCompte } from "@/lib/compta/plan";
 import { lireZip, remplirClasseur, serieExcel } from "@/lib/xlsx/remplir-modele";
+
+const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const gabaritPublic = (nom: string) => readFile(path.join(process.cwd(), "public", "modeles-dgid", nom)).catch(() => null);
+const telechargement = (fichier: Buffer, nom: string, entetes: Record<string, string> = {}) =>
+  new NextResponse(new Uint8Array(fichier), { headers: { "Content-Type": XLSX, "Content-Disposition": `attachment; filename="${nom}"`, ...entetes } });
+
+/** Lignes validées de l'exercice et identifiants des écritures d'à-nouveaux. */
+async function lignesExercice(clientId: string, exercice: number) {
+  const [lignes, an] = await Promise.all([
+    prisma.ligneEcriture.findMany({ where: { clientId, exercice, validee: true }, select: { ecritureId: true, compte: true, debit: true, credit: true, tiersId: true }, take: 400000 }),
+    prisma.ecritureComptable.findMany({ where: { clientId, exercice, origine: "A_NOUVEAUX" }, select: { id: true } }),
+  ]);
+  return { lignes, aNouveaux: new Set(an.map((e) => e.id)) };
+}
+
+/** Montants par rubrique de l'état des recettes et des dépenses (SMT). */
+const rubriques = (lignes: { ecritureId: string; compte: string; debit: number; credit: number }[]) =>
+  Object.fromEntries(etatSMT(lignes, 0, { debut: 0, fin: 0 }, { debut: 0, fin: 0 }).lignes.map((x) => [x.code, x.montant]));
 
 export const maxDuration = 60;
 
@@ -78,8 +100,59 @@ export async function GET(req: Request) {
     const { fichier } = remplirClasseur(gabarit, [remplissage]);
     return new NextResponse(new Uint8Array(fichier), { headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="${annexe === "clients" ? "liste-des-clients" : "liste-des-sous-traitants"}-${exercice}.xlsx"`, "X-Info-Annexe": encodeURIComponent(info) } });
   }
+  if (annexe === "amortissements" || annexe === "provisions") {
+    const { lignes, aNouveaux } = await lignesExercice(clientId, exercice);
+    if (!lignes.length) return NextResponse.json({ error: `Aucune écriture validée pour l'exercice ${exercice}.` }, { status: 404 });
+    const gabarit = await gabaritPublic(annexe === "amortissements" ? "compte-amortissement.xlsx" : "compte-provision.xlsx");
+    if (!gabarit) return NextResponse.json({ error: "Modèle d'annexe introuvable." }, { status: 500 });
+    let remplissage, info: string;
+    if (annexe === "amortissements") {
+      const a = remplissageCompteAmortissement(lignes, aNouveaux);
+      remplissage = a.remplissage;
+      info = `amortissements cumulés en fin d'exercice ${a.total.toLocaleString("fr-FR")}${a.nonDetaille ? `, dont ${a.nonDetaille.toLocaleString("fr-FR")} sans ligne propre dans le modèle (compris dans les sous-totaux et le total)` : ""}`;
+    } else {
+      const p = remplissageProvisions(lignes, aNouveaux, intituleCompte);
+      remplissage = p.remplissage;
+      info = p.nombre ? `${p.nombre} compte(s) de provision ou de dépréciation mouvementé(s)` : "aucun mouvement de provision ou de dépréciation sur l'exercice";
+    }
+    const { fichier, manquants } = remplirClasseur(gabarit, [remplissage]);
+    return telechargement(fichier, annexe === "amortissements" ? `compte-amortissement-${exercice}.xlsx` : `provisions-${exercice}.xlsx`, { "X-Info-Annexe": encodeURIComponent(info), "X-Elements-Non-Places": encodeURIComponent(manquants.join(" ; ")) });
+  }
   const l = await calculerLiasseDossier(clientId, exercice);
   if ("erreur" in l) return NextResponse.json({ error: l.erreur }, { status: l.statut });
+  if (u.searchParams.get("type") === "smt") {
+    const gabarit = await gabaritPublic("smt.xlsx");
+    if (!gabarit) return NextResponse.json({ error: "Modèle SMT introuvable." }, { status: 500 });
+    const [bN, bN1, eN, eN1, tiers] = await Promise.all([bornesExercice(clientId, exercice), bornesExercice(clientId, exercice - 1), lignesExercice(clientId, exercice), lignesExercice(clientId, exercice - 1), prisma.tiersComptable.findMany({ where: { clientId }, select: { id: true, nom: true } })]);
+    const noms = new Map(tiers.map((t) => [t.id, t.nom]));
+    const soldesTiers = (pref: string, sens: 1 | -1): SoldeTiers[] => {
+      const m = new Map<string, SoldeTiers>();
+      for (const x of eN.lignes) {
+        if (!x.compte.startsWith(pref)) continue;
+        const cle = x.tiersId ?? "";
+        const t = m.get(cle) ?? { nom: (x.tiersId && noms.get(x.tiersId)) || "Sans tiers identifié", debut: 0, fin: 0 };
+        const v = sens * (x.debit - x.credit);
+        t.fin += v; if (eN.aNouveaux.has(x.ecritureId)) t.debut += v;
+        m.set(cle, t);
+      }
+      return [...m.values()];
+    };
+    const mois = Math.max(1, Math.round((bN.fin.getTime() - bN.debut.getTime()) / (30.44 * 86_400_000)));
+    const ouvertureSMT = (e: typeof eN) => {
+      const m = new Map<string, { numero: string; debit: number; credit: number }>();
+      for (const x of e.lignes) if (e.aNouveaux.has(x.ecritureId)) { const o = m.get(x.compte) ?? { numero: x.compte, debit: 0, credit: 0 }; o.debit += x.debit; o.credit += x.credit; m.set(x.compte, o); }
+      return [...m.values()];
+    };
+    const sansAN = (e: typeof eN) => e.lignes.filter((x) => !e.aNouveaux.has(x.ecritureId));
+    const { remplissages, alertes } = remplissageModeleSMT({
+      id: { raisonSociale: l.identification.raisonSociale, nif: l.identification.nif, rccm: l.identification.rccm, adresse: l.identification.adresse, formeJuridique: l.identification.formeJuridique, debut: bN.debut, fin: bN.fin, finPrecedent: l.comparatif ? bN1.fin : null, dureeMois: mois },
+      balance: l.balance, balanceN1: l.comparatif ? l.balanceN1 : null, ouverture: ouvertureSMT(eN),
+      rubriques: rubriques(sansAN(eN)), rubriquesN1: eN1.lignes.length ? rubriques(sansAN(eN1)) : null,
+      creances: soldesTiers("41", 1), dettes: soldesTiers("40", -1),
+    }, serieExcel);
+    const { fichier, manquants } = remplirClasseur(gabarit, remplissages);
+    return telechargement(fichier, `etats-financiers-smt-dgid-${exercice}.xlsx`, { "X-Elements-Non-Places": encodeURIComponent(manquants.join(" ; ")), "X-Alertes": encodeURIComponent(alertes.join(" ; ")) });
+  }
   let modele = (await modeleDuCabinet()) ?? (await modeleLivre());
   if (!modele) {
     try { modele = await modeleNormal(); } catch { return NextResponse.json({ error: "Le modèle officiel n'a pas pu être téléchargé depuis Sen-ETAFI par le serveur. Téléchargez-le depuis la plateforme (modèle « Système normal ») et déposez-le une fois dans l'application : il sera réutilisé pour tous les dossiers.", modeleRequis: true }, { status: 424 }); }

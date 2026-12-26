@@ -98,13 +98,29 @@ export default function ExportLiassePage() {
       setInfoDgid(manquants ? `Classeur officiel rempli. Éléments non placés : ${manquants}` : "Classeur officiel de la DGID rempli : page de garde, identification, bilan, compte de résultat, flux de trésorerie et notes chiffrées (6, 7, 11, 17, 18, 20 à 26, 27A, 29), cochées dans la fiche R4.");
     } finally { setDgid(false); }
   };
-  const annexeDgid = async (annexe: "clients" | "sous-traitants") => {
+  const NOMS_ANNEXES = { clients: "Liste des clients", "sous-traitants": "Liste des sous-traitants", amortissements: "Compte d'amortissement", provisions: "Provisions" } as const;
+  const annexeDgid = async (annexe: keyof typeof NOMS_ANNEXES) => {
+    setErreur(null);
     const r = await fetch(`/api/comptabilite/liasse-dgid?clientId=${clientId}&exercice=${exercice}&annexe=${annexe}`);
     if (!r.ok) { const x = await r.json().catch(() => ({})); setErreur(x.error ?? "Erreur."); return; }
     const info = decodeURIComponent(r.headers.get("X-Info-Annexe") ?? "");
+    const manquants = decodeURIComponent(r.headers.get("X-Elements-Non-Places") ?? "");
     const blob = await r.blob();
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${annexe === "clients" ? "Liste des clients" : "Liste des sous-traitants"} ${exercice}.xlsx`; a.click(); URL.revokeObjectURL(a.href);
-    setInfoDgid(`Annexe au modèle DGID : ${info}. Adresses à compléter (non tenues dans la fiche tiers).`);
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${NOMS_ANNEXES[annexe]} ${exercice}.xlsx`; a.click(); URL.revokeObjectURL(a.href);
+    const suite = annexe === "clients" || annexe === "sous-traitants" ? " Adresses à compléter (non tenues dans la fiche tiers)." : annexe === "amortissements" ? " Le modèle suit une nomenclature d'établissement financier : vérifiez la ventilation (matériel de transport, immeubles hors exploitation)." : "";
+    setInfoDgid(`Annexe au modèle DGID : ${info}.${suite}${manquants ? ` Non placé : ${manquants}` : ""}`);
+  };
+  const modeleSmt = async () => {
+    setDgid(true); setInfoDgid(null); setErreur(null);
+    try {
+      const r = await fetch(`/api/comptabilite/liasse-dgid?clientId=${clientId}&exercice=${exercice}&type=smt`);
+      if (!r.ok) { const x = await r.json().catch(() => ({})); setErreur(x.error ?? "Erreur."); return; }
+      const manquants = decodeURIComponent(r.headers.get("X-Elements-Non-Places") ?? "");
+      const alertes = decodeURIComponent(r.headers.get("X-Alertes") ?? "");
+      const blob = await r.blob();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `Etats financiers SMT DGID ${d?.identification.raisonSociale ?? ""} ${exercice}.xlsx`; a.click(); URL.revokeObjectURL(a.href);
+      setInfoDgid(`Modèle SMT de la DGID rempli : identification, fiche de dépôt, bilan SMT, compte de résultat SMT, état des créances et des dettes. À compléter : dirigeants, activités, informations obligatoires, état des stocks, suivi du matériel, cases de certification.${alertes ? ` À vérifier : ${alertes}.` : ""}${manquants ? ` Non placé : ${manquants}` : ""}`);
+    } finally { setDgid(false); }
   };
   const ok = d?.concordance.every((c) => c.ok);
   return (
@@ -121,6 +137,9 @@ export default function ExportLiassePage() {
         <button type="button" className="rounded border border-slate-300 px-3 py-1.5 disabled:opacity-50" disabled={!d} onClick={() => window.print()}>Imprimer ou enregistrer en PDF</button>
         <button type="button" className="rounded border border-slate-300 px-3 py-1.5 disabled:opacity-50" disabled={!d} onClick={() => void annexeDgid("clients")}>Annexe : liste des clients</button>
         <button type="button" className="rounded border border-slate-300 px-3 py-1.5 disabled:opacity-50" disabled={!d} onClick={() => void annexeDgid("sous-traitants")}>Annexe : sous-traitants</button>
+        <button type="button" className="rounded border border-slate-300 px-3 py-1.5 disabled:opacity-50" disabled={!d} onClick={() => void annexeDgid("amortissements")}>Annexe : compte d&apos;amortissement</button>
+        <button type="button" className="rounded border border-slate-300 px-3 py-1.5 disabled:opacity-50" disabled={!d} onClick={() => void annexeDgid("provisions")}>Annexe : provisions</button>
+        <button type="button" className="rounded bg-slate-600 px-3 py-1.5 text-white disabled:opacity-50" disabled={!d || dgid} onClick={() => void modeleSmt()}>Modèle DGID système minimal (SMT)</button>
       </div>
       {modeleCabinet !== undefined && !modeleRequis && (
         <p className="text-xs text-slate-500 print:hidden">Modèle officiel DGID utilisé : {modeleCabinet ? `version déposée par le cabinet le ${new Date(modeleCabinet.deposeLe).toLocaleDateString("fr-FR")} (${modeleCabinet.nom})` : modeleLivre ? "version livrée avec l'application (Sen-ETAFI)" : "aucun"} — <button type="button" className="underline" onClick={() => setModeleRequis(true)}>déposer une version plus récente</button> · modèles vierges : <a className="underline" href="/modeles-dgid/systeme-normal.xlsx">système normal</a>, <a className="underline" href="/modeles-dgid/smt.xlsx">SMT</a>, <a className="underline" href="/modeles-dgid/liste-clients.xlsx">liste des clients</a>, <a className="underline" href="/modeles-dgid/liste-sous-traitants.xlsx">sous-traitants</a></p>
