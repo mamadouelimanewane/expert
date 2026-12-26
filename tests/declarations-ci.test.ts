@@ -49,3 +49,23 @@ describe("déclarations Côte d'Ivoire", () => {
     expect(manquantsDeclaration({ ...client, ncc: "" }, ficheJuridiqueSchema.parse({}), "DFC")).toEqual(expect.arrayContaining(["N° de compte contribuable", "dirigeant", "capital social", "associés", "date de cessation ou de cession"]));
   });
 });
+
+describe("autres pays : modèle provisoire", () => {
+  const f = ficheJuridiqueSchema.parse({ dirigeant: { nom: "Diop" }, obligations: ["TVA"] });
+  it("Sénégal : en-tête DGID, NINEA, régime en clair, mention provisoire", () => {
+    const l = lignes(classeurDeclarationCI("DFE", { ...client, ncc: "00451234" }, f, cabinet, "SN"));
+    expect(String(l[0][0])).toContain("REPUBLIQUE DU SENEGAL");
+    expect(String(l[2][0])).toContain("MODELE PROVISOIRE");
+    expect(l.find((x) => x[0] === "NINEA")?.[1]).toBe("00451234");
+    expect(l.find((x) => x[0] === "Régime d'imposition")?.[1]).toBe("Réel normal");
+    expect(l.find((x) => x[0] === "TVA")?.[1]).toBe("X");
+  });
+  it("Togo : OTR et NIF ; pays inconnu : en-tête générique", () => {
+    expect(String(lignes(classeurDeclarationCI("DFC", client, f, cabinet, "TG"))[0][0])).toContain("OFFICE TOGOLAIS DES RECETTES");
+    expect(String(lignes(classeurDeclarationCI("DFC", client, f, cabinet, "CM"))[0][0])).toContain("ADMINISTRATION FISCALE");
+    expect(manquantsDeclaration({ ...client, ncc: "" }, f, "DFE", "BJ")).toContain("IFU (identifiant fiscal)");
+  });
+  it("Côte d'Ivoire : pas de mention provisoire", () => {
+    expect(lignes(classeurDeclarationCI("DFE", client, f, cabinet, "CI")).some((x) => String(x[0]).includes("PROVISOIRE"))).toBe(false);
+  });
+});

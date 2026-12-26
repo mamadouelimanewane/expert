@@ -10,6 +10,8 @@ export const MOTIFS_CESSATION = ["Dissolution", "Liquidation judiciaire", "Faill
 export const NATURES_ETABLISSEMENT = ["Entrepôt", "Magasin", "Succursale (agence)", "Usine", "Boutique", "Autres"] as const;
 export const REGIMES_PARTICULIERS = ["Code des Investissements", "Code minier", "Code pétrolier", "Régime franc", "Autres"] as const;
 export const OBLIGATIONS_CI = ["Patente", "Impôt BIC/BA", "Impôt BNC", "TVA", "TOB", "Taxe sur les ventes de bois en grumes", "ITS", "AIRSI", "TSE", "Impôts fonciers"] as const;
+/** Obligations proposées hors Côte d'Ivoire, en attendant l'imprimé officiel du pays. */
+export const OBLIGATIONS_GENERIQUES = ["Impôt sur les sociétés", "Impôt sur le revenu (BIC/BNC)", "TVA", "Patente ou contribution des patentes", "Retenues sur salaires", "Retenues à la source", "Impôts fonciers"] as const;
 export const IMPOTS_CESSATION_CI = ["BIC", "BNC", "PATENTE", "TVA", "ITS", "TSE", "IRVM", "IRC", "DROITS D'ENREGISTREMENT", "AUTRES"] as const;
 
 export const ficheJuridiqueSchema = z.object({

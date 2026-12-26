@@ -1,8 +1,23 @@
-// Côte d'Ivoire : contenu des déclarations fiscales d'existence (DFE) et de cessation ou cession d'activité (DFC) des
+// Déclarations fiscales d'existence et de cessation. Côte d'Ivoire : contenu des déclarations fiscales d'existence (DFE) et de cessation ou cession d'activité (DFC) des
 // personnes morales, selon les imprimés de la DGI (www.dgi.gouv.ci, rubrique Imprimés). Les imprimés n'existent qu'en PDF :
 // le classeur reprend leurs rubriques (A à I ou A à K) dans l'ordre, prérempli depuis la fiche dossier et la fiche juridique.
 import * as XLSX from "xlsx";
 import { IMPOTS_CESSATION_CI, MOTIFS_CESSATION, NATURES_ETABLISSEMENT, OBLIGATIONS_CI, REGIMES_PARTICULIERS, repartitionCapital, type FicheJuridique } from "./fiche-juridique";
+
+/** Administrations fiscales : en-tête, nom de l'identifiant fiscal. Hors Côte d'Ivoire, la structure de l'imprimé ivoirien
+ *  sert de modèle provisoire, jusqu'à ce que l'imprimé officiel du pays soit fourni. */
+export const PAYS_DECLARATION: Record<string, { republique: string; administration: string; identifiant: string }> = {
+  CI: { republique: "REPUBLIQUE DE COTE D'IVOIRE", administration: "DIRECTION GENERALE DES IMPOTS", identifiant: "N° de compte contribuable" },
+  SN: { republique: "REPUBLIQUE DU SENEGAL", administration: "DIRECTION GENERALE DES IMPOTS ET DES DOMAINES", identifiant: "NINEA" },
+  BJ: { republique: "REPUBLIQUE DU BENIN", administration: "DIRECTION GENERALE DES IMPOTS", identifiant: "IFU" },
+  BF: { republique: "BURKINA FASO", administration: "DIRECTION GENERALE DES IMPOTS", identifiant: "IFU" },
+  ML: { republique: "REPUBLIQUE DU MALI", administration: "DIRECTION GENERALE DES IMPOTS", identifiant: "NIF" },
+  NE: { republique: "REPUBLIQUE DU NIGER", administration: "DIRECTION GENERALE DES IMPOTS", identifiant: "NIF" },
+  TG: { republique: "REPUBLIQUE TOGOLAISE", administration: "OFFICE TOGOLAIS DES RECETTES — COMMISSARIAT DES IMPOTS", identifiant: "NIF" },
+  GW: { republique: "REPUBLIQUE DE GUINEE-BISSAU", administration: "DIRECTION GENERALE DES CONTRIBUTIONS ET IMPOTS", identifiant: "NIF" },
+};
+export const paysDeclaration = (pays: string) => PAYS_DECLARATION[pays] ?? { republique: pays, administration: "ADMINISTRATION FISCALE", identifiant: "Numéro d'identification fiscale" };
+const LIBELLES_REGIME: Record<string, string> = { REEL_NORMAL: "Réel normal", REEL_SIMPLIFIE: "Réel simplifié", CME: "Contribution des moyennes entreprises", MICRO_ENTREPRISE: "Microentreprise", CGU: "Contribution globale unique" };
 
 export type ClientDeclaration = { raisonSociale: string; formeJuridique: string; rccm: string; ncc: string; adresse: string; ville: string; telephone: string; email: string; regimeFiscal: string };
 export type CabinetDeclaration = { nom: string; ncc: string; adresse: string; email: string; telephone: string };
@@ -17,8 +32,12 @@ function regime(f: FicheJuridique, c: ClientDeclaration) {
   return ({ REEL_NORMAL: "RNI", REEL_SIMPLIFIE: "RSI", MICRO_ENTREPRISE: "IM" } as Record<string, string>)[c.regimeFiscal] ?? "";
 }
 
-function identification(c: ClientDeclaration, f: FicheJuridique, dfe: boolean): Ligne[] {
+function identification(c: ClientDeclaration, f: FicheJuridique, dfe: boolean, pays: string): Ligne[] {
   const reg = regime(f, c);
+  const p = paysDeclaration(pays);
+  const ligneRegime: Ligne = pays === "CI"
+    ? ["Régime d'imposition", `RNI ${X(reg === "RNI")}`, `RSI ${X(reg === "RSI")}`, `IM ${X(reg === "IM")}`, `TEE ${X(reg === "TEE")}`, ...(dfe ? [`Employeur ${X(f.employeur)}`] : [])]
+    : ["Régime d'imposition", LIBELLES_REGIME[c.regimeFiscal] ?? c.regimeFiscal, ...(dfe ? [`Employeur ${X(f.employeur)}`] : [])];
   return [
     ["A- IDENTIFICATION DU CONTRIBUABLE"],
     ["Raison sociale", c.raisonSociale],
@@ -28,8 +47,8 @@ function identification(c: ClientDeclaration, f: FicheJuridique, dfe: boolean): 
     ["Fax n°", f.fax, "Email", c.email],
     ["Registre du commerce n°", c.rccm],
     ["délivré le", dateFr(f.rccmDelivreLe), "par", f.rccmDelivrePar],
-    ...(dfe ? [["Code CDI", f.codeCdi], ["N° de compte contribuable", c.ncc], ["Code activité", f.codeActivite]] : [["N° de compte contribuable", c.ncc]]),
-    ["Régime d'imposition", `RNI ${X(reg === "RNI")}`, `RSI ${X(reg === "RSI")}`, `IM ${X(reg === "IM")}`, `TEE ${X(reg === "TEE")}`, ...(dfe ? [`Employeur ${X(f.employeur)}`] : [])],
+    ...(dfe ? [[pays === "CI" ? "Code CDI" : "Centre des impôts", f.codeCdi], [p.identifiant, c.ncc], ["Code activité", f.codeActivite]] : [[p.identifiant, c.ncc]]),
+    ligneRegime,
   ];
 }
 
@@ -74,15 +93,15 @@ function capital(f: FicheJuridique, lettre: string): Ligne[] {
   ];
 }
 
-function dirigeantEtAutres(f: FicheJuridique, cab: CabinetDeclaration, lDir: string, lAutres: string, dfe: boolean): Ligne[] {
+function dirigeantEtAutres(f: FicheJuridique, cab: CabinetDeclaration, lDir: string, lAutres: string, dfe: boolean, identifiant: string): Ligne[] {
   const d = f.dirigeant, p = f.proprietaireLocal;
   return [
     [`${lDir}- ${dfe ? "DIRIGEANT OU GERANT" : "DIRIGEANT"}`],
     ["Nom et prénom(s)", d.nom, "Qualité", d.qualite], ["BP", d.bp, "Tél", d.tel, "Email", d.email],
     [`${lAutres}- AUTRES RENSEIGNEMENTS`],
-    ["a) Propriétaire du local professionnel"], ["Nom et prénom(s) ou raison sociale", p.nom], ["N° de compte contribuable", p.ncc],
+    ["a) Propriétaire du local professionnel"], ["Nom et prénom(s) ou raison sociale", p.nom], [identifiant, p.ncc],
     ["Adresse postale", p.adresse, "Email", p.email], ["Tél", p.tel, "Fax", p.fax],
-    ["b) Suivi comptable"], ["Cabinet comptable ou centre de gestion agréé", cab.nom], ["N° de compte contribuable", cab.ncc],
+    ["b) Suivi comptable"], ["Cabinet comptable ou centre de gestion agréé", cab.nom], [identifiant, cab.ncc],
     ["Adresse postale", cab.adresse, "Email", cab.email], ["Tél", cab.telephone],
   ];
 }
@@ -101,9 +120,9 @@ function regimes(f: FicheJuridique, titre: string): Ligne[] {
 const visa = (lettre: string): Ligne[] => [[`${lettre}- VISA ET SIGNATURE`], ["Déclaration certifiée sincère"], ["A", "", "le", ""], ["Nom du signataire", ""], ["Qualité du signataire", ""], ["Signature et cachet du contribuable"]];
 
 /** Champs indispensables encore vides, pour l'avertissement affiché au cabinet. */
-export function manquantsDeclaration(c: ClientDeclaration, f: FicheJuridique, type: "DFE" | "DFC") {
+export function manquantsDeclaration(c: ClientDeclaration, f: FicheJuridique, type: "DFE" | "DFC", pays = "CI") {
   const m: string[] = [];
-  if (!c.ncc) m.push("N° de compte contribuable");
+  if (!c.ncc) m.push(paysDeclaration(pays).identifiant === "N° de compte contribuable" ? "N° de compte contribuable" : `${paysDeclaration(pays).identifiant} (identifiant fiscal)`);
   if (!c.rccm) m.push("registre du commerce");
   if (!c.formeJuridique) m.push("forme juridique");
   if (!f.dirigeant.nom) m.push("dirigeant");
@@ -117,33 +136,36 @@ export function manquantsDeclaration(c: ClientDeclaration, f: FicheJuridique, ty
   return m;
 }
 
-export function classeurDeclarationCI(type: "DFE" | "DFC", c: ClientDeclaration, f: FicheJuridique, cab: CabinetDeclaration) {
+export function classeurDeclarationCI(type: "DFE" | "DFC", c: ClientDeclaration, f: FicheJuridique, cab: CabinetDeclaration, pays = "CI") {
   let lignes: Ligne[];
+  const p = paysDeclaration(pays);
+  const entete: Ligne[] = [[`${p.republique} — ${p.administration}`]];
+  const provisoire: Ligne[] = pays === "CI" ? [] : [["MODELE PROVISOIRE : rubriques reprises de l'imprimé de la DGI de Côte d'Ivoire, faute d'imprimé officiel de ce pays dans l'application. À vérifier auprès de l'administration avant dépôt."]];
   if (type === "DFE") {
     lignes = [
-      ["REPUBLIQUE DE COTE D'IVOIRE — DIRECTION GENERALE DES IMPOTS"], ["DECLARATION FISCALE D'EXISTENCE — PERSONNES MORALES (contenu)"], [],
-      ...identification(c, f, true),
-      ["Obligations fiscales"], ...OBLIGATIONS_CI.map((o) => [o, X(f.obligations.includes(o))]), ["Autres (à préciser)", f.autresObligations],
+      ...entete, ["DECLARATION FISCALE D'EXISTENCE — PERSONNES MORALES (contenu)"], ...provisoire, [],
+      ...identification(c, f, true, pays),
+      ["Obligations fiscales"], ...(pays === "CI" ? OBLIGATIONS_CI.map((o) => [o, X(f.obligations.includes(o))]) : f.obligations.map((o) => [o, "X"])), ["Autres (à préciser)", f.autresObligations],
       ...regimes(f, "Régimes particuliers — fondement de l'exonération"), [],
       ...localisation(f, c, "B", true), [], ...etablissements(f, "C"), [], ...activites(f, "D"), [],
       ["E- CHIFFRE D'AFFAIRES"], ["Chiffre d'affaires prévisionnel", f.chiffreAffairesPrevisionnel], [],
-      ...capital(f, "F"), [], ...dirigeantEtAutres(f, cab, "G", "H", true), [], ...visa("I"), [],
+      ...capital(f, "F"), [], ...dirigeantEtAutres(f, cab, "G", "H", true, p.identifiant), [], ...visa("I"), [],
       ["Pièces à joindre : statuts de la société, pièces d'identité des associés et du dirigeant, contrat de bail, justificatif du régime particulier (agrément, convention)."],
     ];
   } else {
     const ces = f.cessation, cs = f.cession;
     lignes = [
-      ["REPUBLIQUE DE COTE D'IVOIRE — DIRECTION GENERALE DES IMPOTS"], ["DECLARATION FISCALE DE CESSATION OU DE CESSION D'ACTIVITE — PERSONNES MORALES (contenu)"], [],
-      ...identification(c, f, false),
+      ...entete, ["DECLARATION FISCALE DE CESSATION OU DE CESSION D'ACTIVITE — PERSONNES MORALES (contenu)"], ...provisoire, [],
+      ...identification(c, f, false, pays),
       ["Suspension d'activité souscrite le", dateFr(ces.suspensionLe)],
       ["IMPOTS ET TAXES DUS A LA DATE DE CESSATION OU DE CESSION"], ...IMPOTS_CESSATION_CI.map((i) => [i, X(ces.impotsDus.includes(i))]), ["A préciser", ces.autresImpots], [],
       ...localisation(f, c, "B", false), [], ...etablissements(f, "C"), [], ...activites(f, "D"), [],
-      ...capital(f, "E"), [], ...dirigeantEtAutres(f, cab, "F", "G", false), [],
+      ...capital(f, "E"), [], ...dirigeantEtAutres(f, cab, "F", "G", false, p.identifiant), [],
       ...regimes(f, "H- REGIMES PARTICULIERS"), [],
       ["I- CESSATION D'ACTIVITE"], ["Date de la cessation d'activité", dateFr(ces.date)], ["Motifs de la cessation"],
       ...MOTIFS_CESSATION.map((m) => [m, X(ces.motif === m)]), ["A préciser", ces.precision], [],
       ["J- CESSION D'ACTIVITE"], ["Date de la cession", dateFr(cs.date)], ["Bénéfice déclaré lors de la cession", cs.beneficeDeclare], ["Montant de la cession", cs.montant],
-      ["Nom et prénoms du cessionnaire", cs.cessionnaire], ["Numéro de compte contribuable", cs.ncc], ["Adresse", cs.adresse, "BP", cs.bp, "Tél.", cs.tel], [],
+      ["Nom et prénoms du cessionnaire", cs.cessionnaire], [p.identifiant, cs.ncc], ["Adresse", cs.adresse, "BP", cs.bp, "Tél.", cs.tel], [],
       ...visa("K"),
     ];
   }

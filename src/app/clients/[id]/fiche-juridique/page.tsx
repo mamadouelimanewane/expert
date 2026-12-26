@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Download, Plus, Save, Trash2 } from "lucide-react";
-import { IMPOTS_CESSATION_CI, MOTIFS_CESSATION, NATURES_ETABLISSEMENT, OBLIGATIONS_CI, REGIMES_PARTICULIERS, repartitionCapital, type FicheJuridique } from "@/lib/clients/fiche-juridique";
+import { IMPOTS_CESSATION_CI, MOTIFS_CESSATION, NATURES_ETABLISSEMENT, OBLIGATIONS_CI, OBLIGATIONS_GENERIQUES, REGIMES_PARTICULIERS, repartitionCapital, type FicheJuridique } from "@/lib/clients/fiche-juridique";
 
 type ClientFiche = { id: string; companyName: string | null; firstName: string | null; lastName: string | null; country: string; formeJuridique: string | null; rccm: string | null; ninea: string | null; ifu: string | null; nif: string | null; address: string | null };
 
@@ -61,9 +61,11 @@ export default function FicheJuridiquePage() {
     const r = await fetch(`/api/clients/${id}/declarations-ci?type=${type}`);
     if (!r.ok) { const x = await r.json().catch(() => ({})); setMessage({ ok: false, texte: x.error ?? "Erreur." }); return; }
     const manquants = decodeURIComponent(r.headers.get("X-Manquants") ?? "");
+    const provisoire = r.headers.get("X-Provisoire") === "1";
     const blob = await r.blob();
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${type === "DFE" ? "Declaration fiscale d'existence" : "Declaration de cessation ou cession"} ${nom}.xlsx`; a.click(); URL.revokeObjectURL(a.href);
-    setMessage({ ok: !manquants, texte: manquants ? `Déclaration préremplie à partir de la fiche enregistrée. Encore vide : ${manquants}.` : "Déclaration préremplie à partir de la fiche enregistrée." });
+    const base = provisoire ? "Déclaration préremplie sur le modèle provisoire (rubriques de l'imprimé ivoirien, à vérifier auprès de l'administration du pays)." : "Déclaration préremplie à partir de la fiche enregistrée.";
+    setMessage({ ok: !manquants && !provisoire, texte: manquants ? `${base} Encore vide : ${manquants}.` : base });
   };
 
   return (
@@ -76,12 +78,12 @@ export default function FicheJuridiquePage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => void enregistrer()} disabled={enCours} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"><Save className="h-4 w-4" />{enCours ? "Enregistrement…" : "Enregistrer"}</button>
-          <button onClick={() => void telecharger("DFE")} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-bold"><Download className="h-4 w-4" />Côte d&apos;Ivoire : DFE</button>
-          <button onClick={() => void telecharger("DFC")} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-bold"><Download className="h-4 w-4" />Côte d&apos;Ivoire : DFC</button>
+          <button onClick={() => void telecharger("DFE")} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-bold"><Download className="h-4 w-4" />{client.country === "CI" ? "Déclaration d'existence (DFE)" : "Déclaration d'existence (modèle provisoire)"}</button>
+          <button onClick={() => void telecharger("DFC")} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-bold"><Download className="h-4 w-4" />{client.country === "CI" ? "Déclaration de cessation (DFC)" : "Déclaration de cessation (modèle provisoire)"}</button>
         </div>
       </header>
       {message && <p className={`rounded-lg p-3 text-sm ${message.ok ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>{message.texte}</p>}
-      <p className="text-xs text-muted-foreground">Les déclarations reprennent les rubriques des imprimés de la DGI de Côte d&apos;Ivoire (personnes morales) ; elles sont préremplies à partir de la fiche enregistrée. Enregistrez avant de télécharger.</p>
+      <p className="text-xs text-muted-foreground">Les déclarations reprennent les rubriques des imprimés de la DGI de Côte d&apos;Ivoire (personnes morales){client.country !== "CI" ? ", avec l'en-tête et l'identifiant fiscal du pays du dossier, en modèle provisoire tant que l'imprimé officiel de ce pays n'est pas intégré" : ""}. Elles sont préremplies à partir de la fiche enregistrée : enregistrez avant de télécharger.</p>
 
       <Section titre="Identification complémentaire">
         <div className="grid gap-3 md:grid-cols-3">
@@ -92,12 +94,12 @@ export default function FicheJuridiquePage() {
           {texte("Adresse postale (BP)", f.adressePostale, (v) => maj("adressePostale", v))}
           {texte("RCCM délivré le", f.rccmDelivreLe, (v) => maj("rccmDelivreLe", v), "date")}
           {texte("RCCM délivré par", f.rccmDelivrePar, (v) => maj("rccmDelivrePar", v))}
-          {texte("Code CDI (centre des impôts)", f.codeCdi, (v) => maj("codeCdi", v))}
+          {texte(client.country === "CI" ? "Code CDI (centre des impôts)" : "Centre des impôts", f.codeCdi, (v) => maj("codeCdi", v))}
           {texte("Code activité", f.codeActivite, (v) => maj("codeActivite", v))}
-          <label className="block text-xs font-semibold text-muted-foreground">Régime d&apos;imposition<select className={`${champ} mt-1`} value={f.regimeImposition} onChange={(e) => maj("regimeImposition", e.target.value as FicheJuridique["regimeImposition"])}><option value="">D&apos;après le régime du dossier</option><option value="RNI">RNI — réel normal</option><option value="RSI">RSI — réel simplifié</option><option value="IM">IM — impôt des microentreprises</option><option value="TEE">TEE — taxe de l&apos;entreprenant</option></select></label>
+          {client.country === "CI" && <label className="block text-xs font-semibold text-muted-foreground">Régime d&apos;imposition<select className={`${champ} mt-1`} value={f.regimeImposition} onChange={(e) => maj("regimeImposition", e.target.value as FicheJuridique["regimeImposition"])}><option value="">D&apos;après le régime du dossier</option><option value="RNI">RNI — réel normal</option><option value="RSI">RSI — réel simplifié</option><option value="IM">IM — impôt des microentreprises</option><option value="TEE">TEE — taxe de l&apos;entreprenant</option></select></label>}
         </div>
         <label className="inline-flex items-center gap-2 text-sm"><input type="checkbox" checked={f.employeur} onChange={(e) => maj("employeur", e.target.checked)} />Employeur</label>
-        <div><p className="text-xs font-semibold text-muted-foreground mb-1">Obligations fiscales</p>{OBLIGATIONS_CI.map((o) => coche(f.obligations, o, (l) => maj("obligations", l)))}</div>
+        <div><p className="text-xs font-semibold text-muted-foreground mb-1">Obligations fiscales</p>{(client.country === "CI" ? OBLIGATIONS_CI : OBLIGATIONS_GENERIQUES).map((o) => coche(f.obligations, o, (l) => maj("obligations", l)))}</div>
         {texte("Autres obligations (à préciser)", f.autresObligations, (v) => maj("autresObligations", v))}
       </Section>
 
