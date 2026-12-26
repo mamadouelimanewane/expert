@@ -35,10 +35,19 @@ export default function PayrollDashboard() {
       });
   }, []);
 
+  // Variables corrigées à la main dans le tableau, par salarié. Elles priment
+  // sur l'extraction IA et suffisent à calculer la paie sans aucun moteur IA.
+  const [manuelles, setManuelles] = useState<Record<string, { absencesDays?: number; overtimeHours?: number; bonuses?: number }>>({});
+
   useEffect(() => {
     const requestedClientId = new URLSearchParams(window.location.search).get("clientId");
     if (requestedClientId && clients.some((client) => client.id === requestedClientId)) {
       setSelectedClient(requestedClientId);
+      // Primes validées dans « Rémunérations » (personnel du cabinet) : préremplies comme variables manuelles.
+      try {
+        const primes = JSON.parse(new URLSearchParams(window.location.search).get("primes") ?? "null") as Record<string, number> | null;
+        if (primes && typeof primes === "object") setManuelles(Object.fromEntries(Object.entries(primes).filter(([, v]) => Number.isFinite(v) && v > 0).map(([id, v]) => [id, { bonuses: Math.round(v) }])));
+      } catch { /* paramètre illisible : ignoré */ }
     }
   }, [clients]);
 
@@ -75,9 +84,6 @@ export default function PayrollDashboard() {
   const [avertissementsPaie, setAvertissementsPaie] = useState<string[]>([]);
   const [infoReglesPaie, setInfoReglesPaie] = useState<InfoReglesPaie | null>(null);
 
-  // Variables corrigées à la main dans le tableau, par salarié. Elles priment
-  // sur l'extraction IA et suffisent à calculer la paie sans aucun moteur IA.
-  const [manuelles, setManuelles] = useState<Record<string, { absencesDays?: number; overtimeHours?: number; bonuses?: number }>>({});
 
   const handleProcessVoice = async (surcharges = manuelles) => {
     if (!selectedClient) return;

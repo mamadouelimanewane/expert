@@ -505,6 +505,17 @@ export const UNIVERS: Univers[] = [
         ],
       },
       {
+        titre: "Personnel du cabinet",
+        ecrans: [
+          e("/rh", "Personnel et contrats", "L'équipe du cabinet : contrats, échéances, soldes de congés, dossier interne."),
+          e("/rh/conges", "Congés et absences", "Demandes, validation, soldes et planning de l'équipe."),
+          e("/rh/remuneration", "Rémunérations et émoluments", "Primes paramétrables et répartition du résultat entre associés."),
+          e("/rh/couts", "Coûts horaires réels", "Coût complet par collaborateur, tiré de la paie."),
+          e("/rh/paie", "Paie du cabinet", "Paie du personnel sur le dossier interne et sa comptabilisation."),
+          e("/rh/parametres", "Paramètres RH", "Associés, validation, temps, congés, portefeuilles, comptes de paie."),
+        ],
+      },
+      {
         titre: "Indicateurs",
         ecrans: [
           e("/dashboard/partner", "Tableau de bord des associés"),

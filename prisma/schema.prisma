@@ -280,6 +280,8 @@ model Client {
   /// dirigeant, propriétaire du local, localisation cadastrale, établissements, activités, régimes particuliers,
   /// cessation ou cession. Structure : src/lib/clients/fiche-juridique.ts
   ficheJuridique  Json?
+  /// Dossier interne : le cabinet lui-même (paie et comptabilité de son propre personnel).
+  estCabinet      Boolean   @default(false)
   dateCreation    DateTime?
   effectifDeclare Int?
   cacExterne      String?
@@ -1195,6 +1197,18 @@ model Employee {
   sexe               String?
   // Avantages en nature mensuels (logement, véhicule…), valeur imposable.
   avantagesNature    Float   @default(0)
+
+  // Personnel du cabinet : compte utilisateur du collaborateur, contrat, stage d'expertise, compteur de congés.
+  userId             String?   @db.ObjectId
+  typeContrat        String?   // CDI, CDD, STAGE, APPRENTISSAGE, PRESTATAIRE
+  dateEmbauche       DateTime?
+  dateFinContrat     DateTime?
+  finPeriodeEssai    DateTime?
+  dateSortie         DateTime?
+  niveau             String?
+  stagiaireExpertise Boolean   @default(false)
+  maitreStageId      String?   @db.ObjectId
+  soldeCongesInitial Float     @default(0)
 
   // Règlement du salaire (ordre de paiement) : VIREMENT, WAVE, ORANGE_MONEY,
   // FREE_MONEY, ESPECES, CHEQUE.
@@ -4539,4 +4553,74 @@ model DossierCredit {
   @@map("dossiers_credit")
   @@index([cabinetId, statut])
   @@index([cabinetId, clientId])
+}
+
+
+/// Paramètres de gestion du personnel du cabinet (un enregistrement par cabinet). Structure : src/lib/rh/parametres.ts
+model ParametresRH {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId  String   @unique @db.ObjectId
+  parametres Json
+  updatedAt  DateTime @updatedAt
+
+  @@map("parametres_rh")
+}
+
+/// Demande de congé ou d'absence d'un collaborateur du cabinet.
+model DemandeConge {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?   @db.ObjectId
+  userId      String    @db.ObjectId
+  type        String    // code du type d'absence (paramétrable)
+  debut       DateTime
+  fin         DateTime
+  jours       Float
+  motif       String?
+  statut      String    @default("DEMANDEE") // DEMANDEE, VALIDEE, REFUSEE, ANNULEE
+  decisionPar String?   @db.ObjectId
+  decisionLe  DateTime?
+  commentaire String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("demandes_conge")
+  @@index([cabinetId, userId])
+  @@index([cabinetId, statut])
+}
+
+/// Régime de rémunération variable ou de répartition entre associés (règles paramétrables). Structure : src/lib/rh/remuneration.ts
+model PlanRemuneration {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?  @db.ObjectId
+  nom         String
+  type        String   // PRIMES | REPARTITION_ASSOCIES
+  actif       Boolean  @default(true)
+  definition  Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("plans_remuneration")
+  @@index([cabinetId])
+}
+
+/// Calcul d'un régime sur une période : détail par bénéficiaire, ajustements, validation, report en paie.
+model CalculRemuneration {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?   @db.ObjectId
+  planId      String    @db.ObjectId
+  libelle     String
+  debut       DateTime
+  fin         DateTime
+  /// Saisies du calcul : { resultatDistribuable, indicateursManuels: { userId: { cle: valeur } } }
+  saisies     Json?
+  resultats   Json
+  total       Float     @default(0)
+  statut      String    @default("BROUILLON") // BROUILLON, VALIDE, REPORTE_EN_PAIE, ANNULE
+  valideParId String?   @db.ObjectId
+  valideLe    DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("calculs_remuneration")
+  @@index([cabinetId, planId])
 }

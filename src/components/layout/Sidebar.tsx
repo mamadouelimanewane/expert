@@ -99,6 +99,12 @@ const menuItemsBruts: MenuItem[] = [
     { icon: Activity, label: "Supervision Live", href: "/supervision/timeline" },
     { icon: ClipboardCheck, label: "Qualité du cabinet", href: "/qualite-cabinet" },
     { icon: FilePieChart, label: "Rapport mensuel", href: "/reporting/mensuel" },
+    { icon: Users, label: "Personnel & contrats", href: "/rh" },
+    { icon: CalendarDays, label: "Congés & absences", href: "/rh/conges" },
+    { icon: Banknote, label: "Rémunérations & émoluments", href: "/rh/remuneration" },
+    { icon: Clock, label: "Coûts horaires réels", href: "/rh/couts" },
+    { icon: Receipt, label: "Paie du cabinet", href: "/rh/paie" },
+    { icon: Settings, label: "Paramètres RH", href: "/rh/parametres" },
 
     { header: "CLIENTS & RELATION" },
     { icon: Users, label: "Clients (CRM 360°)", href: "/clients" },

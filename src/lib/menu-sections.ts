@@ -95,6 +95,8 @@ export const SECTION_PAR_PREFIXE: [string, string][] = [
     // Conseil & stratégie
     ["/benchmarking", "CONSEIL & STRATÉGIE"], ["/strategy", "CONSEIL & STRATÉGIE"], ["/analysis", "CONSEIL & STRATÉGIE"], ["/valorisation", "CONSEIL & STRATÉGIE"],
     ["/advisory", "CONSEIL & STRATÉGIE"], ["/conseil", "CONSEIL & STRATÉGIE"], ["/credit-insights", "CONSEIL & STRATÉGIE"],
+    // Personnel du cabinet
+    ["/rh", "PILOTAGE DU CABINET"],
     // Tpe, mobile money & fintech
     ["/fintech", "TPE, MOBILE MONEY & FINTECH"], ["/douanes", "TPE, MOBILE MONEY & FINTECH"], ["/accompagnement", "TPE, MOBILE MONEY & FINTECH"], ["/recouvrement", "TPE, MOBILE MONEY & FINTECH"],
     ["/comptabilite/tpe-dashboard", "TPE, MOBILE MONEY & FINTECH"], ["/comptabilite/tpe-processing", "TPE, MOBILE MONEY & FINTECH"], ["/comptabilite/informel", "TPE, MOBILE MONEY & FINTECH"], ["/dashboard/whatsapp-bot", "TPE, MOBILE MONEY & FINTECH"],

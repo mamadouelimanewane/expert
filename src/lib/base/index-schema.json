@@ -1779,5 +1779,43 @@
    "clientId"
   ],
   "unique": false
+ },
+ {
+  "collection": "parametres_rh",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "demandes_conge",
+  "champs": [
+   "cabinetId",
+   "userId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "demandes_conge",
+  "champs": [
+   "cabinetId",
+   "statut"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "plans_remuneration",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "calculs_remuneration",
+  "champs": [
+   "cabinetId",
+   "planId"
+  ],
+  "unique": false
  }
 ]
