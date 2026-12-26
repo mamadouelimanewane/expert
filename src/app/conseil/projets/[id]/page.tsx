@@ -4,11 +4,12 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Download, FileText, Plus, Save, Sparkles, Trash2 } from "lucide-react";
-import { calculerBusinessPlan, LIBELLES_MODE, scenarios, sensibilites, type Hypotheses, type ModeRevenu, type Annee } from "@/lib/conseil/business-plan";
+import { calculerBusinessPlan, LIBELLES_MODE, scenarios, sensibilites, type Hypotheses, type ModeRevenu, type Annee, type LigneRevenu, type ChargeFixe, type Poste, type Investissement } from "@/lib/conseil/business-plan";
 import { LIBELLES_STATUT, SECTIONS_BP, STATUTS_PROJET } from "@/lib/conseil/business-plan-schema";
+import AssistantBusinessPlan from "@/components/conseil/AssistantBusinessPlan";
 
 type Projet = { id: string; nom: string; secteur: string | null; pays: string; description: string | null; statut: (typeof STATUTS_PROJET)[number]; porteur: { nom?: string; email?: string; telephone?: string } | null; client: { id: string; nom: string } | null; hypotheses: Hypotheses; redaction: Record<string, string> | null };
-type Onglet = "hypotheses" | "resultats" | "redaction";
+type Onglet = "hypotheses" | "resultats" | "redaction" | "assistant";
 const champ = "w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm";
 const fmt = (n: number | null | undefined) => (n == null ? "—" : Math.round(n).toLocaleString("fr-FR"));
 
@@ -19,6 +20,10 @@ function ListeNombres({ valeur, change, placeholder }: { valeur: number[]; chang
   return <input className={champ} value={texte} placeholder={placeholder} onChange={(e) => setTexte(e.target.value)} onBlur={() => change(texte.split(/[;,\s]+/).filter(Boolean).map(Number).filter((x) => Number.isFinite(x)))} />;
 }
 const Nombre = ({ v, change, min }: { v: number; change: (n: number) => void; min?: number }) => <input type="number" min={min} className={champ} value={Number.isFinite(v) ? v : 0} onChange={(e) => change(e.target.value === "" ? 0 : Number(e.target.value))} />;
+/** Origine d'une ligne proposée par l'assistant, visible jusqu'à sa validation par le cabinet. */
+const NoteIA = ({ note, valider }: { note?: string; valider: () => void }) => note ? (
+  <div className="mt-1 flex items-start gap-2 rounded bg-amber-50 px-2 py-1 text-[11px] text-amber-800"><span className="flex-1">{note}</span><button onClick={valider} className="shrink-0 font-bold underline">Valider</button></div>
+) : null;
 const Texte = ({ v, change, placeholder }: { v: string; change: (s: string) => void; placeholder?: string }) => <input className={champ} value={v} placeholder={placeholder} onChange={(e) => change(e.target.value)} />;
 const Bloc = ({ titre, aide, children }: { titre: string; aide?: string; children: ReactNode }) => (
   <section className="space-y-2 rounded-2xl border border-border bg-card p-4"><div><h3 className="font-bold">{titre}</h3>{aide && <p className="text-xs text-muted-foreground">{aide}</p>}</div>{children}</section>
@@ -113,6 +118,22 @@ export default function ProjetPage() {
     } finally { setRedige(null); }
   };
 
+  const redigerVides = async () => {
+    const vides = SECTIONS_BP.filter((s) => !red[s.cle]?.trim());
+    if (!vides.length) { setMessage({ ok: true, texte: "Toutes les sections ont déjà un texte." }); return; }
+    if (modifie) await enregistrer();
+    const nouveau = { ...red };
+    for (const s of vides) {
+      setRedige(s.cle);
+      const r = await fetch(`/api/conseil/projets/${id}/rediger`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ section: s.cle }) });
+      const x = await r.json().catch(() => ({}));
+      if (!r.ok) { setRedige(null); setRed(nouveau); setModifie(true); setMessage({ ok: false, texte: `${x.error ?? "Rédaction interrompue."} Sections déjà proposées conservées.` }); return; }
+      nouveau[s.cle] = x.texte; setRed({ ...nouveau });
+    }
+    setRedige(null); setModifie(true);
+    setMessage({ ok: true, texte: `${vides.length} section(s) proposée(s) : relisez-les, complétez les passages [à compléter] puis enregistrez.` });
+  };
+
   const i = res.indicateurs;
   return (
     <main className="mx-auto max-w-7xl space-y-4 p-6">
@@ -139,7 +160,7 @@ export default function ProjetPage() {
       {res.controles.filter((c) => c.niveau !== "info").length > 0 && <ul className="space-y-1 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{res.controles.filter((c) => c.niveau !== "info").map((c, k) => <li key={k}>• {c.texte}</li>)}</ul>}
 
       <div className="flex gap-1 border-b border-border">
-        {([["hypotheses", "Hypothèses"], ["resultats", "Résultats"], ["redaction", "Rédaction"]] as const).map(([k, l]) => <button key={k} onClick={() => setOnglet(k)} className={`px-4 py-2 text-sm font-bold ${onglet === k ? "border-b-2 border-primary text-primary" : "text-muted-foreground"}`}>{l}</button>)}
+        {([["hypotheses", "Hypothèses"], ["resultats", "Résultats"], ["redaction", "Rédaction"], ["assistant", "Assistant IA"]] as const).map(([k, l]) => <button key={k} onClick={() => setOnglet(k)} className={`px-4 py-2 text-sm font-bold ${onglet === k ? "border-b-2 border-primary text-primary" : "text-muted-foreground"}`}>{l}</button>)}
       </div>
 
       {onglet === "hypotheses" && (
@@ -163,9 +184,9 @@ export default function ProjetPage() {
 
           <Bloc titre="Chiffre d'affaires" aide="Une ligne par source de revenus. Croissance des volumes : une valeur par année à partir de l'année 2 (« 20, 15, 10 »), la dernière se prolonge.">
             <Lignes lignes={h.revenus} change={(l) => majH({ revenus: l })} ajout="Ajouter une source de revenus"
-              nouvelle={() => ({ libelle: "", mode: "UNITES" as ModeRevenu, quantite: 0, frequence: 1, prix: 0, taux: 100, croissanceVolume: [10], croissancePrix: 0, coutVariablePct: 0 })}
+              nouvelle={(): LigneRevenu => ({ libelle: "", mode: "UNITES" as ModeRevenu, quantite: 0, frequence: 1, prix: 0, taux: 100, croissanceVolume: [10], croissancePrix: 0, coutVariablePct: 0 })}
               colonnes={[
-                { titre: "Libellé", largeur: "160px", rendu: (l, m) => <Texte v={l.libelle} change={(v) => m({ libelle: v })} /> },
+                { titre: "Libellé", largeur: "160px", rendu: (l, m) => <><Texte v={l.libelle} change={(v) => m({ libelle: v })} /><NoteIA note={l.note} valider={() => m({ note: undefined })} /></> },
                 { titre: "Mode", largeur: "130px", rendu: (l, m) => <select className={champ} value={l.mode} onChange={(e) => { const mode = e.target.value as ModeRevenu; m({ mode, frequence: mode === "ABONNEMENT" ? 12 : mode === "CLIENTS" ? l.frequence || 1 : 1, taux: mode === "COMMISSION" ? l.taux === 100 ? 10 : l.taux : 100 }); }}><option value="UNITES">Unités vendues</option><option value="CLIENTS">Clients × panier</option><option value="ABONNEMENT">Abonnements</option><option value="COMMISSION">Commissions</option><option value="FORFAIT">Contrats</option></select> },
                 { titre: "Quantité", largeur: "110px", rendu: (l, m) => <div title={LIBELLES_MODE[l.mode].quantite}><Nombre v={l.quantite} change={(v) => m({ quantite: v })} /><span className="text-[10px] text-muted-foreground">{LIBELLES_MODE[l.mode].quantite}</span></div> },
                 { titre: "Fréquence", largeur: "90px", rendu: (l, m) => l.mode === "CLIENTS" || l.mode === "ABONNEMENT" ? <Nombre v={l.frequence} change={(v) => m({ frequence: v })} /> : <span className="text-muted-foreground">—</span> },
@@ -179,9 +200,9 @@ export default function ProjetPage() {
 
           <Bloc titre="Charges fixes" aide="Loyers, énergie, transport, assurances, honoraires, communication… et impôts et taxes (patente, foncier). Montant de l'année 1.">
             <Lignes lignes={h.chargesFixes} change={(l) => majH({ chargesFixes: l })} ajout="Ajouter une charge"
-              nouvelle={() => ({ libelle: "", nature: "EXTERNES" as const, montant: 0, croissance: 0 })}
+              nouvelle={(): ChargeFixe => ({ libelle: "", nature: "EXTERNES", montant: 0, croissance: 0 })}
               colonnes={[
-                { titre: "Libellé", largeur: "200px", rendu: (l, m) => <Texte v={l.libelle} change={(v) => m({ libelle: v })} /> },
+                { titre: "Libellé", largeur: "200px", rendu: (l, m) => <><Texte v={l.libelle} change={(v) => m({ libelle: v })} /><NoteIA note={l.note} valider={() => m({ note: undefined })} /></> },
                 { titre: "Nature", largeur: "150px", rendu: (l, m) => <select className={champ} value={l.nature} onChange={(e) => m({ nature: e.target.value as "EXTERNES" | "IMPOTS_TAXES" })}><option value="EXTERNES">Charges externes</option><option value="IMPOTS_TAXES">Impôts et taxes</option></select> },
                 { titre: "Montant année 1", largeur: "130px", rendu: (l, m) => <Nombre v={l.montant} change={(v) => m({ montant: v })} /> },
                 { titre: "Croissance %/an", largeur: "90px", rendu: (l, m) => <Nombre v={l.croissance} change={(v) => m({ croissance: v })} /> },
@@ -190,9 +211,9 @@ export default function ProjetPage() {
 
           <Bloc titre="Personnel" aide="Effectifs par année (« 1, 2, 2 ») ; la dernière valeur se prolonge.">
             <Lignes lignes={h.personnel} change={(l) => majH({ personnel: l })} ajout="Ajouter un poste"
-              nouvelle={() => ({ intitule: "", effectifs: [1], salaireBrutMensuel: 0, moisPayes: 12, croissance: 0, cadre: false })}
+              nouvelle={(): Poste => ({ intitule: "", effectifs: [1], salaireBrutMensuel: 0, moisPayes: 12, croissance: 0, cadre: false })}
               colonnes={[
-                { titre: "Poste", largeur: "180px", rendu: (l, m) => <Texte v={l.intitule} change={(v) => m({ intitule: v })} /> },
+                { titre: "Poste", largeur: "180px", rendu: (l, m) => <><Texte v={l.intitule} change={(v) => m({ intitule: v })} /><NoteIA note={l.note} valider={() => m({ note: undefined })} /></> },
                 { titre: "Effectifs par année", largeur: "120px", rendu: (l, m) => <ListeNombres valeur={l.effectifs} change={(v) => m({ effectifs: v })} placeholder="1, 2, 2" /> },
                 { titre: "Brut mensuel", largeur: "120px", rendu: (l, m) => <Nombre v={l.salaireBrutMensuel} change={(v) => m({ salaireBrutMensuel: v })} /> },
                 { titre: "Mois payés", largeur: "70px", rendu: (l, m) => <Nombre v={l.moisPayes} change={(v) => m({ moisPayes: v })} /> },
@@ -203,9 +224,9 @@ export default function ProjetPage() {
 
           <Bloc titre="Investissements" aide="Année 0 = démarrage. Durée d'amortissement 0 pour un bien non amortissable (terrain).">
             <Lignes lignes={h.investissements} change={(l) => majH({ investissements: l })} ajout="Ajouter un investissement"
-              nouvelle={() => ({ libelle: "", montant: 0, annee: 0, dureeAmortissement: 5 })}
+              nouvelle={(): Investissement => ({ libelle: "", montant: 0, annee: 0, dureeAmortissement: 5 })}
               colonnes={[
-                { titre: "Libellé", largeur: "220px", rendu: (l, m) => <Texte v={l.libelle} change={(v) => m({ libelle: v })} /> },
+                { titre: "Libellé", largeur: "220px", rendu: (l, m) => <><Texte v={l.libelle} change={(v) => m({ libelle: v })} /><NoteIA note={l.note} valider={() => m({ note: undefined })} /></> },
                 { titre: "Montant", largeur: "130px", rendu: (l, m) => <Nombre v={l.montant} change={(v) => m({ montant: v })} /> },
                 { titre: "Année", largeur: "70px", rendu: (l, m) => <Nombre v={l.annee} min={0} change={(v) => m({ annee: Math.max(0, Math.min(10, Math.round(v))) })} /> },
                 { titre: "Amortissement (ans)", largeur: "90px", rendu: (l, m) => <Nombre v={l.dureeAmortissement} min={0} change={(v) => m({ dureeAmortissement: Math.max(0, Math.round(v)) })} /> },
@@ -290,8 +311,11 @@ export default function ProjetPage() {
         </div>
       )}
 
+      {onglet === "assistant" && <AssistantBusinessPlan id={id} secteur={p.secteur} pays={h.general.pays} h={h} appliquer={majH} avantAppel={async () => { if (modifie) await enregistrer(); }} />}
+
       {onglet === "redaction" && (
         <div className="space-y-4">
+          <button disabled={redige !== null} onClick={() => void redigerVides()} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-sm font-bold disabled:opacity-50"><Sparkles className="h-4 w-4" />{redige ? `Rédaction : ${SECTIONS_BP.find((x) => x.cle === redige)?.titre ?? ""}…` : "Rédiger toutes les sections vides"}</button>
           <p className="text-sm text-muted-foreground">Rédigez chaque partie, ou demandez une proposition : l&apos;agent n&apos;utilise que les informations du projet et les chiffres calculés, sans recherche sur internet, et signale ce qui manque par « [à compléter] ». Vous relisez et validez.</p>
           {SECTIONS_BP.map((s) => (
             <Bloc key={s.cle} titre={s.titre} aide={s.aide}>

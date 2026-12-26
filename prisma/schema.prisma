@@ -4485,6 +4485,8 @@ model ProjetConseil {
   hypotheses  Json
   /// Sections rédigées du business plan : { cle: texte }
   redaction   Json?
+  /// Travaux de l'assistant : { relecture: { le, contenu }, recherches: [{ le, question, texte, sources, valeurs }] }
+  analyses    Json?
   creeParId   String?  @db.ObjectId
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

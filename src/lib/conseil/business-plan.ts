@@ -25,10 +25,12 @@ export type LigneRevenu = {
   croissancePrix: number;
   /** Achats consommés et coûts directs, en % du chiffre d'affaires de la ligne. */
   coutVariablePct: number;
+  /** Origine d'une ligne proposée par l'assistant (estimation ou recherche sourcée), effacée quand le cabinet la valide. */
+  note?: string;
 };
-export type ChargeFixe = { libelle: string; nature: "EXTERNES" | "IMPOTS_TAXES"; montant: number; croissance: number };
-export type Poste = { intitule: string; effectifs: number[]; salaireBrutMensuel: number; moisPayes: number; croissance: number; cadre: boolean };
-export type Investissement = { libelle: string; montant: number; annee: number; dureeAmortissement: number };
+export type ChargeFixe = { libelle: string; nature: "EXTERNES" | "IMPOTS_TAXES"; montant: number; croissance: number; note?: string };
+export type Poste = { intitule: string; effectifs: number[]; salaireBrutMensuel: number; moisPayes: number; croissance: number; cadre: boolean; note?: string };
+export type Investissement = { libelle: string; montant: number; annee: number; dureeAmortissement: number; note?: string };
 export type Apport = { libelle: string; montant: number; annee: number };
 export type Emprunt = { libelle: string; montant: number; annee: number; tauxAnnuel: number; dureeAnnees: number; differeAnnees: number };
 export type Subvention = { libelle: string; montant: number; annee: number; dureeReprise: number };

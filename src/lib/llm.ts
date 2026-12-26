@@ -257,3 +257,46 @@ export async function askNexus(userMessage: string, systemPreamble: string) {
     userMessage
   );
 }
+
+export type SourceWeb = { url: string; titre: string; date: string | null };
+export const MESSAGE_RECHERCHE_INDISPONIBLE = "La recherche sur internet n'est disponible qu'avec Claude (Anthropic) : le moteur IA configuré ne la propose pas.";
+
+/**
+ * Recherche sur internet par l'outil web_search de l'API Anthropic (Claude seulement, jamais de repli sur un autre
+ * fournisseur). À réserver aux questions publiques et anonymisées (prix, fournisseurs, données de marché) : rien du
+ * dossier client ne doit figurer dans la question. Renvoie le texte de la réponse et les sources consultées.
+ * L'organisation doit avoir autorisé la recherche web dans la Console Anthropic.
+ */
+export async function rechercherSurInternet(systeme: string, question: string, options: { maxRecherches?: number; maxTokens?: number; fonction?: string; pays?: string } = {}): Promise<{ texte: string; sources: SourceWeb[]; recherches: number }> {
+  if (fournisseurLLM() !== "anthropic") throw new Error(MESSAGE_RECHERCHE_INDISPONIBLE);
+  const ctx = await contexteIA();
+  await verifierCredits(ctx.cabinetId);
+  const niveau: NiveauIA = niveauEffectif("elevee", await niveauDuCabinet(ctx.cabinetId));
+  clientAnthropic ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+  const outil: Anthropic.WebSearchTool20250305 = { type: "web_search_20250305", name: "web_search", max_uses: Math.min(8, options.maxRecherches ?? 5) };
+  const messages: Anthropic.MessageParam[] = [{ role: "user", content: question }];
+  const blocs: Anthropic.ContentBlock[] = [];
+  let entree = 0, sortie = 0, recherches = 0, modele: string = MODELES_ANTHROPIC[niveau];
+  // Une recherche longue peut s'interrompre (« pause_turn ») : on relance la suite, deux fois au plus.
+  for (let tour = 0; tour < 3; tour++) {
+    const r = await clientAnthropic.messages.create({ model: MODELES_ANTHROPIC[niveau], max_tokens: options.maxTokens ?? 3000, system: systeme, tools: [outil], messages });
+    modele = r.model;
+    entree += r.usage.input_tokens + (r.usage.cache_read_input_tokens ?? 0) + (r.usage.cache_creation_input_tokens ?? 0);
+    sortie += r.usage.output_tokens;
+    recherches += r.usage.server_tool_use?.web_search_requests ?? 0;
+    blocs.push(...r.content);
+    if (r.stop_reason !== "pause_turn") break;
+    messages.push({ role: "assistant", content: r.content });
+  }
+  await enregistrerConsommation({ fonction: options.fonction ?? "recherche-web", fournisseur: "anthropic", modele, niveau, jetonsEntree: entree, jetonsSortie: sortie }, ctx);
+  const sources = new Map<string, SourceWeb>();
+  for (const b of blocs) {
+    if (b.type === "web_search_tool_result" && Array.isArray(b.content)) for (const x of b.content) if (x.type === "web_search_result" && !sources.has(x.url)) sources.set(x.url, { url: x.url, titre: x.title, date: x.page_age ?? null });
+  }
+  // Les sources réellement citées dans la réponse passent en tête.
+  const citees = new Set<string>();
+  for (const b of blocs) if (b.type === "text") for (const c of b.citations ?? []) if (c.type === "web_search_result_location") citees.add(c.url);
+  const texte = blocs.filter((b): b is Anthropic.TextBlock => b.type === "text").map((b) => b.text).join("").trim();
+  const liste = [...sources.values()].sort((a, b) => Number(citees.has(b.url)) - Number(citees.has(a.url)));
+  return { texte, sources: liste.slice(0, 15), recherches };
+}

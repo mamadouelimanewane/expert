@@ -6,13 +6,14 @@ const n = (min = 0, max = 1e13) => z.number().finite().min(min).max(max);
 const pct = n(-100, 1000);
 const annee = z.number().int().min(0).max(10);
 const lib = z.string().trim().max(160);
+const note = z.string().max(600).optional();
 
 export const hypothesesSchema: z.ZodType<Hypotheses> = z.object({
   general: z.object({ anneeDebut: z.number().int().min(2000).max(2100), duree: z.number().int().min(1).max(10), pays: z.string().trim().min(2).max(3), tauxIS: n(0, 100), impotMinimumPctCA: n(0, 100), tauxActualisation: n(0, 100), tauxChargesPatronales: n(0, 100), chargesSelonPaie: z.boolean() }),
-  revenus: z.array(z.object({ libelle: lib, mode: z.enum(["UNITES", "CLIENTS", "ABONNEMENT", "COMMISSION", "FORFAIT"]), quantite: n(), frequence: n(), prix: n(), taux: n(0, 100), croissanceVolume: z.array(pct).max(10), croissancePrix: pct, coutVariablePct: n(0, 1000) })).max(30),
-  chargesFixes: z.array(z.object({ libelle: lib, nature: z.enum(["EXTERNES", "IMPOTS_TAXES"]), montant: n(), croissance: pct })).max(60),
-  personnel: z.array(z.object({ intitule: lib, effectifs: z.array(n(0, 100000)).max(10), salaireBrutMensuel: n(), moisPayes: n(0, 16), croissance: pct, cadre: z.boolean() })).max(60),
-  investissements: z.array(z.object({ libelle: lib, montant: n(), annee, dureeAmortissement: z.number().int().min(0).max(100) })).max(60),
+  revenus: z.array(z.object({ libelle: lib, mode: z.enum(["UNITES", "CLIENTS", "ABONNEMENT", "COMMISSION", "FORFAIT"]), quantite: n(), frequence: n(), prix: n(), taux: n(0, 100), croissanceVolume: z.array(pct).max(10), croissancePrix: pct, coutVariablePct: n(0, 1000), note })).max(30),
+  chargesFixes: z.array(z.object({ libelle: lib, nature: z.enum(["EXTERNES", "IMPOTS_TAXES"]), montant: n(), croissance: pct, note })).max(60),
+  personnel: z.array(z.object({ intitule: lib, effectifs: z.array(n(0, 100000)).max(10), salaireBrutMensuel: n(), moisPayes: n(0, 16), croissance: pct, cadre: z.boolean(), note })).max(60),
+  investissements: z.array(z.object({ libelle: lib, montant: n(), annee, dureeAmortissement: z.number().int().min(0).max(100), note })).max(60),
   bfr: z.object({ delaiClientsJours: n(0, 720), delaiFournisseursJours: n(0, 720), stockJoursAchats: n(0, 720) }),
   financement: z.object({
     apports: z.array(z.object({ libelle: lib, montant: n(), annee })).max(20),
