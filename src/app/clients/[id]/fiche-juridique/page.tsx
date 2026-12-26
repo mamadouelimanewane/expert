@@ -49,10 +49,10 @@ export default function FicheJuridiquePage() {
   const enregistrer = async () => {
     setEnCours(true); setMessage(null);
     try {
-      const r = await fetch(`/api/clients/${id}/fiche-juridique`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(f) });
+      const r = await fetch(`/api/clients/${id}/fiche-juridique`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fiche: f, formeJuridique: client.formeJuridique ?? "" }) });
       const x = await r.json();
       if (!r.ok) throw new Error(x.error || "Enregistrement impossible");
-      setF(x.fiche); setMessage({ ok: true, texte: "Fiche enregistrée." });
+      setF(x.fiche); setClient({ ...client, formeJuridique: x.formeJuridique ?? null }); setMessage({ ok: true, texte: "Fiche enregistrée." });
     } catch (e) { setMessage({ ok: false, texte: e instanceof Error ? e.message : "Enregistrement impossible" }); }
     finally { setEnCours(false); }
   };
@@ -72,7 +72,7 @@ export default function FicheJuridiquePage() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="page-title">Fiche juridique et fiscale</h1>
-          <p className="page-subtitle">Renseignements des déclarations d&apos;existence, de modification et de cessation, en plus de la fiche dossier (raison sociale, forme juridique {client.formeJuridique ? `« ${client.formeJuridique} »` : "non renseignée"}, RCCM, numéro fiscal, adresse).</p>
+          <p className="page-subtitle">Renseignements des déclarations d&apos;existence, de modification et de cessation, en plus de la fiche dossier (raison sociale, RCCM, numéro fiscal, adresse).</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => void enregistrer()} disabled={enCours} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"><Save className="h-4 w-4" />{enCours ? "Enregistrement…" : "Enregistrer"}</button>
@@ -85,6 +85,7 @@ export default function FicheJuridiquePage() {
 
       <Section titre="Identification complémentaire">
         <div className="grid gap-3 md:grid-cols-3">
+          <label className="block text-xs font-semibold text-muted-foreground">Forme juridique<input list="formes-juridiques" className={`${champ} mt-1`} value={client.formeJuridique ?? ""} onChange={(e) => setClient({ ...client, formeJuridique: e.target.value })} /><datalist id="formes-juridiques">{["SA", "SAS", "SARL", "SARLU", "SNC", "SCS", "GIE", "Société en participation", "Association", "Entreprise individuelle"].map((x) => <option key={x} value={x} />)}</datalist></label>
           {texte("Sigle", f.sigle, (v) => maj("sigle", v))}
           {texte("Téléphones", f.telephones, (v) => maj("telephones", v))}
           {texte("Fax", f.fax, (v) => maj("fax", v))}

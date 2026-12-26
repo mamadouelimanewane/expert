@@ -25,12 +25,14 @@ export async function PUT(req: Request, { params }: Params) {
   if (denied) return denied;
   const { id } = await params;
   if (!isObjectId(id)) return NextResponse.json({ error: "Identifiant client invalide" }, { status: 400 });
-  const p = ficheJuridiqueSchema.safeParse(await req.json().catch(() => null));
+  const corps = (await req.json().catch(() => null)) as { fiche?: unknown; formeJuridique?: unknown } | null;
+  const forme = typeof corps?.formeJuridique === "string" ? corps.formeJuridique.trim().slice(0, 80) : undefined;
+  const p = ficheJuridiqueSchema.safeParse(corps?.fiche);
   if (!p.success) return NextResponse.json({ error: `${p.error.issues[0]?.path.join(".")} : ${p.error.issues[0]?.message}` }, { status: 400 });
-  const avant = await prisma.client.findFirst({ where: { id, cabinetId: session.cabinetId }, select: { ficheJuridique: true } });
+  const avant = await prisma.client.findFirst({ where: { id, cabinetId: session.cabinetId }, select: { ficheJuridique: true, formeJuridique: true } });
   if (!avant) return NextResponse.json({ error: "Client introuvable" }, { status: 404 });
-  const r = await prisma.client.updateMany({ where: { id, cabinetId: session.cabinetId }, data: { ficheJuridique: p.data } });
+  const r = await prisma.client.updateMany({ where: { id, cabinetId: session.cabinetId }, data: { ficheJuridique: p.data, ...(forme !== undefined ? { formeJuridique: forme || null } : {}) } });
   if (!r.count) return NextResponse.json({ error: "Client introuvable" }, { status: 404 });
-  await AuditService.log({ action: "UPDATE", entity: "CLIENT", entityId: id, oldValue: { ficheJuridique: avant.ficheJuridique }, newValue: { ficheJuridique: p.data }, details: "Fiche juridique et fiscale modifiée" });
-  return NextResponse.json({ fiche: p.data });
+  await AuditService.log({ action: "UPDATE", entity: "CLIENT", entityId: id, oldValue: { ficheJuridique: avant.ficheJuridique, formeJuridique: avant.formeJuridique }, newValue: { ficheJuridique: p.data, ...(forme !== undefined ? { formeJuridique: forme || null } : {}) }, details: "Fiche juridique et fiscale modifiée" });
+  return NextResponse.json({ fiche: p.data, formeJuridique: forme ?? avant.formeJuridique });
 }
