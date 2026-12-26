@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { prismaSystem } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
-import { estOperateur } from "@/lib/ia/compteur";
+import { estOperateurSession } from "@/lib/ia/compteur";
 
 // Erreurs des 7 derniers jours, regroupées (opérateurs de la plateforme seulement).
 export async function GET() {
   const { session, denied } = await requireStaff();
   if (denied) return denied;
-  if (!estOperateur(session.email)) return NextResponse.json({ error: "Réservé aux opérateurs de la plateforme (PLATEFORME_ADMINS)." }, { status: 403 });
+  if (!estOperateurSession(session)) return NextResponse.json({ error: "Réservé aux opérateurs de la plateforme (PLATEFORME_ADMINS)." }, { status: 403 });
   const erreurs = await prismaSystem.erreurApplication.findMany({ where: { createdAt: { gte: new Date(Date.now() - 7 * 86_400_000) } }, orderBy: { createdAt: "desc" }, take: 2000 });
   const groupes = new Map<string, { empreinte: string; message: string; chemin: string | null; pile: string | null; n: number; derniere: Date; premiere: Date }>();
   for (const e of erreurs) {

@@ -18,6 +18,8 @@ export type ApiSession = {
     name: string;
     role: string;
     cabinetId: string | null;
+    /** Session ouverte par un vrai mot de passe vérifié en base (jamais par la connexion de la phase de test). */
+    authReelle?: boolean;
 };
 
 /** Rôles internes au cabinet, autorisés par défaut sur les routes métier. */

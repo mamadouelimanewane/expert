@@ -14,9 +14,24 @@ describe("Routes de plateforme réservées aux opérateurs", () => {
     const s = readFileSync("src/app/api/admin/reset-passwords/route.ts", "utf8");
     expect(s).not.toMatch(/newPassword|bcrypt/);
   });
-  it("hors phase de test, aucune session de repli n'est fabriquée", () => {
+  it("aucune session de repli n'est fabriquée, même en phase de test", () => {
     const s = readFileSync("src/lib/auth.ts", "utf8");
-    expect(s).toMatch(/return PHASE_TEST \? \{ \.\.\.TESTEUR \} : null;/);
+    expect(s).not.toMatch(/TESTEUR/);
+    expect(s).toMatch(/if \(!session\?\.user\) return null;/);
     expect(s).toMatch(/\?\? \(PHASE_TEST \? CABINET_DEMO : null\)/);
+  });
+  it("le droit d'opérateur exige une session réelle", async () => {
+    const { estOperateurSession } = await import("@/lib/ia/compteur");
+    process.env.PLATEFORME_ADMINS = "ops@exemple.sn";
+    expect(estOperateurSession({ email: "ops@exemple.sn", authReelle: false })).toBe(false);
+    expect(estOperateurSession({ email: "ops@exemple.sn" })).toBe(false);
+    expect(estOperateurSession({ email: "ops@exemple.sn", authReelle: true })).toBe(true);
+    expect(estOperateurSession({ email: "autre@exemple.sn", authReelle: true })).toBe(false);
+    const op = readFileSync("src/lib/securite/operateur.ts", "utf8");
+    expect(op).toMatch(/estOperateurSession\(session\)/);
+  });
+  it("le lien de réinitialisation n'est jamais renvoyé à l'opérateur", () => {
+    const s = readFileSync("src/app/api/admin/reset-passwords/route.ts", "utf8");
+    expect(s).not.toMatch(/lienDefinition/);
   });
 });

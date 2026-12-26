@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireStaff } from "@/lib/api-auth";
-import { estOperateur } from "@/lib/ia/compteur";
+import { estOperateurSession } from "@/lib/ia/compteur";
 
 /**
  * Actions de plateforme (tous les cabinets) : réservées aux opérateurs listés dans PLATEFORME_ADMINS.
@@ -9,6 +9,6 @@ import { estOperateur } from "@/lib/ia/compteur";
 export async function requireOperateur() {
   const { session, denied } = await requireStaff();
   if (denied) return { session: null, denied };
-  if (!estOperateur(session.email)) return { session: null, denied: NextResponse.json({ error: "Réservé aux opérateurs de la plateforme (PLATEFORME_ADMINS)." }, { status: 403 }) };
+  if (!estOperateurSession(session)) return { session: null, denied: NextResponse.json({ error: "Réservé aux opérateurs de la plateforme (PLATEFORME_ADMINS)." }, { status: 403 }) };
   return { session, denied: null };
 }

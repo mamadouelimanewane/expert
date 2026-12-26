@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prismaSystem } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
-import { estOperateur } from "@/lib/ia/compteur";
+import { estOperateurSession } from "@/lib/ia/compteur";
 import { installerDemoOffre } from "@/lib/demo/installer";
 import { PROFILS_DEMO, type IdDemo } from "@/lib/demo/jeu-demo";
 
@@ -11,7 +11,7 @@ export const maxDuration = 300;
 export async function GET() {
   const { session, denied } = await requireStaff();
   if (denied) return denied;
-  if (!estOperateur(session.email)) return NextResponse.json({ error: "Réservé aux opérateurs de la plateforme (variable PLATEFORME_ADMINS)." }, { status: 403 });
+  if (!estOperateurSession(session)) return NextResponse.json({ error: "Réservé aux opérateurs de la plateforme (variable PLATEFORME_ADMINS)." }, { status: 403 });
   const demos = await Promise.all((Object.keys(PROFILS_DEMO) as IdDemo[]).map(async (id) => {
     const p = PROFILS_DEMO[id];
     const base = { id, offre: p.offre, type: p.type };
@@ -33,7 +33,7 @@ export async function GET() {
 export async function POST(req: Request) {
   const { session, denied } = await requireStaff();
   if (denied) return denied;
-  if (!estOperateur(session.email)) return NextResponse.json({ error: "Réservé aux opérateurs de la plateforme (variable PLATEFORME_ADMINS)." }, { status: 403 });
+  if (!estOperateurSession(session)) return NextResponse.json({ error: "Réservé aux opérateurs de la plateforme (variable PLATEFORME_ADMINS)." }, { status: 403 });
   const b = (await req.json().catch(() => ({}))) as { email?: string; prenom?: string; nom?: string; offre?: string; id?: string };
   const id = (b.id ?? b.offre ?? "GOLD").toUpperCase() as IdDemo;
   if (!(id in PROFILS_DEMO)) return NextResponse.json({ error: "Démonstration inconnue." }, { status: 400 });

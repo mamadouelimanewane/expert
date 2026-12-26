@@ -145,6 +145,15 @@ export async function enregistrerConsommation(c: Consommation, ctx?: ContexteIA)
 }
 
 /** Opérateurs de la plateforme (pas les admins de cabinet) : seuls à confirmer un paiement de pack. */
+/**
+ * Opérateur de la plateforme : adresse listée dans PLATEFORME_ADMINS ET session ouverte par un vrai mot de passe.
+ * La connexion de la phase de test (n'importe quelle adresse, n'importe quel mot de passe) ne donne jamais ce droit.
+ */
+export function estOperateurSession(session: { email?: string | null; authReelle?: boolean } | null | undefined) {
+  return !!session?.authReelle && estOperateur(session.email);
+}
+
+/** Adresse listée parmi les opérateurs (à combiner avec une session réelle : voir estOperateurSession). */
 export function estOperateur(email: string | null | undefined) {
   const liste = (process.env.PLATEFORME_ADMINS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
   return !!email && liste.includes(email.toLowerCase());

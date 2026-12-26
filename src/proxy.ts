@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { rateLimit } from "@/lib/rate-limit";
 import { construireCsp, genererNonce, permissionsPolicy } from "@/lib/csp";
-import { decideTenantGate, isObjectId, tenantIsolationIsReady } from "@/lib/tenant-security";
+import { decideTenantGate, isObjectId, isTenantPublicPath, tenantIsolationIsReady } from "@/lib/tenant-security";
 
 // ── User-Agents de bots connus à bloquer ──────────────────────────────────
 const BOT_UA_PATTERNS = [
@@ -98,8 +98,6 @@ const NO_SESSION_API_PREFIXES = [
   "/api/webhooks",
   "/api/externe",      // Signataires et tiers circularisés : jeton de la demande
   "/api/v1",           // API publique : clé d'API, contrôlée dans chaque route
-  "/api/saas/subscribe", // Création session Wave — appelée depuis la landing page publique
-  "/api/saas/webhook",   // Confirmation paiement Wave abonnements SaaS
   ...API_PUBLIQUES_COMPTE, // Mot de passe oublié, invitation, remontée d'erreurs
 ];
 
@@ -173,6 +171,10 @@ export default withAuth(
     // l'étanchéité multi-tenant complète.
     const IS_TEST_PHASE = true;
     if (IS_TEST_PHASE || process.env.TEST_MODE === "true") {
+      // Même en phase de test, une API métier exige une session : un appel anonyme n'est jamais servi.
+      if (pathname.startsWith("/api/") && !token && !isNoSessionApiRoute(pathname) && !isTenantPublicPath(pathname)) {
+        return addSecurityHeaders(NextResponse.json({ error: "Unauthorized" }, { status: 401 }), nonce);
+      }
       const resp = NextResponse.next({ request: { headers: enTetesRequete } });
       return addSecurityHeaders(resp, nonce);
     }

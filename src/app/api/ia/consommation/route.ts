@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prismaSystem } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
-import { estOperateur, etatCredits } from "@/lib/ia/compteur";
+import { estOperateurSession, etatCredits } from "@/lib/ia/compteur";
 import { debutDuMois, estNiveau, margeIA, NIVEAUX, PACKS_IA, tauxUsdXof } from "@/lib/ia/tarification";
 import { descriptionLLM } from "@/lib/llm";
 
@@ -39,7 +39,7 @@ export async function GET() {
     parFonction: [...parFonction].map(([fonction, v]) => ({ fonction, ...v })).sort((a, b) => b.credits - a.credits),
     derniers: usages.slice(0, 30),
     recharges,
-    peutConfirmer: estOperateur(session.email),
+    peutConfirmer: estOperateurSession(session),
   });
 }
 
@@ -79,7 +79,7 @@ export async function POST(req: Request) {
   }
 
   if (body?.action === "confirmer") {
-    if (!estOperateur(session.email)) return NextResponse.json({ error: "Seul un opérateur de la plateforme confirme un paiement." }, { status: 403 });
+    if (!estOperateurSession(session)) return NextResponse.json({ error: "Seul un opérateur de la plateforme confirme un paiement." }, { status: 403 });
     if (!body.rechargeId || !/^[a-f0-9]{24}$/i.test(body.rechargeId)) return NextResponse.json({ error: "rechargeId invalide." }, { status: 400 });
     const maj = await prismaSystem.rechargeIA.updateMany({
       where: { id: body.rechargeId, statut: "DEMANDEE" },
