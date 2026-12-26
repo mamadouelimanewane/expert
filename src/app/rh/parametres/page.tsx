@@ -174,7 +174,7 @@ export default function ParametresRHPage() {
       </Bloc>
 
       <Bloc titre="Comptabilisation de la paie du cabinet" aide="Comptes utilisés pour l'écriture de paie du dossier interne (passée en brouillon, à valider).">
-        <div className="grid gap-3 md:grid-cols-3">{([["salaires", "Salaires bruts"], ["chargesSociales", "Charges sociales patronales"], ["organismesSociaux", "Organismes sociaux"], ["impots", "Impôts retenus"], ["netAPayer", "Rémunérations dues"], ["journal", "Journal"]] as const).map(([k, l]) => <label key={k} className="text-xs font-semibold text-muted-foreground">{l}<input className={`${champ} mt-1`} value={p.comptesPaie[k]} onChange={(e) => maj({ comptesPaie: { ...p.comptesPaie, [k]: e.target.value } })} /></label>)}</div>
+        <div className="grid gap-3 md:grid-cols-3">{([["salaires", "Salaires bruts"], ["chargesSociales", "Charges sociales patronales"], ["organismesSociaux", "Organismes sociaux"], ["impots", "Impôts retenus"], ["netAPayer", "Rémunérations dues"], ["avances", "Avances et acomptes au personnel"], ["oppositions", "Oppositions, saisies, retenues"], ["journal", "Journal"]] as const).map(([k, l]) => <label key={k} className="text-xs font-semibold text-muted-foreground">{l}<input className={`${champ} mt-1`} value={p.comptesPaie[k]} onChange={(e) => maj({ comptesPaie: { ...p.comptesPaie, [k]: e.target.value } })} /></label>)}</div>
       </Bloc>
 
       <div className="sticky bottom-4 flex justify-end"><button className={`${bouton} shadow-lg`} onClick={() => void enregistrer()}>Enregistrer les paramètres</button></div>

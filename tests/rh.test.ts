@@ -120,3 +120,13 @@ describe("paie, coûts, alertes", () => {
     expect(alertesContrat({ typeContrat: "CDI", dateEmbauche: new Date("2026-02-01"), dateFinContrat: null, finPeriodeEssai: new Date("2026-03-25"), dateSortie: null }, now)[0].message).toMatch(/essai/);
   });
 });
+
+describe("écriture de paie avec retenues", () => {
+  it("crédite avances et oppositions et reste équilibrée", () => {
+    const { lignes, totaux } = lignesEcriturePaie([{ grossSalary: 1_000_000, netSalary: 800_000, taxes: 120_000, employeeSocials: 80_000, employerSocials: 150_000, retenues: [{ source: "AVANCE", montant: 50_000 }, { source: "RETENUE", type: "SAISIE", montant: 30_000 }] }], lireParametresRH({}).comptesPaie, "Mars 2026");
+    expect(lignes.reduce((s, l) => s + l.debit - l.credit, 0)).toBe(0);
+    expect(totaux.net).toBe(720_000);
+    expect(lignes.find((l) => l.compte === "421")?.credit).toBe(50_000);
+    expect(lignes.find((l) => l.compte === "423")?.credit).toBe(30_000);
+  });
+});

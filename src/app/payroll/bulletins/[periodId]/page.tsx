@@ -5,6 +5,8 @@ import { useParams, useSearchParams } from "next/navigation";
 import { rubriquesBulletin, type BulletinEntree } from "@/lib/payroll/rubriques";
 import { LEGISLATION_PAIE, type PaysSupporte } from "@/lib/payroll/engines";
 import { MODES_PAIEMENT } from "@/lib/payroll/declarations";
+import { montantEnLettres } from "@/lib/payroll/virements";
+import type { Cumuls } from "@/lib/payroll/cumuls";
 
 /**
  * Bulletins de paie d'une période, prêts à imprimer ou enregistrer en PDF
@@ -30,6 +32,12 @@ interface Payslip {
     taxes: number;
     employeeSocials: number;
     employerSocials: number;
+    gainsDetail: { libelle: string; montant: number }[] | null;
+    retenues: { libelle: string; montant: number; type: string }[] | null;
+    netAPayer: number | null;
+    paiementStatut: string;
+    paiementLe: string | null;
+    paiementRef: string | null;
     employee: { id: string; firstName: string; lastName: string; position: string | null; maritalStatus: string | null; childrenCount: number; isCadre: boolean; sexe: string | null; modePaiement: string | null; banque: string | null; iban: string | null; numeroMobileMoney: string | null };
 }
 
@@ -60,6 +68,7 @@ export default function BulletinsPage() {
     const { periodId } = useParams<{ periodId: string }>();
     const employeeId = useSearchParams()?.get("employeeId") ?? null;
     const [periode, setPeriode] = useState<Periode | null>(null);
+    const [cumuls, setCumuls] = useState<Record<string, Cumuls>>({});
     const [erreur, setErreur] = useState<string | null>(null);
 
     useEffect(() => {
@@ -68,6 +77,7 @@ export default function BulletinsPage() {
                 const d = await r.json();
                 if (!r.ok) throw new Error(d.error || "Période introuvable");
                 setPeriode(d.periode);
+                setCumuls(d.cumuls ?? {});
             })
             .catch((e: Error) => setErreur(e.message));
     }, [periodId]);
@@ -94,6 +104,7 @@ export default function BulletinsPage() {
                     {bulletins.length} bulletin{bulletins.length > 1 ? "s" : ""} — {employeur}, {periode.periodName}
                 </p>
                 <div className="flex gap-2">
+                    <a href={`/payroll/virements/${periode.id}`} className="px-4 py-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50">Virements</a>
                     <a href={`/api/payroll/periodes/${periode.id}/export?format=xlsx`} className="px-4 py-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50">Excel</a>
                     <a href={`/api/payroll/periodes/${periode.id}/export?format=csv`} className="px-4 py-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50">CSV</a>
                     <button type="button" onClick={() => window.print()} className="px-4 py-2 rounded-xl bg-primary text-white text-sm font-bold hover:brightness-110">Imprimer / PDF</button>
@@ -148,7 +159,7 @@ export default function BulletinsPage() {
                                 <p className="text-[9px] uppercase tracking-widest text-slate-500 mb-1">Période</p>
                                 <p>Paie de <span className="font-bold">{periode.periodName}</span></p>
                                 <p>Absences : {p.absencesDays} j · Heures sup. : {p.overtimeHours} h</p>
-                                <p>Statut : {periode.status === "PAID" ? `payé le ${new Date(periode.paidAt ?? periode.createdAt).toLocaleDateString("fr-FR")}${periode.paymentMode ? ` (${MODES_PAIEMENT[periode.paymentMode] ?? periode.paymentMode})` : ""}` : `validé le ${new Date(periode.createdAt).toLocaleDateString("fr-FR")}`}</p>
+                                <p>Statut : {p.paiementStatut === "PAYE" ? `réglé le ${new Date(p.paiementLe ?? periode.paidAt ?? periode.createdAt).toLocaleDateString("fr-FR")}${p.paiementRef ? ` (réf. ${p.paiementRef})` : ""}` : periode.status === "PAID" ? `payé le ${new Date(periode.paidAt ?? periode.createdAt).toLocaleDateString("fr-FR")}${periode.paymentMode ? ` (${MODES_PAIEMENT[periode.paymentMode] ?? periode.paymentMode})` : ""}` : `validé le ${new Date(periode.createdAt).toLocaleDateString("fr-FR")}`}</p>
                                 {reglement(p.employee) && <p>Règlement : {reglement(p.employee)}</p>}
                             </div>
                         </section>
@@ -171,10 +182,35 @@ export default function BulletinsPage() {
                             </tbody>
                         </table>
 
+                        {(p.gainsDetail?.length ?? 0) > 0 && (
+                            <table className="w-full border-collapse mt-3">
+                                <tbody>
+                                    <tr><td colSpan={2} className="border border-slate-300 px-2 py-1 bg-slate-50 font-black uppercase text-[9px] tracking-widest">Détail des primes (comprises dans le brut)</td></tr>
+                                    {p.gainsDetail!.map((g, i) => <tr key={i}><td className="border border-slate-300 px-2 py-1">{g.libelle}</td><td className="border border-slate-300 px-2 py-1 text-right tabular-nums w-28">{fmt(g.montant)}</td></tr>)}
+                                </tbody>
+                            </table>
+                        )}
+                        {(p.retenues?.length ?? 0) > 0 && (
+                            <table className="w-full border-collapse mt-3">
+                                <tbody>
+                                    <tr><td colSpan={2} className="border border-slate-300 px-2 py-1 bg-slate-50 font-black uppercase text-[9px] tracking-widest">Retenues sur le net</td></tr>
+                                    <tr><td className="border border-slate-300 px-2 py-1">Net avant retenues</td><td className="border border-slate-300 px-2 py-1 text-right tabular-nums w-28">{fmt(p.netSalary)}</td></tr>
+                                    {p.retenues!.map((r, i) => <tr key={i}><td className="border border-slate-300 px-2 py-1">{r.libelle}</td><td className="border border-slate-300 px-2 py-1 text-right tabular-nums w-28">-{fmt(r.montant)}</td></tr>)}
+                                </tbody>
+                            </table>
+                        )}
+                        {cumuls[p.employee.id] && cumuls[p.employee.id].bulletins > 0 && (
+                            <table className="w-full border-collapse mt-3 text-[10px]">
+                                <thead><tr className="bg-slate-100 text-[9px] uppercase tracking-wider">{["Cumuls de l'année", "Brut", "Imposable", "Impôt", "Cotisations sal.", "Net", "Net payé"].map((h) => <th key={h} className="border border-slate-300 px-2 py-1 text-right first:text-left">{h}</th>)}</tr></thead>
+                                <tbody><tr>{[`${cumuls[p.employee.id].bulletins} mois`, cumuls[p.employee.id].brut, cumuls[p.employee.id].imposable, cumuls[p.employee.id].impots, cumuls[p.employee.id].cotisationsSalariales, cumuls[p.employee.id].net, cumuls[p.employee.id].netPaye].map((v, i) => <td key={i} className={`border border-slate-300 px-2 py-1 tabular-nums ${i ? "text-right" : ""}`}>{typeof v === "number" ? fmt(v) : v}</td>)}</tr></tbody>
+                            </table>
+                        )}
+
                         <footer className="mt-6 grid grid-cols-3 gap-4 text-[10px]">
                             <div className="border border-slate-300 rounded p-3 text-center">
                                 <p className="text-[9px] uppercase tracking-widest text-slate-500">Net à payer</p>
-                                <p className="text-lg font-black">{fmt(p.netSalary)} F CFA</p>
+                                <p className="text-lg font-black">{fmt(p.netAPayer ?? p.netSalary)} F CFA</p>
+                                <p className="text-[8px] text-slate-500">{montantEnLettres(p.netAPayer ?? p.netSalary)}</p>
                             </div>
                             <div className="border border-slate-300 rounded p-3 text-center">
                                 <p className="text-[9px] uppercase tracking-widest text-slate-500">Coût employeur</p>

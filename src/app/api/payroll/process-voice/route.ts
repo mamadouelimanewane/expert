@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { calculatePayroll, estPaysSupporte, PAYS_SUPPORTES, obtenirReglesPaie } from "@/lib/payroll/engines";
+import { moisDePeriode } from "@/lib/payroll/periode";
+import { calculerRetenues, retenuesOuvertes } from "@/lib/payroll/retenues-serveur";
 import { completer, isLLMConfigured, MESSAGE_LLM_NON_CONFIGURE } from "@/lib/llm";
 
 import { requireStaff } from "@/lib/api-auth";
@@ -22,7 +24,7 @@ export async function POST(req: Request) {
     if (denied) return denied;
 
   try {
-    const { clientId, transcript, manualVariables } = await req.json();
+    const { clientId, transcript, manualVariables, periodName } = await req.json();
 
     if (!clientId) {
       return NextResponse.json({ error: "clientId requis" }, { status: 400 });
@@ -80,9 +82,13 @@ export async function POST(req: Request) {
       }
     }
 
+    const mois = typeof periodName === "string" ? moisDePeriode(periodName) : null;
+    const ouvertes = await retenuesOuvertes(client.cabinetId, client.id, employees.map((e) => e.id));
     const finalVariables = employees.map(emp => {
       const ia = extracted[emp.firstName] || { absencesDays: 0, overtimeHours: 0, bonuses: 0 };
-      const vars = { ...ia, ...(manuelles[emp.id] ?? {}) };
+      const vars = { ...ia, ...(manuelles[emp.id] ?? {}) } as Partial<ExtractedVars> & { gains?: { libelle: string; montant: number }[]; retenuesManuelles?: { libelle: string; montant: number }[] };
+      const gains = Array.isArray(vars.gains) ? vars.gains.filter((g) => g && g.libelle && Number(g.montant) > 0) : [];
+      if (gains.length) vars.bonuses = gains.reduce((t, g) => t + Number(g.montant), 0);
 
       const payrollParams = {
         baseSalary: emp.baseSalary || 0,
@@ -103,12 +109,17 @@ export async function POST(req: Request) {
       };
 
       const result = calculatePayroll(client.country, payrollParams);
+      const ret = calculerRetenues(mois, result.netSalary, ouvertes(emp.id), Array.isArray(vars.retenuesManuelles) ? vars.retenuesManuelles : []);
 
       return {
         employeeId: emp.id,
         employeeName: `${emp.firstName} ${emp.lastName}`,
         ...payrollParams,
-        ...result
+        ...result,
+        gains,
+        retenues: ret.lignes,
+        netAPayer: ret.netAPayer,
+        avertissementsRetenues: ret.avertissements,
       };
     });
 

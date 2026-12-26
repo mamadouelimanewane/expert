@@ -265,7 +265,7 @@ export function GestionSalaries({ clientId, onChange }: { clientId: string | nul
               {salaries.map((s) => (
                 <tr key={s.id} className="border-b border-white/5">
                   <td className="py-2 pr-3">
-                    <p className="font-bold text-white">{s.firstName} {s.lastName}{s.isCadre && <span className="ml-2 text-[9px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-black uppercase">Cadre</span>}</p>
+                    <p className="font-bold text-white"><a href={`/payroll/salaries/${s.id}`} className="hover:underline" title="Historique, attestations, certificat de travail">{s.firstName} {s.lastName}</a>{s.isCadre && <span className="ml-2 text-[9px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-black uppercase">Cadre</span>}</p>
                     <p className="text-[11px] text-slate-400">{s.position || "—"}</p>
                   </td>
                   <td className="py-2 pr-3 text-right tabular-nums text-white">{fmt(s.baseSalary)} F</td>

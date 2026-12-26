@@ -9,6 +9,8 @@ import {
 import { cn } from "@/lib/utils";
 import { GestionSalaries } from "@/components/payroll/GestionSalaries";
 import { HistoriquePaie } from "@/components/payroll/HistoriquePaie";
+import Link from "next/link";
+import { libelleMois } from "@/lib/payroll/periode";
 
 export default function PayrollDashboard() {
   type InfoReglesPaie = { version: string; statutValidation: string; sources: { sujet: string; reference: string; applicableFrom: string; url: string }[]; avertissements: string[] };
@@ -24,6 +26,9 @@ export default function PayrollDashboard() {
   const [countryCode, setCountryCode] = useState<string>("SN");
   const [isGenerating, setIsGenerating] = useState(false);
   const [isPaid, setIsPaid] = useState(false);
+  // Mois de paie choisi (et non plus toujours le mois en cours) : il fixe le libellé de la période,
+  // les échéances d'avances retenues et les cumuls annuels.
+  const [moisPaie, setMoisPaie] = useState(() => new Date().toISOString().slice(0, 7));
   const [periodeValidee, setPeriodeValidee] = useState<{ id: string; periodName: string } | null>(null);
   const [rafraichirHistorique, setRafraichirHistorique] = useState(0);
 
@@ -98,6 +103,7 @@ export default function PayrollDashboard() {
           clientId: selectedClient,
           transcript: voiceTranscript,
           manualVariables: surcharges,
+          periodName: libelleMois(moisPaie),
         })
       });
       const data = await res.json();
@@ -144,7 +150,7 @@ export default function PayrollDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           clientId: selectedClient,
-          periodName: new Date().toLocaleDateString("fr-FR", { month: "long", year: "numeric" }),
+          periodName: libelleMois(moisPaie),
           // Seules les variables du mois partent au serveur : les montants
           // sont recalculés côté serveur à partir des fiches salariés.
           variables: variables.map((v) => ({ employeeId: v.employeeId, absencesDays: v.absencesDays, overtimeHours: v.overtimeHours, bonuses: v.bonuses })),
@@ -262,6 +268,17 @@ export default function PayrollDashboard() {
 
         {/* Colonne Droite : Variables et Paiement */}
         <div className="lg:col-span-8 space-y-6">
+          {selectedClient && (
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-slate-900/40 p-4 text-sm">
+              <label className="flex items-center gap-2 text-slate-300">Mois de paie
+                <input type="month" value={moisPaie} onChange={(e) => { setMoisPaie(e.target.value); setVariables(null); setIsPaid(false); }} className="rounded-lg border border-white/10 bg-slate-950/50 px-2 py-1 text-white" />
+              </label>
+              <span className="text-xs text-slate-500">Période : {libelleMois(moisPaie)}</span>
+              <Link href={`/payroll/avances?clientId=${selectedClient}`} className="ml-auto rounded-xl border border-white/10 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/5">Acomptes, prêts et retenues</Link>
+              <a href={`/api/payroll/etat-annuel?clientId=${selectedClient}&annee=${Number(moisPaie.slice(0, 4)) - 1}`} className="rounded-xl border border-white/10 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/5">État annuel {Number(moisPaie.slice(0, 4)) - 1}</a>
+              <a href={`/api/payroll/etat-annuel?clientId=${selectedClient}&annee=${moisPaie.slice(0, 4)}`} className="rounded-xl border border-white/10 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/5">État {moisPaie.slice(0, 4)} (en cours)</a>
+            </div>
+          )}
           <GestionSalaries clientId={selectedClient} onChange={() => { setVariables(null); setIsPaid(false); }} />
           <HistoriquePaie clientId={selectedClient} version={rafraichirHistorique} onChange={() => { setIsPaid(false); setPeriodeValidee(null); }} />
           <div className={cn(
@@ -299,6 +316,11 @@ export default function PayrollDashboard() {
                     {avertissementsPaie.map((a, i) => <p key={i} className="flex items-start gap-2"><AlertTriangle className="w-4 h-4 shrink-0" /> {a}</p>)}
                   </div>
                 )}
+                {variables.some((v) => v.avertissementsRetenues?.length) && (
+                  <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300 space-y-1">
+                    {variables.flatMap((v) => (v.avertissementsRetenues ?? []).map((a: string, i: number) => <p key={v.employeeId + "r" + i}><span className="font-bold">{v.employeeName} :</span> {a}</p>))}
+                  </div>
+                )}
                 {variables.some((v) => v.avertissements?.length) && (
                   <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-400 space-y-1">
                     {variables.flatMap((v) => (v.avertissements ?? []).map((a: string, i: number) => <p key={v.employeeId + i}><span className="font-bold">{v.employeeName} :</span> {a}</p>))}
@@ -315,7 +337,8 @@ export default function PayrollDashboard() {
                         <th className="p-3 text-right text-emerald-400">Primes</th>
                         <th className="p-3 text-right text-orange-400 border-l border-white/5">Impôts (IR)</th>
                         <th className="p-3 text-right text-purple-400">Cotis. (Sal)</th>
-                        <th className="p-3 text-right text-blue-400 border-l border-white/5 rounded-tr-xl">Net à payer</th>
+                        <th className="p-3 text-right text-blue-400 border-l border-white/5">Net</th>
+                        <th className="p-3 text-right text-cyan-300 rounded-tr-xl">Net à payer</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-white/5">
@@ -356,6 +379,10 @@ export default function PayrollDashboard() {
                           </td>
                           <td className="py-3 px-3 text-right font-black text-blue-400 text-sm tabular-nums border-l border-white/5 bg-blue-500/5">
                             {v.netSalary.toLocaleString()} F
+                          </td>
+                          <td className="py-3 px-3 text-right font-black text-cyan-300 text-sm tabular-nums" title={(v.retenues ?? []).map((r: { libelle: string; montant: number }) => `${r.libelle} : -${r.montant.toLocaleString("fr-FR")} F`).join("\n")}>
+                            {(v.netAPayer ?? v.netSalary).toLocaleString()} F
+                            {(v.retenues?.length ?? 0) > 0 && <span className="block text-[10px] font-normal text-amber-300">{v.retenues.length} retenue(s)</span>}
                           </td>
                         </tr>
                       ))}

@@ -3,6 +3,8 @@ import prisma from "@/lib/prisma";
 import { requireStaff, requireWriteAccess } from "@/lib/api-auth";
 import { parseBody, periodePaiementSchema } from "@/lib/validation";
 import { AuditService } from "@/lib/audit";
+import { annulerRetenues } from "@/lib/payroll/retenues-serveur";
+import { cumulsAnnuels } from "@/lib/payroll/cumuls";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -20,7 +22,7 @@ export async function GET(_req: Request, { params }: Params) {
         where: { id },
         include: {
             client: {
-                select: { id: true, companyName: true, firstName: true, lastName: true, address: true, city: true, country: true, ninea: true, rccm: true, ifu: true },
+                select: { paieCompteDebit: true, id: true, companyName: true, firstName: true, lastName: true, address: true, city: true, country: true, ninea: true, rccm: true, ifu: true },
             },
             payslips: {
                 include: {
@@ -33,7 +35,17 @@ export async function GET(_req: Request, { params }: Params) {
         },
     });
     if (!periode) return NextResponse.json({ error: "Période introuvable" }, { status: 404 });
-    return NextResponse.json({ periode });
+    // Cumuls de l'année civile jusqu'au mois de la période, par salarié (imprimés sur le bulletin).
+    let cumuls: Record<string, ReturnType<typeof cumulsAnnuels>> = {};
+    if (periode.mois) {
+        const annee = periode.mois.slice(0, 4);
+        const autres = await prisma.payslip.findMany({
+            where: { employeeId: { in: periode.payslips.map((p) => p.employeeId) }, period: { clientId: periode.clientId, mois: { gte: `${annee}-01`, lte: periode.mois } } },
+            select: { employeeId: true, grossSalary: true, taxableIncome: true, taxes: true, employeeSocials: true, employerSocials: true, netSalary: true, netAPayer: true, period: { select: { mois: true } } },
+        });
+        cumuls = Object.fromEntries(periode.payslips.map((p) => [p.employeeId, cumulsAnnuels(autres.filter((x) => x.employeeId === p.employeeId).map((x) => ({ ...x, mois: x.period.mois })), periode.mois as string)]));
+    }
+    return NextResponse.json({ periode, cumuls });
 }
 
 /**
@@ -69,7 +81,7 @@ export async function PATCH(req: Request, { params }: Params) {
 
     const [maj] = await prisma.$transaction([
         prisma.payrollPeriod.update({ where: { id }, data: paiement }),
-        prisma.payslip.updateMany({ where: { periodId: id }, data: { status: paiement.status } }),
+        prisma.payslip.updateMany({ where: { periodId: id }, data: data.status === "PAID" ? { status: "PAID", paiementStatut: "PAYE", paiementLe: paiement.paidAt, paiementRef: paiement.paymentRef } : { status: "VALIDATED", paiementStatut: "A_PAYER", paiementLe: null, paiementRef: null } }),
     ]);
 
     await AuditService.log({
@@ -101,12 +113,18 @@ export async function DELETE(_req: Request, { params }: Params) {
 
     const periode = await prisma.payrollPeriod.findUnique({
         where: { id },
-        include: { payslips: { select: { netSalary: true } } },
+        include: { payslips: { select: { id: true, netSalary: true, retenues: true, paiementStatut: true } } },
     });
     if (!periode) return NextResponse.json({ error: "Période introuvable" }, { status: 404 });
     if (periode.status === "PAID") {
         return NextResponse.json({ error: "Période payée : annulez d'abord le constat de paiement." }, { status: 409 });
     }
+
+    if (periode.payslips.some((p) => p.paiementStatut === "PAYE")) {
+        return NextResponse.json({ error: "Des bulletins de cette période sont déjà réglés : annulez d'abord leur règlement." }, { status: 409 });
+    }
+    // Les acomptes, prêts et retenues imputés sur ces bulletins redeviennent dus.
+    await annulerRetenues(periode.payslips);
 
     await prisma.$transaction([
         prisma.payslip.deleteMany({ where: { periodId: id } }),

@@ -282,6 +282,7 @@ export const UNIVERS: Univers[] = [
           e("/payroll/cadrage", "Cadrage de la paie", "Rapprocher la paie, les déclarations et la comptabilité."),
           e("/payroll/anomaly-detection", "Contrôle de la paie", "Anomalies détectées sur les bulletins."),
           e("/payroll/indemnites", "Indemnités", "Calcul des indemnités de départ."),
+          e("/payroll/avances", "Acomptes, prêts et retenues", "Avances et prêts aux salariés, saisies et cessions retenues sur le net."),
           e("/accompagnement/paie-multipayes", "Paie multi-pays", "Règles de paie des pays de la zone."),
         ],
       },

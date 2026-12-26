@@ -34,7 +34,7 @@ export async function GET(_req: Request, { params }: Ctx) {
     bulletins: bulletins.map((p) => ({
       id: p.id, periode: p.period.periodName, statutPaie: p.period.status, payeLe: p.period.paidAt, modePaiement: p.period.paymentMode, creeLe: p.createdAt,
       pays: p.country, baseSalary: p.baseSalary, absencesDays: p.absencesDays, overtimeHours: p.overtimeHours, bonuses: p.bonuses, transportAllowance: p.transportAllowance,
-      grossSalary: p.grossSalary, taxableIncome: p.taxableIncome, employeeSocials: p.employeeSocials, taxes: p.taxes, netSalary: p.netSalary, employerSocials: p.employerSocials, detail: p.detail,
+      grossSalary: p.grossSalary, taxableIncome: p.taxableIncome, employeeSocials: p.employeeSocials, taxes: p.taxes, netSalary: p.netSalary, netAPayer: p.netAPayer ?? p.netSalary, retenues: Array.isArray(p.retenues) ? (p.retenues as { libelle: string; montant: number }[]).map((r) => ({ libelle: r.libelle, montant: r.montant })) : [], employerSocials: p.employerSocials, detail: p.detail,
     })),
     demandes,
   });

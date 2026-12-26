@@ -162,6 +162,9 @@ export function HistoriquePaie({ clientId, version = 0, onChange }: { clientId: 
                     <a href={`/payroll/declarations/${p.id}`} target="_blank" rel="noopener" title="Bordereaux de déclarations sociales et fiscales pré-remplis" className={cn(lien, "text-primary hover:bg-primary/10")}>
                       <Landmark className="w-4 h-4" /> Déclarations
                     </a>
+                    <a href={`/payroll/virements/${p.id}`} title="Ordre de virement, fichiers banque et Mobile Money, suivi des règlements" className={cn(lien, "text-primary hover:bg-primary/10")}>
+                        Virements
+                    </a>
                     <a href={`/api/payroll/periodes/${p.id}/ordre-paiement?format=xlsx`} title="Ordre de paiement des salaires (banque / Mobile Money)" className={cn(lien, "text-slate-300 hover:bg-white/5")}>
                       <Banknote className="w-4 h-4" /> Ordre de paiement
                     </a>

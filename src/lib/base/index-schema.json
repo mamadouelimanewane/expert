@@ -1849,5 +1849,35 @@
    "userId"
   ],
   "unique": true
+ },
+ {
+  "collection": "avances_salaire",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "avances_salaire",
+  "champs": [
+   "employeeId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "retenues_salaire",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "retenues_salaire",
+  "champs": [
+   "employeeId"
+  ],
+  "unique": false
  }
 ]

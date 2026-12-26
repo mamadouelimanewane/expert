@@ -45,7 +45,7 @@ export async function GET(req: Request, { params }: Params) {
                 Banque: mode === "VIREMENT" ? e.banque ?? "" : "",
                 "IBAN / RIB": mode === "VIREMENT" ? e.iban ?? "" : "",
                 "N° Mobile Money": mobile ? e.numeroMobileMoney ?? "" : "",
-                "Net à payer": Math.round(p.netSalary),
+                "Net à payer": Math.round(p.netAPayer ?? p.netSalary),
                 Motif: `Salaire ${periode.periodName}`,
                 _ordre: mode ? ordreModes.indexOf(mode) : 99,
             };

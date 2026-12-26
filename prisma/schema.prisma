@@ -228,6 +228,8 @@ model Client {
   paieAccidentRate  Float?
   paieIpmSalarial   Float?
   paieIpmPatronal   Float?
+  /// Compte de l'employeur à débiter pour les virements de salaires : { banque, agence, titulaire, rib }.
+  paieCompteDebit   Json?
 
   // Adresse
   address    String?
@@ -1239,6 +1241,8 @@ model PayrollPeriod {
   id         String @id @default(auto()) @map("_id") @db.ObjectId
   cabinetId String? @db.ObjectId // Tenant owner
   periodName String // Ex: "Juin 2026"
+  /// Mois de paie « AAAA-MM » (cumuls annuels, échéances d'avances).
+  mois       String?
   status     String @default("DRAFT") // DRAFT, VALIDATED, PAID
   ruleVersion String? // Version figée du référentiel légal utilisé pour les bulletins
   ruleInfo    Json?   // Sources, dates d'effet et avertissements au moment de la validation
@@ -1290,6 +1294,18 @@ model Payslip {
   employerSocials Float @default(0) // IPRES part patronale, CSS, CFCE
 
   status String @default("DRAFT") // DRAFT, VALIDATED, PAID
+
+  /// Détail des primes (libellé, montant) : leur total forme « bonuses » (imposable et soumis à cotisations).
+  gainsDetail     Json?
+  /// Retenues après net (acomptes, avances, prêts, saisies, cessions…) : [{ source, type, refId, libelle, montant, mois }].
+  retenues        Json?
+  /// Net à payer après retenues (null pour les bulletins antérieurs : net à payer = net).
+  netAPayer       Float?
+  /// Suivi du règlement de ce bulletin : A_PAYER, PAYE, REJETE.
+  paiementStatut  String    @default("A_PAYER")
+  paiementLe      DateTime?
+  paiementRef     String?
+  paiementMotif   String?
 
   // Relations
   employeeId String   @db.ObjectId
@@ -4710,4 +4726,54 @@ model DossierCollaborateur {
 
   @@map("dossiers_collaborateurs")
   @@unique([cabinetId, userId])
+}
+
+
+/// Acompte, avance sur salaire ou prêt consenti à un salarié, remboursé par retenues sur les bulletins suivants.
+model AvanceSalaire {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId     String?  @db.ObjectId
+  clientId      String   @db.ObjectId
+  employeeId    String   @db.ObjectId
+  type          String   // ACOMPTE, AVANCE, PRET
+  libelle       String
+  dateOctroi    DateTime
+  montant       Float
+  echeancier    Json
+  statut        String   @default("EN_COURS") // EN_COURS, SOLDE, ANNULE
+  modeVersement String?
+  notes         String?
+  creeParId     String?  @db.ObjectId
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("avances_salaire")
+  @@index([cabinetId, clientId])
+  @@index([employeeId])
+}
+
+/// Retenue récurrente sur le net d'un salarié : saisie-arrêt, cession de salaire, cotisation volontaire, autre.
+model RetenueSalaire {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId    String?  @db.ObjectId
+  clientId     String   @db.ObjectId
+  employeeId   String   @db.ObjectId
+  type         String   // SAISIE, CESSION, AUTRE
+  libelle      String
+  beneficiaire String?
+  reference    String?
+  mode         String   @default("MONTANT") // MONTANT, POURCENT_NET
+  valeur       Float
+  plafondTotal Float?
+  cumulRetenu  Float    @default(0)
+  debut        String   // AAAA-MM
+  fin          String?
+  statut       String   @default("ACTIVE") // ACTIVE, TERMINEE, SUSPENDUE
+  creeParId    String?  @db.ObjectId
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("retenues_salaire")
+  @@index([cabinetId, clientId])
+  @@index([employeeId])
 }

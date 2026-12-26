@@ -90,7 +90,7 @@ export const parametresRHSchema = z.object({
     { id: "declaration", libelle: "Déclaration de sortie aux organismes sociaux" },
   ]),
   // Comptabilité de la paie
-  comptesPaie: z.object({ salaires: z.string().default("661"), chargesSociales: z.string().default("664"), netAPayer: z.string().default("422"), organismesSociaux: z.string().default("431"), impots: z.string().default("447"), journal: z.string().default("OD") }).default({ salaires: "661", chargesSociales: "664", netAPayer: "422", organismesSociaux: "431", impots: "447", journal: "OD" }),
+  comptesPaie: z.object({ salaires: z.string().default("661"), chargesSociales: z.string().default("664"), netAPayer: z.string().default("422"), organismesSociaux: z.string().default("431"), impots: z.string().default("447"), avances: z.string().default("421"), oppositions: z.string().default("423"), journal: z.string().default("OD") }).default({ salaires: "661", chargesSociales: "664", netAPayer: "422", organismesSociaux: "431", impots: "447", avances: "421", oppositions: "423", journal: "OD" }),
 });
 export type ParametresRH = z.infer<typeof parametresRHSchema>;
 

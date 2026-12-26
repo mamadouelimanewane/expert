@@ -3,6 +3,8 @@ import prisma from "@/lib/prisma";
 import { requireWriteAccess } from "@/lib/api-auth";
 import { calculatePayroll, estPaysSupporte, PAYS_SUPPORTES, obtenirReglesPaie } from "@/lib/payroll/engines";
 import { AuditService } from "@/lib/audit";
+import { moisDePeriode } from "@/lib/payroll/periode";
+import { calculerRetenues, imputerRetenues, retenuesOuvertes, type RetenueManuelle } from "@/lib/payroll/retenues-serveur";
 
 /**
  * Valide une période de paie et enregistre les bulletins.
@@ -23,7 +25,13 @@ interface VariableMois {
     absencesDays?: unknown;
     overtimeHours?: unknown;
     bonuses?: unknown;
+    /** Détail des primes du mois : leur total remplace « bonuses ». */
+    gains?: unknown;
+    /** Retenues ponctuelles sur le net (libellé, montant). */
+    retenuesManuelles?: unknown;
 }
+const lignesMontant = (v: unknown): { libelle: string; montant: number }[] =>
+    Array.isArray(v) ? v.filter((x) => x && typeof x === "object").map((x) => ({ libelle: String((x as { libelle?: unknown }).libelle ?? "").trim().slice(0, 80), montant: Math.max(0, Math.round(nombre((x as { montant?: unknown }).montant))) })).filter((x) => x.libelle && x.montant > 0).slice(0, 20) : [];
 
 const nombre = (v: unknown, defaut = 0) => (typeof v === "number" && Number.isFinite(v) ? v : Number(v) || defaut);
 
@@ -66,11 +74,15 @@ export async function POST(req: Request) {
             );
         }
 
+        const mois = moisDePeriode(periodName);
+        const ouvertes = await retenuesOuvertes(session.cabinetId, clientId, client.employees.map((e) => e.id));
         const bulletins = client.employees.map((emp) => {
             const v = (variables as VariableMois[]).find((x) => x.employeeId === emp.id) ?? {};
             const absencesDays = Math.max(0, Math.min(30, Math.round(nombre(v.absencesDays))));
             const overtimeHours = Math.max(0, nombre(v.overtimeHours));
-            const bonuses = Math.max(0, nombre(v.bonuses));
+            const gains = lignesMontant(v.gains);
+            const bonuses = gains.length ? gains.reduce((t, g) => t + g.montant, 0) : Math.max(0, nombre(v.bonuses));
+            const manuelles: RetenueManuelle[] = lignesMontant(v.retenuesManuelles);
             const r = calculatePayroll(client.country, {
                 baseSalary: emp.baseSalary || 0,
                 absencesDays,
@@ -87,16 +99,17 @@ export async function POST(req: Request) {
                 ...(client.paieIpmSalarial != null ? { ipmRateSalarial: client.paieIpmSalarial } : {}),
                 ...(client.paieIpmPatronal != null ? { ipmRatePatronal: client.paieIpmPatronal } : {}),
             });
-            return { emp, absencesDays, overtimeHours, bonuses, r };
+            const ret = calculerRetenues(mois, r.netSalary, ouvertes(emp.id), manuelles);
+            return { emp, absencesDays, overtimeHours, bonuses, gains, ret, r };
         });
 
         const reglesPaie = obtenirReglesPaie(client.country);
         const period = await prisma.payrollPeriod.create({
-            data: { cabinetId: session.cabinetId, periodName, status: "VALIDATED", clientId, ruleVersion: reglesPaie?.version ?? null, ruleInfo: reglesPaie ?? undefined },
+            data: { cabinetId: session.cabinetId, periodName, mois, status: "VALIDATED", clientId, ruleVersion: reglesPaie?.version ?? null, ruleInfo: reglesPaie ?? undefined },
         });
 
         const payslips = await Promise.all(
-            bulletins.map(({ emp, absencesDays, overtimeHours, bonuses, r }) =>
+            bulletins.map(({ emp, absencesDays, overtimeHours, bonuses, gains, ret, r }) =>
                 prisma.payslip.create({
                     data: {
                         absencesDays,
@@ -114,12 +127,20 @@ export async function POST(req: Request) {
                         employeeSocials: r.socialSecurity,
                         employerSocials: r.employerContributions,
                         status: "VALIDATED",
+                        gainsDetail: gains.length ? gains : undefined,
+                        retenues: ret.lignes.length ? ret.lignes : undefined,
+                        netAPayer: ret.netAPayer,
                         employeeId: emp.id,
                         periodId: period.id,
                     },
                 })
             )
         );
+
+        if (mois) for (const p of payslips) {
+            const b = bulletins.find((x) => x.emp.id === p.employeeId);
+            if (b?.ret.lignes.length) await imputerRetenues(p.id, mois, b.ret.lignes);
+        }
 
         await AuditService.log({
             action: "CREATE",

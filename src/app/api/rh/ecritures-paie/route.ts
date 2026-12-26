@@ -14,7 +14,7 @@ export async function GET() {
   if (!estDirection(session, p)) return NextResponse.json({ error: "Réservé à la direction du cabinet." }, { status: 403 });
   const dossier = await dossierInterne(session.cabinetId, false);
   if (!dossier) return NextResponse.json({ dossier: null, periodes: [] });
-  const periodes = await prisma.payrollPeriod.findMany({ where: { cabinetId: session.cabinetId, clientId: dossier.id }, orderBy: { createdAt: "desc" }, take: 36, select: { id: true, periodName: true, status: true, createdAt: true, payslips: { select: { grossSalary: true, netSalary: true, taxes: true, employeeSocials: true, employerSocials: true } } } });
+  const periodes = await prisma.payrollPeriod.findMany({ where: { cabinetId: session.cabinetId, clientId: dossier.id }, orderBy: { createdAt: "desc" }, take: 36, select: { id: true, periodName: true, status: true, createdAt: true, payslips: { select: { grossSalary: true, netSalary: true, taxes: true, employeeSocials: true, employerSocials: true, retenues: true } } } });
   const passees = await prisma.ecritureComptable.findMany({ where: { clientId: dossier.id, sourceModule: { in: periodes.map((x) => `PAIE:${x.id}`) } }, select: { id: true, sourceModule: true, statut: true } });
   return NextResponse.json({ dossier, comptes: p.comptesPaie, periodes: periodes.map((x) => ({ id: x.id, periodName: x.periodName, status: x.status, bulletins: x.payslips.length, proposition: lignesEcriturePaie(x.payslips, p.comptesPaie, x.periodName), ecriture: passees.find((e) => e.sourceModule === `PAIE:${x.id}`) ?? null })) });
 }
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   if (!r.success) return NextResponse.json({ error: "Données invalides." }, { status: 400 });
   const dossier = await dossierInterne(session.cabinetId, false);
   if (!dossier) return NextResponse.json({ error: "Dossier interne introuvable." }, { status: 400 });
-  const periode = await prisma.payrollPeriod.findFirst({ where: { id: r.data.periodId, cabinetId: session.cabinetId, clientId: dossier.id }, select: { id: true, periodName: true, status: true, payslips: { select: { grossSalary: true, netSalary: true, taxes: true, employeeSocials: true, employerSocials: true } } } });
+  const periode = await prisma.payrollPeriod.findFirst({ where: { id: r.data.periodId, cabinetId: session.cabinetId, clientId: dossier.id }, select: { id: true, periodName: true, status: true, payslips: { select: { grossSalary: true, netSalary: true, taxes: true, employeeSocials: true, employerSocials: true, retenues: true } } } });
   if (!periode) return NextResponse.json({ error: "Période introuvable." }, { status: 404 });
   if (periode.status === "DRAFT") return NextResponse.json({ error: "Validez la paie de la période avant de la comptabiliser." }, { status: 400 });
   if (await prisma.ecritureComptable.findFirst({ where: { clientId: dossier.id, sourceModule: `PAIE:${periode.id}` }, select: { id: true } })) return NextResponse.json({ error: "Écriture déjà passée pour cette période." }, { status: 409 });

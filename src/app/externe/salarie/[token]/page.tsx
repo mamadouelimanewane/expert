@@ -12,7 +12,7 @@ import { cumulsAttestation } from "@/lib/payroll/espace-salarie";
 type Bulletin = {
   id: string; periode: string; statutPaie: string; payeLe: string | null; modePaiement: string | null; creeLe: string; pays: string;
   baseSalary: number; absencesDays: number; overtimeHours: number; bonuses: number; transportAllowance: number; grossSalary: number; taxableIncome: number;
-  employeeSocials: number; taxes: number; netSalary: number; employerSocials: number; detail: Record<string, number> | null;
+  employeeSocials: number; taxes: number; netSalary: number; netAPayer: number; retenues: { libelle: string; montant: number }[]; employerSocials: number; detail: Record<string, number> | null;
 };
 type Donnees = {
   salarie: { prenom: string; nom: string; poste: string | null; email: string | null; telephone: string | null; situation: string | null; enfants: number; cadre: boolean; modePaiement: string | null; banque: string | null; mobileMoney: string | null };
@@ -73,7 +73,7 @@ export default function EspaceSalariePage({ params }: { params: Promise<{ token:
             {d.bulletins.length === 0 ? <p className="text-sm text-[#64748B]">Aucun bulletin validé pour le moment.</p> : (
               <ul className="divide-y divide-[#F1F5F9]">{d.bulletins.map((b) => (
                 <li key={b.id}><button onClick={() => setOuvert(b.id)} className="flex w-full items-center justify-between py-3 text-left text-sm hover:underline">
-                  <span className="font-semibold">{b.periode}</span><span>Net : <b>{fmt(b.netSalary)} F CFA</b> <span className="text-xs text-[#64748B]">{b.statutPaie === "PAID" ? "· payé" : "· validé"}</span></span>
+                  <span className="font-semibold">{b.periode}</span><span>Net payé : <b>{fmt(b.netAPayer ?? b.netSalary)} F CFA</b> <span className="text-xs text-[#64748B]">{b.statutPaie === "PAID" ? "· payé" : "· validé"}</span></span>
                 </button></li>))}
               </ul>
             )}
@@ -99,7 +99,8 @@ export default function EspaceSalariePage({ params }: { params: Promise<{ token:
                   </Fragment>
                 ))}</tbody>
               </table>
-              <p className="mt-3 text-right text-base font-bold">Net à payer : {fmt(bulletin.netSalary)} F CFA</p>
+              {(bulletin.retenues?.length ?? 0) > 0 && <div className="mt-3 text-right text-sm"><p>Net avant retenues : {fmt(bulletin.netSalary)} F CFA</p>{bulletin.retenues.map((r, i) => <p key={i}>{r.libelle} : -{fmt(r.montant)} F CFA</p>)}</div>}
+              <p className="mt-3 text-right text-base font-bold">Net à payer : {fmt(bulletin.netAPayer ?? bulletin.netSalary)} F CFA</p>
               <p className="mt-2 text-[10px] text-[#64748B]">Bulletin établi par Cabinet 360. À conserver sans limitation de durée.</p>
             </div>
           );
