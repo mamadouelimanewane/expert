@@ -4,6 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { AdminAbonnements } from "@/components/saas/AdminAbonnements";
 import { DemosOffres } from "@/components/backoffice/DemosOffres";
 import { OngletCommercial } from "@/components/backoffice/OngletCommercial";
+import { OngletSupport } from "@/components/backoffice/OngletSupport";
+import { OngletFacturation } from "@/components/backoffice/OngletFacturation";
+import { OngletPlateforme } from "@/components/backoffice/OngletPlateforme";
 import { OngletSecurite } from "@/components/backoffice/OngletSecurite";
 import { OngletSauvegardes } from "@/components/backoffice/OngletSauvegardes";
 
@@ -17,7 +20,7 @@ type Fiche = {
   accesSupport?: boolean; diagnostic?: { fin: string; motif: string; documents: number; bulletins: number; dossiers: { nom: string; actif: boolean; brouillons: number; validees: number; derniere: string | null }[] } | null;
   iaParMois: Record<string, number>; dossiers: number; demandeEssai: { name: string; email: string; createdAt: string; message: string | null } | null; suppression: { possible: boolean; raison: string };
 };
-const ONGLETS = ["Synthèse", "Cabinets", "Paiements", "Commercial", "Sécurité", "Sauvegardes", "Démonstrations", "Journal", "Configuration"] as const;
+const ONGLETS = ["Synthèse", "Cabinets", "Paiements", "Commercial", "Support", "Sécurité", "Sauvegardes", "Plateforme", "Démonstrations", "Journal", "Configuration"] as const;
 const xof = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} XOF`;
 const dt = (s: string | null) => (s ? new Date(s).toLocaleDateString("fr-FR") : "—");
 const STATUT: Record<string, string> = { TRIAL: "essai", ACTIVE: "actif", PAST_DUE: "en retard", CANCELLED: "suspendu" };
@@ -97,7 +100,9 @@ export default function BackOffice() {
           <p className="text-xs text-slate-500">Un changement d&apos;offre manuel est un geste commercial sans paiement, inscrit au journal ; un règlement reçu hors ligne s&apos;enregistre dans l&apos;onglet Paiements (reçu émis). Les paiements en ligne activent l&apos;offre automatiquement après confirmation par Versus.</p>
         </>}
 
-        {onglet === "Paiements" && <AdminAbonnements />}
+        {onglet === "Paiements" && <><AdminAbonnements /><OngletFacturation /></>}
+        {onglet === "Support" && <OngletSupport />}
+        {onglet === "Plateforme" && <OngletPlateforme />}
         {onglet === "Démonstrations" && <DemosOffres />}
         {onglet === "Commercial" && <OngletCommercial />}
         {onglet === "Sécurité" && <OngletSecurite />}

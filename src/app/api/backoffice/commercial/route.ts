@@ -17,7 +17,7 @@ const ID = z.string().regex(/^[a-f0-9]{24}$/i);
 const MAX_ENVOIS_CAMPAGNE = 300;
 
 export async function GET(req: Request) {
-  const { denied } = await requireOperateur();
+  const { denied } = await requireOperateur({ lecture: true });
   if (denied) return denied;
   const vue = new URL(req.url).searchParams.get("vue") ?? "pipeline";
   const config = { email: isEmailSendConfigured(), ia: isLLMConfigured(), sequence: await sequenceActive() };

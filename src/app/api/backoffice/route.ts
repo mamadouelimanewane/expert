@@ -14,7 +14,7 @@ import { journalOperateur } from "@/lib/securite/journal-operateur";
 const debutMois = () => { const d = new Date(); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)); };
 
 export async function GET(req: Request) {
-  const { session, denied } = await requireOperateur();
+  const { session, denied } = await requireOperateur({ lecture: true });
   if (denied) return denied;
   const u = new URL(req.url), vue = u.searchParams.get("vue") ?? "synthese";
 

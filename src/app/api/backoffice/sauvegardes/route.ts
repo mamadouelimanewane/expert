@@ -11,7 +11,7 @@ export const maxDuration = 300;
 const ID = z.string().regex(/^[a-f0-9]{24}$/i);
 
 export async function GET() {
-  const { denied } = await requireOperateur();
+  const { denied } = await requireOperateur({ lecture: true });
   if (denied) return denied;
   const [sauvegardes, derniere, tests] = await Promise.all([
     prismaSystem.sauvegarde.findMany({ where: { statut: { not: "SUPPRIMEE" } }, orderBy: { debut: "desc" }, take: 60, select: { id: true, type: true, statut: true, destination: true, debut: true, fin: true, documents: true, octets: true, erreur: true, declencheePar: true, testeLe: true, testResultat: true, conserverJusqua: true, collections: true } }),

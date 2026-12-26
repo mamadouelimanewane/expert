@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { tracerTache } from "@/lib/plateforme/taches";
 import { lancerSauvegarde, purgerSauvegardes, testerRestauration } from "@/lib/plateforme/sauvegarde-serveur";
 import { typeAutomatique } from "@/lib/plateforme/sauvegarde";
 import { controleCloisonnement, ouvrirAlerte } from "@/lib/securite/surveillance-plateforme";
@@ -18,6 +19,7 @@ function autorise(req: Request) {
 
 export async function GET(req: Request) {
   if (!autorise(req)) return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
+  const debutTache = Date.now();
   const debut = Date.now(), maintenant = new Date();
   const resultat: Record<string, unknown> = { at: maintenant.toISOString() };
   try {
@@ -40,5 +42,6 @@ export async function GET(req: Request) {
   if (reste() > 90_000) {
     try { resultat.cloisonnement = (await controleCloisonnement(Date.now() - (200_000 - reste() + 30_000))).statut; } catch (e) { resultat.cloisonnement = { erreur: e instanceof Error ? e.message : "erreur" }; }
   }
+  await tracerTache("SAUVEGARDE", debutTache, resultat);
   return NextResponse.json(resultat);
 }

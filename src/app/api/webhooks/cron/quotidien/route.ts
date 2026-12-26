@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { tracerTache } from "@/lib/plateforme/taches";
 import { relancesAutomatiques } from "@/lib/demandes/serveur";
 import { relancerConfirmations } from "@/lib/audit/confirmations-serveur";
 import { planDonneAccesAgents, restrictionAgentsActive } from "@/lib/agents/acces";
@@ -32,6 +33,7 @@ function autorise(req: Request) {
 
 export async function GET(req: Request) {
   if (!autorise(req)) return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
+  const debutTache = Date.now();
   const maintenant = new Date();
   const resultat: Record<string, unknown> = { at: maintenant.toISOString() };
   try { resultat.relances = await relancesAutomatiques(maintenant); } catch (e) { resultat.relances = { erreur: e instanceof Error ? e.message : "erreur" }; }
@@ -83,5 +85,6 @@ export async function GET(req: Request) {
     resultat.mensuel = { periode, clotures, agents };
   }
   console.log("Tâche quotidienne :", JSON.stringify(resultat));
+  await tracerTache("QUOTIDIENNE", debutTache, resultat);
   return NextResponse.json(resultat);
 }

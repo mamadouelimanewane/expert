@@ -6,6 +6,7 @@ import { getPortalTenantContext } from "./tenant-context";
 import { auditLogOperationAllowed, auditReviewEventOperationAllowed } from "./audit-log-policy";
 import { TENANT_MODEL_NAMES } from "./tenant-models";
 import { ipAutorisee, ipDeRequete } from "./securite/ip";
+import { etatMaintenance, MaintenanceEnCours } from "./plateforme/maintenance";
 
 const models = Prisma.dmmf.datamodel.models;
 const tenantModels = TENANT_MODEL_NAMES;
@@ -346,6 +347,10 @@ export function construireClient(clientSystem: PrismaClient) {
         if (!cabinetId) throw new Error("Contexte cabinet absent : accès aux données refusé.");
         await validateSessionOwner(clientSystem, entetes, cabinetId);
         if (!scopedOperations.has(operation)) throw new Error("Opération Prisma non cloisonnée refusée : " + operation);
+        if (scopedWriteOperations.has(operation)) {
+          const m = await etatMaintenance(clientSystem);
+          if (m.lectureSeule) throw new MaintenanceEnCours(m.message);
+        }
 
         // Once a TPE journal line has been exported to production it is an
         // accounting record. Generic handlers may not silently edit or delete

@@ -798,6 +798,7 @@ export const UNIVERS: Univers[] = [
           e("/training/community", "Communauté"),
           e("/documentation", "Documentation"),
           e("/aide", "Comment faire… ?", "Posez une question, l'assistant indique l'écran et le parcours."),
+          e("/aide/support", "Assistance", "Écrire à l'équipe Cabinet 360 et suivre vos demandes."),
           e("/documentation/manuel", "Aide et support"),
           e("/documentation/full-manual", "Manuel complet"),
           e("/documentation/full-manual/pdf-export", "Manuel complet (PDF)"),
@@ -832,7 +833,7 @@ export const UNIVERS: Univers[] = [
  * alias qui redirigent vers un autre écran (déjà classé), accueil.
  */
 export const ECRANS_HORS_UNIVERS = new Set([
-  "/", "/bi", "/admin/saas", "/desinscription", "/univers", "/parcours", "/login", "/mot-de-passe-oublie", "/cabinet-indisponible", "/tableau-de-bord-essai",
+  "/", "/bi", "/admin/saas", "/desinscription", "/statut", "/univers", "/parcours", "/login", "/mot-de-passe-oublie", "/cabinet-indisponible", "/tableau-de-bord-essai",
   "/mes-espaces", "/decouvrir", "/outils", "/conditions", "/confidentialite", "/mentions-legales", "/accord-traitement",
   "/preparation", "/presentation",
   // Alias (redirections)

@@ -153,6 +153,20 @@ export function estOperateurSession(session: { email?: string | null; authReelle
   return !!session?.authReelle && estOperateur(session.email);
 }
 
+/** Opérateurs du support (PLATEFORME_SUPPORT) : lecture du back-office et traitement des tickets, sans action sur les abonnements ni les données. */
+export function estSupport(email: string | null | undefined) {
+  const liste = (process.env.PLATEFORME_SUPPORT ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  return !!email && liste.includes(email.toLowerCase());
+}
+
+/** Niveau d'un compte sur la plateforme (session réelle exigée). */
+export function niveauOperateurSession(session: { email?: string | null; authReelle?: boolean } | null | undefined): "admin" | "support" | null {
+  if (!session?.authReelle) return null;
+  if (estOperateur(session.email)) return "admin";
+  if (estSupport(session.email)) return "support";
+  return null;
+}
+
 /** Adresse listée parmi les opérateurs (à combiner avec une session réelle : voir estOperateurSession). */
 export function estOperateur(email: string | null | undefined) {
   const liste = (process.env.PLATEFORME_ADMINS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);

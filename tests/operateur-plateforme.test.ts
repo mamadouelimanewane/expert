@@ -28,7 +28,13 @@ describe("Routes de plateforme réservées aux opérateurs", () => {
     expect(estOperateurSession({ email: "ops@exemple.sn", authReelle: true })).toBe(true);
     expect(estOperateurSession({ email: "autre@exemple.sn", authReelle: true })).toBe(false);
     const op = readFileSync("src/lib/securite/operateur.ts", "utf8");
-    expect(op).toMatch(/estOperateurSession\(session\)/);
+    expect(op).toMatch(/niveauOperateurSession\(session\)/);
+    const { niveauOperateurSession } = await import("@/lib/ia/compteur");
+    process.env.PLATEFORME_SUPPORT = "aide@exemple.sn";
+    expect(niveauOperateurSession({ email: "aide@exemple.sn", authReelle: true })).toBe("support");
+    expect(niveauOperateurSession({ email: "aide@exemple.sn", authReelle: false })).toBeNull();
+    expect(niveauOperateurSession({ email: "ops@exemple.sn", authReelle: true })).toBe("admin");
+    expect(estOperateurSession({ email: "aide@exemple.sn", authReelle: true })).toBe(false);
   });
   it("le lien de réinitialisation n'est jamais renvoyé à l'opérateur", () => {
     const s = readFileSync("src/app/api/admin/reset-passwords/route.ts", "utf8");

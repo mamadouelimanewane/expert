@@ -2,7 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 
-type R = { recu: { numero: string; date: string; offre: string; periodicite: string; utilisateurs: number; montant: number; periodeDebut: string | null; periodeFin: string | null; reference: string; modeReglement?: string; annule?: { le: string | null; motif: string | null } | null }; client: { nom: string; raisonSociale: string | null; adresse: string | null; ville: string | null; pays: string | null; ninea: string | null; email: string | null } | null; emetteur: { nom: string; adresse: string; ninea: string | null } };
+type R = { recu: { numero: string; date: string; offre: string; periodicite: string; utilisateurs: number; montant: number; codePromo?: string | null; remise?: number | null; periodeDebut: string | null; periodeFin: string | null; reference: string; modeReglement?: string; annule?: { le: string | null; motif: string | null } | null }; client: { nom: string; raisonSociale: string | null; adresse: string | null; ville: string | null; pays: string | null; ninea: string | null; email: string | null } | null; emetteur: { nom: string; adresse: string; ninea: string | null } };
 const LIB: Record<string, string> = { PRO: "Pro", GOLD: "Gold" };
 const d = (s: string | null) => (s ? new Date(s).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "—");
 
@@ -24,6 +24,7 @@ export default function Recu({ params }: { params: Promise<{ id: string }> }) {
       <table className="mt-8 w-full text-sm border-collapse"><thead><tr className="border-b text-left"><th className="py-2">Désignation</th><th className="text-right">Montant</th></tr></thead>
         <tbody><tr className="border-b"><td className="py-3">Abonnement Cabinet 360 {LIB[r.recu.offre] ?? r.recu.offre} — {r.recu.periodicite === "ANNUEL" ? "12 mois" : "1 mois"}, {r.recu.utilisateurs} utilisateur(s)<br /><span className="text-gray-500">Période du {d(r.recu.periodeDebut)} au {d(r.recu.periodeFin)}</span></td><td className="text-right">{r.recu.montant.toLocaleString("fr-FR")} XOF</td></tr>
           <tr><td className="py-3 font-bold">Total payé</td><td className="text-right font-bold">{r.recu.montant.toLocaleString("fr-FR")} XOF</td></tr></tbody></table>
+      {r.recu.remise ? <p className="mt-2 text-sm">Remise accordée (code {r.recu.codePromo}) : {r.recu.remise.toLocaleString("fr-FR")} XOF, déduite du montant ci-dessus.</p> : null}
       <p className="mt-6 text-xs text-gray-600">{!r.recu.modeReglement || r.recu.modeReglement === "EN_LIGNE" ? <>Paiement reçu par l&apos;intermédiaire de Versus — référence {r.recu.reference}.</> : <>Règlement reçu {({ VIREMENT: "par virement", ESPECES: "en espèces", CHEQUE: "par chèque", MOBILE_MONEY: "par Mobile Money" } as Record<string, string>)[r.recu.modeReglement] ?? ""}{r.recu.reference && !r.recu.reference.startsWith("horsligne-") ? ` — référence ${r.recu.reference}` : ""}.</>}</p>
       <button className="mt-8 rounded bg-[#006b42] px-4 py-2 text-sm text-white print:hidden" onClick={() => window.print()}>Imprimer ou enregistrer en PDF</button>
     </div>

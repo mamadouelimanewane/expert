@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { evaluerCode, montantRemise } from "@/lib/saas/promo";
 import { z } from "zod";
 import { prismaSystem } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
@@ -35,7 +36,8 @@ export async function GET(req: Request) {
 }
 
 const schema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("payer"), offre: z.enum(["PRO", "GOLD"]), periodicite: z.enum(["MENSUEL", "ANNUEL"]), utilisateurs: z.number().int().min(1).max(500), serviceId: z.number().int().positive().optional(), numeroCompte: z.string().trim().regex(/^\+?\d{6,15}$/).optional() }),
+  z.object({ action: z.literal("payer"), offre: z.enum(["PRO", "GOLD"]), periodicite: z.enum(["MENSUEL", "ANNUEL"]), utilisateurs: z.number().int().min(1).max(500), serviceId: z.number().int().positive().optional(), numeroCompte: z.string().trim().regex(/^\+?\d{6,15}$/).optional(), codePromo: z.string().trim().max(30).optional() }),
+  z.object({ action: z.literal("verifierCode"), code: z.string().trim().max(30), offre: z.enum(["PRO", "GOLD"]), periodicite: z.enum(["MENSUEL", "ANNUEL"]), utilisateurs: z.number().int().min(1).max(500) }),
   z.object({ action: z.literal("ordre") }),
   z.object({ action: z.literal("cloture"), motif: z.string().trim().min(3).max(500), confirmation: z.string().trim().min(1).max(200) }),
   z.object({ action: z.literal("annulerCloture") }),
@@ -71,12 +73,28 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true });
   }
 
+  if (b.action === "verifierCode") {
+    const r = await evaluerCode(b.code, b.offre, b.periodicite);
+    if (!r.ok) return NextResponse.json({ error: r.raison }, { status: 400 });
+    const calc = montantRemise(montantAbonnement(b.offre, b.periodicite, b.utilisateurs).montant, r.pourcentage);
+    return NextResponse.json({ ok: true, code: r.code, pourcentage: r.pourcentage, description: r.description, ...calc });
+  }
+
   const ouverture = paiementOuvert();
   if (!ouverture.ouvert) return NextResponse.json({ error: ouverture.raison }, { status: 503 });
   const utilisateursActuels = await prismaSystem.user.count({ where: { cabinetId: cabinet.id, role: { not: "CLIENT" }, isActive: true } });
   if (b.utilisateurs < utilisateursActuels) return NextResponse.json({ error: `Le cabinet compte ${utilisateursActuels} utilisateurs actifs : l'abonnement doit en couvrir au moins autant.` }, { status: 400 });
-  const { montant } = montantAbonnement(b.offre, b.periodicite, b.utilisateurs);
-  const paiement = await prismaSystem.paiementAbonnement.create({ data: { cabinetId: cabinet.id, offre: b.offre, periodicite: b.periodicite, utilisateurs: b.utilisateurs, montant, referenceExterne: `attente-${Date.now()}-${Math.random().toString(36).slice(2)}`, demandeParId: session.id } });
+  let { montant } = montantAbonnement(b.offre, b.periodicite, b.utilisateurs);
+  let promo: { codePromo: string; remise: number } | null = null;
+  if (b.codePromo) {
+    const r = await evaluerCode(b.codePromo, b.offre, b.periodicite);
+    if (!r.ok) return NextResponse.json({ error: r.raison }, { status: 400 });
+    const calc = montantRemise(montant, r.pourcentage);
+    if (calc.montant <= 0) return NextResponse.json({ error: "Une remise totale ne passe pas par le paiement en ligne : contactez l'équipe." }, { status: 400 });
+    montant = calc.montant;
+    promo = { codePromo: r.code, remise: calc.remise };
+  }
+  const paiement = await prismaSystem.paiementAbonnement.create({ data: { cabinetId: cabinet.id, offre: b.offre, periodicite: b.periodicite, utilisateurs: b.utilisateurs, montant, ...(promo ?? {}), referenceExterne: `attente-${Date.now()}-${Math.random().toString(36).slice(2)}`, demandeParId: session.id } });
   const reference = referenceAbonnement(paiement.id);
   await prismaSystem.paiementAbonnement.update({ where: { id: paiement.id }, data: { referenceExterne: reference } });
   const user = await prismaSystem.user.findUnique({ where: { id: session.id }, select: { firstName: true, lastName: true, email: true, phone: true } });

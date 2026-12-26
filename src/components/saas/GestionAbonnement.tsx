@@ -23,6 +23,7 @@ export function GestionAbonnement({ offreInitiale, retourPaiement, echec }: { of
   const [e, setE] = useState<Etat | null>(null);
   const [choix, setChoix] = useState({ offre: (offreInitiale === "gold" ? "GOLD" : "PRO") as "PRO" | "GOLD", periodicite: "MENSUEL" as "MENSUEL" | "ANNUEL", utilisateurs: 1, serviceId: 0, numero: "" });
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const [promo, setPromo] = useState<{ saisie: string; applique: { code: string; pourcentage: number; montant: number; remise: number; pour: string } | null; erreur: string }>({ saisie: "", applique: null, erreur: "" });
   const [envoi, setEnvoi] = useState(false);
   const [clot, setClot] = useState({ ouvert: false, motif: "", confirmation: "" });
   const charger = useCallback(async () => {
@@ -40,9 +41,10 @@ export function GestionAbonnement({ offreInitiale, retourPaiement, echec }: { of
   if (!e) return null;
   const mensuel = choix.offre === "GOLD" ? PRIX_GOLD : PRIX_PRO;
   const total = (choix.periodicite === "ANNUEL" ? prixAnnuel(mensuel) : mensuel) * choix.utilisateurs;
+  const promoValable = promo.applique && promo.applique.pour === `${choix.offre}-${choix.periodicite}-${choix.utilisateurs}` ? promo.applique : null;
   const payer = async () => {
     setEnvoi(true); setMsg(null);
-    const r = await fetch("/api/saas/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "payer", offre: choix.offre, periodicite: choix.periodicite, utilisateurs: choix.utilisateurs, ...(choix.serviceId ? { serviceId: choix.serviceId, numeroCompte: choix.numero || undefined } : {}) }) });
+    const r = await fetch("/api/saas/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "payer", offre: choix.offre, periodicite: choix.periodicite, utilisateurs: choix.utilisateurs, ...(promoValable ? { codePromo: promoValable.code } : {}), ...(choix.serviceId ? { serviceId: choix.serviceId, numeroCompte: choix.numero || undefined } : {}) }) });
     const d = await r.json().catch(() => ({}));
     setEnvoi(false);
     if (!r.ok) { setMsg({ ok: false, t: d.error ?? "Paiement impossible." }); return; }
@@ -80,6 +82,7 @@ export function GestionAbonnement({ offreInitiale, retourPaiement, echec }: { of
           {e.services.length > 0 && <label>Moyen de paiement<br /><select className="border rounded px-2 py-1" value={choix.serviceId} onChange={(x) => setChoix({ ...choix, serviceId: Number(x.target.value) })}><option value={0}>Choisir sur la page Versus</option>{e.services.map((s) => <option key={s.id} value={s.id}>{s.nom}</option>)}</select></label>}
           {choix.serviceId > 0 && <label>Numéro à débiter<br /><input className="border rounded px-2 py-1 w-40" placeholder="77 000 00 00" value={choix.numero} onChange={(x) => setChoix({ ...choix, numero: x.target.value.replace(/[^\d+]/g, "") })} /></label>}
         </div>
+        <div className="flex flex-wrap items-end gap-2 text-sm"><label>Code promo<br /><input className="border rounded px-2 py-1 w-40 uppercase" value={promo.saisie} onChange={(x) => setPromo({ saisie: x.target.value, applique: null, erreur: "" })} /></label><button className="underline text-[#006b42]" disabled={!promo.saisie.trim()} onClick={async () => { const r = await fetch("/api/saas/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "verifierCode", code: promo.saisie, offre: choix.offre, periodicite: choix.periodicite, utilisateurs: choix.utilisateurs }) }); const d = await r.json().catch(() => ({})); setPromo({ saisie: promo.saisie, applique: r.ok ? { ...d, pour: `${choix.offre}-${choix.periodicite}-${choix.utilisateurs}` } : null, erreur: r.ok ? "" : d.error ?? "Code refusé." }); }}>Appliquer</button>{promoValable ? <span className="text-[#006b42]">−{promoValable.pourcentage} % ({xof(promoValable.remise)}) : vous payez {xof(promoValable.montant)}</span> : promo.applique && <span className="text-amber-700">Choix modifié : appliquez de nouveau le code.</span>}{promo.erreur && <span className="text-red-700">{promo.erreur}</span>}</div>
         <p className="text-sm">Total : <strong>{xof(total)}</strong> HT pour {choix.periodicite === "ANNUEL" ? "12 mois" : "1 mois"}, {choix.utilisateurs} utilisateur(s).{choix.utilisateurs < e.utilisation.utilisateurs && <span className="text-red-700"> Le cabinet compte {e.utilisation.utilisateurs} utilisateurs.</span>}</p>
         {e.paiement.ouvert ? <button disabled={envoi || choix.utilisateurs < e.utilisation.utilisateurs} className="rounded-xl bg-[#006b42] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50" onClick={payer}>{envoi ? "Préparation du paiement…" : "Payer avec Versus"}</button> : <p className="text-sm text-amber-800 bg-amber-50 rounded p-2">{e.paiement.raison}</p>}
         <p className="text-xs text-[#506359]">Vous êtes redirigé vers la page de paiement sécurisée de Versus (mobile money, carte). L&apos;abonnement s&apos;active quand Versus confirme le paiement ; un renouvellement de la même offre s&apos;ajoute à la période en cours.</p>

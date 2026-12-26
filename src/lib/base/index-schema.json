@@ -1974,5 +1974,59 @@
    "filleulId"
   ],
   "unique": false
+ },
+ {
+  "collection": "TicketSupport",
+  "champs": [
+   "cabinetId",
+   "createdAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "TicketSupport",
+  "champs": [
+   "statut",
+   "updatedAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "MessageTicket",
+  "champs": [
+   "ticketId",
+   "createdAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "Annonce",
+  "champs": [
+   "active",
+   "debut"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "CodePromo",
+  "champs": [
+   "code"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "AvisClient",
+  "champs": [
+   "cabinetId",
+   "createdAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "AvisClient",
+  "champs": [
+   "createdAt"
+  ],
+  "unique": false
  }
 ]

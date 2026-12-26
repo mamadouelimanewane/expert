@@ -11,7 +11,7 @@ export const maxDuration = 300;
 const ID = z.string().regex(/^[a-f0-9]{24}$/i);
 
 export async function GET(req: Request) {
-  const { denied } = await requireOperateur();
+  const { denied } = await requireOperateur({ lecture: true });
   if (denied) return denied;
   const vue = new URL(req.url).searchParams.get("vue") ?? "synthese";
   if (vue === "journal") {

@@ -4279,6 +4279,9 @@ model PaiementAbonnement {
   annuleAt         DateTime?
   annuleMotif      String?
   annuleParId      String?   @db.ObjectId
+  /// Code promo appliqué et remise accordée (XOF)
+  codePromo        String?
+  remise           Int?
   createdAt        DateTime  @default(now())
 
   @@index([cabinetId, createdAt])
@@ -4961,4 +4964,91 @@ model Parrainage {
 
   @@index([parrainId])
   @@index([filleulId])
+}
+
+
+/// Demande d'assistance d'un cabinet au support de la plateforme.
+model TicketSupport {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId        String    @db.ObjectId
+  numero           Int
+  auteurId         String    @db.ObjectId
+  auteurNom        String
+  sujet            String
+  categorie        String    // QUESTION | ANOMALIE | FACTURATION | DEMANDE | DONNEES
+  priorite         String    @default("NORMALE") // NORMALE | HAUTE | URGENTE
+  statut           String    @default("OUVERT")  // OUVERT | EN_COURS | ATTENTE_CLIENT | RESOLU | FERME
+  assigneA         String?
+  page             String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  premiereReponseLe DateTime?
+  resoluLe         DateTime?
+  satisfaction     Int?      // 1 à 5, donnée par le cabinet
+
+  @@index([cabinetId, createdAt])
+  @@index([statut, updatedAt])
+}
+
+/// Message d'un ticket (les notes internes ne sont jamais montrées au cabinet).
+model MessageTicket {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  ticketId   String   @db.ObjectId
+  cabinetId  String   @db.ObjectId
+  auteur     String   // CLIENT | SUPPORT
+  auteurNom  String
+  texte      String
+  interne    Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([ticketId, createdAt])
+}
+
+/// Annonce affichée dans l'application (nouveauté, maintenance, incident).
+model Annonce {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  titre         String
+  message       String
+  type          String    // INFO | NOUVEAUTE | MAINTENANCE | INCIDENT
+  cible         String    @default("TOUS") // TOUS | ESSAIS | GRATUIT | PAYANTS | CABINET
+  cabinetCible  String?   @db.ObjectId
+  debut         DateTime  @default(now())
+  fin           DateTime?
+  active        Boolean   @default(true)
+  publique      Boolean   @default(false) // visible sur la page de statut publique
+  statutIncident String?  // EN_COURS | SURVEILLANCE | RESOLU
+  suivi         Json?     // [{ date, texte, statut }]
+  creePar       String
+  createdAt     DateTime  @default(now())
+
+  @@index([active, debut])
+}
+
+/// Code promotionnel appliqué au paiement d'un abonnement.
+model CodePromo {
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  code            String    @unique
+  description     String
+  pourcentage     Int
+  offre           String?   // PRO | GOLD | null = toutes
+  periodicite     String?   // MENSUEL | ANNUEL | null = toutes
+  debut           DateTime  @default(now())
+  fin             DateTime?
+  utilisationsMax Int?
+  actif           Boolean   @default(true)
+  creePar         String
+  createdAt       DateTime  @default(now())
+}
+
+/// Avis de satisfaction (0 à 10) d'un administrateur de cabinet.
+model AvisClient {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String   @db.ObjectId
+  userId      String   @db.ObjectId
+  note        Int
+  commentaire String?
+  createdAt   DateTime @default(now())
+
+  @@index([cabinetId, createdAt])
+  @@index([createdAt])
 }
