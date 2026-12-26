@@ -28,6 +28,7 @@ import OngletSocial from "@/components/compta/OngletSocial";
 import OngletAnnexe from "@/components/compta/OngletAnnexe";
 import OngletRisques from "@/components/compta/OngletRisques";
 import OngletSyntheseRevision from "@/components/compta/OngletSyntheseRevision";
+import ExportSage from "@/components/compta/ExportSage";
 import OngletAnalytique, { type Section } from "@/components/compta/OngletAnalytique";
 import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
 
@@ -685,6 +686,7 @@ export default function JournalComptablePage() {
             <p className="text-xs text-slate-500">L&apos;export complet contient toutes les données comptables du dossier (écritures de tous les exercices, tiers, immobilisations, emprunts, paramètres, révision) pour le reprendre dans un autre outil. Réservé à l&apos;expert et à l&apos;administrateur.</p>
             <p className="text-xs text-slate-500 mt-1">Écritures validées uniquement, colonnes du format FEC (journal, numéro, dates, compte, pièce, montants, lettrage, date de validation).</p>
           </div>
+          <ExportSage clientId={clientId} exercice={exercice} journaux={journaux} />
           <div className="flex gap-2 items-end">
             <label className="text-sm">Mois<br /><input type="month" className={champ} value={periodeReprise} onChange={(e) => setPeriodeReprise(e.target.value)} /></label>
             <button className="px-3 py-1.5 rounded border border-slate-300 text-sm" onClick={reprendre}>Reprendre les écritures simplifiées approuvées</button>
