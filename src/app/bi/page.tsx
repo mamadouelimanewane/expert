@@ -8,7 +8,7 @@ import { fr } from "date-fns/locale";
 import { TaxDeclaration, Client } from "@prisma/client";
 import { AuditService } from "@/lib/audit";
 import { AuthService } from "@/lib/auth";
-import { HubModules } from "@/components/dashboard/HubModules";
+import { CentreUnivers } from "@/components/univers/CentreUnivers";
 import { TodayWorkspace } from "@/components/dashboard/TodayWorkspace";
 import { LayoutGrid, ArrowRight } from "lucide-react";
 
@@ -77,9 +77,12 @@ export default async function BusinessIntelligencePage() {
           <p className="mt-1 text-sm capitalize text-muted-foreground">{dateDuJour}</p>
         </div>
         <Link href="/plan" className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-bold hover:border-primary">
-          <LayoutGrid size={17} /> Catalogue des écrans <ArrowRight size={16} />
+          <LayoutGrid size={17} /> Plan de tous les écrans <ArrowRight size={16} />
         </Link>
       </header>
+      <CentreUnivers variante="accueil" />
+
+      <h2 className="text-xl font-bold">Ma journée</h2>
       <div className="grid items-start gap-5 xl:grid-cols-[1.5fr_1fr]">
         <TodayWorkspace />
         <section className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
@@ -162,10 +165,7 @@ export default async function BusinessIntelligencePage() {
         </div>
 
       </div>
-      <details className="rounded-2xl border border-border bg-card p-4 sm:p-6">
-        <summary className="cursor-pointer text-lg font-bold">Explorer tous les modules</summary>
-        <div className="mt-5"><HubModules /></div>
-      </details>
+
     </div>
   );
 }

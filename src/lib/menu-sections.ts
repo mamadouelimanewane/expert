@@ -26,12 +26,34 @@ export function hrefActif<T extends EntreeMenu>(entrees: T[], pathname: string):
 /** Les 12 modules de Cabinet 360, dans l'ordre de la barre latérale et de la page d'accueil. */
 export const MODULES_CABINET = ["PILOTAGE DU CABINET", "CLIENTS & RELATION", "MISSIONS & HONORAIRES", "AGENTS IA", "PRODUCTION COMPTABLE", "CLÔTURE & ÉTATS FINANCIERS", "FISCALITÉ, PAIE & SOCIAL", "AUDIT & COMMISSARIAT AUX COMPTES", "GRANDES ENTREPRISES & GROUPES", "CONSEIL & STRATÉGIE", "TPE, MOBILE MONEY & FINTECH", "PLATEFORME, SÉCURITÉ & MIGRATION"] as const;
 
+/**
+ * Titre affiché pour chaque section de la barre latérale. Les en-têtes internes sont en capitales ;
+ * la barre les affichait sous d'anciens noms qui n'existaient plus, si bien que les douze sections
+ * apparaissaient toutes sous le même titre « Plateforme et paramètres ».
+ */
+export const LIBELLES_SECTIONS: Record<string, string> = {
+    "PILOTAGE DU CABINET": "Pilotage du cabinet",
+    "CLIENTS & RELATION": "Clients et relation",
+    "MISSIONS & HONORAIRES": "Missions et honoraires",
+    "AGENTS IA": "Assistants IA",
+    "PRODUCTION COMPTABLE": "Tenue comptable",
+    "CLÔTURE & ÉTATS FINANCIERS": "Clôture et états financiers",
+    "FISCALITÉ, PAIE & SOCIAL": "Fiscalité, paie et social",
+    "AUDIT & COMMISSARIAT AUX COMPTES": "Audit et commissariat aux comptes",
+    "GRANDES ENTREPRISES & GROUPES": "Groupes et juridique",
+    "CONSEIL & STRATÉGIE": "Conseil et financement",
+    "TPE, MOBILE MONEY & FINTECH": "TPE et mobile money",
+    "PLATEFORME, SÉCURITÉ & MIGRATION": "Paramètres et aide",
+};
+export const libelleSection = (header: string) => LIBELLES_SECTIONS[header] ?? header.charAt(0) + header.slice(1).toLowerCase();
+
 export const SECTION_PAR_PREFIXE: [string, string][] = [
     // Pilotage du cabinet
     ["/cabinet", "PILOTAGE DU CABINET"], ["/dashboard", "PILOTAGE DU CABINET"], ["/agenda", "PILOTAGE DU CABINET"], ["/supervision", "PILOTAGE DU CABINET"],
     ["/regionalisation", "PILOTAGE DU CABINET"], ["/inbox", "PILOTAGE DU CABINET"], ["/workflows", "PILOTAGE DU CABINET"], ["/procedures", "PILOTAGE DU CABINET"],
     ["/management", "PILOTAGE DU CABINET"], ["/expenses", "PILOTAGE DU CABINET"], ["/expense-notes", "PILOTAGE DU CABINET"], ["/writing", "PILOTAGE DU CABINET"],
     ["/presentation", "PILOTAGE DU CABINET"], ["/mobile", "PILOTAGE DU CABINET"], ["/preparation", "PILOTAGE DU CABINET"],
+    ["/univers", "PILOTAGE DU CABINET"], ["/parcours", "PILOTAGE DU CABINET"],
     // Clients & relation
     ["/collaboration", "CLIENTS & RELATION"], ["/communications", "CLIENTS & RELATION"], ["/emails", "CLIENTS & RELATION"], ["/messagerie", "CLIENTS & RELATION"],
     ["/annuaire", "CLIENTS & RELATION"], ["/demandes", "CLIENTS & RELATION"], ["/onboarding", "CLIENTS & RELATION"],

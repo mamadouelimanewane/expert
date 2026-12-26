@@ -20,7 +20,8 @@ import {
   QrCode,
   TrendingUp,
 } from "lucide-react";
-import { SECTIONS_NAVIGATION, TOUS_LES_ECRANS, type Ecran } from "@/lib/navigation/routes";
+import { TOUS_LES_ECRANS, type Ecran } from "@/lib/navigation/routes";
+import { TOUS_ECRANS_UNIVERS, UNIVERS } from "@/lib/navigation/univers";
 import { normaliserTexte } from "@/lib/menu-sections";
 
 interface ActionRapide {
@@ -222,28 +223,14 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // Aplatir tous les écrans de l'inventaire pour la recherche
+  // Écrans classés par univers métier : libellés lisibles, description et univers cherchables.
   const tousLesEcrans = useMemo(() => {
-    const res: (Ecran & { sectionNom: string })[] = [];
-    for (const sec of SECTIONS_NAVIGATION) {
-      for (const p of sec.pages) {
-        res.push({
-          ...p,
-          sectionNom: sec.nom,
-        });
-      }
-    }
-    return res;
+    const titre = new Map(UNIVERS.map((u) => [u.id, u.titre]));
+    return TOUS_ECRANS_UNIVERS.map((x): Ecran & { sectionNom: string; desc?: string } => ({ href: x.href, label: x.label, desc: x.desc, sectionNom: titre.get(x.univers) ?? "" }));
   }, []);
 
-  // Catégories uniques pour les onglets de filtrage
-  const categoriesDisponibles = useMemo(() => {
-    const setCat = new Set<string>();
-    for (const sec of SECTIONS_NAVIGATION) {
-      setCat.add(sec.nom);
-    }
-    return ["TOUS", ...Array.from(setCat).slice(0, 8)];
-  }, []);
+  // Filtres : les univers du cœur de métier puis les autres.
+  const categoriesDisponibles = useMemo(() => ["TOUS", ...UNIVERS.filter((u) => u.famille !== "plateforme").map((u) => u.titre)], []);
 
   // Résultats filtrés
   const resultats = useMemo(() => {
@@ -260,7 +247,8 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       const labelNorm = normaliserTexte(item.label);
       const hrefNorm = normaliserTexte(item.href);
       const secNorm = normaliserTexte(item.sectionNom);
-      return labelNorm.includes(q) || hrefNorm.includes(q) || secNorm.includes(q);
+      const descNorm = normaliserTexte(item.desc ?? "");
+      return labelNorm.includes(q) || hrefNorm.includes(q) || secNorm.includes(q) || descNorm.includes(q);
     });
   }, [query, filtreCategorie, tousLesEcrans]);
 

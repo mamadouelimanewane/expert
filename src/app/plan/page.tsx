@@ -3,7 +3,11 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { LayoutGrid, Search, X } from "lucide-react";
-import { SECTIONS_NAVIGATION, TOUS_LES_ECRANS } from "@/lib/navigation/routes";
+import { UNIVERS, NOMBRE_ECRANS_UNIVERS } from "@/lib/navigation/univers";
+
+// Le plan suit le classement par univers métier (src/lib/navigation/univers.ts),
+// et non plus les dossiers techniques de l'application.
+const SECTIONS_NAVIGATION = UNIVERS.map((u) => ({ nom: u.titre, pages: u.groupes.flatMap((g) => g.ecrans.map((x) => ({ href: x.href, label: x.label, desc: x.desc ?? "", groupe: g.titre }))) }));
 
 /**
  * Plan de l'application.
@@ -34,7 +38,7 @@ export default function PlanPage() {
             ...section,
             pages: correspond(section.nom)
                 ? section.pages
-                : section.pages.filter((p) => correspond(p.label) || correspond(p.href)),
+                : section.pages.filter((p) => correspond(p.label) || correspond(p.href) || correspond(p.desc) || correspond(p.groupe)),
         })).filter((section) => section.pages.length > 0);
     }, [recherche]);
 
@@ -52,8 +56,7 @@ export default function PlanPage() {
                             Plan de l&apos;application
                         </h1>
                         <p className="page-subtitle">
-                            {TOUS_LES_ECRANS.length} écrans répartis en {SECTIONS_NAVIGATION.length}{" "}
-                            sections. La barre latérale n&apos;en présente qu&apos;une sélection.
+                            {NOMBRE_ECRANS_UNIVERS} écrans répartis en {SECTIONS_NAVIGATION.length} univers métier.
                         </p>
                     </div>
                 </div>
@@ -115,8 +118,8 @@ export default function PlanPage() {
                                         <span className="text-sm text-slate-800 dark:text-slate-200">
                                             {page.label}
                                         </span>
-                                        <span className="font-mono text-[11px] text-slate-400">
-                                            {page.href}
+                                        <span className="text-[11px] text-slate-400">
+                                            {page.groupe}{page.desc ? ` — ${page.desc}` : ""}
                                         </span>
                                     </Link>
                                 </li>

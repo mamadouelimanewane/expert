@@ -73,7 +73,7 @@ import {
     Building2
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { hrefActif, ordonnerMenu, sousMenuPour, entreeSousMenuActive } from "@/lib/menu-sections";
+import { hrefActif, libelleSection, ordonnerMenu, sousMenuPour, entreeSousMenuActive } from "@/lib/menu-sections";
 import { TOUS_LES_ECRANS } from "@/lib/navigation/routes";
 
 import { useTheme } from "@/context/ThemeContext";
@@ -429,6 +429,12 @@ export function Sidebar() {
                     <Link href="/bi" className="sidebar-link mb-3 font-bold" aria-current={pathname === "/bi" ? "page" : undefined}>
                         <LayoutGrid className="h-4 w-4 text-primary" /> Accueil du cabinet
                     </Link>
+                    <Link href="/univers" className={cn("sidebar-link font-semibold", pathname.startsWith("/univers") && "active")} aria-current={pathname === "/univers" ? "page" : undefined}>
+                        <Layers className="h-4 w-4 text-primary" /> Univers et modules
+                    </Link>
+                    <Link href="/parcours" className={cn("sidebar-link mb-3 font-semibold", pathname === "/parcours" && "active")} aria-current={pathname === "/parcours" ? "page" : undefined}>
+                        <ListChecks className="h-4 w-4 text-primary" /> Parcours guidés
+                    </Link>
                     {sectionsRole && <label className="mb-2 flex items-center gap-2 px-3 text-[11px] text-muted-foreground"><input type="checkbox" checked={modeRole} onChange={(e) => { setModeRole(e.target.checked); ecrireModeRole(e.target.checked); }} /> Menu de mon rôle</label>}
                     {entreesFavoris.length > 0 && !filter.trim() && <div className="mb-2 rounded-xl" aria-label="Favoris">
                         <p className="px-3 py-1.5 text-xs font-bold text-muted-foreground">Favoris</p>
@@ -437,7 +443,7 @@ export function Sidebar() {
                     {sections.map(([header, ...items]) => (
                         <details key={header.header} open={Boolean(filter.trim()) || header === enTeteActif} className="group rounded-xl">
                             <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2.5 text-xs font-bold text-muted-foreground hover:bg-muted/50 hover:text-foreground">
-                                {header.header === "PILOTAGE & CABINET" ? "Pilotage et clients" : header.header === "EXPERTISE & PRODUCTION" ? "Production comptable" : header.header === "AUDIT & CONFORMITÉ" ? "Audit et conformité" : header.header === "STRATÉGIE & CONSEIL" ? "Stratégie et conseil" : header.header === "TPE, DOUANES & FINTECH" ? "TPE et services financiers" : header.header === "NEXUS INTELLIGENCE" ? "Assistance et documentation" : "Plateforme et paramètres"}
+                                {libelleSection(header.header ?? "")}
                                 <span aria-hidden="true" className="text-base leading-none transition-transform group-open:rotate-90">›</span>
                             </summary>
                             <div className="space-y-1 pb-2 pl-2">
