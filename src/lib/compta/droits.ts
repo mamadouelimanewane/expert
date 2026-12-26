@@ -3,15 +3,15 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-export type Droits = { saisie: string[]; validation: string[]; cloture: string[]; separationTaches: boolean };
+export type Droits = { saisie: string[]; validation: string[]; cloture: string[]; separationTaches: boolean; validationDeuxNiveaux: boolean };
 export type ActionDroit = "saisie" | "validation" | "cloture";
-export const DROITS_VIDES: Droits = { saisie: [], validation: [], cloture: [], separationTaches: false };
+export const DROITS_VIDES: Droits = { saisie: [], validation: [], cloture: [], separationTaches: false, validationDeuxNiveaux: false };
 const LIBELLE: Record<ActionDroit, string> = { saisie: "saisir dans ce dossier", validation: "valider les écritures de ce dossier", cloture: "clôturer ce dossier" };
 
 export function lireDroits(json: unknown): Droits {
   const d = (json ?? {}) as Partial<Droits>;
   const liste = (x: unknown) => (Array.isArray(x) ? x.filter((v): v is string => typeof v === "string") : []);
-  return { saisie: liste(d.saisie), validation: liste(d.validation), cloture: liste(d.cloture), separationTaches: d.separationTaches === true };
+  return { saisie: liste(d.saisie), validation: liste(d.validation), cloture: liste(d.cloture), separationTaches: d.separationTaches === true, validationDeuxNiveaux: d.validationDeuxNiveaux === true };
 }
 
 /** Règle pure : null si permis, sinon le motif du refus. */
@@ -19,6 +19,7 @@ export function motifRefus(d: Droits, user: { id: string; role: string }, action
   if (user.role === "ADMIN") return null;
   const liste = d[action];
   if (liste.length && !liste.includes(user.id)) return `Vous n'êtes pas habilité à ${LIBELLE[action]}.`;
+  if (action === "validation" && d.validationDeuxNiveaux && user.role !== "EXPERT") return "Validation à deux niveaux : soumettez l'écriture, un expert la valide.";
   if (action === "validation" && d.separationTaches && auteurId && auteurId === user.id) return "Séparation des tâches : une autre personne que l'auteur doit valider cette écriture.";
   return null;
 }

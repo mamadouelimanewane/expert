@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Layers, FileSpreadsheet, Building2, Calculator, CheckCircle2, ChevronRight, Upload, X, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import ImpotsDifferes from "@/components/consolidation/ImpotsDifferes";
 
 interface BalanceLine {
   id: string;
@@ -384,6 +385,8 @@ export default function ConsolidationPage() {
           )}
         </div>
       </div>
+
+      <ImpotsDifferes />
 
       {showAddEntity && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">

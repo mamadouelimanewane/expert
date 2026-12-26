@@ -31,3 +31,26 @@ describe("liasse du dossier", () => {
     expect(f.find((x) => x.nom === "Balance")!.lignes.length).toBe(balance.length + 1);
   });
 });
+
+import { contenuCanonique, texteArrete } from "@/lib/ohada/liasse-dossier";
+import { empreinte } from "@/lib/signature/regles";
+
+describe("arrêté des comptes", () => {
+  const B2 = (numero: string, debit: number, credit: number) => ({ numero, intitule: numero, debit, credit });
+  const bal = [B2("101000", 0, 1_000_000), B2("521000", 1_200_000, 0), B2("701000", 0, 500_000), B2("601000", 300_000, 0)];
+  it("l'empreinte change dès qu'un montant des états change", () => {
+    const e1 = genererEtatsFinanciers(bal, []);
+    const e2 = genererEtatsFinanciers([...bal.slice(0, 3), B2("601000", 300_001, 0), B2("521000", 0, 1)], []);
+    const id = { raisonSociale: "T", exercice: 2026 };
+    expect(empreinte(contenuCanonique(e1, id))).toBe(empreinte(contenuCanonique(genererEtatsFinanciers(bal, []), id)));
+    expect(empreinte(contenuCanonique(e1, id))).not.toBe(empreinte(contenuCanonique(e2, id)));
+  });
+  it("le texte de l'arrêté porte les chiffres clés et l'empreinte", () => {
+    const e = genererEtatsFinanciers(bal, []);
+    const l = donneesLiasseDepuisEtats(e, { raisonSociale: "Témoin SA", nif: "123", exercice: 2026, pays: "SN" });
+    const t = texteArrete(l, "abc", { debut: "2026-01-01", fin: "2026-12-31" });
+    expect(t).toContain("Témoin SA");
+    expect(t).toContain("Résultat net de l'exercice : 200");
+    expect(t).toContain("abc");
+  });
+});

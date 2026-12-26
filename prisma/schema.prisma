@@ -1789,6 +1789,10 @@ model ConsolidationGroup {
 
   entities     ConsolidationEntity[]
   eliminations ConsolidationElimination[]
+  /// Retraitements donnant une différence temporaire : [{ id, libelle, entityId, base, sens: ACTIF|PASSIF }]
+  differencesTemporaires Json?
+  /// Taux d'impôt par défaut du groupe (%)
+  tauxISDefaut Float?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1813,6 +1817,8 @@ model ConsolidationEntity {
   buyerEliminations  ConsolidationElimination[] @relation("BuyerEntity")
   sellerEliminations ConsolidationElimination[] @relation("SellerEntity")
   balanceLines       ConsolidationBalanceLine[]
+  /// Taux d'impôt sur les bénéfices de l'entité (%), pour les impôts différés
+  tauxIS             Float?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -3697,6 +3703,13 @@ model EcritureComptable {
   /// Écriture d'inventaire à extourner au premier jour de l'exercice suivant
   aExtourner     Boolean   @default(false)
   extourneDe     String?   @db.ObjectId
+  /// Validation à deux niveaux : brouillon soumis à l'expert (date, auteur), ou renvoyé avec un motif
+  soumiseLe      DateTime?
+  soumiseParId   String?   @db.ObjectId
+  renvoyeeLe     DateTime?
+  motifRenvoi    String?
+  /// Établissement (agence, site) du dossier auquel l'écriture se rattache ; vide = siège ou non ventilé
+  etablissementId String?  @db.ObjectId
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -4355,4 +4368,83 @@ model AjustementRevision {
 
   @@index([cabinetId, clientId, exercice])
   @@map("audit_adjustments")
+}
+
+/// Établissement d'un dossier (agence, site, succursale) : les écritures s'y rattachent pour la balance et le résultat par établissement.
+model Etablissement {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String   @db.ObjectId
+  code      String
+  libelle   String
+  adresse   String?
+  actif     Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@unique([clientId, code])
+  @@index([cabinetId, clientId])
+  @@map("accounting_establishments")
+}
+
+/// Contrat à long terme (BTP, ingénierie, prestations pluriannuelles) : suivi de l'avancement par exercice.
+model ContratLongTerme {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId     String?   @db.ObjectId
+  clientId      String    @db.ObjectId
+  libelle       String
+  tiersId       String?   @db.ObjectId
+  prixTotal     Float
+  methode       String    @default("COUTS") // COUTS | TRAVAUX
+  compteProduit String    @default("705000")
+  dateDebut     DateTime
+  dateFin       DateTime?
+  /// { "2026": { coutsTotauxEstimes, coutsEngagesCumul, avancementManuel, factureCumul } }
+  suivis        Json      @default("{}")
+  statut        String    @default("EN_COURS") // EN_COURS | TERMINE
+  creeParId     String?   @db.ObjectId
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([cabinetId, clientId])
+  @@map("accounting_long_term_contracts")
+}
+
+/// Arrêté des états financiers d'un exercice : empreinte scellée, signature de l'expert, signature du dirigeant, dossier de dépôt.
+model ArreteEtats {
+  id                 String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId          String?   @db.ObjectId
+  clientId           String    @db.ObjectId
+  exercice           Int
+  empreinteEtats     String
+  texte              String
+  expertId           String?   @db.ObjectId
+  expertNom          String?
+  expertQualite      String?
+  expertSigneLe      DateTime?
+  demandeSignatureId String?   @db.ObjectId
+  /// { pieces: { CODE: true }, reference, deposeLe }
+  depot              Json?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@unique([clientId, exercice])
+  @@index([cabinetId, clientId])
+  @@map("financial_statements_approvals")
+}
+
+/// Questionnaire de contrôle interne d'un cycle (ventes, achats, paie, trésorerie, immobilisations, stocks) pour un exercice.
+model QuestionnaireControleInterne {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String   @db.ObjectId
+  exercice  Int
+  cycle     String
+  /// { "V1": { reponse: "OUI" | "NON" | "NA", commentaire } }
+  reponses  Json     @default("{}")
+  majParId  String?  @db.ObjectId
+  updatedAt DateTime @updatedAt
+
+  @@unique([clientId, exercice, cycle])
+  @@index([cabinetId, clientId])
+  @@map("internal_control_questionnaires")
 }

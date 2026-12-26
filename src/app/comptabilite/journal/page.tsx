@@ -29,6 +29,9 @@ import OngletAnnexe from "@/components/compta/OngletAnnexe";
 import OngletRisques from "@/components/compta/OngletRisques";
 import OngletSyntheseRevision from "@/components/compta/OngletSyntheseRevision";
 import ExportSage from "@/components/compta/ExportSage";
+import OngletEtablissements from "@/components/compta/OngletEtablissements";
+import OngletContrats from "@/components/compta/OngletContrats";
+import OngletControleInterne from "@/components/compta/OngletControleInterne";
 import OngletAnalytique, { type Section } from "@/components/compta/OngletAnalytique";
 import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
 
@@ -36,11 +39,11 @@ type Client = { id: string; name: string };
 type Journal = { code: string; libelle: string };
 type Ligne = { devise?: string | null; montantDevise?: number | null; cours?: number | null; id?: string; compte: string; libelle?: string; debit: number; credit: number; lettrage?: string | null; lettragePartiel?: string | null; validee?: boolean; tiersId?: string | null; echeance?: string | null; ventilation?: { sectionId: string; pct: number }[] | null };
 type TiersRef = { id: string; code: string; nom: string; compteCollectif: string; delaiPaiementJours: number; actif: boolean };
-type Ecriture = { id: string; journal: string; numero: number | null; date: string; periode: string; piece: string | null; libelle: string; statut: string; origine: string; lignes: Ligne[] };
+type Ecriture = { id: string; journal: string; numero: number | null; date: string; periode: string; piece: string | null; libelle: string; statut: string; origine: string; lignes: Ligne[]; soumiseLe?: string | null; motifRenvoi?: string | null; etablissementId?: string | null };
 type Verrou = { periode: string; cloture: boolean };
 type LigneBal = { compte: string; intitule: string; debit: number; credit: number; soldeDebiteur: number; soldeCrediteur: number };
 
-const ONGLETS = ["Saisie", "Entité (société, ONG, GIE)", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Situation intermédiaire", "Analyse financière", "Trésorerie simplifiée (SMT)", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Immobilisations & provisions", "Emprunts", "Subventions, social & archives", "Analytique & budgets", "Révision", "Contrôles, budget & circularisation", "Dossier de révision", "Synthèse de révision", "Assistant", "Inventaire & extournes", "Flux, fiscal & cut-off", "TVA, dérogatoires & paie", "Déclarations & états", "Annexe & capitaux propres", "Provisions, engagements & impôt", "Calendrier fiscal & liasse", "Clôture", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
+const ONGLETS = ["Saisie", "Entité (société, ONG, GIE)", "Établissements", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Situation intermédiaire", "Analyse financière", "Trésorerie simplifiée (SMT)", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Contrats à long terme", "Immobilisations & provisions", "Emprunts", "Subventions, social & archives", "Analytique & budgets", "Révision", "Contrôles, budget & circularisation", "Dossier de révision", "Contrôle interne", "Synthèse de révision", "Assistant", "Inventaire & extournes", "Flux, fiscal & cut-off", "TVA, dérogatoires & paie", "Déclarations & états", "Annexe & capitaux propres", "Provisions, engagements & impôt", "Calendrier fiscal & liasse", "Clôture", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
 const fmt = (n: number) => (n ? n.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) : "");
 const vide = (): Ligne => ({ compte: "", libelle: "", debit: 0, credit: 0 });
 
@@ -65,6 +68,8 @@ export default function JournalComptablePage() {
   const [pagesEcr, setPagesEcr] = useState(1);
   const [totalEcr, setTotalEcr] = useState(0);
   const [nbBrouillons, setNbBrouillons] = useState(0);
+  const [nbSoumises, setNbSoumises] = useState(0);
+  const [filtreStatut, setFiltreStatut] = useState("");
   const [recherche, setRecherche] = useState("");
   const [deviseOuverte, setDeviseOuverte] = useState<number | null>(null);
   const [suivi, setSuivi] = useState<string | null>(null);
@@ -77,6 +82,8 @@ export default function JournalComptablePage() {
   // Saisie
   const [enEdition, setEnEdition] = useState<string | null>(null);
   const [journal, setJournal] = useState("OD");
+  const [etablissementSaisie, setEtablissementSaisie] = useState("");
+  const [etablissementsListe, setEtablissementsListe] = useState<{ id: string; code: string; libelle: string; actif: boolean }[]>([]);
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [piece, setPiece] = useState("");
   const [libelle, setLibelle] = useState("");
@@ -128,7 +135,7 @@ export default function JournalComptablePage() {
 
   const charger = useCallback(async () => {
     if (!clientId) return;
-    const [j, e] = await Promise.all([appel(`/api/compta/journaux?clientId=${clientId}&exercice=${exercice}`), appel(`/api/compta/ecritures?clientId=${clientId}&exercice=${exercice}&page=${pageEcr}${recherche ? `&recherche=${encodeURIComponent(recherche)}` : ""}`)]);
+    const [j, e] = await Promise.all([appel(`/api/compta/journaux?clientId=${clientId}&exercice=${exercice}`), appel(`/api/compta/ecritures?clientId=${clientId}&exercice=${exercice}&page=${pageEcr}${recherche ? `&recherche=${encodeURIComponent(recherche)}` : ""}${filtreStatut ? `&statut=${filtreStatut}` : ""}`)]);
     if (j) { setJournaux(j.journaux); setVerrous(j.verrous); setMoisExercice(j.bornes.mois); setBornesEx({ debut: j.bornes.debut, fin: j.bornes.fin }); setExercicesDef(j.exercices); }
     const t = await appel(`/api/compta/tiers?clientId=${clientId}&liste=1`);
     if (t) setTiersListe(t.tiers);
@@ -137,8 +144,10 @@ export default function JournalComptablePage() {
     if (pl) setPlanDossier(pl.comptes);
     const a = await appel(`/api/compta/analytique?clientId=${clientId}`);
     if (a) setSectionsListe(a.sections);
-    if (e) { setEcritures(e.ecritures); setPagesEcr(e.pages); setTotalEcr(e.total); setNbBrouillons(e.nbBrouillons); }
-  }, [clientId, exercice, appel, pageEcr, recherche]);
+    const et = await appel(`/api/compta/etablissements?clientId=${clientId}&liste=1`);
+    if (et) setEtablissementsListe(et.etablissements);
+    if (e) { setEcritures(e.ecritures); setPagesEcr(e.pages); setTotalEcr(e.total); setNbBrouillons(e.nbBrouillons); setNbSoumises(e.nbSoumises ?? 0); }
+  }, [clientId, exercice, appel, pageEcr, recherche, filtreStatut]);
   useEffect(() => { void charger(); }, [charger]);
 
   const chargerEtats = useCallback(async (compte = compteGL) => {
@@ -162,7 +171,7 @@ export default function JournalComptablePage() {
 
   const enregistrer = async (valider: boolean) => {
     setMessage(null);
-    const corps = { clientId, journal, date, piece: piece || null, libelle, lignes: lignes.filter((l) => l.compte || l.debit || l.credit).map((l) => ({ ...l, debit: Number(l.debit) || 0, credit: Number(l.credit) || 0 })) };
+    const corps = { clientId, journal, date, piece: piece || null, libelle, etablissementId: etablissementSaisie || null, lignes: lignes.filter((l) => l.compte || l.debit || l.credit).map((l) => ({ ...l, debit: Number(l.debit) || 0, credit: Number(l.credit) || 0 })) };
     const d = enEdition
       ? await appel(`/api/compta/ecritures/${enEdition}`, { method: "PATCH", body: JSON.stringify(corps) })
       : await appel("/api/compta/ecritures", { method: "POST", body: JSON.stringify({ ...corps, valider, documentId }) });
@@ -192,7 +201,7 @@ export default function JournalComptablePage() {
   });
 
   const editer = (e: Ecriture) => {
-    setEnEdition(e.id); setJournal(e.journal); setDate(e.date.slice(0, 10)); setPiece(e.piece ?? ""); setLibelle(e.libelle);
+    setEnEdition(e.id); setJournal(e.journal); setEtablissementSaisie(e.etablissementId ?? ""); setDate(e.date.slice(0, 10)); setPiece(e.piece ?? ""); setLibelle(e.libelle);
     setLignes(e.lignes.map((l) => ({ compte: l.compte, libelle: l.libelle, debit: l.debit, credit: l.credit, tiersId: l.tiersId ?? null, echeance: l.echeance ? String(l.echeance).slice(0, 10) : null, ventilation: l.ventilation ?? null, devise: l.devise ?? null, montantDevise: l.montantDevise ?? null, cours: l.cours ?? null }))); setOnglet("Saisie");
   };
 
@@ -269,7 +278,17 @@ export default function JournalComptablePage() {
   const validerLot = async () => {
     if (!confirm("Valider tous les brouillons de l'exercice, dans l'ordre des dates ? Les écritures validées ne seront plus modifiables.")) return;
     const d = await appel("/api/compta/ecritures/lot", { method: "POST", body: JSON.stringify({ clientId, exercice }) });
-    if (d) { setMessage({ ok: !d.erreurs.length, texte: `${d.validees} écriture(s) validée(s).${d.erreurs.length ? " " + d.erreurs.join(" ; ") : ""}` }); void charger(); }
+    if (d) { setMessage({ ok: !d.erreurs.length, texte: `${d.validees} écriture(s) validée(s).${d.nonSoumises ? ` ${d.nonSoumises} brouillon(s) non soumis laissé(s) en attente (validation à deux niveaux).` : ""}${d.erreurs.length ? " " + d.erreurs.join(" ; ") : ""}` }); void charger(); }
+  };
+  const soumettreLot = async () => {
+    const d = await appel("/api/compta/ecritures/lot", { method: "POST", body: JSON.stringify({ clientId, exercice, mode: "soumettre" }) });
+    if (d) { setMessage({ ok: true, texte: `${d.soumises} brouillon(s) soumis à la validation de l'expert.` }); void charger(); }
+  };
+  const soumettreOuRenvoyer = async (e: Ecriture, a: "soumettre" | "renvoyer") => {
+    let motif: string | undefined;
+    if (a === "renvoyer") { motif = window.prompt("Motif du renvoi au collaborateur :")?.trim(); if (!motif || motif.length < 3) return; }
+    const d = await appel(`/api/compta/ecritures/${e.id}`, { method: "POST", body: JSON.stringify({ action: a, motif }) });
+    if (d) { setMessage({ ok: true, texte: a === "soumettre" ? "Brouillon soumis à la validation." : "Écriture renvoyée avec votre motif." }); void charger(); }
   };
 
   const brouillons = nbBrouillons;
@@ -294,7 +313,7 @@ export default function JournalComptablePage() {
         <label className="text-sm">Exercice<br />
           <input type="number" className={`${champ} w-24`} value={exercice} onChange={(e) => setExercice(Number(e.target.value))} />
         </label>
-        {brouillons > 0 && <span className="text-xs bg-amber-100 text-amber-800 rounded px-2 py-1">{brouillons} brouillon(s) à valider</span>}
+        {brouillons > 0 && <span className="text-xs bg-amber-100 text-amber-800 rounded px-2 py-1">{brouillons} brouillon(s){nbSoumises > 0 && `, dont ${nbSoumises} soumis à l'expert`}</span>}
       </div>
       {clientId && <SelecteurGroupe clientId={clientId} ouvrir={setClientId} />}
 
@@ -312,6 +331,7 @@ export default function JournalComptablePage() {
           {enEdition && <p className="text-sm text-amber-700">Modification d&apos;un brouillon. <button className="underline" onClick={reinitialiser}>Annuler</button></p>}
           <div className="flex flex-wrap gap-3">
             <label className="text-sm">Journal<br /><select className={champ} value={journal} onChange={(e) => setJournal(e.target.value)}>{journaux.map((j) => <option key={j.code} value={j.code}>{j.code} — {j.libelle}</option>)}</select></label>
+            {etablissementsListe.some((x) => x.actif) && <label className="text-sm">Établissement<br /><select className={champ} value={etablissementSaisie} onChange={(e) => setEtablissementSaisie(e.target.value)}><option value="">Siège / non ventilé</option>{etablissementsListe.filter((x) => x.actif).map((x) => <option key={x.id} value={x.id}>{x.code} — {x.libelle}</option>)}</select></label>}
             <label className="text-sm">Date<br /><input type="date" className={champ} value={date} onChange={(e) => setDate(e.target.value)} /></label>
             <label className="text-sm">Pièce<br /><input className={champ} value={piece} onChange={(e) => setPiece(e.target.value)} placeholder="FA-0012" /></label>
             <label className="text-sm flex-1 min-w-64">Libellé<br /><input className={`${champ} w-full`} value={libelle} onChange={(e) => setLibelle(e.target.value)} /></label>
@@ -388,8 +408,14 @@ export default function JournalComptablePage() {
           {pagesEcr > 1 && <><button disabled={pageEcr <= 1} className="px-2 py-1 rounded border disabled:opacity-40" onClick={() => setPageEcr(pageEcr - 1)}>‹</button><span>page {pageEcr} / {pagesEcr}</span><button disabled={pageEcr >= pagesEcr} className="px-2 py-1 rounded border disabled:opacity-40" onClick={() => setPageEcr(pageEcr + 1)}>›</button></>}
         </div>
       )}
-      {clientId && onglet === "Écritures" && brouillons > 0 && (
-        <button className="px-3 py-1.5 rounded bg-emerald-600 text-white text-sm" onClick={validerLot}>Valider les {brouillons} brouillon(s) de l&apos;exercice</button>
+      {clientId && onglet === "Écritures" && (
+        <div className="flex flex-wrap gap-2 items-center">
+          {brouillons > 0 && <button className="px-3 py-1.5 rounded bg-emerald-600 text-white text-sm" onClick={validerLot}>Valider les brouillons de l&apos;exercice</button>}
+          {brouillons > nbSoumises && <button className="px-3 py-1.5 rounded border border-slate-300 text-sm" onClick={soumettreLot}>Soumettre les {brouillons - nbSoumises} brouillon(s) à l&apos;expert</button>}
+          <select className={champ} value={filtreStatut} onChange={(e) => { setFiltreStatut(e.target.value); setPageEcr(1); }}>
+            <option value="">Toutes les écritures</option><option value="BROUILLON">Brouillons</option><option value="A_VALIDER">À valider ({nbSoumises})</option><option value="RENVOYEE">Renvoyées</option><option value="VALIDEE">Validées</option>
+          </select>
+        </div>
       )}
       {clientId && onglet === "Écritures" && (
         <table className="w-full text-sm">
@@ -400,11 +426,11 @@ export default function JournalComptablePage() {
                 <td>{e.journal}{e.numero ?? ""}</td><td>{e.date.slice(0, 10)}</td><td>{e.piece}</td><td>{e.libelle}{e.origine !== "SAISIE" && <span className="ml-1 text-xs text-slate-400">({e.origine.toLowerCase().replace("_", "-")})</span>}</td>
                 <td className="text-xs">{e.lignes.map((l) => l.compte).join(", ")}</td>
                 <td className="text-right">{fmt(e.lignes.reduce((s, l) => s + l.debit, 0))}</td>
-                <td>{e.statut === "VALIDEE" ? <span className="text-emerald-700">Validée</span> : <span className="text-amber-700">Brouillon</span>}</td>
+                <td>{e.statut === "VALIDEE" ? <span className="text-emerald-700">Validée</span> : e.soumiseLe ? <span className="text-blue-700">À valider</span> : e.motifRenvoi ? <span className="text-red-700" title={e.motifRenvoi}>Renvoyée<span className="block text-[11px]">{e.motifRenvoi}</span></span> : <span className="text-amber-700">Brouillon</span>}</td>
                 <td className="space-x-2 text-xs whitespace-nowrap">
                   <button className="underline text-slate-500" onClick={() => setSuivi(suivi === e.id ? null : e.id)}>suivi</button>
                   <button className="underline text-slate-500" onClick={async () => { if (historique?.id === e.id) { setHistorique(null); return; } const d = await appel(`/api/compta/ecritures/${e.id}`); if (d) setHistorique({ id: e.id, lignes: d.historique }); }}>historique</button>
-                  {e.statut === "BROUILLON" ? <><button className="underline" onClick={() => editer(e)}>Modifier</button><button className="underline text-emerald-700" onClick={() => action(e, "valider")}>Valider</button><button className="underline text-red-600" onClick={() => action(e, "supprimer")}>Supprimer</button></> : e.origine !== "A_NOUVEAUX" && <button className="underline" onClick={() => action(e, "contrepasser")}>Contrepasser</button>}
+                  {e.statut === "BROUILLON" ? <><button className="underline" onClick={() => editer(e)}>Modifier</button><button className="underline text-emerald-700" onClick={() => action(e, "valider")}>Valider</button>{e.soumiseLe ? <button className="underline text-red-700" onClick={() => soumettreOuRenvoyer(e, "renvoyer")}>Renvoyer</button> : <button className="underline text-blue-700" onClick={() => soumettreOuRenvoyer(e, "soumettre")}>Soumettre</button>}<button className="underline text-red-600" onClick={() => action(e, "supprimer")}>Supprimer</button></> : e.origine !== "A_NOUVEAUX" && <button className="underline" onClick={() => action(e, "contrepasser")}>Contrepasser</button>}
                 </td>
               </tr>
             ))}
@@ -421,6 +447,9 @@ export default function JournalComptablePage() {
       )}
 
       {clientId && onglet === "Annexe & capitaux propres" && <OngletAnnexe clientId={clientId} exercice={exercice} signaler={setMessage} />}
+      {clientId && onglet === "Contrôle interne" && <OngletControleInterne clientId={clientId} exercice={exercice} signaler={setMessage} />}
+      {clientId && onglet === "Contrats à long terme" && <OngletContrats clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
+      {clientId && onglet === "Établissements" && <OngletEtablissements clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Synthèse de révision" && <OngletSyntheseRevision clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Provisions, engagements & impôt" && <OngletRisques clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}
       {clientId && onglet === "Subventions, social & archives" && <OngletSocial clientId={clientId} exercice={exercice} signaler={setMessage} surChangement={charger} />}

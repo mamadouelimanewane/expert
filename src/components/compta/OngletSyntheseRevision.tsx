@@ -20,6 +20,7 @@ type Donnees = {
   benford: { total: number; chiffres: { chiffre: number; observe: number; frequence: number; attendu: number }[]; mad: number; conformite: string };
   synthese: { corriges: { nombre: number; resultat: number }; nonCorriges: { nombre: number; resultat: number; capitauxPropres: number; clairementInsignifiants: number }; rapportSeuil: number | null; niveau: string; conclusion: string };
   ajustements: Aj[];
+  controleInterne?: { code: string; libelle: string; niveau: string; faiblesses: number; repondues: number; total: number }[];
 };
 
 const COULEUR_ALERTE = { CRITIQUE: "border-red-300 bg-red-50 text-red-900", ATTENTION: "border-amber-300 bg-amber-50 text-amber-900", INFO: "border-slate-200 bg-slate-50 text-slate-800" };
@@ -59,6 +60,14 @@ export default function OngletSyntheseRevision({ clientId, exercice, signaler, s
           </li>))}</ul>
         <p className="text-[11px] text-slate-500">Capitaux propres : comptes 10 à 15 et résultat de l&apos;exercice en cours. Indicateurs d&apos;aide au jugement, à confirmer par le praticien ; ils ne remplacent pas l&apos;appréciation de la continuité d&apos;exploitation.</p>
       </section>
+
+      {d.controleInterne && (
+        <section className="rounded border border-slate-200 p-3 space-y-1">
+          <h3 className="font-semibold">Contrôle interne</h3>
+          <div className="flex flex-wrap gap-2 text-xs">{d.controleInterne.map((c) => <span key={c.code} className={`rounded px-2 py-0.5 ${c.niveau === "ELEVE" ? "bg-red-100 text-red-800" : c.niveau === "MODERE" ? "bg-amber-100 text-amber-800" : c.niveau === "FAIBLE" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"}`}>{c.libelle} : {c.niveau === "NON_EVALUE" ? "non évalué" : `${c.faiblesses} faiblesse(s)`}</span>)}</div>
+          <p className="text-[11px] text-slate-500">Questionnaires dans l&apos;onglet « Contrôle interne ». Un risque de contrôle élevé sur un cycle appelle des tests de détail plus étendus.</p>
+        </section>
+      )}
 
       <section className="rounded border border-slate-200 p-3 space-y-2">
         <h3 className="font-semibold">Cadrages de cohérence</h3>

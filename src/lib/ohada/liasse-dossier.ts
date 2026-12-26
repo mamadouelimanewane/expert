@@ -122,3 +122,38 @@ export function feuillesLiasse(p: {
   f.push({ nom: "Balance", lignes: [["Compte", "Intitulé", "Débit", "Crédit", "Solde débiteur", "Solde créditeur"], ...p.balance.map((b) => { const s = (b.debit || 0) - (b.credit || 0); return [b.numero, b.intitule, r(b.debit), r(b.credit), s > 0 ? r(s) : 0, s < 0 ? r(-s) : 0]; })] });
   return f;
 }
+
+// ───────────── Arrêté des comptes ─────────────
+
+/** Contenu canonique des états (références et montants nets N), dont l'empreinte scelle l'arrêté. */
+export function contenuCanonique(etats: Pick<Etats, "actif" | "passif" | "resultat">, ident: { raisonSociale: string; exercice: number }) {
+  const l = (x: ReportLine[]) => x.map((y) => [y.code, r(y.netN)]);
+  return JSON.stringify({ dossier: ident.raisonSociale, exercice: ident.exercice, actif: l(etats.actif), passif: l(etats.passif), resultat: l(etats.resultat) });
+}
+
+/** Texte de l'arrêté soumis à la signature du dirigeant : chiffres clés et empreinte des états. */
+export function texteArrete(liasse: DonnéesLiasse, empreinteEtats: string, periode: { debut: string; fin: string }) {
+  const f = (n: number) => `${r(n).toLocaleString("fr-FR")} FCFA`;
+  return [
+    `Arrêté des états financiers de ${liasse.raisonSociale}${liasse.nif ? ` (identifiant fiscal ${liasse.nif})` : ""}`,
+    `Exercice du ${periode.debut} au ${periode.fin} (${liasse.exercice}), référentiel SYSCOHADA révisé.`,
+    "",
+    `Total du bilan : ${f(liasse.bilan.totalActifXOF)}`,
+    `Capitaux propres : ${f(liasse.bilan.capitauxPropresXOF)}`,
+    `Chiffre d'affaires : ${f(liasse.compteDeRésultat.chiffreAffairesXOF)}`,
+    `Résultat net de l'exercice : ${f(liasse.compteDeRésultat.résultatNetXOF)}`,
+    "",
+    `Empreinte SHA-256 des états (bilan, compte de résultat) : ${empreinteEtats}`,
+    "",
+    "Le dirigeant soussigné arrête les états financiers ci-dessus, établis sous sa responsabilité, et atteste avoir communiqué au cabinet l'ensemble des informations nécessaires à leur établissement.",
+  ].join("\n");
+}
+
+export const PIECES_DEPOT = [
+  { code: "ETATS_SIGNES", libelle: "États financiers signés (bilan, compte de résultat, flux de trésorerie, notes annexes)" },
+  { code: "PV_AG", libelle: "Procès-verbal de l'assemblée d'approbation des comptes et d'affectation du résultat" },
+  { code: "RAPPORT_GESTION", libelle: "Rapport de gestion" },
+  { code: "RAPPORT_CAC", libelle: "Rapport du commissaire aux comptes (si la société en a un)" },
+  { code: "LIASSE_FISCALE", libelle: "Liasse fiscale déposée auprès de l'administration fiscale" },
+  { code: "DEPOT_GREFFE", libelle: "Dépôt au greffe (RCCM) : récépissé" },
+] as const;

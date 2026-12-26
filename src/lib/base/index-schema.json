@@ -1682,5 +1682,62 @@
    "exercice"
   ],
   "unique": false
+ },
+ {
+  "collection": "accounting_establishments",
+  "champs": [
+   "clientId",
+   "code"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "accounting_establishments",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "accounting_long_term_contracts",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "financial_statements_approvals",
+  "champs": [
+   "clientId",
+   "exercice"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "financial_statements_approvals",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "internal_control_questionnaires",
+  "champs": [
+   "clientId",
+   "exercice",
+   "cycle"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "internal_control_questionnaires",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
  }
 ]

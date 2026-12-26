@@ -7,7 +7,7 @@ import { OBJECT_ID } from "@/lib/compta/ids";
 import { controlerEcriture, contrepasser, periodeDe } from "@/lib/compta/journal";
 import { creerEcriture, periodesVerrouillees, validerEcriture, assurerJournaux, ligneSchema, controlerReferences, donneesLigne, exerciceDeDate, tracerHistorique } from "@/lib/compta/serveur";
 
-const maj = z.object({ journal: z.string().trim().min(1).max(6), date: z.string().min(8), piece: z.string().trim().max(60).nullable().optional(), libelle: z.string().trim().min(1).max(200), lignes: z.array(ligneSchema).min(2).max(200) });
+const maj = z.object({ etablissementId: z.string().regex(/^[a-f0-9]{24}$/i).nullable().optional(), journal: z.string().trim().min(1).max(6), date: z.string().min(8), piece: z.string().trim().max(60).nullable().optional(), libelle: z.string().trim().min(1).max(200), lignes: z.array(ligneSchema).min(2).max(200) });
 
 // Modification d'un brouillon (une écriture validée ne se modifie plus : on la contrepasse).
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -27,7 +27,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (!erreurs.length) erreurs.push(...(await controlerReferences(e.clientId, p.data.lignes)));
   if (erreurs.length) return NextResponse.json({ error: erreurs.join(" "), erreurs }, { status: 400 });
   const date = new Date(p.data.date), exercice = await exerciceDeDate(e.clientId, date);
-  await prisma.ecritureComptable.update({ where: { id }, data: { journal: p.data.journal, date, exercice, periode: periodeDe(date), piece: p.data.piece || null, libelle: p.data.libelle } });
+  await prisma.ecritureComptable.update({ where: { id }, data: { journal: p.data.journal, date, exercice, periode: periodeDe(date), piece: p.data.piece || null, libelle: p.data.libelle, ...(p.data.etablissementId !== undefined ? { etablissementId: p.data.etablissementId } : {}), ...(e.soumiseLe && session.role !== "EXPERT" && session.role !== "ADMIN" ? { soumiseLe: null } : {}) } });
   const avant = await prisma.ligneEcriture.findMany({ where: { ecritureId: id }, select: { compte: true, debit: true, credit: true } });
   await tracerHistorique(id, e.clientId, e.cabinetId, "MODIFICATION", session.id, { avant: { journal: e.journal, date: e.date, libelle: e.libelle, lignes: avant }, apres: { journal: p.data.journal, date: p.data.date, libelle: p.data.libelle, lignes: p.data.lignes.map((l) => ({ compte: l.compte, debit: l.debit, credit: l.credit })) } });
   await prisma.ligneEcriture.deleteMany({ where: { ecritureId: id } });
@@ -51,7 +51,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   return NextResponse.json({ ok: true });
 }
 
-const action = z.object({ action: z.enum(["valider", "contrepasser"]), date: z.string().optional() });
+const action = z.object({ action: z.enum(["valider", "contrepasser", "soumettre", "renvoyer"]), date: z.string().optional(), motif: z.string().trim().max(1000).optional() });
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);
@@ -62,6 +62,24 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   const cible = await prisma.ecritureComptable.findFirst({ where: { id }, select: { clientId: true } });
   if (!cible) return NextResponse.json({ error: "Écriture introuvable." }, { status: 404 });
+  if (p.data.action === "soumettre" || p.data.action === "renvoyer") {
+    const e = await prisma.ecritureComptable.findFirst({ where: { id } });
+    if (!e || e.statut !== "BROUILLON") return NextResponse.json({ error: "Seul un brouillon se soumet ou se renvoie." }, { status: 409 });
+    if (p.data.action === "soumettre") {
+      const r = await refuserSiNonHabilite(e.clientId, session, "saisie");
+      if (r) return r;
+      if (e.soumiseLe) return NextResponse.json({ error: "Écriture déjà soumise." }, { status: 409 });
+      await prisma.ecritureComptable.update({ where: { id }, data: { soumiseLe: new Date(), soumiseParId: session.id, motifRenvoi: null, renvoyeeLe: null } });
+      await tracerHistorique(id, e.clientId, e.cabinetId, "SOUMISSION", session.id, {});
+      return NextResponse.json({ ok: true });
+    }
+    const r = await refuserSiNonHabilite(e.clientId, session, "validation");
+    if (r) return r;
+    if (!p.data.motif || p.data.motif.length < 3) return NextResponse.json({ error: "Indiquez le motif du renvoi." }, { status: 400 });
+    await prisma.ecritureComptable.update({ where: { id }, data: { soumiseLe: null, motifRenvoi: p.data.motif, renvoyeeLe: new Date() } });
+    await tracerHistorique(id, e.clientId, e.cabinetId, "RENVOI", session.id, { motif: p.data.motif });
+    return NextResponse.json({ ok: true });
+  }
   const refus = await refuserSiNonHabilite(cible.clientId, session, "validation", p.data.action === "valider" ? id : undefined);
   if (refus) return refus;
   if (p.data.action === "valider") {

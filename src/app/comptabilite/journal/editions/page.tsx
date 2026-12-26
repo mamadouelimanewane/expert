@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 
 // Éditions légales imprimables (Imprimer → Enregistrer au format PDF) : journaux, centralisateur,
 // grand livre, balance générale à six colonnes, balance auxiliaire des tiers.
-type Entete = { dossier: string; ninea: string | null; rccm: string | null; adresse: string | null; cabinet: string | null; exercice: number; debut: string; fin: string; du: string | null; au: string | null; editeLe: string; brouillons: number };
+type Entete = { etablissement?: string | null; dossier: string; ninea: string | null; rccm: string | null; adresse: string | null; cabinet: string | null; exercice: number; debut: string; fin: string; du: string | null; au: string | null; editeLe: string; brouillons: number };
 const TITRES: Record<string, string> = { notes: "Notes annexes et contrôles de la liasse", journal: "Journaux", centralisateur: "Journal centralisateur", "grand-livre": "Grand livre", balance: "Balance générale", brouillard: "Brouillard (écritures non validées)", "grand-livre-tiers": "Grand livre des tiers", echeancier: "Échéancier des règlements", analytique: "Balance analytique", immobilisations: "Registre des immobilisations", tiers: "Balance auxiliaire des tiers" };
 const GENERIQUES = new Set(["brouillard", "grand-livre-tiers", "echeancier", "analytique", "immobilisations"]);
 const n = (v: number) => (v ? v.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) : "");
@@ -33,7 +33,7 @@ function Editions() {
         {e.brouillons > 0 && etat !== "brouillard" && <span className="text-amber-700">{e.brouillons} écriture(s) en brouillon ne figurent pas dans cette édition.</span>}
       </div>
       <header className="flex justify-between border-b-2 border-black pb-1 mb-2">
-        <div><div className="text-sm font-bold">{e.dossier}</div><div>{[e.ninea && `NINEA ${e.ninea}`, e.rccm && `RCCM ${e.rccm}`, e.adresse].filter(Boolean).join(" · ")}</div></div>
+        <div><div className="text-sm font-bold">{e.dossier}{e.etablissement && ` — ${e.etablissement}`}</div><div>{[e.ninea && `NINEA ${e.ninea}`, e.rccm && `RCCM ${e.rccm}`, e.adresse].filter(Boolean).join(" · ")}</div></div>
         <div className="text-center"><div className="text-base font-bold uppercase">{TITRES[etat] ?? "Édition"}</div><div>Exercice {e.exercice} : du {dt(e.debut)} au {dt(e.fin)}{(e.du || e.au) && ` — période du ${e.du ? dt(e.du) : "début"} au ${e.au ? dt(e.au) : "fin"}`}</div></div>
         <div className="text-right"><div>{e.cabinet}</div><div>Édité le {new Date(e.editeLe).toLocaleString("fr-FR")}</div><div>{etat === "brouillard" ? "Écritures en brouillon" : "Écritures validées"}</div></div>
       </header>

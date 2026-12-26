@@ -5,6 +5,7 @@ import { requireStaff } from "@/lib/api-auth";
 import { verrouModulePro } from "@/lib/saas/abonnement-serveur";
 import { OBJECT_ID, zId } from "@/lib/compta/ids";
 import { bornesExercice, chargerParametres, creerEcriture } from "@/lib/compta/serveur";
+import { evaluationControleInterne } from "@/lib/compta/controle-interne-serveur";
 import { agregatsBilan, alertesJuridiques, benford, cadrages, equilibre, impactAjustement, syntheseAjustements, testsEcritures, type Ajustement, type LigneAjustement } from "@/lib/compta/synthese-revision";
 
 export const maxDuration = 60;
@@ -44,9 +45,11 @@ export async function GET(req: Request) {
   const infos = new Map(ecritures.map((e) => [e.id, { date: e.date, journal: e.journal, piece: e.piece, libelle: e.libelle }]));
   const enrichir = <T extends { id: string }>(x: T) => ({ ...x, ...infos.get(x.id) });
   const montantsLignes = lignes.filter((l) => !an.has(l.ecritureId)).map((l) => Math.abs(l.debit || l.credit));
+  const ci = await evaluationControleInterne(clientId, exercice);
   return NextResponse.json({
     exercice,
     fin: bornes.fin,
+    controleInterne: ci.evaluations.map((e) => ({ code: e.code, libelle: e.libelle, niveau: e.niveau, faiblesses: e.faiblesses.length, repondues: e.repondues, total: e.total })),
     seuils,
     formeJuridique: client.formeJuridique,
     agregats,

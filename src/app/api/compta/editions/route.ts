@@ -28,7 +28,16 @@ export async function GET(req: Request) {
     bornesExercice(clientId, exercice),
     session.cabinetId ? prismaSystem.cabinet.findUnique({ where: { id: session.cabinetId }, select: { nom: true, raisonSociale: true } }) : null,
   ]);
-  const entete = { dossier: client.companyName || `${client.firstName ?? ""} ${client.lastName ?? ""}`.trim(), ninea: client.ninea, rccm: client.rccm, adresse: client.address, cabinet: cabinet?.raisonSociale || cabinet?.nom || null, exercice, debut: bornes.debut, fin: bornes.fin, du, au, editeLe: new Date(), brouillons: await prisma.ecritureComptable.count({ where: { clientId, exercice, statut: "BROUILLON" } }) };
+  // Filtre par établissement (multi-établissements) : écritures rattachées, ou « SIEGE » pour les non rattachées.
+  const etab = u.searchParams.get("etablissement");
+  if (etab) {
+    const rattach = await prisma.ecritureComptable.findMany({ where: { clientId, exercice, statut: "VALIDEE", etablissementId: etab === "SIEGE" ? null : etab }, select: { id: true }, take: 100000 });
+    const ids = new Set(rattach.map((x) => x.id));
+    ecritures.splice(0, ecritures.length, ...ecritures.filter((x) => ids.has(x.id)));
+    lignes.splice(0, lignes.length, ...lignes.filter((x) => ids.has(x.ecritureId)));
+  }
+  const etabLibelle = etab ? (etab === "SIEGE" ? "Siège / non ventilé" : (await prisma.etablissement.findFirst({ where: { id: etab, clientId }, select: { code: true, libelle: true } }).then((x) => (x ? `${x.code} — ${x.libelle}` : null)))) : null;
+  const entete = { etablissement: etabLibelle, dossier: client.companyName || `${client.firstName ?? ""} ${client.lastName ?? ""}`.trim(), ninea: client.ninea, rccm: client.rccm, adresse: client.address, cabinet: cabinet?.raisonSociale || cabinet?.nom || null, exercice, debut: bornes.debut, fin: bornes.fin, du, au, editeLe: new Date(), brouillons: await prisma.ecritureComptable.count({ where: { clientId, exercice, statut: "BROUILLON" } }) };
   if (etat === "notes") {
     const immos = await prisma.fixedAsset.findMany({ where: { clientId }, take: 5000 });
     const tab = immos.length ? tableauImmobilisations(immos, bornes.debut, bornes.fin) : [];

@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useState } from "react";
 import { exporterXlsx } from "@/lib/compta/export-xlsx";
 import { feuillesLiasse, type Concordance } from "@/lib/ohada/liasse-dossier";
 import type { ReportLine } from "@/lib/ohada/types";
+import ArreteEtats from "@/components/compta/ArreteEtats";
 
 type Client = { id: string; companyName?: string | null; firstName?: string | null; lastName?: string | null };
 type LigneTFT = { code: string; label: string; montant: number };
@@ -106,6 +107,7 @@ export default function ExportLiassePage() {
             <ul className="mt-1 space-y-0.5 text-xs">{d.concordance.map((c) => <li key={c.regle}><span className={c.ok ? "text-emerald-700" : "text-red-700"}>{c.ok ? "✓" : "✗"}</span> <strong>{c.regle}</strong> — {c.detail}</li>)}</ul>
             {d.anomalies.length > 0 && <ul className="mt-2 list-disc pl-5 text-xs text-amber-900">{d.anomalies.map((a) => <li key={a}>{a}</li>)}</ul>}
           </section>
+          <ArreteEtats key={`${clientId}-${exercice}`} clientId={clientId} exercice={exercice} />
           <Tableau titre="Bilan — actif" lignes={d.etats.actif} brut ex={exercice} />
           <Tableau titre="Bilan — passif" lignes={d.etats.passif} ex={exercice} />
           <Tableau titre="Compte de résultat" lignes={d.etats.resultat} ex={exercice} />

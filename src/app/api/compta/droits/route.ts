@@ -22,7 +22,7 @@ export async function PUT(req: Request) {
   { const verrou = await verrouModulePro(req); if (verrou) return verrou; }
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT"]);
   if (denied) return denied;
-  const p = z.object({ clientId: zId, saisie: ids, validation: ids, cloture: ids, separationTaches: z.boolean() }).safeParse(await req.json().catch(() => ({})));
+  const p = z.object({ clientId: zId, saisie: ids, validation: ids, cloture: ids, separationTaches: z.boolean(), validationDeuxNiveaux: z.boolean().default(false) }).safeParse(await req.json().catch(() => ({})));
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   const { clientId, ...droits } = p.data;
   if (!(await prisma.client.findFirst({ where: { id: clientId }, select: { id: true } }))) return NextResponse.json({ error: "Client introuvable." }, { status: 404 });
