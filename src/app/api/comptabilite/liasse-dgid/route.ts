@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { OBJECT_ID } from "@/lib/compta/ids";
@@ -6,13 +8,20 @@ import { bornesExercice } from "@/lib/compta/serveur";
 import { tableauFluxTresorerie } from "@/lib/compta/tft";
 import { calculerLiasseDossier } from "@/lib/ohada/liasse-serveur";
 import { MODELES_DGID, remplissageModeleNormal } from "@/lib/ohada/modele-dgid";
+import { remplissageNotes } from "@/lib/ohada/notes-dgid";
+import { remplissageListeClients, remplissageListeSousTraitants } from "@/lib/ohada/annexes-dgid";
 import { lireZip, remplirClasseur, serieExcel } from "@/lib/xlsx/remplir-modele";
 
 export const maxDuration = 60;
 
 // Le modèle officiel est téléchargé depuis la plateforme Sen-ETAFI de la DGID (mis en cache quelques heures).
 let cache: { buf: Buffer; le: number } | null = null;
-/** Modèle déposé par le cabinet, sinon téléchargement depuis Sen-ETAFI. */
+/** Modèle officiel livré avec l'application (téléchargé depuis Sen-ETAFI, page de connexion). */
+async function modeleLivre(): Promise<Buffer | null> {
+  try { return await readFile(path.join(process.cwd(), "public", "modeles-dgid", "systeme-normal.xlsx")); } catch { return null; }
+}
+
+/** Modèle déposé par le cabinet (version plus récente que celle livrée), prioritaire. */
 async function modeleDuCabinet(): Promise<Buffer | null> {
   const m = await prisma.modeleOfficiel.findFirst({ where: { code: "DGID_NORMAL" }, orderBy: { deposeLe: "desc" }, select: { fichier: true } });
   return m ? Buffer.from(m.fichier) : null;
@@ -42,21 +51,44 @@ export async function GET(req: Request) {
   const u = new URL(req.url);
   if (u.searchParams.get("modele") === "1") {
     const m = await prisma.modeleOfficiel.findFirst({ where: { code: "DGID_NORMAL" }, orderBy: { deposeLe: "desc" }, select: { nom: true, taille: true, deposeLe: true } });
-    return NextResponse.json({ modele: m });
+    return NextResponse.json({ modele: m, livre: !!(await modeleLivre()) });
   }
   const clientId = u.searchParams.get("clientId");
   const exercice = Number(u.searchParams.get("exercice")) || new Date().getUTCFullYear();
   if (!clientId || !OBJECT_ID.test(clientId)) return NextResponse.json({ error: "clientId requis ou invalide." }, { status: 400 });
+  const annexe = u.searchParams.get("annexe");
+  if (annexe === "clients" || annexe === "sous-traitants") {
+    const [lignes, tiers] = await Promise.all([
+      prisma.ligneEcriture.findMany({ where: { clientId, exercice, validee: true }, select: { ecritureId: true, compte: true, debit: true, credit: true, tiersId: true }, take: 400000 }),
+      prisma.tiersComptable.findMany({ where: { clientId }, select: { id: true, nom: true, ninea: true } }),
+    ]);
+    if (!lignes.length) return NextResponse.json({ error: `Aucune écriture validée pour l'exercice ${exercice}.` }, { status: 404 });
+    let gabarit: Buffer;
+    try { gabarit = await readFile(path.join(process.cwd(), "public", "modeles-dgid", annexe === "clients" ? "liste-clients.xlsx" : "liste-sous-traitants.xlsx")); } catch { return NextResponse.json({ error: "Modèle d'annexe introuvable." }, { status: 500 }); }
+    let remplissage, info: string;
+    if (annexe === "clients") {
+      const c = remplissageListeClients(lignes, tiers);
+      remplissage = c.remplissage;
+      info = `${c.nombre} client(s)${c.nonAttribue ? `, ${Number(c.nonAttribue).toLocaleString("fr-FR")} de chiffre d'affaires non rattaché à un client` : ""}`;
+    } else {
+      const st = remplissageListeSousTraitants(lignes, tiers);
+      remplissage = st.remplissage;
+      info = `${st.nombre} sous-traitant(s)`;
+    }
+    const { fichier } = remplirClasseur(gabarit, [remplissage]);
+    return new NextResponse(new Uint8Array(fichier), { headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="${annexe === "clients" ? "liste-des-clients" : "liste-des-sous-traitants"}-${exercice}.xlsx"`, "X-Info-Annexe": encodeURIComponent(info) } });
+  }
   const l = await calculerLiasseDossier(clientId, exercice);
   if ("erreur" in l) return NextResponse.json({ error: l.erreur }, { status: l.statut });
-  let modele = await modeleDuCabinet();
+  let modele = (await modeleDuCabinet()) ?? (await modeleLivre());
   if (!modele) {
     try { modele = await modeleNormal(); } catch { return NextResponse.json({ error: "Le modèle officiel n'a pas pu être téléchargé depuis Sen-ETAFI par le serveur. Téléchargez-le depuis la plateforme (modèle « Système normal ») et déposez-le une fois dans l'application : il sera réutilisé pour tous les dossiers.", modeleRequis: true }, { status: 424 }); }
   }
   const [bN, bN1, fN, fN1] = await Promise.all([bornesExercice(clientId, exercice), bornesExercice(clientId, exercice - 1), flux(clientId, exercice), flux(clientId, exercice - 1)]);
   const mois = Math.max(1, Math.round((bN.fin.getTime() - bN.debut.getTime()) / (30.44 * 86_400_000)));
   const remplissage = remplissageModeleNormal(l.etats, { n: fN, n1: fN1 }, { raisonSociale: l.identification.raisonSociale, nif: l.identification.nif, rccm: l.identification.rccm, adresse: l.identification.adresse, debut: bN.debut, fin: bN.fin, finPrecedent: l.comparatif ? bN1.fin : null, dureeMois: mois }, serieExcel);
-  const { fichier, manquants } = remplirClasseur(modele, remplissage);
+  const notes = remplissageNotes(l.balance, l.comparatif ? l.balanceN1 : null);
+  const { fichier, manquants } = remplirClasseur(modele, [...remplissage, ...notes]);
   const nom = `Etats financiers DGID ${l.identification.raisonSociale} ${exercice}`.replace(/[^\p{L}\p{N} _-]/gu, " ").replace(/\s+/g, " ").trim();
   return new NextResponse(new Uint8Array(fichier), { headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="etats-financiers-dgid-${exercice}.xlsx"; filename*=UTF-8''${encodeURIComponent(nom)}.xlsx`, "X-Elements-Non-Places": encodeURIComponent(manquants.join(" ; ").slice(0, 1500)) } });
 }

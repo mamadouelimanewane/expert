@@ -51,7 +51,8 @@ export default function ExportLiassePage() {
   const [infoDgid, setInfoDgid] = useState<string | null>(null);
   const [modeleRequis, setModeleRequis] = useState(false);
   const [modeleCabinet, setModeleCabinet] = useState<{ nom: string; deposeLe: string } | null | undefined>(undefined);
-  useEffect(() => { fetch("/api/comptabilite/liasse-dgid?modele=1").then((r) => r.json()).then((x) => setModeleCabinet(x.modele ?? null)).catch(() => setModeleCabinet(null)); }, [infoDgid]);
+  const [modeleLivre, setModeleLivre] = useState(false);
+  useEffect(() => { fetch("/api/comptabilite/liasse-dgid?modele=1").then((r) => r.json()).then((x) => { setModeleCabinet(x.modele ?? null); setModeleLivre(!!x.livre); }).catch(() => setModeleCabinet(null)); }, [infoDgid]);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -94,8 +95,16 @@ export default function ExportLiassePage() {
       const manquants = decodeURIComponent(r.headers.get("X-Elements-Non-Places") ?? "");
       const blob = await r.blob();
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `Etats financiers DGID ${d?.identification.raisonSociale ?? ""} ${exercice}.xlsx`; a.click(); URL.revokeObjectURL(a.href);
-      setInfoDgid(manquants ? `Classeur officiel rempli. Éléments non placés : ${manquants}` : "Classeur officiel de la DGID rempli : bilan, compte de résultat, flux de trésorerie, page de garde et identification.");
+      setInfoDgid(manquants ? `Classeur officiel rempli. Éléments non placés : ${manquants}` : "Classeur officiel de la DGID rempli : page de garde, identification, bilan, compte de résultat, flux de trésorerie et notes chiffrées (6, 7, 11, 17, 18, 20 à 26, 27A, 29), cochées dans la fiche R4.");
     } finally { setDgid(false); }
+  };
+  const annexeDgid = async (annexe: "clients" | "sous-traitants") => {
+    const r = await fetch(`/api/comptabilite/liasse-dgid?clientId=${clientId}&exercice=${exercice}&annexe=${annexe}`);
+    if (!r.ok) { const x = await r.json().catch(() => ({})); setErreur(x.error ?? "Erreur."); return; }
+    const info = decodeURIComponent(r.headers.get("X-Info-Annexe") ?? "");
+    const blob = await r.blob();
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${annexe === "clients" ? "Liste des clients" : "Liste des sous-traitants"} ${exercice}.xlsx`; a.click(); URL.revokeObjectURL(a.href);
+    setInfoDgid(`Annexe au modèle DGID : ${info}. Adresses à compléter (non tenues dans la fiche tiers).`);
   };
   const ok = d?.concordance.every((c) => c.ok);
   return (
@@ -110,9 +119,11 @@ export default function ExportLiassePage() {
         <button type="button" className="rounded bg-emerald-700 px-3 py-1.5 text-white disabled:opacity-50" disabled={!d} onClick={() => void exporter()}>Exporter la liasse (Excel)</button>
         <button type="button" className="rounded bg-slate-800 px-3 py-1.5 text-white disabled:opacity-50" disabled={!d || dgid} onClick={() => void modeleDgid()}>{dgid ? "Préparation…" : "Modèle officiel DGID (Sen-ETAFI)"}</button>
         <button type="button" className="rounded border border-slate-300 px-3 py-1.5 disabled:opacity-50" disabled={!d} onClick={() => window.print()}>Imprimer ou enregistrer en PDF</button>
+        <button type="button" className="rounded border border-slate-300 px-3 py-1.5 disabled:opacity-50" disabled={!d} onClick={() => void annexeDgid("clients")}>Annexe : liste des clients</button>
+        <button type="button" className="rounded border border-slate-300 px-3 py-1.5 disabled:opacity-50" disabled={!d} onClick={() => void annexeDgid("sous-traitants")}>Annexe : sous-traitants</button>
       </div>
       {modeleCabinet !== undefined && !modeleRequis && (
-        <p className="text-xs text-slate-500 print:hidden">Modèle officiel DGID : {modeleCabinet ? `déposé le ${new Date(modeleCabinet.deposeLe).toLocaleDateString("fr-FR")} (${modeleCabinet.nom})` : "pas encore déposé par le cabinet"} — <button type="button" className="underline" onClick={() => setModeleRequis(true)}>{modeleCabinet ? "remplacer" : "déposer le modèle"}</button></p>
+        <p className="text-xs text-slate-500 print:hidden">Modèle officiel DGID utilisé : {modeleCabinet ? `version déposée par le cabinet le ${new Date(modeleCabinet.deposeLe).toLocaleDateString("fr-FR")} (${modeleCabinet.nom})` : modeleLivre ? "version livrée avec l'application (Sen-ETAFI)" : "aucun"} — <button type="button" className="underline" onClick={() => setModeleRequis(true)}>déposer une version plus récente</button> · modèles vierges : <a className="underline" href="/modeles-dgid/systeme-normal.xlsx">système normal</a>, <a className="underline" href="/modeles-dgid/smt.xlsx">SMT</a>, <a className="underline" href="/modeles-dgid/liste-clients.xlsx">liste des clients</a>, <a className="underline" href="/modeles-dgid/liste-sous-traitants.xlsx">sous-traitants</a></p>
       )}
       {modeleRequis && (
         <div className="rounded border border-amber-300 bg-amber-50 p-3 text-sm space-y-2 print:hidden">
@@ -120,7 +131,7 @@ export default function ExportLiassePage() {
           <input type="file" accept=".xlsx" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; const fd = new FormData(); fd.append("fichier", f); const r = await fetch("/api/comptabilite/liasse-dgid", { method: "POST", body: fd }); const x = await r.json().catch(() => ({})); if (!r.ok) { setErreur(x.error ?? "Erreur."); return; } setModeleRequis(false); setErreur(null); setInfoDgid("Modèle officiel enregistré pour le cabinet."); void modeleDgid(); }} />
         </div>
       )}
-      {infoDgid && <p className="rounded bg-emerald-50 px-3 py-2 text-emerald-900 print:hidden">{infoDgid} À compléter dans le classeur avant dépôt : fiches R2 à R4 (activités, dirigeants), tableau des notes et notes annexes, rubriques de la fiche R1 non renseignées dans le dossier.</p>}
+      {infoDgid && <p className="rounded bg-emerald-50 px-3 py-2 text-emerald-900 print:hidden">{infoDgid} À compléter dans le classeur avant dépôt : fiches R2 et R3 (activités, dirigeants), rubriques de la fiche R1 non renseignées dans le dossier, notes non chiffrées automatiquement (1 à 5, 8 à 10, 12 à 16, 19, 27B, 28, 30 à 36) et commentaires des notes. Le classeur est ensuite transmis au membre de l'ONECCA qui le vise et le met à disposition sur Sen-ETAFI.</p>}
       {chargement && <p className="text-slate-500">Calcul en cours…</p>}
       {erreur && <p className="rounded bg-amber-50 px-3 py-2 text-amber-900">{erreur}</p>}
       {d && (

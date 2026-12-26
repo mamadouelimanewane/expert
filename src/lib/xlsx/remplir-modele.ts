@@ -111,7 +111,30 @@ export function lignesParCode(xml: string, partages: string[], col: string) {
   return m;
 }
 
-export type Remplissage = { feuille: string; cellules?: Record<string, Valeur>; parCode?: { colonneCode: string; valeurs: Record<string, Record<string, Valeur>> } };
+export type Remplissage = {
+  feuille: string;
+  cellules?: Record<string, Valeur>;
+  parCode?: { colonneCode: string; valeurs: Record<string, Record<string, Valeur>> };
+  /** Ligne trouvée par son texte exact (sans accents ni casse) dans une colonne. */
+  parTexte?: { colonne: string; valeurs: Record<string, Record<string, Valeur>> };
+  /** Contrôle : le libellé de la colonne doit commencer par le texte attendu, sinon la ligne n'est pas écrite. */
+  verifier?: { colonne: string; lignes: Record<number, string> };
+};
+
+const normaliser = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim();
+
+/** Texte de chaque cellule d'une colonne, par numéro de ligne. */
+export function textesColonne(xml: string, partages: string[], col: string) {
+  const m = new Map<number, string>();
+  for (const c of xml.matchAll(new RegExp(`<c r="${col}(\\d+)"([^>/]*)>([\\s\\S]*?)</c>`, "g"))) {
+    const t = c[2].match(/t="(\w+)"/)?.[1];
+    if (/<f[ >]/.test(c[3])) continue;
+    const v = c[3].match(/<v>([\s\S]*?)<\/v>/)?.[1] ?? c[3].match(/<t[^>]*>([\s\S]*?)<\/t>/)?.[1];
+    const texte = t === "s" ? partages[Number(v)] : v;
+    if (texte) m.set(Number(c[1]), texte.replace(/&amp;/g, "&").replace(/&apos;/g, "'"));
+  }
+  return m;
+}
 
 /** Remplit un classeur : par adresse de cellule, ou par code de référence (ligne trouvée dans la colonne des codes). */
 export function remplirClasseur(modele: Buffer, remplissages: Remplissage[]) {
@@ -142,9 +165,27 @@ export function remplirClasseur(modele: Buffer, remplissages: Remplissage[]) {
         for (const [col, v] of Object.entries(cols)) cellules[`${col}${ligne}`] = v;
       }
     }
+    if (r.parTexte) {
+      const textes = textesColonne(xml, partages, r.parTexte.colonne);
+      for (const [texte, cols] of Object.entries(r.parTexte.valeurs)) {
+        const ligne = [...textes].find(([, t]) => normaliser(t) === normaliser(texte))?.[0];
+        if (!ligne) { manquants.push(`${r.feuille} : ligne « ${texte} »`); continue; }
+        for (const [col, v] of Object.entries(cols)) cellules[`${col}${ligne}`] = v;
+      }
+    }
+    if (r.verifier) {
+      const textes = textesColonne(xml, partages, r.verifier.colonne);
+      for (const [ligne, attendu] of Object.entries(r.verifier.lignes)) {
+        const trouve = textes.get(Number(ligne)) ?? "";
+        if (normaliser(trouve).startsWith(normaliser(attendu))) continue;
+        manquants.push(`${r.feuille} ligne ${ligne} : « ${attendu} » attendu, « ${trouve.slice(0, 40)} » trouvé (non rempli)`);
+        for (const ref of Object.keys(cellules)) if (separer(ref).ligne === Number(ligne)) delete cellules[ref];
+      }
+    }
     xml = ecrireCellules(xml, cellules);
     ecrire(chemin, xml);
   }
+  majCacheReferences(entrees, cheminFeuille, partages, wb);
   // Recalcul des formules à l'ouverture ; la chaîne de calcul est retirée pour être reconstruite par Excel.
   const wbMaj = /<calcPr[^>]*\/>/.test(wb) ? wb.replace(/<calcPr([^>]*?)\/>/, (_m, a: string) => `<calcPr${a.replace(/\sfullCalcOnLoad="[^"]*"/, "")} fullCalcOnLoad="1"/>`) : wb.replace("</workbook>", '<calcPr fullCalcOnLoad="1"/></workbook>');
   ecrire("xl/workbook.xml", wbMaj);
@@ -155,4 +196,43 @@ export function remplirClasseur(modele: Buffer, remplissages: Remplissage[]) {
   const r = sansChaine.find((e) => e.nom === "xl/_rels/workbook.xml.rels");
   if (r) r.donnees = Buffer.from(relsMaj, "utf8");
   return { fichier: ecrireZip(sansChaine), manquants };
+}
+
+/**
+ * Met à jour la valeur en cache des formules qui ne font que reprendre une autre cellule (« ='Feuille'!$A$1 », « =+V10 ») :
+ * un lecteur qui ne recalcule pas (plateforme de dépôt, aperçu) voit ainsi les bonnes valeurs dans les en-têtes.
+ */
+function majCacheReferences(entrees: Entree[], cheminFeuille: (n: string) => string | null, partages: string[], wb: string) {
+  const noms = [...wb.matchAll(/<sheet [^>]*?name="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&").replace(/&apos;/g, "'"));
+  const xmls = new Map<string, { chemin: string; xml: string }>();
+  for (const n of noms) { const c = cheminFeuille(n); const e = c ? entrees.find((x) => x.nom === c) : null; if (c && e) xmls.set(n, { chemin: c, xml: e.donnees.toString("utf8") }); }
+  const valeur = (feuille: string, ref: string): { t: "n" | "s"; v: string } | null => {
+    const x = xmls.get(feuille)?.xml; if (!x) return null;
+    const m = x.match(new RegExp(`<c r="${ref}"([^>/]*)>([\\s\\S]*?)</c>`)); if (!m) return null;
+    const t = m[1].match(/t="(\w+)"/)?.[1];
+    if (t === "inlineStr") { const tx = m[2].match(/<t[^>]*>([\s\S]*?)<\/t>/)?.[1]; return tx == null ? null : { t: "s", v: tx }; }
+    const v = m[2].match(/<v>([\s\S]*?)<\/v>/)?.[1]; if (v == null) return null;
+    if (t === "s") return { t: "s", v: echapper(partages[Number(v)] ?? "") };
+    if (t === "str") return { t: "s", v };
+    return { t: "n", v };
+  };
+  const reFormule = /^\+?(?:'?([^'!]+)'?!)?\$?([A-Z]+)\$?(\d+)$/;
+  let modifie = false;
+  for (let passe = 0; passe < 4; passe++) {
+    let change = false;
+    for (const [feuille, o] of xmls) {
+      o.xml = o.xml.replace(/<c r="([A-Z]+\d+)"([^>/]*)>(<f>([^<]*)<\/f>)(<v>[^<]*<\/v>)?<\/c>/g, (tout, ref: string, attrs: string, f: string, formule: string) => {
+        const m = formule.replace(/&apos;/g, "'").replace(/&amp;/g, "&").match(reFormule);
+        if (!m) return tout;
+        const cible = valeur(m[1] ?? feuille, `${m[2]}${m[3]}`);
+        if (!cible) return tout;
+        const attrsSansType = attrs.replace(/\st="\w+"/, "");
+        const nouveau = `<c r="${ref}"${attrsSansType}${cible.t === "s" ? ' t="str"' : ""}>${f}<v>${cible.v}</v></c>`;
+        if (nouveau !== tout) { change = true; modifie = true; }
+        return nouveau;
+      });
+    }
+    if (!change) break;
+  }
+  if (modifie) for (const o of xmls.values()) { const e = entrees.find((x) => x.nom === o.chemin); if (e) e.donnees = Buffer.from(o.xml, "utf8"); }
 }

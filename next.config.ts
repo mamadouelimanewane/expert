@@ -25,6 +25,10 @@ const nextConfig: NextConfig = {
   // rend jamais la main (documents figés en PROCESSING). sharp embarque des
   // binaires natifs. Les deux doivent rester résolus depuis node_modules.
   serverExternalPackages: ["@prisma/client", "prisma", "tesseract.js", "sharp", "pdf-parse", "@napi-rs/canvas", "mongodb"],
+  // Modèles officiels de la DGID lus par la route d'export de la liasse.
+  outputFileTracingIncludes: {
+    "/api/comptabilite/liasse-dgid": ["./public/modeles-dgid/**"],
+  },
   turbopack: {
     root: __dirname,
   },

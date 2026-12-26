@@ -15,5 +15,7 @@ export async function GET(req: Request) {
   if (!clientId || !OBJECT_ID.test(clientId)) return NextResponse.json({ error: "clientId requis ou invalide." }, { status: 400 });
   const r = await calculerLiasseDossier(clientId, exercice);
   if ("erreur" in r) return NextResponse.json({ error: r.erreur }, { status: r.statut });
-  return NextResponse.json(r);
+  const { balanceN1: _n1, ...reste } = r;
+  void _n1;
+  return NextResponse.json(reste);
 }

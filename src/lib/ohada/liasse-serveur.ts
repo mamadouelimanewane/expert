@@ -32,6 +32,7 @@ export async function calculerLiasseDossier(clientId: string, exercice: number) 
     concordance: ctrl,
     anomalies: etats.anomalies,
     balance: n.balance.map((b) => ({ numero: b.numero, intitule: b.intitule, debit: b.debit, credit: b.credit })).sort((a, b) => a.numero.localeCompare(b.numero)),
+    balanceN1: n1.balance.map((b) => ({ numero: b.numero, intitule: b.intitule, debit: b.debit, credit: b.credit })),
     comparatif: n1.balance.length > 0,
   };
 }
