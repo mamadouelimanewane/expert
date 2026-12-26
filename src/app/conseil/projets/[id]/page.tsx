@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Download, FileText, Plus, Save, Sparkles, Trash2 } from "lucide-react";
 import { calculerBusinessPlan, LIBELLES_MODE, scenarios, sensibilites, type Hypotheses, type ModeRevenu, type Annee, type LigneRevenu, type ChargeFixe, type Poste, type Investissement } from "@/lib/conseil/business-plan";
 import { LIBELLES_STATUT, SECTIONS_BP, STATUTS_PROJET } from "@/lib/conseil/business-plan-schema";
@@ -59,6 +59,7 @@ function TableauAnnees({ annees, lignes }: { annees: Annee[]; lignes: [string, k
 
 export default function ProjetPage() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const [p, setP] = useState<Projet | null>(null);
   const [h, setH] = useState<Hypotheses | null>(null);
   const [red, setRed] = useState<Record<string, string>>({});
@@ -134,6 +135,14 @@ export default function ProjetPage() {
     setMessage({ ok: true, texte: `${vides.length} section(s) proposée(s) : relisez-les, complétez les passages [à compléter] puis enregistrez.` });
   };
 
+  const dossierCredit = async () => {
+    const corps = { projetId: id, objet: p.description ?? p.nom, ...(p.client ? { clientId: p.client.id } : { porteur: { nom: p.porteur?.nom || p.nom, email: p.porteur?.email ?? "", telephone: p.porteur?.telephone ?? "", activite: p.secteur ?? "" }, pays: h.general.pays }) };
+    const r = await fetch("/api/conseil/credits", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) });
+    const x = await r.json().catch(() => ({}));
+    if (!r.ok) { setMessage({ ok: false, texte: x.error ?? "Création du dossier de crédit impossible." }); return; }
+    router.push(`/conseil/credits/${x.dossier.id}`);
+  };
+
   const i = res.indicateurs;
   return (
     <main className="mx-auto max-w-7xl space-y-4 p-6">
@@ -148,6 +157,7 @@ export default function ProjetPage() {
           <button onClick={() => void enregistrer()} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white"><Save className="h-4 w-4" />{modifie ? "Enregistrer*" : "Enregistrer"}</button>
           <button onClick={() => void exporter()} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-bold"><Download className="h-4 w-4" />Excel</button>
           <Link href={`/conseil/projets/${id}/document`} onClick={(e) => { if (modifie) { e.preventDefault(); void enregistrer().then(() => { window.location.href = `/conseil/projets/${id}/document`; }); } }} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-bold"><FileText className="h-4 w-4" />Document</Link>
+          <button onClick={() => void dossierCredit()} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-bold">Dossier de crédit</button>
         </div>
       </header>
       {message && <p className={`rounded-lg p-3 text-sm ${message.ok ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>{message.texte}</p>}

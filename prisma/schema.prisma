@@ -4495,3 +4495,48 @@ model ProjetConseil {
   @@index([cabinetId, statut])
   @@index([cabinetId, clientId])
 }
+
+/// Dossier de crédit d'une petite entreprise (client du cabinet ou porteur de projet) : besoin, activité retracée à partir
+/// de la trésorerie, capacité de remboursement, garanties, pièces, documents générés. Calculs : src/lib/conseil/dossier-credit.ts
+model DossierCredit {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId     String?  @db.ObjectId
+  clientId      String?  @db.ObjectId
+  projetId      String?  @db.ObjectId
+  /// Porteur hors clientèle : { nom, email, telephone, activite }
+  porteur       Json?
+  nom           String
+  pays          String   @default("SN")
+  /// INDIVIDUELLE | SOCIETE | PORTEUR
+  typeEntreprise String  @default("INDIVIDUELLE")
+  banque        String?
+  objet         String   @default("")
+  description   String?
+  montant       Float    @default(0)
+  dureeMois     Int      @default(24)
+  tauxAnnuel    Float    @default(0)
+  differeMois   Int      @default(0)
+  apport        Float    @default(0)
+  coutProjet    Float    @default(0)
+  couvertureCible Float  @default(1.3)
+  /// COMPTA | RELEVES | FICHIER
+  source        String   @default("RELEVES")
+  /// Fin de la période retracée (12 mois)
+  finPeriode    DateTime?
+  /// Activité déposée par fichier (agrégats mensuels seulement) : { fichier, mois: [{ mois, encaissements, decaissements, echeances, exclus }] }
+  activiteImportee Json?
+  garanties     Json?
+  /// { cle: "MANQUANT" | "RECU" | "SANS_OBJET" }
+  pieces        Json?
+  /// { lettre, synthese }
+  redaction     Json?
+  /// BROUILLON | PRET | DEPOSE | ACCORDE | REFUSE
+  statut        String   @default("BROUILLON")
+  creeParId     String?  @db.ObjectId
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("dossiers_credit")
+  @@index([cabinetId, statut])
+  @@index([cabinetId, clientId])
+}

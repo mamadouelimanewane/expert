@@ -43,7 +43,10 @@ export default function ProjetsPage() {
           <h1 className="page-title">Études & Business plans</h1>
           <p className="page-subtitle">Projets de création ou de développement d&apos;entreprise : étude de marché, modèle financier prévisionnel, business plan rédigé, dossier de financement.</p>
         </div>
-        <button onClick={() => setOuvert(!ouvert)} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white"><Plus className="h-4 w-4" />Nouveau projet</button>
+        <div className="flex gap-2">
+          <Link href="/conseil/credits" className="rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-bold">Dossiers de crédit</Link>
+          <button onClick={() => setOuvert(!ouvert)} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white"><Plus className="h-4 w-4" />Nouveau projet</button>
+        </div>
       </header>
       {erreur && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{erreur}</p>}
       {ouvert && (

@@ -188,6 +188,7 @@ const menuItemsBruts: MenuItem[] = [
     { header: "CONSEIL & STRATÉGIE" },
     { icon: BarChart3, label: "Benchmark sectoriel", href: "/cabinet/benchmark-sectoriel" },
     { icon: Rocket, label: "Études & Business plans", href: "/conseil/projets" },
+    { icon: Landmark, label: "Dossiers de crédit", href: "/conseil/credits" },
     { icon: LineChart, label: "Prévisions à trois états", href: "/conseil/previsions" },
     { icon: Rocket, label: "Simulateur de business plan", href: "/strategy/business-plan" },
     { icon: TrendingUp, label: "Valorisation & M&A", href: "/investment" },

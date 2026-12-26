@@ -563,6 +563,7 @@ export const UNIVERS: Univers[] = [
           e("/analysis/cash-forecast-13s", "Trésorerie à 13 semaines"),
           e("/conseil/previsions", "Prévisions à trois états", "Bilan, résultat et trésorerie prévisionnels."),
           e("/conseil/projets", "Études & Business plans", "Étude de marché, modèle financier, business plan rédigé, financement."),
+          e("/conseil/credits", "Dossiers de crédit", "Petites entreprises : activité prouvée par la trésorerie, montant raisonnable, garanties, pièces."),
           e("/strategy/business-plan", "Simulateur de business plan"),
           e("/strategy/simulator", "Simulateur de stratégie"),
         ],
