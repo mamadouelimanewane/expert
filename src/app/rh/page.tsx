@@ -86,7 +86,7 @@ export default function PersonnelCabinetPage() {
         <tbody>{d.personnel.map((m) => (
           <Fragment key={m.id}>
             <tr className="border-t border-border align-top">
-              <td className="p-3"><p className="font-semibold">{m.name || m.email}</p><p className="text-xs text-muted-foreground">{ROLES[m.role] ?? m.role}{m.associe ? " · associé" : ""}{m.employe?.stagiaireExpertise ? " · stagiaire expertise" : ""}</p></td>
+              <td className="p-3"><Link href={`/rh/dossier/${m.id}`} className="font-semibold hover:underline">{m.name || m.email}</Link><p className="text-xs text-muted-foreground">{ROLES[m.role] ?? m.role}{m.associe ? " · associé" : ""}{m.employe?.stagiaireExpertise ? " · stagiaire expertise" : ""}</p></td>
               <td className="p-3">{m.employe?.position || "—"}{m.employe?.niveau ? <span className="block text-xs text-muted-foreground">{m.employe.niveau}</span> : null}</td>
               <td className="p-3">{m.employe?.typeContrat ?? "—"}{m.employe?.dateFinContrat ? <span className="block text-xs text-muted-foreground">jusqu&apos;au {dateFr(m.employe.dateFinContrat)}</span> : null}</td>
               <td className="p-3">{dateFr(m.employe?.dateEmbauche)}</td>

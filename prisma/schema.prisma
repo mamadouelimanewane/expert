@@ -4624,3 +4624,90 @@ model CalculRemuneration {
   @@map("calculs_remuneration")
   @@index([cabinetId, planId])
 }
+
+/// Document du dossier d'un collaborateur du cabinet (contrat, avenant, diplôme, pièce d'identité…), stocké à part des pièces clients.
+model DocumentRH {
+  id                   String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId            String?   @db.ObjectId
+  userId               String    @db.ObjectId
+  categorie            String
+  titre                String
+  storageKey           String
+  nomFichier           String
+  mimeType             String
+  taille               Int
+  dateDocument         DateTime?
+  dateExpiration       DateTime?
+  visibleCollaborateur Boolean   @default(true)
+  deposeParId          String?   @db.ObjectId
+  createdAt            DateTime  @default(now())
+
+  @@map("documents_rh")
+  @@index([cabinetId, userId])
+}
+
+/// Formation suivie ou prévue par un collaborateur (plan de formation du cabinet).
+model FormationRH {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId    String?   @db.ObjectId
+  userId       String    @db.ObjectId
+  intitule     String
+  organisme    String?
+  categorie    String?
+  debut        DateTime?
+  fin          DateTime?
+  heures       Float     @default(0)
+  cout         Float     @default(0)
+  statut       String    @default("PLANIFIEE") // DEMANDEE, PLANIFIEE, REALISEE, ANNULEE
+  competences  String[]
+  attestationId String?  @db.ObjectId
+  notes        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@map("formations_rh")
+  @@index([cabinetId, userId])
+}
+
+/// Entretien d'évaluation : grille de critères pondérés du cabinet, objectifs, commentaires des deux parties.
+model EvaluationRH {
+  id                       String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId                String?   @db.ObjectId
+  userId                   String    @db.ObjectId
+  evaluateurId             String    @db.ObjectId
+  libelle                  String
+  periodeDebut             DateTime
+  periodeFin               DateTime
+  dateEntretien            DateTime?
+  criteres                 Json
+  objectifs                Json
+  objectifsSuivants        Json?
+  noteGlobale              Float?
+  pointsForts              String?
+  axesProgres              String?
+  souhaitsCollaborateur    String?
+  commentaireCollaborateur String?
+  statut                   String    @default("BROUILLON") // BROUILLON, PARTAGEE, ACCEPTEE
+  partageeLe               DateTime?
+  accepteeLe               DateTime?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+
+  @@map("evaluations_rh")
+  @@index([cabinetId, userId])
+}
+
+/// Dossier RH complémentaire d'un collaborateur : niveaux de compétences, avancement des parcours d'arrivée et de départ.
+model DossierCollaborateur {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?  @db.ObjectId
+  userId      String   @db.ObjectId
+  competences Json?
+  cibles      Json?
+  parcours    Json?
+  notes       String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("dossiers_collaborateurs")
+  @@unique([cabinetId, userId])
+}

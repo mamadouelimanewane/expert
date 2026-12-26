@@ -507,7 +507,11 @@ export const UNIVERS: Univers[] = [
       {
         titre: "Personnel du cabinet",
         ecrans: [
+          e("/rh/tableau-de-bord", "Tableau de bord RH", "Effectif, rotation, absentéisme, masse salariale, formation, entretiens, échéances."),
           e("/rh", "Personnel et contrats", "L'équipe du cabinet : contrats, échéances, soldes de congés, dossier interne."),
+          e("/rh/formations", "Plan de formation", "Formations prévues et réalisées, heures et budget par collaborateur."),
+          e("/rh/evaluations", "Entretiens d'évaluation", "Grille pondérée, objectifs, commentaires du collaborateur."),
+          e("/rh/competences", "Matrice des compétences", "Niveaux par collaborateur, cibles, dépendances à une seule personne."),
           e("/rh/conges", "Congés et absences", "Demandes, validation, soldes et planning de l'équipe."),
           e("/rh/remuneration", "Rémunérations et émoluments", "Primes paramétrables et répartition du résultat entre associés."),
           e("/rh/couts", "Coûts horaires réels", "Coût complet par collaborateur, tiré de la paie."),

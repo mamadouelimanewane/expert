@@ -127,6 +127,52 @@ export default function ParametresRHPage() {
         </>)}
       </Bloc>
 
+      <Bloc titre="Dossier du collaborateur : documents" aide="Catégories proposées au dépôt et délai d'alerte avant expiration (titre de séjour, permis, certificat…).">
+        <label className="block text-xs font-semibold text-muted-foreground">Catégories (une par ligne)<textarea rows={4} className={`${champ} mt-1`} defaultValue={p.categoriesDocuments.join("\n")} onBlur={(e) => maj({ categoriesDocuments: e.target.value.split("\n").map((x) => x.trim()).filter(Boolean) })} /></label>
+        <label className="text-xs font-semibold text-muted-foreground">Alerte avant expiration (jours)<input type="number" className={`${champ} mt-1 w-32`} value={p.alerteExpirationJours} onChange={(e) => maj({ alerteExpirationJours: Number(e.target.value) || 0 })} /></label>
+      </Bloc>
+
+      <Bloc titre="Référentiel de compétences" aide="Compétences suivies dans les dossiers et dans la matrice, et libellés des niveaux.">
+        <table className="w-full text-sm"><thead className="text-left text-xs text-muted-foreground"><tr><th>Code</th><th>Compétence</th><th>Domaine</th><th /></tr></thead>
+          <tbody>{p.referentielCompetences.map((c, i) => (
+            <tr key={i} className="border-t border-border">
+              <td className="py-1"><input className={`${champ} w-28 font-mono`} value={c.code} onChange={(e) => maj({ referentielCompetences: p.referentielCompetences.map((x, j) => (j === i ? { ...x, code: e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, "") } : x)) })} /></td>
+              <td className="py-1"><input className={champ} value={c.libelle} onChange={(e) => maj({ referentielCompetences: p.referentielCompetences.map((x, j) => (j === i ? { ...x, libelle: e.target.value } : x)) })} /></td>
+              <td className="py-1"><input className={`${champ} w-40`} value={c.domaine} onChange={(e) => maj({ referentielCompetences: p.referentielCompetences.map((x, j) => (j === i ? { ...x, domaine: e.target.value } : x)) })} /></td>
+              <td><button className="text-xs text-red-700" onClick={() => maj({ referentielCompetences: p.referentielCompetences.filter((_, j) => j !== i) })}>Retirer</button></td>
+            </tr>
+          ))}</tbody>
+        </table>
+        <button className="text-xs font-bold text-primary" onClick={() => maj({ referentielCompetences: [...p.referentielCompetences, { code: `C${p.referentielCompetences.length + 1}`, libelle: "Nouvelle compétence", domaine: "" }] })}>+ Ajouter une compétence</button>
+        <label className="block text-xs font-semibold text-muted-foreground">Niveaux, du plus bas au plus haut (2 à 6, un par ligne ; pris en compte en quittant le champ)<textarea rows={5} className={`${champ} mt-1`} defaultValue={p.echelleCompetences.join("\n")} onBlur={(e) => { const l = e.target.value.split("\n").map((x) => x.trim()).filter(Boolean); if (l.length >= 2 && l.length <= 6) maj({ echelleCompetences: l }); }} /></label>
+      </Bloc>
+
+      <Bloc titre="Entretiens d'évaluation" aide="Grille utilisée à l'ouverture de chaque entretien. La note globale est la moyenne pondérée ; elle peut servir d'indicateur dans les régimes de primes.">
+        <table className="w-full text-sm"><thead className="text-left text-xs text-muted-foreground"><tr><th>Critère</th><th>Poids</th><th /></tr></thead>
+          <tbody>{p.criteresEvaluation.map((c, i) => (
+            <tr key={i} className="border-t border-border">
+              <td className="py-1"><input className={champ} value={c.libelle} onChange={(e) => maj({ criteresEvaluation: p.criteresEvaluation.map((x, j) => (j === i ? { ...x, libelle: e.target.value } : x)) })} /></td>
+              <td className="py-1"><input type="number" className={`${champ} w-24`} value={c.poids} onChange={(e) => maj({ criteresEvaluation: p.criteresEvaluation.map((x, j) => (j === i ? { ...x, poids: Number(e.target.value) || 0 } : x)) })} /></td>
+              <td><button className="text-xs text-red-700" onClick={() => maj({ criteresEvaluation: p.criteresEvaluation.filter((_, j) => j !== i) })}>Retirer</button></td>
+            </tr>
+          ))}</tbody>
+        </table>
+        <button className="text-xs font-bold text-primary" onClick={() => maj({ criteresEvaluation: [...p.criteresEvaluation, { cle: `critere${Date.now().toString(36)}`, libelle: "Nouveau critère", poids: 10 }] })}>+ Ajouter un critère</button>
+        <div className="flex flex-wrap gap-4">
+          <label className="text-xs font-semibold text-muted-foreground">Note maximale<input type="number" className={`${champ} mt-1 w-28`} value={p.noteMaxEvaluation} onChange={(e) => maj({ noteMaxEvaluation: Number(e.target.value) || 5 })} /></label>
+          <label className="text-xs font-semibold text-muted-foreground">Objectif annuel d&apos;heures de formation par personne<input type="number" className={`${champ} mt-1 w-40`} value={p.heuresFormationAnnuelles ?? ""} placeholder="aucun" onChange={(e) => maj({ heuresFormationAnnuelles: e.target.value === "" ? null : Number(e.target.value) })} /></label>
+        </div>
+      </Bloc>
+
+      <Bloc titre="Parcours d'arrivée et de départ" aide="Étapes à cocher dans le dossier de chaque collaborateur (une par ligne).">
+        <div className="grid gap-4 md:grid-cols-2">
+          {(["checklistArrivee", "checklistDepart"] as const).map((cle) => (
+            <label key={cle} className="text-xs font-semibold text-muted-foreground">{cle === "checklistArrivee" ? "Arrivée" : "Départ"}<textarea rows={7} className={`${champ} mt-1`} defaultValue={p[cle].map((x) => x.libelle).join("\n")} onBlur={(e) => maj({ [cle]: e.target.value.split("\n").map((x) => x.trim()).filter(Boolean).map((libelle) => ({ id: p[cle].find((x) => x.libelle === libelle)?.id ?? libelle.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").slice(0, 30), libelle })) } as Partial<ParametresRH>)} /></label>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground">Modifier le libellé d&apos;une étape déjà cochée la fait repartir à zéro.</p>
+      </Bloc>
+
       <Bloc titre="Comptabilisation de la paie du cabinet" aide="Comptes utilisés pour l'écriture de paie du dossier interne (passée en brouillon, à valider).">
         <div className="grid gap-3 md:grid-cols-3">{([["salaires", "Salaires bruts"], ["chargesSociales", "Charges sociales patronales"], ["organismesSociaux", "Organismes sociaux"], ["impots", "Impôts retenus"], ["netAPayer", "Rémunérations dues"], ["journal", "Journal"]] as const).map(([k, l]) => <label key={k} className="text-xs font-semibold text-muted-foreground">{l}<input className={`${champ} mt-1`} value={p.comptesPaie[k]} onChange={(e) => maj({ comptesPaie: { ...p.comptesPaie, [k]: e.target.value } })} /></label>)}</div>
       </Bloc>

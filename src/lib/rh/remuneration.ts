@@ -22,6 +22,9 @@ export const INDICATEURS = {
   SALAIRE_BRUT_PERIODE: { libelle: "Salaire brut de la période", monetaire: true, unite: "F" },
   ANCIENNETE_ANNEES: { libelle: "Ancienneté", monetaire: false, unite: "ans" },
   JOURS_ABSENCE: { libelle: "Jours d'absence de la période", monetaire: false, unite: "j" },
+  NOTE_EVALUATION: { libelle: "Note du dernier entretien d'évaluation", monetaire: false, unite: "pts" },
+  ATTEINTE_OBJECTIFS_EVALUATION: { libelle: "Atteinte des objectifs fixés en entretien", monetaire: false, unite: "%" },
+  HEURES_FORMATION: { libelle: "Heures de formation réalisées", monetaire: false, unite: "h" },
   PARTS_ASSOCIE: { libelle: "Parts de l'associé", monetaire: false, unite: "parts" },
   EGALITAIRE: { libelle: "Égalitaire (1 par bénéficiaire)", monetaire: false, unite: "" },
 } as const;

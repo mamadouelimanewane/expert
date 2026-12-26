@@ -1817,5 +1817,37 @@
    "planId"
   ],
   "unique": false
+ },
+ {
+  "collection": "documents_rh",
+  "champs": [
+   "cabinetId",
+   "userId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "formations_rh",
+  "champs": [
+   "cabinetId",
+   "userId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "evaluations_rh",
+  "champs": [
+   "cabinetId",
+   "userId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "dossiers_collaborateurs",
+  "champs": [
+   "cabinetId",
+   "userId"
+  ],
+  "unique": true
  }
 ]

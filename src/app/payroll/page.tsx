@@ -28,7 +28,7 @@ export default function PayrollDashboard() {
   const [rafraichirHistorique, setRafraichirHistorique] = useState(0);
 
   useEffect(() => {
-    fetch("/api/clients")
+    fetch("/api/clients?interne=1")
       .then(res => res.json())
       .then(data => {
         if (data.clients) setClients(data.clients);

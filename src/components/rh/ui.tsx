@@ -17,12 +17,14 @@ export async function appel<T = Record<string, unknown>>(url: string, methode = 
 }
 
 const ONGLETS = [
-  ["/rh", "Personnel"], ["/rh/conges", "Congés et absences"], ["/rh/remuneration", "Rémunérations"], ["/rh/couts", "Coûts horaires"], ["/rh/paie", "Paie du cabinet"], ["/rh/parametres", "Paramètres"],
+  ["/rh/tableau-de-bord", "Tableau de bord"], ["/rh", "Personnel"], ["/rh/conges", "Congés"], ["/rh/formations", "Formations"], ["/rh/evaluations", "Entretiens"], ["/rh/competences", "Compétences"],
+  ["/rh/remuneration", "Rémunérations"], ["/rh/couts", "Coûts horaires"], ["/rh/paie", "Paie du cabinet"], ["/rh/parametres", "Paramètres"],
 ] as const;
+const ONGLETS_COLLABORATEUR = new Set(["/rh", "/rh/conges", "/rh/formations", "/rh/evaluations"]);
 
 export function EnteteRH({ titre, sousTitre, direction = true }: { titre: string; sousTitre: string; direction?: boolean }) {
   const chemin = usePathname();
-  const onglets = direction ? ONGLETS : ONGLETS.filter(([h]) => h === "/rh" || h === "/rh/conges");
+  const onglets = direction ? ONGLETS : ONGLETS.filter(([h]) => ONGLETS_COLLABORATEUR.has(h));
   return (
     <header className="space-y-3">
       <div>
@@ -31,7 +33,7 @@ export function EnteteRH({ titre, sousTitre, direction = true }: { titre: string
       </div>
       <nav className="flex flex-wrap gap-1 border-b border-border">
         {onglets.map(([h, l]) => {
-          const actif = h === "/rh" ? chemin === "/rh" : chemin?.startsWith(h);
+          const actif = h === "/rh" ? chemin === "/rh" || !!chemin?.startsWith("/rh/dossier") : chemin?.startsWith(h);
           return <Link key={h} href={h} className={`rounded-t-lg px-3 py-2 text-sm font-semibold ${actif ? "border-b-2 border-primary text-primary" : "text-muted-foreground hover:text-foreground"}`}>{l}</Link>;
         })}
       </nav>

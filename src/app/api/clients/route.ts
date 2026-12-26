@@ -21,6 +21,11 @@ export async function GET(request: NextRequest) {
         const pagination = parsePagination(searchParams);
 
         const where: any = {};
+        // Le dossier interne du cabinet (sa propre paie) n'apparaît pas parmi les clients, sauf demande explicite.
+        if (searchParams.get('interne') !== '1') {
+            const interne = await prisma.client.findFirst({ where: { estCabinet: true }, select: { id: true } });
+            if (interne) where.id = { not: interne.id };
+        }
 
         if (search) {
             where.OR = [

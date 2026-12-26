@@ -2,6 +2,7 @@
 import prisma from "@/lib/prisma";
 import { lireParametresRH, tauxCongesSuggere, type ParametresRH } from "./parametres";
 import type { Beneficiaire, Definition } from "./remuneration";
+import { atteinteObjectifs, type ObjectifEval } from "./dossier";
 
 export async function chargerParametres(cabinetId: string | null): Promise<ParametresRH> {
   const p = await prisma.parametresRH.findFirst({ where: { cabinetId: cabinetId ?? "" } });
@@ -47,12 +48,16 @@ const facturables = (p: ParametresRH) => new Set(p.categoriesFacturables);
 /** Indicateurs de chaque bénéficiaire sur une période, à partir des temps, factures, bulletins et absences. */
 export async function indicateursPeriode(cabinetId: string | null, p: ParametresRH, def: Definition, userIds: string[], debut: Date, fin: Date, manuels: Record<string, Record<string, number>>): Promise<{ beneficiaires: Beneficiaire[]; cabinet: { encaisse: number; facture: number } }> {
   const [users, temps, factures, salaries, absences, premieres] = await Promise.all([
-    prisma.user.findMany({ where: { cabinetId, id: { in: userIds } }, select: { id: true, firstName: true, lastName: true, email: true } }),
+    prisma.user.findMany({ where: { cabinetId: cabinetId ?? "", id: { in: userIds } }, select: { id: true, firstName: true, lastName: true, email: true } }),
     prisma.timeEntry.findMany({ where: { cabinetId, userId: { in: userIds }, date: { gte: debut, lte: fin } }, select: { userId: true, duration: true, category: true } }),
     prisma.invoice.findMany({ where: { cabinetId, status: { not: "CANCELLED" }, OR: [{ issueDate: { gte: debut, lte: fin } }, { paidDate: { gte: debut, lte: fin } }] }, select: { clientId: true, subtotal: true, issueDate: true, paidDate: true, status: true } }),
     prisma.employee.findMany({ where: { cabinetId, userId: { in: userIds } }, select: { id: true, userId: true, dateEmbauche: true, dateSortie: true, finPeriodeEssai: true } }),
     prisma.demandeConge.findMany({ where: { cabinetId, userId: { in: userIds }, statut: "VALIDEE", debut: { lte: fin }, fin: { gte: debut } }, select: { userId: true, jours: true } }),
     prisma.invoice.groupBy({ by: ["clientId"], where: { cabinetId, status: { not: "CANCELLED" } }, _min: { issueDate: true } }),
+  ]);
+  const [evaluations, formations] = await Promise.all([
+    prisma.evaluationRH.findMany({ where: { cabinetId: cabinetId ?? "", userId: { in: userIds }, statut: { in: ["PARTAGEE", "ACCEPTEE"] }, periodeFin: { gte: debut, lte: new Date(fin.getTime() + 120 * 86400000) } }, orderBy: { periodeFin: "desc" }, select: { userId: true, noteGlobale: true, objectifs: true } }),
+    prisma.formationRH.findMany({ where: { cabinetId: cabinetId ?? "", userId: { in: userIds }, statut: "REALISEE", fin: { gte: debut, lte: fin } }, select: { userId: true, heures: true } }),
   ]);
   const premiereFacture = new Map(premieres.map((x) => [x.clientId, x._min.issueDate]));
   const employes = new Map(salaries.filter((e) => e.userId).map((e) => [e.userId as string, e]));
@@ -89,6 +94,9 @@ export async function indicateursPeriode(cabinetId: string | null, p: Parametres
       ANCIENNETE_ANNEES: entree ? Math.floor(((fin.getTime() - entree.getTime()) / (365.25 * 86400000)) * 10) / 10 : 0,
       JOURS_ABSENCE: absences.filter((a) => a.userId === uid).reduce((s, a) => s + a.jours, 0),
       PARTS_ASSOCIE: p.partsAssocies[uid] ?? 0,
+      NOTE_EVALUATION: evaluations.find((x) => x.userId === uid)?.noteGlobale ?? 0,
+      ATTEINTE_OBJECTIFS_EVALUATION: atteinteObjectifs(((evaluations.find((x) => x.userId === uid)?.objectifs ?? []) as ObjectifEval[])) ?? 0,
+      HEURES_FORMATION: formations.filter((x) => x.userId === uid).reduce((t, x) => t + x.heures, 0),
     };
     for (const m of def.indicateursManuels) ind[`MANUEL:${m.cle}`] = Number(manuels[uid]?.[m.cle] ?? 0) || 0;
     const mois = Math.max(1, Math.round((fin.getTime() - debut.getTime()) / (30.44 * 86400000)));
@@ -107,4 +115,17 @@ export async function beneficiairesDuPlan(cabinetId: string | null, p: Parametre
   if (b.mode === "ASSOCIES") return users.filter((u) => p.associes.includes(u.id)).map((u) => u.id);
   if (b.mode === "SALARIES") return users.filter((u) => !p.associes.includes(u.id)).map((u) => u.id);
   return users.map((u) => u.id);
+}
+
+/** Droits d'une session sur le dossier d'un collaborateur : direction, intéressé lui-même, responsable désigné ou maître de stage. */
+export async function droitsSur(session: { id: string; role: string; cabinetId: string | null }, p: ParametresRH, userId: string) {
+  const direction = estDirection(session, p);
+  const soiMeme = session.id === userId;
+  let encadrant = p.responsables[userId] === session.id;
+  if (!encadrant && !direction && !soiMeme) {
+    const e = await prisma.employee.findFirst({ where: { cabinetId: session.cabinetId ?? "", userId, maitreStageId: session.id }, select: { id: true } });
+    encadrant = !!e;
+  }
+  const existe = await prisma.user.findFirst({ where: { id: userId, cabinetId: session.cabinetId ?? "" }, select: { id: true } });
+  return { existe: !!existe, direction, soiMeme, encadrant, lecture: !!existe && (direction || soiMeme || encadrant), gestion: !!existe && (direction || encadrant) };
 }

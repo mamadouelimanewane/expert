@@ -100,6 +100,7 @@ const menuItemsBruts: MenuItem[] = [
     { icon: ClipboardCheck, label: "Qualité du cabinet", href: "/qualite-cabinet" },
     { icon: FilePieChart, label: "Rapport mensuel", href: "/reporting/mensuel" },
     { icon: Users, label: "Personnel & contrats", href: "/rh" },
+    { icon: ClipboardCheck, label: "Entretiens & formations", href: "/rh/evaluations" },
     { icon: CalendarDays, label: "Congés & absences", href: "/rh/conges" },
     { icon: Banknote, label: "Rémunérations & émoluments", href: "/rh/remuneration" },
     { icon: Clock, label: "Coûts horaires réels", href: "/rh/couts" },
