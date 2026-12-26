@@ -15,6 +15,7 @@ export async function POST(req: Request) {
   if (question.length < 3) return NextResponse.json({ error: "Posez votre question en quelques mots." }, { status: 400 });
   const trouve = chercherAide(question);
   let reponse: string | null = null;
+  let avertissement: string | null = null;
   if (trouve.ecrans.length || trouve.parcours.length) {
     try {
       reponse = (await completer(
@@ -22,7 +23,7 @@ export async function POST(req: Request) {
         JSON.stringify({ question, ecrans: trouve.ecrans.map((e) => ({ libelle: e.label, description: e.desc, univers: e.univers })), parcours: trouve.parcours.map((p) => ({ titre: p.titre, etapes: p.etapes.map((e) => e.titre) })) }),
         { maxTokens: 300, fonction: "agent-aide", qualite: "standard", contexte: { cabinetId: session.cabinetId, userId: session.id } },
       )).trim();
-    } catch { reponse = null; }
+    } catch (e) { reponse = null; avertissement = `Réponse rédigée indisponible : ${e instanceof Error ? e.message.slice(0, 160) : "IA indisponible"}`; }
   }
-  return NextResponse.json({ question, reponse, ...trouve });
+  return NextResponse.json({ question, reponse, avertissement, ...trouve });
 }
