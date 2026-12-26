@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Building2, Calculator, Handshake, Store, Users, Wheat } from "lucide-react";
 
 // Section d'accueil : toutes les formes d'entreprises, chacune selon ses règles.
-const POINTS = [
+export const POINTS_FORMES = [
   { icone: Building2, titre: "La forme juridique pilote le dossier", texte: "SA, SARL, SAS, SNC, GIE, coopérative, société civile, entreprenant, succursale : référentiel, imposition et obligations s'adaptent à la forme choisie." },
   { icone: Handshake, titre: "GIE", texte: "Registre des membres et de leurs quotes-parts, répartition du résultat entre les membres, option pour l'impôt sur les sociétés suivie." },
   { icone: Wheat, titre: "Coopératives", texte: "Coopérative simplifiée ou avec conseil d'administration : registre des coopérateurs et des parts, capital libéré, excédent, réserves et ristournes." },
@@ -27,7 +27,7 @@ export function SectionFormes() {
           </Link>
         </div>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {POINTS.map((p) => (
+          {POINTS_FORMES.map((p) => (
             <div key={p.titre} className="rounded-xl border border-stone-200 bg-[#FAF9F7] p-5">
               <p.icone className="w-5 h-5 text-[#006B3F]" aria-hidden="true" />
               <h3 className="mt-3 text-base font-bold text-[#18181B]">{p.titre}</h3>

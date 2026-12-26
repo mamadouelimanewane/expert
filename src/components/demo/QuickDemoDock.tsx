@@ -25,8 +25,8 @@ import {
 const DEMO_LINKS = [
   {
     href: "/bi",
-    label: "Hub Modules",
-    tag: "Accueil",
+    label: "Accueil du cabinet",
+    tag: "Univers",
     icon: LayoutGrid,
     color: "#00f872",
   },
@@ -210,11 +210,11 @@ export function QuickDemoDock() {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#003d3d] hover:bg-[#004d40] text-white border-2 border-[#00f872] shadow-xl hover:shadow-2xl hover:scale-105 transition-all text-xs font-extrabold group"
+          aria-label="Accès rapide de démonstration"
+          title="Accès rapide de démonstration"
+          className="grid h-10 w-10 place-items-center rounded-full bg-[#003d3d] text-white opacity-60 shadow-lg ring-2 ring-[#00f872]/60 transition-all hover:opacity-100 hover:scale-105 focus-visible:opacity-100"
         >
-          <Sparkles className="w-4 h-4 text-[#00f872] group-hover:rotate-12 transition-transform" />
-          <span>Accès Démo</span>
-          <ChevronUp className="w-3.5 h-3.5 text-white/60" />
+          <Sparkles className="w-4 h-4 text-[#00f872]" />
         </button>
       )}
     </div>

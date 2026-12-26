@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Boxes, ClipboardList, FileCheck2, Landmark, ListChecks, Wallet } from "lucide-react";
 
 // Section d'accueil : établissements publics, agences et entreprises publiques (loi 2022-08).
-const POINTS = [
+export const POINTS_PUBLIC = [
   { icone: Landmark, titre: "Gouvernance selon la loi 2022-08", texte: "Fiche par entité : statuts mis en conformité, organe délibérant, comités d'audit et des rémunérations, contrôle interne, audit interne — avec une note de conformité et les réunions suivies." },
   { icone: ListChecks, titre: "Tous les contrôles au même endroit", texte: "Commissaire aux comptes, Contrôleur financier, Contrôleur d'État, Cour des comptes, audit interne : chaque recommandation suivie jusqu'à sa mise en œuvre, retards signalés." },
   { icone: FileCheck2, titre: "Programme du commissaire aux comptes", texte: "Les diligences propres aux entités publiques : relations financières avec l'État, commande publique, conventions, continuité d'exploitation." },
@@ -29,7 +29,7 @@ export function SectionSecteurPublic() {
           </Link>
         </div>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {POINTS.map((p) => (
+          {POINTS_PUBLIC.map((p) => (
             <div key={p.titre} className="rounded-xl border border-stone-200 bg-white p-5">
               <p.icone className="w-5 h-5 text-[#006B3F]" aria-hidden="true" />
               <h3 className="mt-3 text-base font-bold text-[#18181B]">{p.titre}</h3>

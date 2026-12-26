@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpenCheck, FolderKanban, HandCoins, Landmark, Receipt, ShieldAlert } from "lucide-react";
 
 // Section d'accueil : associations, ONG, fondations et projets de développement (SYCEBNL).
-const POINTS = [
+export const POINTS_ONG = [
   { icone: BookOpenCheck, titre: "Le référentiel SYCEBNL", texte: "Plan de comptes des entités à but non lucratif ; bilan, compte de résultat, tableau des flux de trésorerie et 35 notes annexes ; états des projets de développement ; système applicable (normal ou minimal)." },
   { icone: FolderKanban, titre: "Projets et bailleurs", texte: "Chaque convention de financement avec son bailleur, sa devise et son budget ; les dépenses rattachées rubrique par rubrique, avec alerte de dépassement." },
   { icone: Landmark, titre: "Fonds affectés", texte: "Ce qui a été reçu pour un projet, ce qui a été dépensé et le solde à reporter, suivis sans tableur." },
@@ -29,7 +29,7 @@ export function SectionOng() {
           </Link>
         </div>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {POINTS.map((p) => (
+          {POINTS_ONG.map((p) => (
             <div key={p.titre} className="rounded-xl border border-stone-200 bg-[#FAF9F7] p-5">
               <p.icone className="w-5 h-5 text-[#006B3F]" aria-hidden="true" />
               <h3 className="mt-3 text-base font-bold text-[#18181B]">{p.titre}</h3>
