@@ -58,7 +58,7 @@ export default function HomePage() {
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-[#163c2d]/80 px-4 py-2 text-xs font-bold tracking-wide text-[#e4f8e9]">
               <span className="h-2 w-2 rounded-full bg-[#ffc56b]" /> Pour les cabinets d&apos;expertise comptable de l&apos;espace OHADA
             </p>
-            <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">Le cabinet d&apos;expertise, réuni dans un seul espace.</h1>
+            <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">Le cabinet d&apos;expertise, réuni dans un seul espace.</h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-white/90 sm:text-lg">Tenue, clôture, fiscalité, paie, audit et conseil : tous vos dossiers, rangés par métier, avec des agents IA qui préparent le travail et vous laissent décider.</p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link href={ESSAI} className="inline-flex items-center gap-2 rounded-xl bg-[#a8e5b8] px-5 py-3.5 font-extrabold text-[#123321] shadow-lg hover:bg-[#c3f2ce]">Démarrer l&apos;essai gratuit <ArrowRight size={18} /></Link>
@@ -113,7 +113,7 @@ export default function HomePage() {
       <section className="bg-[#006b42] text-white" aria-labelledby="final-titre">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-5 py-12 sm:px-8">
           <div className="max-w-2xl">
-            <h2 id="final-titre" className="text-2xl font-extrabold sm:text-3xl">Essayez Cabinet 360 sur vos propres dossiers</h2>
+            <h2 id="final-titre" className="text-2xl font-extrabold text-white sm:text-3xl">Essayez Cabinet 360 sur vos propres dossiers</h2>
             <p className="mt-2 text-white/85">Sept jours pour découvrir les univers, les parcours guidés et les agents, avec l&apos;accompagnement de l&apos;Académie.</p>
           </div>
           <div className="flex flex-wrap gap-3">

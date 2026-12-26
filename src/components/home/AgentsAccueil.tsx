@@ -17,12 +17,12 @@ export function AgentsAccueil() {
     <section id="agents" className="scroll-mt-20 bg-[#10281e] text-white" aria-labelledby="agents-titre">
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
         <p className="text-xs font-bold uppercase tracking-widest text-[#a8e5b8]">Agents IA</p>
-        <h2 id="agents-titre" className="mt-2 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl">Des agents qui préparent le travail, sous la responsabilité de l&apos;expert</h2>
+        <h2 id="agents-titre" className="mt-2 max-w-3xl text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Des agents qui préparent le travail, sous la responsabilité de l&apos;expert</h2>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {AGENTS.map((a) => (
             <article key={a.titre} className="rounded-2xl border border-white/15 bg-white/5 p-5">
               <a.icone className="h-6 w-6 text-[#a8e5b8]" aria-hidden="true" />
-              <h3 className="mt-3 text-lg font-bold">{a.titre}</h3>
+              <h3 className="mt-3 text-lg font-bold text-white">{a.titre}</h3>
               <p className="mt-2 text-sm leading-6 text-white/80">{a.texte}</p>
             </article>
           ))}
@@ -31,7 +31,7 @@ export function AgentsAccueil() {
           {GARANTIES.map((g) => (
             <div key={g.titre} className="flex gap-3">
               <g.icone className="mt-0.5 h-5 w-5 shrink-0 text-[#006b42]" aria-hidden="true" />
-              <div><h3 className="text-sm font-bold">{g.titre}</h3><p className="mt-1 text-xs leading-5 text-[#506359]">{g.texte}</p></div>
+              <div><h3 className="text-sm font-bold text-[#192c25]">{g.titre}</h3><p className="mt-1 text-xs leading-5 text-[#506359]">{g.texte}</p></div>
             </div>
           ))}
         </div>
