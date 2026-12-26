@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { appelApi, fmt, type Message } from "./commun";
+import { exporterXlsx } from "@/lib/compta/export-xlsx";
 import type { Note } from "@/lib/compta/annexe-syscohada";
 
 type Poste = { libelle: string; ouverture: number; affectation: number; autres: number; resultat: number; cloture: number };
@@ -39,6 +40,15 @@ export default function OngletAnnexe({ clientId, exercice, signaler }: { clientI
         <div className="flex items-center gap-2">
           <select value={filtre} onChange={(e) => setFiltre(e.target.value as typeof filtre)} className="rounded border border-slate-300 px-2 py-1 text-xs" aria-label="Filtrer les notes"><option value="toutes">Toutes les notes</option><option value="remplies">Notes non vides</option><option value="a-rediger">Notes vides ou à rédiger</option></select>
           <button type="button" onClick={() => window.print()} className="rounded border border-slate-300 px-3 py-1.5 text-xs font-semibold">Imprimer l&apos;annexe</button>
+          <button type="button" onClick={() => void exporterXlsx(`Annexe ${d.exercice}.xlsx`, [
+            { nom: "Capitaux propres", lignes: [["Poste", "Ouverture", "Affectation du résultat", "Autres mouvements", "Résultat de l'exercice", "Clôture"], ...[...cp.postes, cp.total].map((p) => [p.libelle, p.ouverture, p.affectation, p.autres, p.resultat, p.cloture])] },
+            { nom: "Notes", lignes: d.notes.flatMap((n) => {
+              const tete: (string | number | null)[][] = [[`Note ${n.numero}`, n.titre]];
+              const corps: (string | number | null)[][] = n.type === "calculee" ? [["", "Libellé", String(d.exercice), String(d.exercice - 1), "Variation %"], ...[...n.lignes, n.total].map((l) => ["", l.libelle, l.n, l.n1, l.variation])] : n.type === "tableau" ? [["", "Libellé", ...n.colonnes], ...n.lignes.map((l) => ["", l.libelle, ...l.valeurs])] : [];
+              const texte = d.textes[n.numero];
+              return [...tete, ...corps, ...(texte ? [["", texte]] : []), []];
+            }) },
+          ])} className="rounded border border-slate-300 px-3 py-1.5 text-xs font-semibold">Exporter en Excel</button>
         </div>
       </div>
       {!d.ecritures && <p className="rounded bg-amber-50 p-2 text-xs text-amber-900">Aucune écriture validée sur {d.exercice} : les notes calculées sont vides.</p>}

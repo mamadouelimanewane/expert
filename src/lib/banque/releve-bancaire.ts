@@ -135,3 +135,45 @@ export function controleSoldes(r: ReleveMT940): { ok: boolean; ecart: number } |
   const ecart = Math.round((r.soldeOuverture + mouvements - r.soldeCloture) * 100) / 100;
   return { ok: Math.abs(ecart) < 0.01, ecart };
 }
+
+// ───────────── Relevé ISO 20022 camt.053 (XML) ─────────────
+
+const balise = (xml: string, nom: string) => xml.match(new RegExp(`<(?:\\w+:)?${nom}(?:\\s[^>]*)?>([\\s\\S]*?)</(?:\\w+:)?${nom}>`))?.[1]?.trim() ?? null;
+const toutes = (xml: string, nom: string) => [...xml.matchAll(new RegExp(`<(?:\\w+:)?${nom}(?:\\s[^>]*)?>([\\s\\S]*?)</(?:\\w+:)?${nom}>`, "g"))].map((m) => m[1]);
+const texteXml = (s: string | null) => (s ?? "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+
+/** Reconnaît un relevé camt.053 (BkToCstmrStmt). */
+export function estCAMT053(texte: string): boolean {
+  return /<(\w+:)?BkToCstmrStmt[\s>]/.test(texte) || /camt\.053/.test(texte.slice(0, 2000));
+}
+
+/** Lit un relevé camt.053 : compte, devise, soldes d'ouverture (OPBD) et de clôture (CLBD), mouvements comptabilisés. */
+export function lireCAMT053(texte: string): ReleveMT940 {
+  const r: ReleveMT940 = { compte: null, devise: null, soldeOuverture: null, soldeCloture: null, lignes: [], rejets: [] };
+  const stmt = balise(texte, "Stmt") ?? texte;
+  const acct = balise(stmt, "Acct") ?? "";
+  r.compte = balise(acct, "IBAN") ?? texteXml(balise(balise(acct, "Othr") ?? "", "Id")) ?? null;
+  r.devise = balise(acct, "Ccy");
+  for (const b of toutes(stmt, "Bal")) {
+    const code = balise(b, "Cd");
+    const amt = Number(texteXml(balise(b, "Amt")));
+    const signe = balise(b, "CdtDbtInd") === "DBIT" ? -1 : 1;
+    if (!Number.isFinite(amt)) continue;
+    if (code === "OPBD" || (code === "PRCD" && r.soldeOuverture === null)) r.soldeOuverture = signe * amt;
+    if (code === "CLBD") r.soldeCloture = signe * amt;
+  }
+  toutes(stmt, "Ntry").forEach((n, i) => {
+    if (balise(n, "RvslInd") === "true") { r.rejets.push(`Mouvement ${i + 1} : contre-passation bancaire, à traiter manuellement.`); return; }
+    const sts = texteXml(balise(n, "Sts"));
+    if (sts && !/BOOK/.test(sts)) return; // mouvements non comptabilisés (en attente) ignorés
+    const montant = Number(texteXml(balise(n, "Amt")));
+    const sens = balise(n, "CdtDbtInd") === "CRDT" ? "IN" : "OUT";
+    const dateBrute = balise(balise(n, "BookgDt") ?? "", "Dt") ?? balise(balise(n, "BookgDt") ?? "", "DtTm") ?? balise(balise(n, "ValDt") ?? "", "Dt");
+    const date = dateBrute?.slice(0, 10) ?? null;
+    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(montant) || montant <= 0) { r.rejets.push(`Mouvement ${i + 1} : date ou montant illisible.`); return; }
+    const libelle = [texteXml(balise(n, "Ustrd")), texteXml(balise(n, "AddtlNtryInf")), texteXml(balise(balise(n, sens === "IN" ? "Dbtr" : "Cdtr") ?? "", "Nm"))].filter(Boolean).filter((x, k, t) => t.indexOf(x) === k).join(" — ").slice(0, 300) || "Mouvement bancaire";
+    const reference = texteXml(balise(n, "AcctSvcrRef")) || texteXml(balise(n, "EndToEndId")) || "";
+    r.lignes.push({ date, libelle, reference: reference === "NOTPROVIDED" ? "" : reference, sens, montant: Math.round(montant * 100) / 100 });
+  });
+  return r;
+}

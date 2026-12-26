@@ -180,7 +180,7 @@ export const UNIVERS: Univers[] = [
           e("/liasse/mapping", "Correspondance balance et liasse", "Affecter les comptes aux rubriques."),
           e("/liasse/validateur-coherence", "Contrôles de cohérence", "Incohérences à corriger avant dépôt."),
           e("/liasse/bouclage", "Bouclage de la liasse", "Vérifier que tout s'équilibre."),
-          e("/comptabilite/export-liasse", "Export et télédéclaration", "Fichier de la liasse pour le dépôt."),
+          e("/comptabilite/export-liasse", "Liasse du dossier", "Liasse tirée de la balance, contrôlée et exportable en Excel."),
           e("/liasse/rapport-gestion", "Rapport de gestion", "Rapport à présenter à l'assemblée."),
           e("/reporting/plaquette-annuelle", "Plaquette annuelle", "Comptes annuels mis en forme pour le client."),
           e("/comptabilite/syscoa-migration", "Passage du SYSCOA au SYSCOHADA", "Reprise d'une ancienne balance."),

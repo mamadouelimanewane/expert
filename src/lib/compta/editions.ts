@@ -71,3 +71,73 @@ export function balanceAuxiliaire(lignes: LigneEd[], tiers: { id: string; code: 
     return { ...t, debit: r2(d), credit: r2(c), soldeDebit: r2(Math.max(0, d - c)), soldeCredit: r2(Math.max(0, c - d)) };
   }).filter((t) => t.debit || t.credit);
 }
+
+// ───────────── Éditions complémentaires ─────────────
+
+export type TiersEd = { id: string; code: string; nom: string; compteCollectif: string; type: string };
+
+/** Grand livre des tiers : mouvements de chaque compte de tiers, solde progressif et lettrage. */
+export function grandLivreTiers(ecritures: EcritureEd[], lignes: LigneEd[], tiers: TiersEd[]) {
+  const eDe = new Map(ecritures.map((e) => [e.id, e]));
+  const parTiers = new Map<string, LigneEd[]>();
+  for (const l of lignes) if (l.tiersId) { const t = parTiers.get(l.tiersId); if (t) t.push(l); else parTiers.set(l.tiersId, [l]); }
+  return tiers.filter((t) => parTiers.has(t.id)).map((t) => {
+    let solde = 0;
+    const ls = parTiers.get(t.id)!.sort((a, b) => a.date.getTime() - b.date.getTime());
+    const mouvements = ls.map((l) => { solde += l.debit - l.credit; const e = eDe.get(l.ecritureId); return { date: l.date, journal: e?.journal ?? "", numero: e?.numero ?? null, piece: e?.piece ?? null, libelle: l.libelle, compte: l.compte, debit: l.debit, credit: l.credit, solde: r2(solde), lettrage: l.lettrage ?? null }; });
+    return { ...t, mouvements, debit: r2(ls.reduce((s, l) => s + l.debit, 0)), credit: r2(ls.reduce((s, l) => s + l.credit, 0)), solde: r2(solde) };
+  });
+}
+
+export const TRANCHES_ECHEANCIER = ["Échu", "0 à 30 jours", "31 à 60 jours", "61 à 90 jours", "Plus de 90 jours", "Sans échéance"] as const;
+
+/**
+ * Échéancier des règlements : lignes de tiers non lettrées, classées par date d'échéance par rapport à l'arrêté.
+ * Clients : montants à encaisser ; fournisseurs : montants à payer (positifs).
+ */
+export function echeancier(lignes: (LigneEd & { echeance?: Date | null })[], tiers: TiersEd[], arrete: Date, type: "CLIENT" | "FOURNISSEUR") {
+  const choisis = new Map(tiers.filter((t) => (type === "CLIENT" ? t.compteCollectif.startsWith("41") : t.compteCollectif.startsWith("40"))).map((t) => [t.id, t]));
+  const signe = type === "CLIENT" ? 1 : -1;
+  const out: { tiers: string; code: string; date: Date; echeance: Date | null; piece: string; libelle: string; montant: number; tranche: (typeof TRANCHES_ECHEANCIER)[number] }[] = [];
+  for (const l of lignes) {
+    if (!l.tiersId || l.lettrage || !choisis.has(l.tiersId)) continue;
+    const montant = r2(signe * (l.debit - l.credit));
+    if (!montant) continue;
+    let tranche: (typeof TRANCHES_ECHEANCIER)[number] = "Sans échéance";
+    if (l.echeance) {
+      const j = Math.floor((l.echeance.getTime() - arrete.getTime()) / 86_400_000);
+      tranche = j < 0 ? "Échu" : j <= 30 ? "0 à 30 jours" : j <= 60 ? "31 à 60 jours" : j <= 90 ? "61 à 90 jours" : "Plus de 90 jours";
+    }
+    const t = choisis.get(l.tiersId)!;
+    out.push({ tiers: t.nom, code: t.code, date: l.date, echeance: l.echeance ?? null, piece: "", libelle: l.libelle, montant, tranche });
+  }
+  out.sort((a, b) => (a.echeance?.getTime() ?? Infinity) - (b.echeance?.getTime() ?? Infinity));
+  const totaux = TRANCHES_ECHEANCIER.map((t) => r2(out.filter((x) => x.tranche === t).reduce((s, x) => s + x.montant, 0)));
+  return { lignes: out, tranches: [...TRANCHES_ECHEANCIER], totaux, total: r2(totaux.reduce((s, x) => s + x, 0)) };
+}
+
+export type SectionEd = { id: string; axe: string; code: string; libelle: string };
+
+/** Balance analytique : charges et produits ventilés par section (clé de ventilation en pourcentage de chaque ligne). */
+export function balanceAnalytique(lignes: (LigneEd & { ventilation?: unknown })[], sections: SectionEd[]) {
+  const sDe = new Map(sections.map((s) => [s.id, s]));
+  const m = new Map<string, { section: SectionEd; compte: string; debit: number; credit: number }>();
+  let nonVentile = 0;
+  for (const l of lignes) {
+    if (!/^[67]/.test(l.compte)) continue;
+    const v = Array.isArray(l.ventilation) ? (l.ventilation as { sectionId: string; pct: number }[]) : [];
+    if (!v.length) { nonVentile += l.debit - l.credit; continue; }
+    for (const x of v) {
+      const s = sDe.get(x.sectionId); if (!s) continue;
+      const k = `${s.id}|${l.compte}`;
+      const e = m.get(k) ?? { section: s, compte: l.compte, debit: 0, credit: 0 };
+      e.debit += (l.debit * x.pct) / 100; e.credit += (l.credit * x.pct) / 100; m.set(k, e);
+    }
+  }
+  const parSection = sections.map((s) => {
+    const ls = [...m.values()].filter((x) => x.section.id === s.id).sort((a, b) => a.compte.localeCompare(b.compte)).map((x) => ({ compte: x.compte, intitule: intituleCompte(x.compte), debit: r2(x.debit), credit: r2(x.credit), solde: r2(x.debit - x.credit) }));
+    const charges = r2(ls.filter((l) => l.compte.startsWith("6")).reduce((t, l) => t + l.solde, 0)), produits = r2(-ls.filter((l) => l.compte.startsWith("7")).reduce((t, l) => t + l.solde, 0));
+    return { ...s, lignes: ls, charges, produits, resultat: r2(produits - charges) };
+  }).filter((s) => s.lignes.length);
+  return { sections: parSection, nonVentile: r2(nonVentile) };
+}

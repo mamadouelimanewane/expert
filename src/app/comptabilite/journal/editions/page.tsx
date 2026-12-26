@@ -7,7 +7,8 @@ import { useSearchParams } from "next/navigation";
 // Éditions légales imprimables (Imprimer → Enregistrer au format PDF) : journaux, centralisateur,
 // grand livre, balance générale à six colonnes, balance auxiliaire des tiers.
 type Entete = { dossier: string; ninea: string | null; rccm: string | null; adresse: string | null; cabinet: string | null; exercice: number; debut: string; fin: string; du: string | null; au: string | null; editeLe: string; brouillons: number };
-const TITRES: Record<string, string> = { notes: "Notes annexes et contrôles de la liasse", journal: "Journaux", centralisateur: "Journal centralisateur", "grand-livre": "Grand livre", balance: "Balance générale", tiers: "Balance auxiliaire des tiers" };
+const TITRES: Record<string, string> = { notes: "Notes annexes et contrôles de la liasse", journal: "Journaux", centralisateur: "Journal centralisateur", "grand-livre": "Grand livre", balance: "Balance générale", brouillard: "Brouillard (écritures non validées)", "grand-livre-tiers": "Grand livre des tiers", echeancier: "Échéancier des règlements", analytique: "Balance analytique", immobilisations: "Registre des immobilisations", tiers: "Balance auxiliaire des tiers" };
+const GENERIQUES = new Set(["brouillard", "grand-livre-tiers", "echeancier", "analytique", "immobilisations"]);
 const n = (v: number) => (v ? v.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) : "");
 const dt = (s: string) => new Date(s).toLocaleDateString("fr-FR", { timeZone: "UTC" });
 const th = "border-b border-black text-left px-1 py-0.5 font-semibold";
@@ -25,16 +26,16 @@ function Editions() {
   const e = d.entete;
   return (
     <div className="bg-white text-black text-[10px] leading-tight max-w-[287mm] mx-auto">
-      <style>{`@page { size: A4 ${etat === "balance" || etat === "grand-livre" || etat === "journal" ? "landscape" : "portrait"}; margin: 10mm; } thead { display: table-header-group; } tr { page-break-inside: avoid; }`}</style>
+      <style>{`@page { size: A4 ${etat === "balance" || etat === "grand-livre" || etat === "journal" || etat === "brouillard" || etat === "grand-livre-tiers" || etat === "immobilisations" ? "landscape" : "portrait"}; margin: 10mm; } thead { display: table-header-group; } tr { page-break-inside: avoid; }`}</style>
       <div className="no-print print:hidden mb-3 flex gap-2 items-center text-sm">
         <button className="px-3 py-1.5 rounded bg-slate-800 text-white" onClick={() => window.print()}>Imprimer / enregistrer en PDF</button>
         {feuillesEdition(etat, d).length > 0 && <button className="px-3 py-1.5 rounded border border-slate-400" onClick={() => void exporterXlsx(`${etat} ${e.dossier} ${e.exercice}.xlsx`, feuillesEdition(etat, d))}>Exporter en Excel</button>}
-        {e.brouillons > 0 && <span className="text-amber-700">{e.brouillons} écriture(s) en brouillon ne figurent pas dans cette édition.</span>}
+        {e.brouillons > 0 && etat !== "brouillard" && <span className="text-amber-700">{e.brouillons} écriture(s) en brouillon ne figurent pas dans cette édition.</span>}
       </div>
       <header className="flex justify-between border-b-2 border-black pb-1 mb-2">
         <div><div className="text-sm font-bold">{e.dossier}</div><div>{[e.ninea && `NINEA ${e.ninea}`, e.rccm && `RCCM ${e.rccm}`, e.adresse].filter(Boolean).join(" · ")}</div></div>
         <div className="text-center"><div className="text-base font-bold uppercase">{TITRES[etat] ?? "Édition"}</div><div>Exercice {e.exercice} : du {dt(e.debut)} au {dt(e.fin)}{(e.du || e.au) && ` — période du ${e.du ? dt(e.du) : "début"} au ${e.au ? dt(e.au) : "fin"}`}</div></div>
-        <div className="text-right"><div>{e.cabinet}</div><div>Édité le {new Date(e.editeLe).toLocaleString("fr-FR")}</div><div>Écritures validées</div></div>
+        <div className="text-right"><div>{e.cabinet}</div><div>Édité le {new Date(e.editeLe).toLocaleString("fr-FR")}</div><div>{etat === "brouillard" ? "Écritures en brouillon" : "Écritures validées"}</div></div>
       </header>
 
       {etat === "journal" && (d.journaux as { journal: string; debit: number; credit: number; ecritures: { id: string; numero: number; date: string; piece: string | null; libelle: string; lignes: { compte: string; libelle: string; debit: number; credit: number }[] }[] }[]).map((j) => (
@@ -125,6 +126,18 @@ function Editions() {
           </>
         );
       })()}
+
+      {GENERIQUES.has(etat) && feuillesEdition(etat, d).map((f) => (
+        <section key={f.nom} className="mb-4">
+          <h2 className="font-bold text-xs mb-1">{f.nom}</h2>
+          {f.lignes.length <= 1 ? <p>Aucune donnée pour cette période.</p> : (
+            <table className="w-full border-collapse">
+              <thead><tr>{f.lignes[0].map((c, i) => <th key={i} className={th}>{c}</th>)}</tr></thead>
+              <tbody>{f.lignes.slice(1).map((l, i) => <tr key={i}>{l.map((c, j) => <td key={j} className={typeof c === "number" ? tdr : td}>{typeof c === "number" ? n(c) : c}</td>)}</tr>)}</tbody>
+            </table>
+          )}
+        </section>
+      ))}
 
       <footer className="mt-3 pt-1 border-t border-black text-[9px] text-gray-600">Édition établie à partir des écritures validées et numérotées du journal ; les écritures validées sont intangibles (correction par contrepassation).</footer>
     </div>

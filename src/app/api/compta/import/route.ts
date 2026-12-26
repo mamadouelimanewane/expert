@@ -3,14 +3,15 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { zId } from "@/lib/compta/ids";
-import { aNouveauxDepuisBalance, ecrituresDepuisExport, lireCsv, tiersDepuisFichier, typeDeCollectif } from "@/lib/compta/import-journal";
-import { assurerJournaux, creerEcriture } from "@/lib/compta/serveur";
+import { aNouveauxDepuisBalance, ecrituresDepuisExport, immobilisationsDepuisFichier, lireCsv, paieDepuisFichier, tiersDepuisFichier, typeDeCollectif } from "@/lib/compta/import-journal";
+import { assurerJournaux, chargerParametres, creerEcriture } from "@/lib/compta/serveur";
+import { valeurNetteComptable, type MethodeAmortissement } from "@/lib/amortissement";
 
 export const maxDuration = 300;
 
 // Reprise d'un dossier : fichier d'écritures (FEC, Sage, Odoo, générique) en brouillons, ou balance d'ouverture en à-nouveaux.
 // apercu: true → rien n'est écrit, on renvoie ce qui serait importé.
-const schema = z.object({ clientId: zId, type: z.enum(["ECRITURES", "OUVERTURE", "TIERS"]), contenu: z.string().min(10).max(6_000_000), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), apercu: z.boolean().default(true) });
+const schema = z.object({ clientId: zId, type: z.enum(["ECRITURES", "OUVERTURE", "TIERS", "IMMOBILISATIONS", "PAIE"]), contenu: z.string().min(10).max(6_000_000), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), journal: z.string().regex(/^[A-Z0-9]{1,6}$/).optional(), apercu: z.boolean().default(true) });
 
 export async function POST(req: Request) {
   const { session, denied } = await requireStaff(["ADMIN", "EXPERT", "COLLABORATOR"]);
@@ -29,6 +30,35 @@ export async function POST(req: Request) {
     if (apercu) return NextResponse.json({ apercu: true, tiers: r.tiers.length, nouveaux: nouveaux.length, dejaPresents: r.tiers.length - nouveaux.length, exemples: nouveaux.slice(0, 5), rejets: r.rejets });
     if (nouveaux.length) await prisma.tiersComptable.createMany({ data: nouveaux.map((t) => ({ ...t, delaiPaiementJours: t.delaiPaiementJours ?? 30, clientId, cabinetId: session.cabinetId })) });
     return NextResponse.json({ importes: nouveaux.length, dejaPresents: r.tiers.length - nouveaux.length, rejets: r.rejets });
+  }
+
+  if (type === "IMMOBILISATIONS") {
+    const r = immobilisationsDepuisFichier(table);
+    if (!r.ok) return NextResponse.json({ error: r.raison }, { status: 400 });
+    const existants = new Set((await prisma.fixedAsset.findMany({ where: { clientId }, select: { code: true } })).map((x) => x.code));
+    const nouveaux = r.immos.filter((x) => !existants.has(x.code));
+    // Contrôle : le cumul d'amortissements du fichier, comparé au cumul recalculé à la date de reprise.
+    const reprise = new Date(`${p.data.date ?? `${new Date().getUTCFullYear()}-01-01`}T00:00:00Z`);
+    const ecarts = nouveaux.filter((x) => x.cumulAnterieur > 0 && x.duree).map((x) => {
+      const calc = valeurNetteComptable({ valeurOrigine: x.valeur, dureeAnnees: x.duree, methode: x.mode as MethodeAmortissement, valeurResiduelle: x.residuelle, dateMiseEnService: new Date(`${x.miseEnService ?? x.acquisition}T00:00:00Z`) }, new Date(reprise.getTime() - 86_400_000)).cumul;
+      return { code: x.code, libelle: x.libelle, fichier: x.cumulAnterieur, recalcule: Math.round(calc) };
+    }).filter((e) => Math.abs(e.fichier - e.recalcule) > Math.max(1, e.fichier * 0.01));
+    const total = nouveaux.reduce((t, x) => t + x.valeur, 0);
+    if (apercu) return NextResponse.json({ apercu: true, immobilisations: r.immos.length, nouvelles: nouveaux.length, dejaPresentes: r.immos.length - nouveaux.length, valeurTotale: Math.round(total), exemples: nouveaux.slice(0, 5), ecartsCumul: ecarts.slice(0, 30), rejets: r.rejets });
+    if (nouveaux.length) await prisma.fixedAsset.createMany({ data: nouveaux.map((x) => ({ cabinetId: session.cabinetId, clientId, code: x.code, label: x.libelle, category: x.categorie, purchaseDate: new Date(`${x.acquisition}T00:00:00Z`), serviceDate: x.miseEnService ? new Date(`${x.miseEnService}T00:00:00Z`) : null, value: x.valeur, residualValue: x.residuelle, usefulLifeYears: x.duree ? Math.round(x.duree) : null, depreciationMethod: x.mode, status: "FOUND" as const, supplier: x.fournisseur ?? null })) });
+    return NextResponse.json({ importees: nouveaux.length, dejaPresentes: r.immos.length - nouveaux.length, ecartsCumul: ecarts.length, rejets: r.rejets });
+  }
+
+  if (type === "PAIE") {
+    if (!p.data.date) return NextResponse.json({ error: "Date de l'écriture de paie requise (dernier jour du mois)." }, { status: 400 });
+    const { comptes } = await chargerParametres(clientId);
+    const r = paieDepuisFichier(table, comptes);
+    if (!r.ok) return NextResponse.json({ error: r.raison }, { status: 400 });
+    if (apercu) return NextResponse.json({ apercu: true, salaries: r.salaries, totaux: r.totaux, lignes: r.lignes, avertissements: r.avertissements });
+    const cle = `PAIE-IMPORT:${p.data.date.slice(0, 7)}`;
+    if (await prisma.ecritureComptable.findFirst({ where: { clientId, sourceModule: cle }, select: { id: true } })) return NextResponse.json({ error: "La paie de ce mois a déjà été importée (voir le journal)." }, { status: 409 });
+    const res = await creerEcriture({ clientId, cabinetId: session.cabinetId, journal: p.data.journal ?? "OD", date: p.data.date, piece: `PAIE-${p.data.date.slice(0, 7)}`, libelle: `Paie ${p.data.date.slice(0, 7)} (${r.salaries} salariés)`, lignes: r.lignes, userId: session.id, origine: "IMPORT", sourceModule: cle });
+    return res.erreurs ? NextResponse.json({ error: res.erreurs.join(" ") }, { status: 400 }) : NextResponse.json({ importees: 1, salaries: r.salaries, avertissements: r.avertissements });
   }
 
   if (type === "OUVERTURE") {

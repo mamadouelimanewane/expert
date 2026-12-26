@@ -106,7 +106,7 @@ export default function JournalComptablePage() {
   const [decl, setDecl] = useState<{ type: string; periode: string; montant: number | null; echeance: string; echeanceAConfirmer?: boolean; ecritures: number; calcul: Record<string, unknown> & { simulation?: { is: number; impotMinimum: number; isDu: number; minimumApplique: boolean; tauxIS: number; avertissements: string[] } | null; avertissement?: string | null } } | null>(null);
 
   // Import
-  const [typeImport, setTypeImport] = useState<"ECRITURES" | "OUVERTURE" | "TIERS">("ECRITURES");
+  const [typeImport, setTypeImport] = useState<"ECRITURES" | "OUVERTURE" | "TIERS" | "IMMOBILISATIONS" | "PAIE">("ECRITURES");
   const [contenuImport, setContenuImport] = useState("");
   const [nomFichier, setNomFichier] = useState("");
   const [dateOuverture, setDateOuverture] = useState(`${new Date().getFullYear()}-01-01`);
@@ -252,13 +252,18 @@ export default function JournalComptablePage() {
     if (!f) return;
     if (f.size > 5_500_000) { setMessage({ ok: false, texte: "Fichier trop lourd (5 Mo au plus) : découpez-le par période." }); return; }
     setNomFichier(f.name); setApercuImport(null);
+    if (/\.xlsx?$/i.test(f.name)) {
+      // Classeur Excel : première feuille convertie en texte séparé par des points-virgules.
+      void f.arrayBuffer().then(async (b) => { const XLSX = await import("xlsx"); const wb = XLSX.read(b, { type: "array", cellDates: true }); const ws = wb.Sheets[wb.SheetNames[0]]; setContenuImport(XLSX.utils.sheet_to_csv(ws, { FS: ";", dateNF: "yyyy-mm-dd" })); });
+      return;
+    }
     void f.text().then(setContenuImport);
   };
   const importer = async (apercu: boolean) => {
     const d = await appel("/api/compta/import", { method: "POST", body: JSON.stringify({ clientId, type: typeImport, contenu: contenuImport, date: dateOuverture, apercu }) });
     if (!d) return;
     if (apercu) setApercuImport(d);
-    else { setApercuImport(null); setMessage({ ok: !(d.erreurs?.length), texte: typeImport === "TIERS" ? `${d.importes} tiers importé(s), ${d.dejaPresents} déjà présent(s).` : typeImport === "OUVERTURE" ? `À-nouveaux importés en brouillon (${d.comptes} comptes) : validez-les dans l'onglet Écritures.` : `${d.importees} écriture(s) importée(s) en brouillon, ${d.doublons} doublon(s) ignoré(s), ${d.desequilibreesIgnorees} déséquilibrée(s) écartée(s)${d.tiersCrees ? `, ${d.tiersCrees} tiers créé(s) depuis les comptes auxiliaires` : ""}.${d.erreurs?.length ? " " + d.erreurs.join(" ; ") : ""}` }); void charger(); }
+    else { setApercuImport(null); setMessage({ ok: !(d.erreurs?.length), texte: typeImport === "TIERS" ? `${d.importes} tiers importé(s), ${d.dejaPresents} déjà présent(s).` : typeImport === "IMMOBILISATIONS" ? `${d.importees} immobilisation(s) ajoutée(s) au registre, ${d.dejaPresentes} déjà présente(s).` : typeImport === "PAIE" ? `Écriture de paie créée en brouillon (${d.salaries} salariés) : à valider dans l'onglet Écritures.` : typeImport === "OUVERTURE" ? `À-nouveaux importés en brouillon (${d.comptes} comptes) : validez-les dans l'onglet Écritures.` : `${d.importees} écriture(s) importée(s) en brouillon, ${d.doublons} doublon(s) ignoré(s), ${d.desequilibreesIgnorees} déséquilibrée(s) écartée(s)${d.tiersCrees ? `, ${d.tiersCrees} tiers créé(s) depuis les comptes auxiliaires` : ""}.${d.erreurs?.length ? " " + d.erreurs.join(" ; ") : ""}` }); void charger(); }
   };
   const validerLot = async () => {
     if (!confirm("Valider tous les brouillons de l'exercice, dans l'ordre des dates ? Les écritures validées ne seront plus modifiables.")) return;
@@ -479,6 +484,7 @@ export default function JournalComptablePage() {
             </tbody>
           </table>
           <a className="inline-block text-sm underline text-emerald-700" href={`/comptabilite/liasse-fiscale?clientId=${clientId}&periode=${exercice}-12`}>Produire le bilan, le compte de résultat et la liasse SYSCOHADA de l&apos;exercice {exercice}</a>
+          <a className="ml-4 inline-block text-sm underline text-emerald-700" href={`/comptabilite/export-liasse?clientId=${clientId}&exercice=${exercice}`}>Exporter la liasse contrôlée (Excel, PDF)</a>
           {resultat !== null && <p className="text-sm">Résultat de l&apos;exercice (classes 6 à 8) : <strong>{fmt(resultat) || "0"} FCFA</strong> {resultat >= 0 ? "(bénéfice)" : "(perte)"}</p>}
         </div>
       )}
@@ -637,15 +643,29 @@ export default function JournalComptablePage() {
           <div className="rounded border border-slate-200 p-3 space-y-2">
             <h3 className="font-semibold text-sm">Reprise depuis un autre logiciel</h3>
             <div className="flex flex-wrap gap-3 items-end text-sm">
-              <label>Contenu<br /><select className={champ} value={typeImport} onChange={(e) => { setTypeImport(e.target.value as "ECRITURES" | "OUVERTURE" | "TIERS"); setApercuImport(null); }}><option value="ECRITURES">Écritures (FEC, Sage, Odoo, CSV)</option><option value="OUVERTURE">Balance d&apos;ouverture</option><option value="TIERS">Fichier des tiers (Sage ou autre)</option></select></label>
-              {typeImport === "OUVERTURE" && <label>Date d&apos;ouverture<br /><input type="date" className={champ} value={dateOuverture} onChange={(e) => setDateOuverture(e.target.value)} /></label>}
-              <label>Fichier CSV ou texte<br /><input type="file" accept=".csv,.txt,.tsv" onChange={(e) => lireFichier(e.target.files?.[0])} /></label>
+              <label>Contenu<br /><select className={champ} value={typeImport} onChange={(e) => { setTypeImport(e.target.value as "ECRITURES" | "OUVERTURE" | "TIERS" | "IMMOBILISATIONS" | "PAIE"); setApercuImport(null); }}><option value="ECRITURES">Écritures (FEC, Sage, Odoo, CSV)</option><option value="OUVERTURE">Balance d&apos;ouverture</option><option value="TIERS">Fichier des tiers (Sage ou autre)</option><option value="IMMOBILISATIONS">Registre des immobilisations</option><option value="PAIE">Livre de paie du mois</option></select></label>
+              {(typeImport === "OUVERTURE" || typeImport === "IMMOBILISATIONS" || typeImport === "PAIE") && <label>{typeImport === "PAIE" ? "Date de l'écriture de paie" : typeImport === "IMMOBILISATIONS" ? "Date de reprise (ouverture)" : "Date d'ouverture"}<br /><input type="date" className={champ} value={dateOuverture} onChange={(e) => setDateOuverture(e.target.value)} /></label>}
+              <label>Fichier CSV, texte ou Excel<br /><input type="file" accept=".csv,.txt,.tsv,.xlsx,.xls" onChange={(e) => lireFichier(e.target.files?.[0])} /></label>
               <button disabled={!contenuImport} className="px-3 py-1.5 rounded border border-slate-300 disabled:opacity-50" onClick={() => importer(true)}>Analyser</button>
-              {apercuImport && <button className="px-3 py-1.5 rounded bg-emerald-600 text-white" onClick={() => importer(false)}>Importer en brouillon</button>}
+              {apercuImport && <button className="px-3 py-1.5 rounded bg-emerald-600 text-white" onClick={() => importer(false)}>{typeImport === "IMMOBILISATIONS" ? "Ajouter au registre" : "Importer en brouillon"}</button>}
             </div>
             {nomFichier && <p className="text-xs text-slate-500">{nomFichier}</p>}
             {apercuImport && typeImport === "TIERS" && <p className="text-sm">{String(apercuImport.tiers)} tiers lus, dont {String(apercuImport.nouveaux)} nouveaux et {String(apercuImport.dejaPresents)} déjà présents (non modifiés).{(apercuImport.exemples as { code: string; nom: string; compteCollectif: string }[]).length > 0 && ` Exemples : ${(apercuImport.exemples as { code: string; nom: string; compteCollectif: string }[]).map((t) => `${t.code} ${t.nom} (${t.compteCollectif})`).join(", ")}.`}</p>}
-            {apercuImport && typeImport !== "TIERS" && (typeImport === "ECRITURES" ? (
+            {apercuImport && typeImport === "IMMOBILISATIONS" && (
+              <div className="text-sm space-y-1">
+                <p>{String(apercuImport.immobilisations)} immobilisations lues, dont {String(apercuImport.nouvelles)} nouvelles ({fmt(Number(apercuImport.valeurTotale))} de valeur d&apos;origine) et {String(apercuImport.dejaPresentes)} déjà présentes (code identique, non modifiées).</p>
+                {(apercuImport.ecartsCumul as { code: string; libelle: string; fichier: number; recalcule: number }[]).length > 0 && <p className="text-amber-800">Cumul d&apos;amortissements du fichier différent du cumul recalculé à la date de reprise : {(apercuImport.ecartsCumul as { code: string; libelle: string; fichier: number; recalcule: number }[]).slice(0, 8).map((e) => `${e.code} (${fmt(e.fichier)} contre ${fmt(e.recalcule)})`).join(", ")}. Vérifiez durée, mode et date de mise en service.</p>}
+                {(apercuImport.rejets as string[]).length > 0 && <ul className="list-disc pl-5 text-xs text-amber-800">{(apercuImport.rejets as string[]).slice(0, 10).map((r) => <li key={r}>{r}</li>)}</ul>}
+              </div>
+            )}
+            {apercuImport && typeImport === "PAIE" && (
+              <div className="text-sm space-y-1">
+                <p>{String(apercuImport.salaries)} salariés. Écriture proposée :</p>
+                <table className="text-xs"><tbody>{(apercuImport.lignes as { compte: string; libelle: string; debit: number; credit: number }[]).map((l, i) => <tr key={i}><td className="pr-2">{l.compte}</td><td className="pr-2">{l.libelle}</td><td className="pr-2 text-right">{fmt(l.debit)}</td><td className="text-right">{fmt(l.credit)}</td></tr>)}</tbody></table>
+                {(apercuImport.avertissements as string[]).map((a) => <p key={a} className="text-xs text-amber-800">{a}</p>)}
+              </div>
+            )}
+            {apercuImport && typeImport !== "TIERS" && typeImport !== "IMMOBILISATIONS" && typeImport !== "PAIE" && (typeImport === "ECRITURES" ? (
               <p className="text-sm">Format {String(apercuImport.source)} : {String(apercuImport.ecritures)} écritures ({String(apercuImport.lignes)} lignes) du {String(apercuImport.premiere)} au {String(apercuImport.derniere)}, journaux {(apercuImport.journaux as string[]).join(", ")}.{Number(apercuImport.nbDesequilibrees) > 0 && ` ${String(apercuImport.nbDesequilibrees)} écriture(s) déséquilibrée(s) seront écartées.`}{(apercuImport.rejets as string[]).length > 0 && ` Lignes rejetées : ${(apercuImport.rejets as string[]).slice(0, 5).join(" ; ")}`}</p>
             ) : (
               <p className="text-sm">{String(apercuImport.comptes)} comptes de bilan repris, {String(apercuImport.ignores)} comptes de gestion ignorés ; débit {fmt(Number(apercuImport.totalDebit))}, crédit {fmt(Number(apercuImport.totalCredit))}{Number(apercuImport.ecart) ? ` — écart ${fmt(Number(apercuImport.ecart))} : import refusé tant qu'il subsiste.` : " — équilibrée."}</p>
@@ -655,12 +675,14 @@ export default function JournalComptablePage() {
           <div className="rounded border border-slate-200 p-3 space-y-2">
             <h3 className="font-semibold text-sm">Éditions légales (impression ou PDF)</h3>
             <div className="flex flex-wrap gap-2 text-sm">
-              {[["notes", "Notes annexes et contrôles"], ["journal", "Journaux"], ["centralisateur", "Journal centralisateur"], ["grand-livre", "Grand livre"], ["balance", "Balance à six colonnes"], ["tiers", "Balance des tiers"]].map(([etat, l]) => <a key={etat} className="px-3 py-1.5 rounded border border-slate-300" target="_blank" rel="noreferrer" href={`/comptabilite/journal/editions?clientId=${clientId}&exercice=${exercice}&etat=${etat}`}>{l}</a>)}
+              {[["notes", "Notes annexes et contrôles"], ["journal", "Journaux"], ["centralisateur", "Journal centralisateur"], ["grand-livre", "Grand livre"], ["balance", "Balance à six colonnes"], ["grand-livre-tiers", "Grand livre des tiers"], ["echeancier", "Échéancier"], ["brouillard", "Brouillard"], ["analytique", "Balance analytique"], ["immobilisations", "Registre des immobilisations"], ["tiers", "Balance des tiers"]].map(([etat, l]) => <a key={etat} className="px-3 py-1.5 rounded border border-slate-300" target="_blank" rel="noreferrer" href={`/comptabilite/journal/editions?clientId=${clientId}&exercice=${exercice}&etat=${etat}`}>{l}</a>)}
             </div>
-            <p className="text-xs text-slate-500">Écritures validées seulement. Ouvrez l&apos;édition puis « Imprimer / enregistrer en PDF ».</p>
+            <p className="text-xs text-slate-500">Écritures validées seulement (sauf le brouillard). Chaque édition s&apos;imprime ou s&apos;enregistre en PDF, et s&apos;exporte en Excel.</p>
           </div>
           <div>
             <a className="inline-block px-3 py-2 rounded bg-slate-800 text-white text-sm" href={`/api/compta/export?clientId=${clientId}&exercice=${exercice}`}>Télécharger le fichier des écritures {exercice} (CSV)</a>
+            <a className="ml-2 inline-block px-3 py-2 rounded border border-slate-300 text-sm" href={`/api/compta/reversibilite?clientId=${clientId}`}>Export complet du dossier (réversibilité, JSON)</a>
+            <p className="text-xs text-slate-500">L&apos;export complet contient toutes les données comptables du dossier (écritures de tous les exercices, tiers, immobilisations, emprunts, paramètres, révision) pour le reprendre dans un autre outil. Réservé à l&apos;expert et à l&apos;administrateur.</p>
             <p className="text-xs text-slate-500 mt-1">Écritures validées uniquement, colonnes du format FEC (journal, numéro, dates, compte, pièce, montants, lettrage, date de validation).</p>
           </div>
           <div className="flex gap-2 items-end">

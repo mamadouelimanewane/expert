@@ -174,7 +174,7 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
         { label: "Stocks & Inventaire", href: "/comptabilite/stocks" },
         { label: "Tableau de bord PME", href: "/comptabilite/tableau-bord-pme" },
         { label: "Liasse fiscale", href: "/comptabilite/liasse-fiscale" },
-        { label: "Export Liasse SYSCOHADA", href: "/comptabilite/export-liasse" },
+        { label: "Liasse du dossier (export)", href: "/comptabilite/export-liasse" },
         { label: "Bouclage Liasse SYSCOHADA", href: "/liasse/bouclage" },
         { label: "Mapping Balance ➔ Liasse", href: "/liasse/mapping" },
         { label: "Rapport de Gestion & AGOA", href: "/liasse/rapport-gestion" },
