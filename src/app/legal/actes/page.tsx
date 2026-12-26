@@ -177,7 +177,7 @@ export default function NexusLegalActesPage() {
             <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-2">
                     <Scale className="w-6 h-6 text-indigo-400" />
-                    <h1 className="page-title text-2xl font-bold tracking-tight">Nexus-Legal v2 : Rédacteur d&apos;Actes OHADA</h1>
+                    <h1 className="page-title text-2xl font-bold tracking-tight">Rédaction d&apos;actes OHADA</h1>
                 </div>
                 <p className="page-subtitle text-sm text-muted-foreground">
                     Préparez un projet à partir des informations du dossier. Les règles nationales et les pièces doivent être vérifiées par un professionnel.

@@ -116,7 +116,7 @@ export default function MissionBudgetSentinelPage() {
                 <div>
                     <h1 className="page-title text-2xl font-bold tracking-tight flex items-center gap-2">
                         <Clock className="w-6 h-6 text-primary" />
-                        Sentinelle Budgétaire Boni/Mali & Sizing d&apos;Honoraires
+                        Alertes de budget et calibrage des honoraires
                     </h1>
                     <p className="page-subtitle text-xs text-muted-foreground mt-0.5">
                         Dimensionnement prédictif des honoraires à partir de la balance et détection précoce des dérives de temps.

@@ -1,26 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import {
-    Mail,
-    MessageSquare,
-    PhoneCall,
-    Search,
-    Filter,
-    Star,
-    Archive,
-    MoreHorizontal,
-    Send,
-    Paperclip,
-    MessageCircle,
-    Video,
-    MonitorIcon,
-    AtSign,
-    Plus,
-    Clock,
-    User,
-    Rocket
-} from "lucide-react";
+import { MessageSquare, Star, Archive, Paperclip, MessageCircle, Video, AtSign, Plus, Clock, User, Rocket } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Message {
@@ -229,9 +210,6 @@ export default function CommunicationPage() {
                                             <MessageCircle className="w-4 h-4" />
                                         </button>
                                     </div>
-                                    <button disabled title="Non implémenté : l'envoi de réponse n'est pas encore câblé sur ce canal" className="px-6 py-2.5 bg-slate-700 text-slate-400 rounded-2xl font-bold text-xs flex items-center gap-2 cursor-not-allowed">
-                                        Envoyer <Send className="w-3.5 h-3.5" />
-                                    </button>
                                 </div>
                             </div>
                         </div>

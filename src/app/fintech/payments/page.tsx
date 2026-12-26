@@ -163,7 +163,7 @@ export default function PaymentsPage() {
           </div>
           <div>
             <h1 className="page-title-dark">
-              Hub Paiements Mobile Money
+              Paiements mobile money
             </h1>
             <p className="page-subtitle-dark">
               Initiez des paiements réels Wave, Orange Money et MTN via les API des fournisseurs.

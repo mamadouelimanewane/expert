@@ -1,27 +1,7 @@
 ﻿"use client";
 
 import { useState, useEffect } from "react";
-import {
-    BookOpen,
-    Search,
-    Filter,
-    Copy,
-    Star,
-    StarOff,
-    FileText,
-    Tag,
-    ChevronRight,
-    Plus,
-    Edit3,
-    Download,
-    Info,
-    Scale,
-    Building2,
-    Users,
-    Handshake,
-    Sparkles,
-    Eye
-} from "lucide-react";
+import { BookOpen, Search, Copy, Star, StarOff, FileText, ChevronRight, Download, Info, Scale, Building2, Users, Handshake, Sparkles, Eye } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Clause {
@@ -113,9 +93,6 @@ export default function ClauseBankPage() {
                         </p>
                     </div>
 
-                    <button disabled title="Non implémenté" className="px-8 py-4 bg-white/5 text-slate-500 rounded-2xl font-black uppercase tracking-widest text-[10px] flex items-center gap-3 cursor-not-allowed">
-                        <Plus className="w-5 h-5" /> Nouvelle Clause
-                    </button>
                 </div>
             </div>
 
@@ -270,12 +247,6 @@ export default function ClauseBankPage() {
                             </div>
 
                             <div className="mt-8 flex gap-4">
-                                <button disabled title="Non implémenté : aucun document actif à cibler depuis cette page" className="flex-1 py-4 bg-amber-600/30 text-amber-200/40 rounded-2xl font-black uppercase tracking-widest text-[10px] cursor-not-allowed">
-                                    Insérer dans le document
-                                </button>
-                                <button disabled title="Non implémenté" className="px-8 py-4 bg-white/5 text-slate-600 rounded-2xl font-black uppercase tracking-widest text-[10px] border border-white/10 cursor-not-allowed">
-                                    <Edit3 className="w-4 h-4" />
-                                </button>
                             </div>
                         </div>
                     ) : (

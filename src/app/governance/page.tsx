@@ -1,25 +1,7 @@
 ﻿"use client";
 
 import { useState, useEffect } from "react";
-import {
-    Gavel,
-    Users,
-    FileText,
-    Calendar,
-    Plus,
-    Search,
-    ChevronRight,
-    ArrowUpRight,
-    Scale,
-    History,
-    MoreVertical,
-    CheckCircle2,
-    Clock,
-    UserPlus,
-    BookOpen,
-    ShieldCheck,
-    Download
-} from "lucide-react";
+import { Gavel, Users, FileText, Calendar, Search, Scale, Clock, BookOpen, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface HeatmapClient {
@@ -79,12 +61,6 @@ export default function GovernancePage() {
                 </div>
 
                 <div className="flex gap-4 relative z-10">
-                    <button disabled title="Non implémenté" className="px-6 py-3 bg-slate-800/50 text-slate-600 rounded-2xl font-black uppercase tracking-widest text-[10px] border border-white/5 flex items-center gap-2 cursor-not-allowed">
-                        <BookOpen className="w-4 h-4" /> Registres Numériques
-                    </button>
-                    <button disabled title="Non implémenté" className="px-6 py-3 bg-primary/30 text-primary-foreground/70/50 rounded-2xl font-black uppercase tracking-widest text-[10px] flex items-center gap-2 cursor-not-allowed">
-                        <Plus className="w-4 h-4" /> Créer un Acte
-                    </button>
                 </div>
             </div>
 
@@ -128,9 +104,6 @@ export default function GovernancePage() {
                             <h3 className="text-2xl font-black text-white">{entities.length}</h3>
                         </div>
                     </div>
-                    <button disabled title="Non implémenté" className="w-full py-2 bg-white/5 text-white/40 text-[10px] font-black uppercase rounded-xl border border-white/10 cursor-not-allowed">
-                        Consulter les archives
-                    </button>
                 </div>
             </div>
 
@@ -225,12 +198,6 @@ export default function GovernancePage() {
                                     </td>
                                     <td className="px-8 py-6 text-right">
                                         <div className="flex justify-end gap-2">
-                                            <button disabled title="Non implémenté" className="p-2.5 rounded-xl text-slate-700 cursor-not-allowed border border-transparent">
-                                                <FileText className="w-4 h-4" />
-                                            </button>
-                                            <button disabled title="Non implémenté" className="p-2.5 rounded-xl text-slate-700 cursor-not-allowed border border-transparent">
-                                                <MoreVertical className="w-4 h-4" />
-                                            </button>
                                         </div>
                                     </td>
                                 </tr>

@@ -99,7 +99,7 @@ export default function RapprochementIaPage() {
             <span>Plaid / Bridge Standard</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
-            Hub Intégration Bancaire & Rapprochement IA
+            Rapprochement bancaire assisté
           </h1>
           <p className="text-sm text-slate-400 mt-1">
             Suggestions de rapprochement calculées sur les mouvements bancaires et factures réellement ouverts dans le cabinet.

@@ -1,25 +1,7 @@
 ﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
-import {
-    Factory,
-    Boxes,
-    PackagePlus,
-    TrendingUp,
-    AlertTriangle,
-    Search,
-    Filter,
-    ArrowUpRight,
-    ArrowDownRight,
-    DollarSign,
-    PackageCheck,
-    Truck,
-    Settings,
-    BarChart4,
-    Thermometer,
-    Cog,
-    Calculator
-} from "lucide-react";
+import { Factory, Boxes, PackagePlus, TrendingUp, AlertTriangle, Search, Filter, ArrowUpRight, PackageCheck, Settings, BarChart4, Thermometer, Cog, Calculator } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -104,9 +86,6 @@ export default function ManufacturingPortfolioPage() {
                     <Link href="/industries/manufacturing/machinery" className="px-6 py-3 bg-white/5 hover:bg-slate-800 text-white rounded-xl font-bold transition-all border border-white/10 flex items-center gap-2">
                         <Cog className="w-4 h-4" /> Parc Machines
                     </Link>
-                    <button disabled title="Non implémenté" className="px-6 py-3 bg-slate-800/50 text-slate-500 rounded-xl font-bold cursor-not-allowed flex items-center gap-2">
-                        <BarChart4 className="w-4 h-4" /> Rapport de Gestion
-                    </button>
                 </div>
             </div>
 

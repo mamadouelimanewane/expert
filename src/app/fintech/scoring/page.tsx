@@ -115,9 +115,6 @@ export default function CreditScoringPage() {
                     <button onClick={evaluateScore} disabled={evaluating || !clientId} className="flex items-center gap-2 px-4 py-2 border border-border/50 hover:bg-muted/50 rounded-xl text-sm font-bold transition-colors disabled:opacity-50">
                         <RefreshCw className={`w-4 h-4 ${evaluating ? 'animate-spin text-amber-500' : ''}`} /> Recalculer
                     </button>
-                    <button disabled title="Non implémenté : aucune intégration bancaire n'existe" className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-muted text-muted-foreground opacity-50 cursor-not-allowed">
-                        Transmettre aux Banques <ExternalLink className="w-4 h-4" />
-                    </button>
                 </div>
             </header>
 

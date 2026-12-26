@@ -79,7 +79,7 @@ export default function AgentSentinelCloturePage() {
             </span>
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-white mt-2">
-            Surveillance & Audit Autonome de Clôture
+            Surveillance de la clôture
           </h1>
           <p className="text-slate-400 text-sm mt-1">
             Détection automatique des anomalies de balance, régularisation des comptes de tiers et génération d&apos;OD

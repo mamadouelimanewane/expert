@@ -2,18 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { CompteRenduIA } from "@/components/reunions/CompteRenduIA";
-import {
-    Calendar as CalendarIcon,
-    Video,
-    FileText,
-    Clock,
-    UserPlus,
-    MoreVertical,
-    Loader2,
-    Save,
-    Plus,
-    X
-} from "lucide-react";
+import { Calendar as CalendarIcon, Video, Clock, UserPlus, Loader2, Save, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Meeting {
@@ -320,9 +309,6 @@ export default function AgendaPage() {
                                             <span className="sm:hidden">Visio</span>
                                         </a>
                                     )}
-                                    <button disabled title="Non implémenté" className="p-2.5 bg-slate-800/50 text-slate-600 rounded-xl border border-slate-700 cursor-not-allowed">
-                                        <MoreVertical className="w-5 h-5" />
-                                    </button>
                                 </div>
                             </div>
 
@@ -353,10 +339,6 @@ export default function AgendaPage() {
 
                                         <div className="flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 pt-2">
                                             <CompteRenduIA meetingId={selectedMeeting.id} texte={notes} avecClient={!!selectedMeeting.clientId} onTexte={(t) => { setNotes(t); setSaved(false); }} />
-                                            <button disabled title="Non implémenté : aucun moteur de génération PDF n'est encore connecté" className="px-4 py-2 bg-slate-800/50 text-slate-600 rounded-lg text-xs sm:text-sm font-medium border border-slate-700 flex items-center justify-center gap-2 cursor-not-allowed">
-                                                <FileText className="w-4 h-4" />
-                                                Exporter PDF
-                                            </button>
                                         </div>
                                     </div>
                                 </div>

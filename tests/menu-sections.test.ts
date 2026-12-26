@@ -125,3 +125,11 @@ describe("liens du menu latéral", () => {
         expect(morts).toEqual([]);
     });
 });
+
+import { ordonnerSections } from "@/lib/menu-sections";
+describe("ordre des sections", () => {
+    it("place le cœur de métier en tête", () => {
+        const m = [{ header: "PILOTAGE DU CABINET" }, { label: "a" }, { header: "PRODUCTION COMPTABLE" }, { label: "b" }, { header: "INCONNUE" }, { label: "c" }];
+        expect(ordonnerSections(m as { header?: string }[]).map((x) => (x as { header?: string; label?: string }).header ?? (x as { label?: string }).label)).toEqual(["PRODUCTION COMPTABLE", "b", "PILOTAGE DU CABINET", "a", "INCONNUE", "c"]);
+    });
+});

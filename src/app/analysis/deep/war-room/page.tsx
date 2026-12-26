@@ -101,7 +101,7 @@ export default function PartnerWarRoom() {
                             </span>
                         </div>
                         <h2 className="page-title">
-                            War Room <span className="text-rose-500">Stratégique</span>
+                            Cellule <span className="text-rose-500">d&apos;enquête</span>
                         </h2>
                         <p className="page-subtitle">
                             Dossiers en retard, alertes de fraude ouvertes et conformité KYC sur le portefeuille réel.

@@ -105,7 +105,7 @@ export default function CopiloteVocalTerroirPage() {
             </span>
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-white mt-2">
-            Copilote Vocal « Terroir » & WhatsApp Audio
+            Saisie vocale et messages audio WhatsApp
           </h1>
           <p className="text-slate-400 text-sm mt-1">
             Compréhension NLP des notes vocales en Wolof, Dioula/Nouchi, Bambara et Haoussa ➔ Écritures de caisse automatiques

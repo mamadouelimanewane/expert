@@ -164,7 +164,7 @@ export default function WealthOptimizerPage() {
                         <Gem className="w-3 h-3" /> Stratégie Patrimoniale & Dirigeant
                     </div>
                     <h1 className="page-title-dark">
-                        Wealth Optimizer
+                        Patrimoine et rémunération du dirigeant
                     </h1>
                     <p className="page-subtitle-dark max-w-2xl text-lg leading-relaxed">
                         Suivi du patrimoine personnel du dirigeant : immobilier, parts sociales et placements.

@@ -2,11 +2,7 @@
 import { EmptyState } from "@/components/ui/EmptyState";
 
 import { useState, useEffect, useRef } from "react";
-import {
-    Folder, FileText, UploadCloud, MoreVertical, Share2, Download,
-    Eye, Lock, Search, Sparkles, Filter, ArrowRight, CheckCircle2,
-    X, LayoutGrid, List, AlertTriangle, ShieldCheck, Mail, Clock
-} from "lucide-react";
+import { Folder, FileText, UploadCloud, Download, Eye, Lock, Search, Sparkles, Filter, CheckCircle2, LayoutGrid, List, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface DocFile {
@@ -119,9 +115,6 @@ export default function SmartGEDPage() {
                     </p>
                 </div>
                 <div className="relative z-10 flex gap-4">
-                    <button disabled title="Non implémenté" className="px-6 py-3 bg-slate-800/50 text-slate-500 rounded-2xl font-black uppercase tracking-widest text-xs flex items-center gap-2 cursor-not-allowed">
-                        <Share2 className="w-4 h-4" /> Partager un dossier
-                    </button>
                     <input ref={fileInputRef} type="file" className="hidden" accept="image/*,application/pdf" onChange={handleFileSelected} />
                     <button
                         onClick={handleUploadClick}
@@ -268,7 +261,6 @@ export default function SmartGEDPage() {
                                                 <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                     <a href={file.fileUrl} target="_blank" rel="noreferrer" title="Voir" className="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-400 transition-colors"><Eye className="w-4 h-4" /></a>
                                                     <a href={file.fileUrl} download={file.name} title="Télécharger" className="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-400 transition-colors"><Download className="w-4 h-4" /></a>
-                                                    <button disabled title="Non implémenté" className="p-2 rounded-lg text-slate-700 cursor-not-allowed"><MoreVertical className="w-4 h-4" /></button>
                                                 </div>
                                             </td>
                                         </tr>
@@ -284,7 +276,6 @@ export default function SmartGEDPage() {
                                         <div className="p-3 bg-slate-800 rounded-2xl">
                                             <FileText className="w-6 h-6 text-primary" />
                                         </div>
-                                        <button disabled title="Non implémenté" className="p-2 text-slate-700 cursor-not-allowed"><MoreVertical className="w-4 h-4" /></button>
                                     </div>
                                     <h4 className="font-bold text-white text-sm mb-1 truncate">{file.name}</h4>
                                     <p className="text-[10px] text-slate-500 mb-4">{file.size} · {new Date(file.date).toLocaleDateString()}</p>

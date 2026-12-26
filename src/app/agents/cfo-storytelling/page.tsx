@@ -86,7 +86,7 @@ export default function AgentCfoStorytellingPage() {
             </span>
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-white mt-2">
-            Storytelling Financier & Synthèse Décisionnelle
+            Synthèse financière commentée pour le dirigeant
           </h1>
           <p className="text-slate-400 text-sm mt-1">
             Traduction vulgarisée des chiffres comptables SYSCOHADA en récits stratégiques pour Directeurs Généraux et Conseils

@@ -1,22 +1,7 @@
 ﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
-import {
-    Inbox,
-    CheckSquare,
-    Mail,
-    Clock,
-    AlertCircle,
-    User,
-    ArrowRight,
-    Star,
-    MoreHorizontal,
-    Search,
-    Filter,
-    CheckCircle2,
-    MessageSquare,
-    Paperclip
-} from "lucide-react";
+import { Inbox, CheckSquare, Mail, Clock, ArrowRight, Star, Search, Filter, CheckCircle2, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Element de la file de triage, issu de /api/communications/hub. */
@@ -100,31 +85,18 @@ export default function TriagePage() {
                     </p>
                 </div>
                 <div className="flex gap-3">
-                    <button disabled title="Non implémenté" className="px-6 py-3 bg-white/5 text-slate-600 rounded-xl font-bold border border-white/10 flex items-center gap-2 cursor-not-allowed">
-                        <CheckSquare className="w-4 h-4" /> Créer Tâche
-                    </button>
-                    <button disabled title="Non implémenté" className="px-6 py-3 bg-slate-800 text-slate-600 rounded-xl font-bold flex items-center gap-2 cursor-not-allowed">
-                        <Mail className="w-4 h-4" /> Nouveau Email
-                    </button>
                 </div>
             </div>
 
             {/* Triage Dashboard */}
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
 
-                {/* Sidebar Filter — seul "Triage" reflete un etat reel (non-lus) ;
-                    les autres vues (tâches assignees, brouillons, envoyes...) ne sont
-                    pas encore implementees, elles ne sont donc pas cliquables. */}
+                {/* Filtre : seul « Triage » reflète un état réel (non-lus). */}
                 <div className="space-y-2">
                     <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-sky-500/10 text-sky-400 font-bold">
                         <span>Triage</span>
                         <span className="bg-sky-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{nonLus.length}</span>
                     </div>
-                    {["À faire", "Assigné à d'autres", "Brouillons", "Envoyés", "Terminés"].map((label, i) => (
-                        <div key={i} title="Non implémenté" className="flex items-center justify-between px-4 py-3 rounded-xl text-slate-600 cursor-not-allowed">
-                            <span>{label}</span>
-                        </div>
-                    ))}
 
                     <div className="pt-8 text-xs font-bold text-slate-500 uppercase tracking-widest px-4 mb-2">Espaces de Travail</div>
                     {workspaces.length === 0 ? (

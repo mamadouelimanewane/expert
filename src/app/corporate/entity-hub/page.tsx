@@ -59,7 +59,7 @@ export default function NexusEntityHubPage() {
                             </span>
                         </div>
                         <h2 className="page-title">
-                            Nexus <span className="text-amber-400">Entity Hub</span>
+                            Sociétés <span className="text-amber-400">du groupe</span>
                         </h2>
                         <p className="page-subtitle">
                             Pilotez vos filiales, gérez vos organes de gouvernance et automatisez vos Assemblées Générales conformément à l'Acte Uniforme OHADA.

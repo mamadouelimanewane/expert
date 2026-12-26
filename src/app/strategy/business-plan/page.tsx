@@ -1,32 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
-import {
-    TrendingUp,
-    Target,
-    Users,
-    DollarSign,
-    BarChart3,
-    PieChart,
-    Rocket,
-    Globe,
-    Zap,
-    Download,
-    Eye,
-    ChevronRight,
-    Edit3,
-    Plus,
-    Minus,
-    Calculator,
-    Shield,
-    Lightbulb,
-    Presentation,
-    RefreshCw,
-    Sparkles,
-    Building2,
-    Briefcase,
-    LineChart
-} from "lucide-react";
+import { Target, DollarSign, PieChart, Rocket, Globe, Zap, Plus, Calculator, Shield, Lightbulb, Presentation, RefreshCw, Sparkles, Building2, LineChart } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -420,10 +395,6 @@ function ValuationSection({ valuation }: any) {
                         </div>
 
                         <div className="pt-8 border-t border-slate-700/50">
-                            <button disabled title="Non implémenté" className="w-full py-4 bg-primary/50 text-white/50 rounded-2xl font-bold cursor-not-allowed flex items-center justify-center gap-3">
-                                <Briefcase className="w-5 h-5" />
-                                Générer un mémorandum d'investissement (non disponible)
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -457,10 +428,6 @@ function DeckSection({ projectName }: any) {
                     </h3>
                     <p className="text-slate-500 text-sm mt-1">Trame indicative à personnaliser — pas un contenu généré pour {projectName || "votre projet"}.</p>
                 </div>
-                <button disabled title="Non implémenté" className="px-4 py-2 bg-slate-800/50 text-slate-500 rounded-lg text-xs font-bold border border-slate-700 flex items-center gap-2 cursor-not-allowed">
-                    <Download className="w-4 h-4" />
-                    Exporter .PPTX (non disponible)
-                </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">

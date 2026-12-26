@@ -185,7 +185,7 @@ export default function CoCounselPage() {
                 <div>
                     <h1 className="page-title text-2xl font-bold tracking-tight flex items-center gap-2">
                         <Sparkles className="w-6 h-6 text-primary" />
-                        Nexus Legal & Tax Co-Counsel
+                        Assistant juridique et fiscal
                     </h1>
                     <p className="page-subtitle text-xs text-muted-foreground mt-0.5">
                         Intelligence artificielle juridique et fiscale spécialisée OHADA, Actes Uniformes et CGI régionaux.

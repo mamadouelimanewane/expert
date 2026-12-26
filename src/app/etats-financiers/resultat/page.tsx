@@ -101,9 +101,6 @@ function ResultatPageContenu() {
                     >
                         <Printer size={16} /> Imprimer
                     </a>
-                    <button disabled title="Non implémenté" className="flex items-center gap-2 rounded-lg bg-slate-200 px-3 py-2 text-sm font-medium text-slate-500 cursor-not-allowed dark:bg-slate-800 dark:text-slate-500">
-                        <Download size={16} /> Exporter Excel
-                    </button>
                 </div>
             </div>
 

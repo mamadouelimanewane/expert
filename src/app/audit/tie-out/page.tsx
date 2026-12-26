@@ -88,7 +88,7 @@ export default function TieOutIntegritePage() {
           <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-cyan-400 font-semibold mb-1">
             <span>FloQast Standard</span><span>•</span><span>Sceau Cryptographique SYSCOHADA</span>
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Tie-Out Anti-Altération — Gardien de Clôture</h1>
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Contrôle d'intégrité de la liasse après validation</h1>
           <p className="text-sm text-slate-400 mt-1">
             Détecte toute modification post-validation des sections de liasse. Empreinte cryptographique par section.
           </p>

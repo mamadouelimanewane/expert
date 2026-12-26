@@ -152,7 +152,7 @@ export default function PartnerDashboardPage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight">
-              Dashboard Associés & Gouvernance Cabinet
+              Gouvernance du cabinet et tableau des associés
             </h1>
             <p className="text-sm text-muted-foreground">
               Suivi des objectifs de facturation, délai moyen de règlement (DSO) et pipeline d'affaires

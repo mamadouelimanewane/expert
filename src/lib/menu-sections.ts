@@ -23,8 +23,16 @@ export function hrefActif<T extends EntreeMenu>(entrees: T[], pathname: string):
  * afficher en tête. Le préfixe le plus long l'emporte. Couverture vérifiée
  * par tests/menu-sections.test.ts sur l'inventaire complet de src/app.
  */
-/** Les 12 modules de Cabinet 360, dans l'ordre de la barre latérale et de la page d'accueil. */
-export const MODULES_CABINET = ["PILOTAGE DU CABINET", "CLIENTS & RELATION", "MISSIONS & HONORAIRES", "AGENTS IA", "PRODUCTION COMPTABLE", "CLÔTURE & ÉTATS FINANCIERS", "FISCALITÉ, PAIE & SOCIAL", "AUDIT & COMMISSARIAT AUX COMPTES", "GRANDES ENTREPRISES & GROUPES", "CONSEIL & STRATÉGIE", "TPE, MOBILE MONEY & FINTECH", "PLATEFORME, SÉCURITÉ & MIGRATION"] as const;
+/** Les 12 modules de Cabinet 360, dans l'ordre de la barre latérale : le cœur de métier d'abord. */
+export const MODULES_CABINET = ["PRODUCTION COMPTABLE", "CLÔTURE & ÉTATS FINANCIERS", "FISCALITÉ, PAIE & SOCIAL", "AUDIT & COMMISSARIAT AUX COMPTES", "CLIENTS & RELATION", "MISSIONS & HONORAIRES", "PILOTAGE DU CABINET", "CONSEIL & STRATÉGIE", "GRANDES ENTREPRISES & GROUPES", "TPE, MOBILE MONEY & FINTECH", "AGENTS IA", "PLATEFORME, SÉCURITÉ & MIGRATION"] as const;
+
+/** Range les sections d'un menu plat (en-têtes + liens) dans l'ordre de MODULES_CABINET : le cœur de métier d'abord. */
+export function ordonnerSections<T extends { header?: string }>(entrees: T[], ordre: readonly string[] = MODULES_CABINET): T[] {
+    const sections: T[][] = [];
+    for (const x of entrees) { if (x.header !== undefined) sections.push([x]); else sections[sections.length - 1]?.push(x); }
+    const rang = (h?: string) => { const i = ordre.indexOf(h ?? ""); return i < 0 ? ordre.length : i; };
+    return sections.sort((a, b) => rang(a[0].header) - rang(b[0].header)).flat();
+}
 
 /**
  * Titre affiché pour chaque section de la barre latérale. Les en-têtes internes sont en capitales ;

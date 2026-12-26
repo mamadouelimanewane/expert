@@ -155,7 +155,7 @@ export default function ClotureCollaborativePage() {
                                 )}
                             </div>
                             <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white" style={{ color: "#ffffff" }}>
-                                Copilot de Clôture Collaborative (Cycles SYSCOHADA)
+                                Clôture avec le client, cycle par cycle
                             </h1>
                             <p className="text-sm text-emerald-100/80 mt-1 max-w-2xl">
                                 Suivez en temps réel l&apos;avancement des pièces d&apos;inventaire au 31/12 pour {dossierActif.nom}, relancez le dirigeant en 1 clic et verrouillez l&apos;exercice.

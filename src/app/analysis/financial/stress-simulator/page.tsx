@@ -1,28 +1,7 @@
 ﻿"use client";
 
 import { useState, useMemo } from "react";
-import {
-    TrendingUp,
-    TrendingDown,
-    Zap,
-    Users,
-    ArrowUpRight,
-    ArrowDownRight,
-    Search,
-    Filter,
-    Activity,
-    AlertCircle,
-    CheckCircle2,
-    Calendar,
-    Sparkles,
-    BarChart3,
-    PieChart,
-    Target,
-    Briefcase,
-    Globe2,
-    Coins,
-    SlidersHorizontal
-} from "lucide-react";
+import { TrendingUp, Activity, CheckCircle2, Target, Coins, SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function CashFlowStressSimulatorPage() {
@@ -79,9 +58,6 @@ export default function CashFlowStressSimulatorPage() {
                     </div>
 
                     <div className="flex gap-4">
-                        <button disabled title="Non implémenté" className="px-8 py-4 bg-white/5 text-slate-500 rounded-2xl font-black uppercase tracking-widest text-[10px] flex items-center gap-3 cursor-not-allowed">
-                            <Sparkles className="w-5 h-5" /> Optimiser par l'IA
-                        </button>
                     </div>
                 </div>
             </div>

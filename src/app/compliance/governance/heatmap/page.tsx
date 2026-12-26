@@ -1,25 +1,7 @@
 ﻿"use client";
 
 import { useState, useEffect } from "react";
-import {
-    Activity,
-    ShieldCheck,
-    TrendingUp,
-    Zap,
-    Users,
-    ArrowUpRight,
-    Search,
-    Filter,
-    Radar,
-    Flame,
-    Grid,
-    LayoutGrid,
-    AlertTriangle,
-    CheckCircle2,
-    Clock,
-    Gavel,
-    Globe2
-} from "lucide-react";
+import { Grid, AlertTriangle, Gavel } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const COLUMNS = [
@@ -78,9 +60,6 @@ export default function GovernanceHeatmapPage() {
                     </div>
 
                     <div className="flex gap-4">
-                        <button disabled title="Non implémenté" className="px-8 py-4 bg-white/5 text-slate-500 rounded-2xl font-black uppercase tracking-widest text-[10px] flex items-center gap-3 cursor-not-allowed">
-                            <Zap className="w-5 h-5" /> Relancer Tout le Portefeuille
-                        </button>
                     </div>
                 </div>
             </div>
@@ -188,9 +167,6 @@ export default function GovernanceHeatmapPage() {
                     <p className="text-sm text-slate-400 leading-relaxed font-medium mb-6">
                         {clients.filter(c => c.status.mandats === 'expiring').length} mandat{clients.filter(c => c.status.mandats === 'expiring').length > 1 ? "s" : ""} arrivant à terme d'ici 30 jours, calculé sur le portefeuille chargé ci-dessus.
                     </p>
-                    <button disabled title="Non implémenté" className="w-full py-4 bg-white/5 rounded-2xl text-[10px] font-black uppercase tracking-widest text-slate-500 border border-white/10 cursor-not-allowed">
-                        Gérer les Mandats Stratégiques
-                    </button>
                 </div>
             </div>
         </div>

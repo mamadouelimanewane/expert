@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Users, Building2, Search, MoreHorizontal, MapPin, Phone, FileText, LayoutGrid, List, Activity, Globe, Briefcase, MessageSquare, ArrowUpRight, Copy, ExternalLink } from "lucide-react";
+import { Users, Building2, Search, MapPin, Phone, FileText, LayoutGrid, List, Activity, Globe, Briefcase, MessageSquare, ArrowUpRight, Copy, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Client } from "@/types/prisma";
 import { ResponsiveDataList } from "@/components/layout/ResponsiveComponents";
@@ -289,9 +289,6 @@ export default function ClientsPage() {
                                                         </span>
                                                     </td>
                                                     <td className="px-8 py-6 text-right">
-                                                        <button disabled title="Non implémenté" onClick={(e) => e.preventDefault()} className="p-2 rounded-xl text-slate-700 cursor-not-allowed">
-                                                            <MoreHorizontal className="w-5 h-5" />
-                                                        </button>
                                                     </td>
                                                 </tr>
                                             );

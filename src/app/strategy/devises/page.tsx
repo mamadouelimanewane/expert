@@ -64,7 +64,7 @@ export default function DevisesPage() {
                         <div className="p-2 bg-purple-500/10 text-purple-500 rounded-xl">
                             <Globe className="w-6 h-6" />
                         </div>
-                        <h1 className="page-title mb-0">Hub Multi-Devises</h1>
+                        <h1 className="page-title mb-0">Conversion et suivi des devises</h1>
                     </div>
                     <p className="page-subtitle mb-0">Gestion du risque de change et conversion en temps réel.</p>
                 </div>

@@ -1,21 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import {
-    Database,
-    UploadCloud,
-    FileSpreadsheet,
-    FileCode,
-    RefreshCw,
-    Search,
-    Layers,
-    Activity,
-    HardDrive,
-    Trash2,
-    Sparkles,
-    ShieldCheck,
-    AlertTriangle
-} from "lucide-react";
+import { Database, FileSpreadsheet, FileCode, RefreshCw, Search, Layers, Activity, HardDrive, Trash2, Sparkles, ShieldCheck, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Dataset {
@@ -95,10 +81,6 @@ export default function DataCenterPage() {
                     </div>
 
                     <div className="flex gap-4">
-                        <button disabled title="Non implémenté : utilisez le module Scan OCR pour importer une pièce" className="px-8 py-4 bg-white/5 text-white/40 rounded-2xl font-black uppercase tracking-widest text-[10px] flex items-center gap-3 cursor-not-allowed">
-                            <UploadCloud className="w-5 h-5" />
-                            Importer un fichier
-                        </button>
                     </div>
                 </div>
             </div>

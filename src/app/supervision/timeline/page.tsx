@@ -1,24 +1,7 @@
 ﻿"use client";
 
 import { useState, useEffect } from "react";
-import {
-    Activity,
-    FileText,
-    CreditCard,
-    MessageSquare,
-    AlertCircle,
-    CheckCircle2,
-    Clock,
-    Filter,
-    Search,
-    MoreHorizontal,
-    ArrowUpRight,
-    Zap,
-    Download,
-    Eye,
-    User,
-    Loader2
-} from "lucide-react";
+import { Activity, FileText, CreditCard, AlertCircle, MoreHorizontal, Zap, Eye, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -90,7 +73,7 @@ export default function SupervisionTimelinePage() {
                         <Activity className="w-3 h-3" /> Supervision Temps Réel
                     </div>
                     <h1 className="page-title-dark">
-                        Flux d'Activité Live
+                        Activité de l'équipe en direct
                     </h1>
                     <p className="page-subtitle-dark">
                         Surveillez en temps réel les actions effectuées dans votre cabinet.
@@ -98,9 +81,6 @@ export default function SupervisionTimelinePage() {
                     </p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto z-10">
-                    <button disabled title="Non implémenté" className="px-4 py-2 bg-white/5 text-slate-600 rounded-xl font-bold text-xs uppercase tracking-widest border border-white/10 flex items-center justify-center gap-2 cursor-not-allowed">
-                        <Filter className="w-4 h-4" /> Filtrer
-                    </button>
                     <button onClick={() => { setLoading(true); fetchLogs(); }} className="px-6 py-3 bg-sky-600 hover:bg-sky-500 text-white rounded-xl font-black uppercase tracking-widest text-[10px] transition-all shadow-xl shadow-sky-600/30 flex items-center justify-center gap-2 active:scale-95">
                         <Zap className="w-4 h-4" /> Actualiser
                     </button>

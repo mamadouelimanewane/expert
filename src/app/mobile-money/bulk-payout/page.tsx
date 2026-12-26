@@ -83,7 +83,7 @@ export default function BulkPayoutPage() {
                                 <span className="text-xs text-emerald-200/80">Pilier 4 · Émission de Virements de Masse (Bulk Payout)</span>
                             </div>
                             <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white" style={{ color: "#ffffff" }}>
-                                Cockpit de Paiements Groupés Mobile Money
+                                Paiements groupés par mobile money
                             </h1>
                             <p className="text-sm text-emerald-100/80 mt-1 max-w-2xl">
                                 Règlement direct des salaires et factures fournisseurs via Wave Business et Orange Money B2B, avec calcul automatique des frais et lettrage comptable instantané.

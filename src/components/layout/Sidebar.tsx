@@ -73,7 +73,7 @@ import {
     Building2
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { hrefActif, libelleSection, ordonnerMenu, sousMenuPour, entreeSousMenuActive } from "@/lib/menu-sections";
+import { hrefActif, libelleSection, ordonnerMenu, ordonnerSections, sousMenuPour, entreeSousMenuActive } from "@/lib/menu-sections";
 import { TOUS_LES_ECRANS } from "@/lib/navigation/routes";
 
 import { useTheme } from "@/context/ThemeContext";
@@ -89,7 +89,7 @@ type SearchResult = { id: string; type: "CLIENT" | "MISSION" | "FACTURE" | "DOCU
 // dans /plan). Chaque destination n'apparaît qu'une fois : les anciens
 // doublons (/audit, /billing, /dashboard/whatsapp-bot, deux entrées « temps »)
 // rendaient la barre illisible et faisaient hésiter sur le bon lien.
-const menuItems: MenuItem[] = [
+const menuItemsBruts: MenuItem[] = [
     { header: "PILOTAGE DU CABINET" },
     { icon: Bell, label: "Boîte de réception", href: "/inbox" },
     { icon: Smartphone, label: "Ma journée (mobile)", href: "/mobile" },
@@ -215,6 +215,9 @@ const menuItems: MenuItem[] = [
     { icon: Users, label: "Programme partenaire", href: "/partenaires" },
     { icon: Network, label: "Plan de l'application", href: "/plan" },
 ];
+// Cœur de métier en tête (tenue, clôture, fiscalité, audit), puis le cabinet, puis le reste.
+const menuItems: MenuItem[] = ordonnerSections(menuItemsBruts);
+
 
 export function Sidebar() {
     const pathname = usePathname();

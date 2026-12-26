@@ -344,12 +344,6 @@ export default function DeclarationsPage() {
                                     <CheckCircle2 className="w-4 h-4" /> Ouvrir la télétransmission
                                 </Link>
                                 <div className="grid grid-cols-2 gap-3">
-                                    <button disabled title="Non implémenté" className="py-3 bg-slate-800/40 text-slate-600 rounded-xl font-bold text-xs border border-white/5 cursor-not-allowed">
-                                        Aperçu PDF
-                                    </button>
-                                    <button disabled title="Non implémenté" className="py-3 bg-slate-800/40 text-slate-600 rounded-xl font-bold text-xs border border-white/5 cursor-not-allowed">
-                                        Justificatifs
-                                    </button>
                                 </div>
                                 {selectedDecl.rawStatus === "DRAFT" && <button onClick={() => transitionDeclaration("PENDING", {})} className="w-full rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs font-bold text-amber-200">Soumettre à la revue interne</button>}
                                 {selectedDecl.rawStatus === "PENDING" && <div className="space-y-2"><input value={preuveDepot} onChange={e => setPreuveDepot(e.target.value)} placeholder="Référence / quittance du dépôt officiel" className="w-full rounded-xl bg-slate-800 p-3 text-xs text-white" /><button disabled={!preuveDepot.trim()} onClick={() => transitionDeclaration("SUBMITTED", { filingReceipt: preuveDepot, reference: preuveDepot })} className="w-full rounded-xl bg-primary p-3 text-xs font-bold text-white disabled:opacity-50">Enregistrer le dépôt effectué</button></div>}

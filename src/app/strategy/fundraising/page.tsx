@@ -1,36 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
-import {
-    Search,
-    Users,
-    FileText,
-    TrendingUp,
-    Globe,
-    Zap,
-    Download,
-    Mail,
-    Phone,
-    Linkedin,
-    Plus,
-    Filter,
-    ArrowRight,
-    Star,
-    ShieldCheck,
-    Briefcase,
-    DollarSign,
-    Target,
-    BarChart3,
-    Sparkles,
-    RefreshCw,
-    MessageSquare,
-    Eye,
-    ChevronDown,
-    Building,
-    CheckCircle2,
-    Calendar,
-    Send
-} from "lucide-react";
+import { Search, Users, FileText, TrendingUp, Globe, Zap, ShieldCheck, MessageSquare, ChevronDown, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -327,7 +298,6 @@ function DocTemplateCard({ title, desc, tags }: any) {
                 </div>
             </div>
             <div className="flex gap-2">
-                <button disabled title="Non implémenté" className="flex-1 py-2 bg-slate-800/50 text-slate-500 border border-slate-700 rounded-lg text-xs font-bold cursor-not-allowed">Générer (non disponible)</button>
             </div>
         </div>
     );

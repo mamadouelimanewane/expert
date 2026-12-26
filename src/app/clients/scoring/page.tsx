@@ -1,23 +1,7 @@
 ﻿"use client";
 
 import { useState, useEffect } from "react";
-import {
-    Gauge,
-    TrendingUp,
-    TrendingDown,
-    AlertTriangle,
-    CheckCircle2,
-    Clock,
-    DollarSign,
-    Users,
-    FileText,
-    BarChart3,
-    ArrowUpRight,
-    ArrowDownRight,
-    Eye,
-    RefreshCw,
-    Sparkles
-} from "lucide-react";
+import { Gauge, TrendingUp, AlertTriangle, DollarSign, Users, FileText, BarChart3, RefreshCw, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type ClientScoring = {
@@ -125,7 +109,7 @@ export default function ClientScoringPage() {
                         <Gauge className="w-3 h-3" /> Scoring & Risque Client
                     </div>
                     <h1 className="page-title-dark flex items-center gap-4">
-                        Client Intelligence
+                        Analyse du portefeuille clients
                     </h1>
                     <p className="page-subtitle-dark max-w-2xl">
                         Notation automatique basée sur les comportements de paiement, la complexité du dossier et la rentabilité.
@@ -283,7 +267,6 @@ export default function ClientScoringPage() {
                                             <AlertTriangle className="w-4 h-4 text-rose-400" />
                                         </div>
                                         <span className="text-sm text-white flex-1">{alert}</span>
-                                        <button disabled title="Non implémenté : ces alertes sont recalculées à chaque score, pas de suivi individuel" className="text-xs text-rose-400/40 font-bold cursor-not-allowed">Traiter</button>
                                     </div>
                                 ))}
                             </div>

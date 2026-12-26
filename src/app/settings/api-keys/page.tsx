@@ -92,7 +92,7 @@ export default function ApiKeysPage() {
           <Code2 className="w-7 h-7 text-white" />
         </div>
         <div>
-          <h1 className="page-title">Developer Hub & API</h1>
+          <h1 className="page-title">Clés d&apos;accès et API</h1>
           <a href="/developpeurs" className="text-sm font-semibold underline">Documentation de l&apos;API publique v1 →</a>
           <p className="page-subtitle">Clés API et webhooks pour connecter vos outils à Cabinet 360.</p>
         </div>

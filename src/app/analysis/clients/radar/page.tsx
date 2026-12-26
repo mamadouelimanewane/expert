@@ -1,31 +1,7 @@
 ﻿"use client";
 
 import { useState, useEffect } from "react";
-import {
-    Activity,
-    ShieldCheck,
-    TrendingUp,
-    TrendingDown,
-    Zap,
-    Users,
-    Search,
-    Filter,
-    ArrowUpRight,
-    ArrowDownRight,
-    Sparkles,
-    ShieldAlert,
-    Target,
-    Briefcase,
-    HeartPulse,
-    Eye,
-    MessageSquare,
-    AlertCircle,
-    CheckCircle2,
-    Radar,
-    Flame,
-    Clock,
-    Loader2
-} from "lucide-react";
+import { Activity, Users, Search, ShieldAlert, Briefcase, HeartPulse, MessageSquare, Radar, Clock, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ClientHealth {
@@ -98,9 +74,6 @@ export default function ClientSuccessRadar() {
                     </div>
 
                     <div className="flex gap-4">
-                        <button disabled title="Non implémenté" className="px-8 py-4 bg-white/5 text-slate-500 rounded-2xl font-black uppercase tracking-widest text-[10px] flex items-center gap-3 cursor-not-allowed">
-                            <Flame className="w-5 h-5" /> Sprint de Fidélisation
-                        </button>
                     </div>
                 </div>
             </div>
@@ -169,12 +142,6 @@ export default function ClientSuccessRadar() {
                                         </div>
 
                                         <div className="flex gap-2">
-                                            <button disabled title="Non implémenté : pas de fiche client détaillée" className="p-3 bg-white/5 rounded-xl text-slate-600 border border-white/5 cursor-not-allowed">
-                                                <Eye className="w-4 h-4" />
-                                            </button>
-                                            <button disabled title="Non implémenté" className="p-3 bg-white/5 rounded-xl text-slate-600 border border-white/5 cursor-not-allowed">
-                                                <MessageSquare className="w-4 h-4" />
-                                            </button>
                                         </div>
                                     </div>
                                 </div>

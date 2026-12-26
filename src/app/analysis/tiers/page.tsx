@@ -1,16 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import {
-    Users,
-    Search,
-    Filter,
-    Download,
-    FileText,
-    AlertTriangle,
-    Loader2,
-    Info
-} from "lucide-react";
+import { Users, Search, Download, FileText, AlertTriangle, Loader2, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface TierAccount {
@@ -126,7 +117,6 @@ export default function TierAnalysisPage() {
                             />
                         </div>
                         <div className="flex gap-2">
-                            <button disabled title="Non implémenté" className="p-2 rounded-lg text-slate-700 cursor-not-allowed"><Filter className="w-5 h-5" /></button>
                             <button onClick={handleExportCSV} title="Exporter en CSV" className="p-2 hover:bg-slate-800 rounded-lg text-slate-400"><Download className="w-5 h-5" /></button>
                         </div>
                     </div>

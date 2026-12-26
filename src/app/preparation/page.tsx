@@ -1,38 +1,7 @@
 ﻿"use client";
 
 import { useState, useEffect } from "react";
-import {
-    FileCog,
-    CheckSquare,
-    FileSignature,
-    Printer,
-    Save,
-    ChevronRight,
-    AlertCircle,
-    FileText,
-    Package,
-    Factory,
-    Calculator,
-    BarChart3,
-    Plus,
-    Download,
-    Upload,
-    Search,
-    Filter,
-    TrendingUp,
-    DollarSign,
-    Boxes,
-    Wrench,
-    ClipboardList,
-    Target,
-    PieChart,
-    Layers,
-    ArrowRight,
-    Edit3,
-    Trash2,
-    Eye,
-    Zap
-} from "lucide-react";
+import { FileCog, CheckSquare, FileSignature, Printer, Save, AlertCircle, FileText, Package, Factory, Calculator, BarChart3, Plus, Download, Upload, Search, TrendingUp, DollarSign, Boxes, Wrench, ClipboardList, Target, Layers, Edit3, Trash2, Eye, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type MissionType = "standard" | "inventory" | "costing" | "analytical";
@@ -263,10 +232,6 @@ Le Cabinet s'engage à respecter les normes professionnelles de l'Ordre...`);
                                 <button onClick={() => window.print()} className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium border border-slate-700 flex items-center gap-2">
                                     <Printer className="w-4 h-4" />
                                     Imprimer
-                                </button>
-                                <button disabled title="Non implémenté : aucune sauvegarde n'existe pour ce document" className="px-3 py-1.5 bg-slate-800/50 text-slate-500 rounded-lg text-xs font-bold flex items-center gap-2 cursor-not-allowed">
-                                    <Save className="w-4 h-4" />
-                                    Enregistrer
                                 </button>
                             </div>
                         </div>

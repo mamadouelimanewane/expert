@@ -113,7 +113,7 @@ export default function SmartIngestionPage() {
               </span>
             </div>
             <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Smart Ingestion & Collecte WhatsApp
+              Collecte des pièces (e-mail, WhatsApp, dépôt)
             </h1>
             <p className="text-sm text-slate-600 mt-1">
               Pipeline de numérisation temps réel, extraction OCR certifiée et génération automatique des écritures.

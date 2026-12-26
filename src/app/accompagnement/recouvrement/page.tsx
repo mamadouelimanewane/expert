@@ -129,7 +129,7 @@ export default function CockpitRecouvrementPage() {
             </span>
           </div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
-            Cockpit Recouvrement &amp; Lettrage Mobile Money
+            Recouvrement et lettrage mobile money
           </h1>
           <p className="text-slate-400 text-sm mt-1">
             Relances graduées WhatsApp / Email, liens de paiement Wave instantanés et écritures de lettrage / reclassement 416

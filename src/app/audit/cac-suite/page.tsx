@@ -147,7 +147,7 @@ export default function CACSuitePage() {
                         <Microscope className="w-3 h-3" /> Suite Commissariat aux Comptes (CAC)
                     </div>
                     <h1 className="page-title-dark">
-                        CAC Workbench
+                        Poste de travail du commissaire aux comptes
                     </h1>
                     <p className="page-subtitle-dark">
                         Seuils de signification, circularisations et sondage statistique — calculés à

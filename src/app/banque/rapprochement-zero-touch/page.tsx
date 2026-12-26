@@ -142,7 +142,7 @@ export default function RapprochementZeroTouchPage() {
               </span>
             </div>
             <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Rapprochement Bancaire & Mobile Money "Zero-Touch"
+              Rapprochement automatique banque et mobile money
             </h1>
             <p className="text-sm text-slate-600 mt-1">
               Rapprochement automatique instantané avec détection intelligente des commissions Wave/Orange (6318) et retenues BRS 5% (4472).

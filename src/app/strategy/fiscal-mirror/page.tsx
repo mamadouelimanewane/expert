@@ -1,16 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
-import { 
-    Globe, 
-    TrendingUp, 
-    ShieldCheck, 
-    Zap, 
-    ArrowRight, 
-    CheckCircle2, 
-    Scale,
-    BrainCircuit
-} from "lucide-react";
+import { Globe, CheckCircle2, Scale, BrainCircuit } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -167,9 +158,6 @@ export default function FiscalMirrorPage() {
                             )}
                         </div>
 
-                        <button disabled title="Non implémenté" className="w-full py-5 bg-primary/50 text-white/50 rounded-2xl font-black uppercase tracking-widest text-[10px] cursor-not-allowed flex items-center justify-center gap-3">
-                            Télécharger l'Aide au Choix (non disponible) <ArrowRight className="w-4 h-4" />
-                        </button>
                     </div>
 
                     <div className="apix-card">

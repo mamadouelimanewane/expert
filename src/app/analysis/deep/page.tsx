@@ -161,7 +161,7 @@ export default function NeuralForensicsPage() {
                         </div>
                         <div>
                             <h1 className="page-title-dark flex items-center gap-2">
-                                SHERLOCK <span className="text-primary">HOLMES</span> AI
+                                Enquête <span className="text-primary">sur un dossier</span>
                             </h1>
                             <p className="page-subtitle-dark">Enquête Numérique & Intelligence Open Source (OSINT)</p>
                         </div>
