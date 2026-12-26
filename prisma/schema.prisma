@@ -276,6 +276,10 @@ model Client {
   activiteCgu     String?
   /// Succursale : société mère et date de création
   maisonMere      String?
+  /// Fiche juridique et fiscale (déclarations d'existence, de modification, de cessation) : sigle, capital, associés,
+  /// dirigeant, propriétaire du local, localisation cadastrale, établissements, activités, régimes particuliers,
+  /// cessation ou cession. Structure : src/lib/clients/fiche-juridique.ts
+  ficheJuridique  Json?
   dateCreation    DateTime?
   effectifDeclare Int?
   cacExterne      String?
