@@ -55,3 +55,13 @@ describe("remplissage du modèle officiel DGID", () => {
     expect(cell("FLUX DE TRESORERIE", "E9")).toBe(800);
   });
 });
+
+import { lignesParCode } from "@/lib/xlsx/remplir-modele";
+describe("recherche des références", () => {
+  it("une cellule vide auto-fermante n'absorbe pas la suivante", () => {
+    const xml = '<sheetData><row r="8"><c r="H8" s="2"/><c r="I8" t="s"><v>0</v></c></row><row r="9"><c r="H9" t="s"><v>1</v></c></row></sheetData>';
+    const m = lignesParCode(xml, ["DZ", "CA"], "H");
+    expect(m.get("CA")).toBe(9);
+    expect(m.has("DZ")).toBe(false);
+  });
+});

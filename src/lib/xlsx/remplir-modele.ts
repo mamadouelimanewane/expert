@@ -101,7 +101,8 @@ export function textesPartages(xml: string | null) {
 /** Ligne de la feuille dont la cellule de la colonne donnée contient exactement ce texte. */
 export function lignesParCode(xml: string, partages: string[], col: string) {
   const m = new Map<string, number>();
-  for (const c of xml.matchAll(new RegExp(`<c r="${col}(\\d+)"([^>]*?)>([\\s\\S]*?)</c>`, "g"))) {
+  // Attributs sans « / » : une cellule vide auto-fermante ne doit pas absorber le contenu de la cellule suivante.
+  for (const c of xml.matchAll(new RegExp(`<c r="${col}(\\d+)"([^>/]*)>([\\s\\S]*?)</c>`, "g"))) {
     const t = c[2].match(/t="(\w+)"/)?.[1];
     const v = c[3].match(/<v>([\s\S]*?)<\/v>/)?.[1] ?? c[3].match(/<t[^>]*>([\s\S]*?)<\/t>/)?.[1];
     const texte = t === "s" ? partages[Number(v)] : v;
