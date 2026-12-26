@@ -47,6 +47,8 @@ export default function ExportLiassePage() {
   const [d, setD] = useState<Donnees | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [chargement, setChargement] = useState(false);
+  const [dgid, setDgid] = useState(false);
+  const [infoDgid, setInfoDgid] = useState<string | null>(null);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -81,6 +83,17 @@ export default function ExportLiassePage() {
     await exporterXlsx(`Liasse ${d.identification.raisonSociale} ${exercice}.xlsx`, feuillesLiasse({ identification: d.identification, etats: d.etats, tft: d.tft, notes, concordance: d.concordance, balance: d.balance }));
   };
 
+  const modeleDgid = async () => {
+    setDgid(true); setInfoDgid(null);
+    try {
+      const r = await fetch(`/api/comptabilite/liasse-dgid?clientId=${clientId}&exercice=${exercice}`);
+      if (!r.ok) { const x = await r.json().catch(() => ({})); setErreur(x.error ?? "Erreur."); return; }
+      const manquants = decodeURIComponent(r.headers.get("X-Elements-Non-Places") ?? "");
+      const blob = await r.blob();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `Etats financiers DGID ${d?.identification.raisonSociale ?? ""} ${exercice}.xlsx`; a.click(); URL.revokeObjectURL(a.href);
+      setInfoDgid(manquants ? `Classeur officiel rempli. Éléments non placés : ${manquants}` : "Classeur officiel de la DGID rempli : bilan, compte de résultat, flux de trésorerie, page de garde et identification.");
+    } finally { setDgid(false); }
+  };
   const ok = d?.concordance.every((c) => c.ok);
   return (
     <div className="space-y-4 p-6 text-sm">
@@ -92,8 +105,10 @@ export default function ExportLiassePage() {
         <label>Dossier<br /><select className="rounded border border-slate-300 px-2 py-1" value={clientId} onChange={(e) => setClientId(e.target.value)}>{clients.map((c) => <option key={c.id} value={c.id}>{nomClient(c)}</option>)}</select></label>
         <label>Exercice<br /><input type="number" className="w-24 rounded border border-slate-300 px-2 py-1" value={exercice} onChange={(e) => setExercice(Number(e.target.value))} /></label>
         <button type="button" className="rounded bg-emerald-700 px-3 py-1.5 text-white disabled:opacity-50" disabled={!d} onClick={() => void exporter()}>Exporter la liasse (Excel)</button>
+        <button type="button" className="rounded bg-slate-800 px-3 py-1.5 text-white disabled:opacity-50" disabled={!d || dgid} onClick={() => void modeleDgid()}>{dgid ? "Préparation…" : "Modèle officiel DGID (Sen-ETAFI)"}</button>
         <button type="button" className="rounded border border-slate-300 px-3 py-1.5 disabled:opacity-50" disabled={!d} onClick={() => window.print()}>Imprimer ou enregistrer en PDF</button>
       </div>
+      {infoDgid && <p className="rounded bg-emerald-50 px-3 py-2 text-emerald-900 print:hidden">{infoDgid} À compléter dans le classeur avant dépôt : fiches R2 à R4 (activités, dirigeants), tableau des notes et notes annexes, rubriques de la fiche R1 non renseignées dans le dossier.</p>}
       {chargement && <p className="text-slate-500">Calcul en cours…</p>}
       {erreur && <p className="rounded bg-amber-50 px-3 py-2 text-amber-900">{erreur}</p>}
       {d && (
