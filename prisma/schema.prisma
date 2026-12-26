@@ -4467,3 +4467,29 @@ model ModeleOfficiel {
   @@index([cabinetId, code])
   @@map("official_templates")
 }
+
+/// Études & Business plans : projet de création ou de développement d'entreprise, pour un client du cabinet ou un
+/// porteur de projet qui n'est pas encore client. Hypothèses du modèle financier : src/lib/conseil/business-plan.ts.
+model ProjetConseil {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?  @db.ObjectId
+  clientId    String?  @db.ObjectId
+  /// Porteur de projet hors clientèle : { nom, email, telephone }
+  porteur     Json?
+  nom         String
+  secteur     String?
+  pays        String   @default("SN")
+  description String?
+  /// IDEE | ETUDE | BUSINESS_PLAN | FINANCEMENT | SUIVI | ARCHIVE
+  statut      String   @default("IDEE")
+  hypotheses  Json
+  /// Sections rédigées du business plan : { cle: texte }
+  redaction   Json?
+  creeParId   String?  @db.ObjectId
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("projets_conseil")
+  @@index([cabinetId, statut])
+  @@index([cabinetId, clientId])
+}

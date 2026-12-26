@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Target, DollarSign, PieChart, Rocket, Globe, Zap, Plus, Calculator, Shield, Lightbulb, Presentation, RefreshCw, Sparkles, Building2, LineChart } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -90,6 +91,10 @@ export default function BusinessPlanPage() {
 
     return (
         <div className="space-y-6 pb-12">
+            <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm">
+                Pour un business plan complet, enregistré et rattaché à un client ou à un porteur de projet (hypothèses détaillées, états prévisionnels, VAN, TRI, scénarios, rédaction, export Excel), utilisez le module{" "}
+                <Link href="/conseil/projets" className="font-bold underline">Études &amp; Business plans</Link>. Cette page reste un simulateur rapide.
+            </div>
             {/* Header Area */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                 <div className="flex items-center gap-4">

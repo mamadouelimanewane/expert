@@ -78,6 +78,7 @@ export const MODULES_PRO = [
   "/api/compta/emprunts", "/api/compta/subventions", "/api/compta/provisions-sociales", "/api/compta/archives", "/api/compta/revision", "/api/compta/consolidation",
   "/api/compta/calendrier", "/api/compta/analytique", "/api/compta/budgets", "/api/compta/immobilisations", "/api/compta/droits", "/api/compta/gie", "/api/compta/financements",
   "/api/compta/annexe", "/api/compta/risques", "/api/compta/balance-agee", "/api/compta/seuil", "/api/compta/synthese-revision", "/api/compta/contrats", "/api/compta/controle-interne",
+  "/api/conseil/projets",
 ] as const;
 export const moduleProDe = (chemin: string) => MODULES_PRO.find((m) => chemin === m || chemin.startsWith(`${m}/`) || chemin.startsWith(`${m}-`)) ?? null;
 /** L'offre (essai compris) donne-t-elle accès aux modules Pro ? */

@@ -536,7 +536,7 @@ export const UNIVERS: Univers[] = [
     famille: "plus",
     icone: "TrendingUp",
     couleur: "#15803d",
-    essentiels: ["/cabinet/rapport-dirigeant", "/tresorerie/previsionnel", "/conseil/previsions", "/cabinet/benchmark-sectoriel", "/accompagnement/financement-bancaire"],
+    essentiels: ["/cabinet/rapport-dirigeant", "/tresorerie/previsionnel", "/conseil/previsions", "/conseil/projets", "/cabinet/benchmark-sectoriel", "/accompagnement/financement-bancaire"],
     groupes: [
       {
         titre: "Analyse financière",
@@ -562,7 +562,8 @@ export const UNIVERS: Univers[] = [
           e("/analysis/cash-forecast", "Prévision de trésorerie"),
           e("/analysis/cash-forecast-13s", "Trésorerie à 13 semaines"),
           e("/conseil/previsions", "Prévisions à trois états", "Bilan, résultat et trésorerie prévisionnels."),
-          e("/strategy/business-plan", "Plan d'affaires"),
+          e("/conseil/projets", "Études & Business plans", "Étude de marché, modèle financier, business plan rédigé, financement."),
+          e("/strategy/business-plan", "Simulateur de business plan"),
           e("/strategy/simulator", "Simulateur de stratégie"),
         ],
       },

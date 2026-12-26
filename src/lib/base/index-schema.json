@@ -1747,5 +1747,21 @@
    "code"
   ],
   "unique": false
+ },
+ {
+  "collection": "projets_conseil",
+  "champs": [
+   "cabinetId",
+   "statut"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "projets_conseil",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
  }
 ]
