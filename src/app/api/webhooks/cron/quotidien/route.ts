@@ -13,6 +13,7 @@ import { relancesHonorairesAutomatiques } from "@/lib/relances/recouvrement-serv
 import { synthesesAutomatiques } from "@/lib/compta/synthese-serveur";
 import { genererAbonnements } from "@/lib/compta/abonnements-serveur";
 import { echeancesAbonnements } from "@/lib/saas/abonnement-serveur";
+import { executerMissionsDues } from "@/lib/agents/equipe-serveur";
 
 // Tâche quotidienne (Vercel Cron) : relances des demandes au client,
 // factures des abonnements, expiration des propositions.
@@ -38,6 +39,8 @@ export async function GET(req: Request) {
   try { resultat.relancesHonoraires = await relancesHonorairesAutomatiques(maintenant); } catch (e) { resultat.relancesHonoraires = { erreur: e instanceof Error ? e.message : "erreur" }; }
   try { resultat.synthesesClients = await synthesesAutomatiques(maintenant); } catch (e) { resultat.synthesesClients = { erreur: e instanceof Error ? e.message : "erreur" }; }
   try { resultat.abonnementsSaas = await echeancesAbonnements(maintenant); } catch (e) { resultat.abonnementsSaas = { erreur: e instanceof Error ? e.message : "erreur" }; }
+  // Missions d'agents arrivées à échéance : rapports déposés dans la boîte de réception des destinataires.
+  try { resultat.missionsAgents = await executerMissionsDues(maintenant); } catch (e) { resultat.missionsAgents = { erreur: e instanceof Error ? e.message : "erreur" }; }
   try { resultat.abonnementsComptables = await genererAbonnements(maintenant); } catch (e) { resultat.abonnementsComptables = { erreur: e instanceof Error ? e.message : "erreur" }; }
   try { resultat.facturation = await genererFacturesRecurrentes(maintenant); } catch (e) { resultat.facturation = { erreur: e instanceof Error ? e.message : "erreur" }; }
   try {

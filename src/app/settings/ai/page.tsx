@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { ReglagesAgents } from "@/components/agents/ReglagesAgents";
 import { BrainCircuit, Loader2, CheckCircle2, ShoppingCart, ShieldCheck } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,7 @@ type Donnees = {
 const n = (v: number) => Math.round(v).toLocaleString("fr-FR");
 
 const LIBELLES: Record<string, string> = {
+  "agent-analyste": "Agent analyste", "agent-analyste-superviseur": "Agent analyste (vérification)", "agent-planificateur": "Agent planificateur", "agent-aide": "Assistant d'aide",
   "lecture-piece": "Lecture de pièces (photo, PDF)",
   "lecture-balance": "Lecture de balances scannées",
   "revue-analytique": "Revue analytique de balance",
@@ -171,6 +173,8 @@ export default function ParametresIA() {
       )}
 
       <ReglesCabinet />
+
+      <ReglagesAgents />
 
       {d.peutConfirmer && <p className="text-[11px] text-muted-foreground">Visible des opérateurs seulement — calcul des crédits : coût réel facturé par le fournisseur × {d.hypotheses.tauxUsdXof} FCFA par dollar × {d.hypotheses.marge}.</p>}
     </div>

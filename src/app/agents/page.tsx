@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Bot, CalendarCheck, FileCheck2, FileSignature, Layers, ListChecks, Loader2, Radar, ShieldAlert, Sparkles, Wand2 } from "lucide-react";
+import { BookMarked, Bot, CalendarCheck, CalendarClock, FileCheck2, FileSignature, Layers, LineChart, ListChecks, Loader2, Radar, Route, Settings2, ShieldAlert, Sparkles, Wand2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +17,11 @@ type Sante = { dossiers: Dossier[]; synthese: { total: number; aJour: number; aS
 type Run = { id: string; type: string; periode: string | null; createdAt: string; resultat: { client?: string; agent?: string } };
 
 const AGENTS = [
+  { titre: "Agent analyste", texte: "Chiffres du mois, points d'attention et note rédigée, chaque chiffre vérifié dans les écritures.", href: "/agents/analyste", icone: LineChart, auto: "Planifiable chaque semaine ou chaque mois" },
+  { titre: "Agent planificateur", texte: "Trois scénarios de trésorerie sur six mois et les actions à proposer au dirigeant.", href: "/agents/planificateur", icone: Route },
+  { titre: "Agent de paramétrage", texte: "Comptes manquants au plan et règles d'imputation apprises : vous cochez, il applique.", href: "/agents/parametrage", icone: Settings2 },
+  { titre: "Missions planifiées", texte: "Confiez un travail récurrent à un agent : le rapport arrive dans la boîte de réception.", href: "/agents/missions", icone: CalendarClock, auto: "Chaque lundi ou le 2 du mois" },
+  { titre: "Connaissances du cabinet", texte: "Procédures, modèles, barèmes et vocabulaire que les agents respectent.", href: "/agents/connaissances", icone: BookMarked },
   { titre: "Agent de clôture mensuelle", texte: "Ce qui bloque, les écritures de fin de mois, les écarts à expliquer.", href: "/comptabilite/agent-cloture", icone: CalendarCheck, auto: "Chaque mois, sur tous les dossiers" },
   { titre: "Demandes et relances", texte: "Liste de demandes vivante, contrôle des réponses du client, relances automatiques.", href: "/demandes", icone: ListChecks, auto: "Tous les jours" },
   { titre: "Agent de pointage", texte: "Rapproche un échantillon d'écritures des pièces lues, et réclame ce qui manque.", href: "/agents/pointage", icone: FileCheck2 },

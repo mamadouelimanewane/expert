@@ -61,7 +61,7 @@ export const SECTION_PAR_PREFIXE: [string, string][] = [
     ["/regionalisation", "PILOTAGE DU CABINET"], ["/inbox", "PILOTAGE DU CABINET"], ["/workflows", "PILOTAGE DU CABINET"], ["/procedures", "PILOTAGE DU CABINET"],
     ["/management", "PILOTAGE DU CABINET"], ["/expenses", "PILOTAGE DU CABINET"], ["/expense-notes", "PILOTAGE DU CABINET"], ["/writing", "PILOTAGE DU CABINET"],
     ["/presentation", "PILOTAGE DU CABINET"], ["/mobile", "PILOTAGE DU CABINET"], ["/preparation", "PILOTAGE DU CABINET"],
-    ["/univers", "PILOTAGE DU CABINET"], ["/parcours", "PILOTAGE DU CABINET"],
+    ["/univers", "PILOTAGE DU CABINET"], ["/parcours", "PILOTAGE DU CABINET"], ["/aide", "PLATEFORME, SÉCURITÉ & MIGRATION"],
     // Clients & relation
     ["/collaboration", "CLIENTS & RELATION"], ["/communications", "CLIENTS & RELATION"], ["/emails", "CLIENTS & RELATION"], ["/messagerie", "CLIENTS & RELATION"],
     ["/annuaire", "CLIENTS & RELATION"], ["/demandes", "CLIENTS & RELATION"], ["/onboarding", "CLIENTS & RELATION"],

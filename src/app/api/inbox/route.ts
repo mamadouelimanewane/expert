@@ -35,7 +35,7 @@ export async function GET() {
     ]);
 
     const items: InboxItem[] = [
-      ...notifications.map((item) => ({ id: item.id, category: "NOTIFICATION", kind: item.type, title: item.title, detail: item.message, href: "/inbox", createdAt: item.createdAt, priority: item.type === "ERROR" ? 5 : 2 })),
+      ...notifications.map((item) => ({ id: item.id, category: "NOTIFICATION", kind: item.type, title: item.title, detail: item.message, href: item.lien ?? "/inbox", createdAt: item.createdAt, priority: item.type === "ERROR" ? 5 : 2 })),
       ...tasks.map((item) => ({ id: item.id, category: "TASK", kind: item.status, title: item.title, detail: `${item.mission.title} · ${nom(item.mission.client)}${item.dueDate ? ` · échéance ${item.dueDate.toLocaleDateString("fr-FR")}` : ""}`, href: `/missions/${item.mission.id}`, createdAt: item.dueDate ?? item.updatedAt, priority: item.priority })),
       ...pendingReviewMissions.map((item) => ({ id: item.id, category: "MISSION_REVIEW", kind: item.status, title: `Mission à réviser : ${item.title}`, detail: nom(item.client), href: `/missions/${item.id}`, createdAt: item.updatedAt, priority: 4 })),
       ...reviewComments.map((item) => ({ id: item.id, category: "AUDIT_REVIEW", kind: "OPEN", title: item.title, detail: `${item.mission.title} · point de revue d’audit`, href: "/audit/missions", createdAt: item.createdAt, priority: 4 })),

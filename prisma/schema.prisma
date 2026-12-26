@@ -82,6 +82,8 @@ model Cabinet {
   @@map("cabinets")
   /// Règles permanentes du cabinet, appliquées par tous les agents et le collègue IA
   consignesIA         String?
+  /// Qui peut lancer les agents IA : TOUS (tout collaborateur) ou EXPERTS (administrateurs et experts). Les configurer reste réservé aux administrateurs et experts.
+  agentsLancement String @default("TOUS")
 }
 
 // ============================================
@@ -839,6 +841,8 @@ model Notification {
   type    NotificationType @default(INFO)
   title   String
   message String
+  /// Écran à ouvrir depuis la boîte de réception (ex. le rapport d'un agent)
+  lien    String?
 
   isRead Boolean   @default(false)
   readAt DateTime?
@@ -4208,4 +4212,51 @@ model CompteurRecu {
   dernier Int    @default(0)
 
   @@map("saas_receipt_counters")
+}
+
+
+/// Mission d'agent : une analyse planifiée (hebdomadaire, mensuelle…) dont le rapport arrive dans la boîte de réception.
+model MissionAgent {
+  id                  String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId           String?   @db.ObjectId
+  nom                 String
+  /// ANALYSTE | PLANIFICATEUR | PERSO:<agentId>
+  agent               String
+  /// DOSSIER | PORTEFEUILLE | CABINET
+  portee              String    @default("DOSSIER")
+  clientId            String?   @db.ObjectId
+  /// HEBDOMADAIRE | MENSUELLE
+  frequence           String    @default("MENSUELLE")
+  /// Rédaction de la note par l'IA (sinon : constats calculés seulement, sans crédit consommé)
+  redaction           Boolean   @default(true)
+  destinataires       String[]  @db.ObjectId
+  actif               Boolean   @default(true)
+  prochainLancementAt DateTime
+  dernierLancementAt  DateTime?
+  dernierRunId        String?   @db.ObjectId
+  derniereErreur      String?
+  creeParId           String?   @db.ObjectId
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([cabinetId])
+  @@index([actif, prochainLancementAt])
+  @@map("agent_missions")
+}
+
+/// Connaissances du cabinet (procédures, modèles de courrier, barèmes, vocabulaire) données aux agents.
+model ConnaissanceCabinet {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId  String?  @db.ObjectId
+  titre      String
+  /// PROCEDURE | MODELE | BAREME | VOCABULAIRE | AUTRE
+  categorie  String   @default("PROCEDURE")
+  contenu    String
+  actif      Boolean  @default(true)
+  creeParId  String?  @db.ObjectId
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([cabinetId])
+  @@map("cabinet_knowledge")
 }

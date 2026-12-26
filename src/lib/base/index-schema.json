@@ -1607,5 +1607,27 @@
    "annee"
   ],
   "unique": true
+ },
+ {
+  "collection": "agent_missions",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "agent_missions",
+  "champs": [
+   "actif",
+   "prochainLancementAt"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "cabinet_knowledge",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
  }
 ]

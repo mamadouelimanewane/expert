@@ -165,5 +165,29 @@ export function outilsCabinet(cabinetId: string): OutilMcp[] {
         return { dossier: nomClient(client), nombre: demandes.length, demandes: demandes.map((d) => ({ ...d, titre: d.titre ?? d.details.slice(0, 120) })) };
       },
     },
+    {
+      nom: "analyse_dossier",
+      titre: "Analyse chiffrée d'un dossier",
+      description: "Faits chiffrés (identifiants F1, F2…) et constats calculés par l'agent analyste à partir des écritures validées : chiffre d'affaires, charges, résultat et trésorerie du dernier mois, évolutions, délais clients et fournisseurs, comptes d'attente, caisse, échéances. Calcul direct, sans IA.",
+      schema: { type: "object", properties: { clientId: { type: "string", description: "Identifiant renvoyé par lister_dossiers" } }, required: ["clientId"], additionalProperties: false },
+      executer: async (a) => {
+        const client = await dossierDuCabinet(a.clientId);
+        const { analyserUnDossier } = await import("@/lib/agents/equipe-serveur");
+        const r = await analyserUnDossier({ cabinetId, clientId: client.id, redaction: false, enregistrer: false });
+        return r ? { dossier: r.client, moisDeReference: r.reference, faits: r.faits, constats: r.constats, serieMensuelle: r.serie } : { dossier: nomClient(client), message: "Analyse impossible." };
+      },
+    },
+    {
+      nom: "rapports_agents",
+      titre: "Derniers rapports des agents",
+      description: "Derniers rapports de l'agent analyste et de l'agent planificateur pour un dossier (ou pour tout le cabinet si clientId est vide) : note rédigée, vérification des chiffres, scénarios de trésorerie et décision retenue.",
+      schema: { type: "object", properties: { clientId: { type: "string", description: "Facultatif : limiter à un dossier" }, nombre: { type: "number", description: "Défaut : 5, au plus 20" } }, additionalProperties: false },
+      executer: async (a) => {
+        const clientId = typeof a.clientId === "string" && a.clientId ? (await dossierDuCabinet(a.clientId)).id : undefined;
+        const nombre = Math.min(20, Math.max(1, Number(a.nombre) || 5));
+        const runs = await prismaSystem.agentRun.findMany({ where: { cabinetId, type: { in: ["ANALYSTE", "PLANIFICATEUR", "ANALYSTE_PORTEFEUILLE"] }, ...(clientId ? { clientId } : {}) }, orderBy: { createdAt: "desc" }, take: nombre, select: { type: true, periode: true, statut: true, createdAt: true, resultat: true } });
+        return { nombre: runs.length, rapports: runs };
+      },
+    },
   ];
 }

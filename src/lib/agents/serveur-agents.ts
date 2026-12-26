@@ -8,6 +8,8 @@ import { scorerEcritures, carteChaleur } from "@/lib/audit/score-ecritures";
 import { ratiosDepuisFlux } from "@/lib/benchmark/portefeuille";
 import { santeDossier, type Indicateurs } from "./portefeuille";
 import { echantillon, pointer, type Piece } from "./pointage";
+import { blocConnaissances, connaissancesPertinentes } from "./regles-agents";
+import { connaissancesDuCabinet } from "./equipe-serveur";
 
 const nom = (c: { companyName: string | null; firstName: string | null; lastName: string | null }) =>
   c.companyName || [c.firstName, c.lastName].filter(Boolean).join(" ") || "Client";
@@ -151,7 +153,7 @@ export async function lancerAgentPersonnalise(p: { cabinetId: string; agentId: s
 Consignes du cabinet :
 ${agent.consignes}
 
-Règles : appuie-toi uniquement sur le contexte JSON fourni ; n'invente aucun chiffre ; signale ce qui manque. Réponds en français, de façon structurée et brève, avec à la fin les actions concrètes proposées. Tu ne modifies rien : un collaborateur relit et décide.`;
+Règles : appuie-toi uniquement sur le contexte JSON fourni ; n'invente aucun chiffre ; signale ce qui manque. Réponds en français, de façon structurée et brève, avec à la fin les actions concrètes proposées. Tu ne modifies rien : un collaborateur relit et décide.` + blocConnaissances(connaissancesPertinentes(await connaissancesDuCabinet(p.cabinetId), `${agent.nom} ${agent.description ?? ""} ${agent.consignes}`));
   const sorties: { clientId: string | null; dossier: string; texte: string }[] = [];
   const executer = async (clientId: string | null) => {
     const ctx = clientId ? await contexteDossier(p.cabinetId, clientId) : await contexteCabinet(p.cabinetId);

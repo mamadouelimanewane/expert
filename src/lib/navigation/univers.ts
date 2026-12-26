@@ -689,12 +689,17 @@ export const UNIVERS: Univers[] = [
     famille: "plus",
     icone: "Bot",
     couleur: "#9333ea",
-    essentiels: ["/agents", "/assistant", "/collegue-ia", "/comptabilite/agent-cloture"],
+    essentiels: ["/agents/analyste", "/agents/missions", "/agents/planificateur", "/agents", "/collegue-ia"],
     groupes: [
       {
         titre: "Agents",
         ecrans: [
           e("/agents", "Équipe d'agents", "Tous les agents du cabinet."),
+          e("/agents/analyste", "Agent analyste", "Chiffres du mois, points d'attention et note vérifiée."),
+          e("/agents/planificateur", "Agent planificateur", "Trois scénarios de trésorerie et des actions à proposer."),
+          e("/agents/parametrage", "Agent de paramétrage", "Comptes manquants et règles d'imputation à valider."),
+          e("/agents/missions", "Missions planifiées", "Un travail récurrent confié à un agent, rapport dans la boîte de réception."),
+          e("/agents/connaissances", "Connaissances du cabinet", "Procédures, modèles et vocabulaire que les agents respectent."),
           e("/agents/orchestrateur", "Supervision des agents"),
           e("/comptabilite/agent-cloture", "Agent de clôture mensuelle"),
           e("/agents/sentinel-cloture", "Surveillance de la clôture"),
@@ -727,7 +732,7 @@ export const UNIVERS: Univers[] = [
     famille: "plateforme",
     icone: "Settings",
     couleur: "#475569",
-    essentiels: ["/settings", "/settings/cabinet", "/comptabilite/migration", "/academie", "/documentation/manuel"],
+    essentiels: ["/aide", "/settings", "/settings/cabinet", "/comptabilite/migration", "/academie"],
     groupes: [
       {
         titre: "Cabinet et utilisateurs",
@@ -772,6 +777,7 @@ export const UNIVERS: Univers[] = [
           e("/training/instructors", "Formateurs"),
           e("/training/community", "Communauté"),
           e("/documentation", "Documentation"),
+          e("/aide", "Comment faire… ?", "Posez une question, l'assistant indique l'écran et le parcours."),
           e("/documentation/manuel", "Aide et support"),
           e("/documentation/full-manual", "Manuel complet"),
           e("/documentation/full-manual/pdf-export", "Manuel complet (PDF)"),
@@ -941,6 +947,19 @@ export const PARCOURS: Parcours[] = [
       { titre: "Importer le relevé mobile money", href: "/mobile-money/import-releve", aide: "Relevé Wave ou Orange Money du mois." },
       { titre: "Rapprocher les opérations", href: "/mobile-money/rapprochement", aide: "Frais et comptes d'attente traités." },
       { titre: "Réclamer les pièces manquantes", href: "/comptabilite/pieces-a-reclamer", aide: "Relance du client, par WhatsApp si besoin." },
+    ],
+  },
+  {
+    id: "veille-automatique",
+    titre: "Mettre un dossier sous veille automatique",
+    pour: "Recevoir chaque mois l'analyse d'un dossier sans y penser.",
+    univers: "ia",
+    duree: "4 étapes",
+    etapes: [
+      { titre: "Décrire vos habitudes au cabinet", href: "/agents/connaissances", aide: "Vocabulaire, procédures : les agents les respecteront." },
+      { titre: "Essayer l'agent analyste", href: "/agents/analyste", aide: "Lancez-le une fois sur le dossier pour voir le rapport." },
+      { titre: "Planifier la mission", href: "/agents/missions", aide: "Chaque lundi ou le 2 du mois, avec les destinataires." },
+      { titre: "Lire les rapports", href: "/inbox", aide: "Les rapports arrivent dans votre boîte de réception." },
     ],
   },
   {

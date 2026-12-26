@@ -4,7 +4,7 @@
 // FICHIER GÉNÉRÉ — ne pas modifier à la main.
 // Régénérer avec : npm run routes:generate
 //
-// La barre latérale ne peut pas exposer les 411 écrans sans devenir
+// La barre latérale ne peut pas exposer les 417 écrans sans devenir
 // illisible : elle en présente une sélection. Cet inventaire alimente la page
 // « Plan de l'application » (/plan), qui rend chacun d'eux atteignable.
 //
@@ -184,20 +184,40 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
                 "label": "Agents"
             },
             {
+                "href": "/agents/analyste",
+                "label": "Analyste"
+            },
+            {
                 "href": "/agents/cfo-storytelling",
                 "label": "Cfo Storytelling"
+            },
+            {
+                "href": "/agents/connaissances",
+                "label": "Connaissances"
             },
             {
                 "href": "/agents/fiscal-defender",
                 "label": "Fiscal Defender"
             },
             {
+                "href": "/agents/missions",
+                "label": "Missions"
+            },
+            {
                 "href": "/agents/orchestrateur",
                 "label": "Orchestrateur"
             },
             {
+                "href": "/agents/parametrage",
+                "label": "Parametrage"
+            },
+            {
                 "href": "/agents/personnalises",
                 "label": "Personnalises"
+            },
+            {
+                "href": "/agents/planificateur",
+                "label": "Planificateur"
             },
             {
                 "href": "/agents/pointage",
@@ -214,6 +234,15 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/agents/whatsapp-collector",
                 "label": "Whatsapp Collector"
+            }
+        ]
+    },
+    {
+        "nom": "Aide",
+        "pages": [
+            {
+                "href": "/aide",
+                "label": "Aide"
             }
         ]
     },
