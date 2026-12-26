@@ -6,12 +6,18 @@ import { bornesExercice } from "@/lib/compta/serveur";
 import { tableauFluxTresorerie } from "@/lib/compta/tft";
 import { calculerLiasseDossier } from "@/lib/ohada/liasse-serveur";
 import { MODELES_DGID, remplissageModeleNormal } from "@/lib/ohada/modele-dgid";
-import { remplirClasseur, serieExcel } from "@/lib/xlsx/remplir-modele";
+import { lireZip, remplirClasseur, serieExcel } from "@/lib/xlsx/remplir-modele";
 
 export const maxDuration = 60;
 
 // Le modèle officiel est téléchargé depuis la plateforme Sen-ETAFI de la DGID (mis en cache quelques heures).
 let cache: { buf: Buffer; le: number } | null = null;
+/** Modèle déposé par le cabinet, sinon téléchargement depuis Sen-ETAFI. */
+async function modeleDuCabinet(): Promise<Buffer | null> {
+  const m = await prisma.modeleOfficiel.findFirst({ where: { code: "DGID_NORMAL" }, orderBy: { deposeLe: "desc" }, select: { fichier: true } });
+  return m ? Buffer.from(m.fichier) : null;
+}
+
 async function modeleNormal() {
   if (cache && Date.now() - cache.le < 6 * 3600_000) return cache.buf;
   const r = await fetch(MODELES_DGID.NORMAL, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
@@ -34,20 +40,45 @@ export async function GET(req: Request) {
   const { denied } = await requireStaff();
   if (denied) return denied;
   const u = new URL(req.url);
-  if (u.searchParams.get("verifierModele") === "1") {
-    try { const b = await modeleNormal(); return NextResponse.json({ ok: true, octets: b.length }); } catch (e) { return NextResponse.json({ ok: false, error: e instanceof Error ? e.message : "erreur réseau" }, { status: 502 }); }
+  if (u.searchParams.get("modele") === "1") {
+    const m = await prisma.modeleOfficiel.findFirst({ where: { code: "DGID_NORMAL" }, orderBy: { deposeLe: "desc" }, select: { nom: true, taille: true, deposeLe: true } });
+    return NextResponse.json({ modele: m });
   }
   const clientId = u.searchParams.get("clientId");
   const exercice = Number(u.searchParams.get("exercice")) || new Date().getUTCFullYear();
   if (!clientId || !OBJECT_ID.test(clientId)) return NextResponse.json({ error: "clientId requis ou invalide." }, { status: 400 });
   const l = await calculerLiasseDossier(clientId, exercice);
   if ("erreur" in l) return NextResponse.json({ error: l.erreur }, { status: l.statut });
-  let modele: Buffer;
-  try { modele = await modeleNormal(); } catch (e) { return NextResponse.json({ error: `Modèle officiel indisponible : ${e instanceof Error ? e.message : "erreur réseau"} Réessayez plus tard.` }, { status: 502 }); }
+  let modele = await modeleDuCabinet();
+  if (!modele) {
+    try { modele = await modeleNormal(); } catch { return NextResponse.json({ error: "Le modèle officiel n'a pas pu être téléchargé depuis Sen-ETAFI par le serveur. Téléchargez-le depuis la plateforme (modèle « Système normal ») et déposez-le une fois dans l'application : il sera réutilisé pour tous les dossiers.", modeleRequis: true }, { status: 424 }); }
+  }
   const [bN, bN1, fN, fN1] = await Promise.all([bornesExercice(clientId, exercice), bornesExercice(clientId, exercice - 1), flux(clientId, exercice), flux(clientId, exercice - 1)]);
   const mois = Math.max(1, Math.round((bN.fin.getTime() - bN.debut.getTime()) / (30.44 * 86_400_000)));
   const remplissage = remplissageModeleNormal(l.etats, { n: fN, n1: fN1 }, { raisonSociale: l.identification.raisonSociale, nif: l.identification.nif, rccm: l.identification.rccm, adresse: l.identification.adresse, debut: bN.debut, fin: bN.fin, finPrecedent: l.comparatif ? bN1.fin : null, dureeMois: mois }, serieExcel);
   const { fichier, manquants } = remplirClasseur(modele, remplissage);
   const nom = `Etats financiers DGID ${l.identification.raisonSociale} ${exercice}`.replace(/[^\p{L}\p{N} _-]/gu, " ").replace(/\s+/g, " ").trim();
   return new NextResponse(new Uint8Array(fichier), { headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="etats-financiers-dgid-${exercice}.xlsx"; filename*=UTF-8''${encodeURIComponent(nom)}.xlsx`, "X-Elements-Non-Places": encodeURIComponent(manquants.join(" ; ").slice(0, 1500)) } });
+}
+
+// POST : dépôt du modèle officiel (classeur « Système normal » téléchargé depuis Sen-ETAFI), contrôlé puis conservé pour le cabinet.
+export async function POST(req: Request) {
+  const { session, denied } = await requireStaff(["ADMIN", "EXPERT"]);
+  if (denied) return denied;
+  const form = await req.formData().catch(() => null);
+  const f = form?.get("fichier");
+  if (!f || typeof f === "string") return NextResponse.json({ error: "Joignez le fichier Excel du modèle." }, { status: 400 });
+  if (f.size > 5_000_000) return NextResponse.json({ error: "Fichier trop lourd pour un modèle (5 Mo au plus)." }, { status: 413 });
+  const buf = Buffer.from(await f.arrayBuffer());
+  if (buf.length < 10_000 || buf.readUInt32LE(0) !== 0x04034b50) return NextResponse.json({ error: "Ce fichier n'est pas un classeur Excel (.xlsx)." }, { status: 400 });
+  let feuilles: string[] = [];
+  try {
+    const wb = lireZip(buf).find((e) => e.nom === "xl/workbook.xml")?.donnees.toString("utf8") ?? "";
+    feuilles = [...wb.matchAll(/<sheet [^>]*?name="([^"]+)"/g)].map((m) => m[1]);
+  } catch { return NextResponse.json({ error: "Classeur illisible." }, { status: 400 }); }
+  const attendues = ["BILAN PAYSAGE", "COMPTE DE RESULTAT", "FLUX DE TRESORERIE", "Page de garde", "Fiche de renseignement R1"];
+  const absentes = attendues.filter((x) => !feuilles.includes(x));
+  if (absentes.length) return NextResponse.json({ error: `Ce n'est pas le modèle « Système normal » de la DGID : feuilles absentes (${absentes.join(", ")}).` }, { status: 400 });
+  await prisma.modeleOfficiel.create({ data: { cabinetId: session.cabinetId, code: "DGID_NORMAL", nom: f.name.slice(0, 200), fichier: buf, taille: buf.length, deposeParId: session.id } });
+  return NextResponse.json({ ok: true, feuilles: feuilles.length }, { status: 201 });
 }

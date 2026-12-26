@@ -1739,5 +1739,13 @@
    "clientId"
   ],
   "unique": false
+ },
+ {
+  "collection": "official_templates",
+  "champs": [
+   "cabinetId",
+   "code"
+  ],
+  "unique": false
  }
 ]

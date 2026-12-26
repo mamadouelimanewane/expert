@@ -49,6 +49,9 @@ export default function ExportLiassePage() {
   const [chargement, setChargement] = useState(false);
   const [dgid, setDgid] = useState(false);
   const [infoDgid, setInfoDgid] = useState<string | null>(null);
+  const [modeleRequis, setModeleRequis] = useState(false);
+  const [modeleCabinet, setModeleCabinet] = useState<{ nom: string; deposeLe: string } | null | undefined>(undefined);
+  useEffect(() => { fetch("/api/comptabilite/liasse-dgid?modele=1").then((r) => r.json()).then((x) => setModeleCabinet(x.modele ?? null)).catch(() => setModeleCabinet(null)); }, [infoDgid]);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -87,7 +90,7 @@ export default function ExportLiassePage() {
     setDgid(true); setInfoDgid(null);
     try {
       const r = await fetch(`/api/comptabilite/liasse-dgid?clientId=${clientId}&exercice=${exercice}`);
-      if (!r.ok) { const x = await r.json().catch(() => ({})); setErreur(x.error ?? "Erreur."); return; }
+      if (!r.ok) { const x = await r.json().catch(() => ({})); if (x.modeleRequis) setModeleRequis(true); setErreur(x.error ?? "Erreur."); return; }
       const manquants = decodeURIComponent(r.headers.get("X-Elements-Non-Places") ?? "");
       const blob = await r.blob();
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `Etats financiers DGID ${d?.identification.raisonSociale ?? ""} ${exercice}.xlsx`; a.click(); URL.revokeObjectURL(a.href);
@@ -108,6 +111,15 @@ export default function ExportLiassePage() {
         <button type="button" className="rounded bg-slate-800 px-3 py-1.5 text-white disabled:opacity-50" disabled={!d || dgid} onClick={() => void modeleDgid()}>{dgid ? "Préparation…" : "Modèle officiel DGID (Sen-ETAFI)"}</button>
         <button type="button" className="rounded border border-slate-300 px-3 py-1.5 disabled:opacity-50" disabled={!d} onClick={() => window.print()}>Imprimer ou enregistrer en PDF</button>
       </div>
+      {modeleCabinet !== undefined && !modeleRequis && (
+        <p className="text-xs text-slate-500 print:hidden">Modèle officiel DGID : {modeleCabinet ? `déposé le ${new Date(modeleCabinet.deposeLe).toLocaleDateString("fr-FR")} (${modeleCabinet.nom})` : "pas encore déposé par le cabinet"} — <button type="button" className="underline" onClick={() => setModeleRequis(true)}>{modeleCabinet ? "remplacer" : "déposer le modèle"}</button></p>
+      )}
+      {modeleRequis && (
+        <div className="rounded border border-amber-300 bg-amber-50 p-3 text-sm space-y-2 print:hidden">
+          <p>1. Téléchargez le modèle officiel « Système normal » depuis <a className="underline" href="https://sen-etafi.dgid.sn/assets/modele/modele_etats_financiers_DGID%20(Nouveau).xlsx" target="_blank" rel="noreferrer">la plateforme Sen-ETAFI de la DGID</a>. 2. Déposez-le ici (une seule fois pour le cabinet) :</p>
+          <input type="file" accept=".xlsx" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; const fd = new FormData(); fd.append("fichier", f); const r = await fetch("/api/comptabilite/liasse-dgid", { method: "POST", body: fd }); const x = await r.json().catch(() => ({})); if (!r.ok) { setErreur(x.error ?? "Erreur."); return; } setModeleRequis(false); setErreur(null); setInfoDgid("Modèle officiel enregistré pour le cabinet."); void modeleDgid(); }} />
+        </div>
+      )}
       {infoDgid && <p className="rounded bg-emerald-50 px-3 py-2 text-emerald-900 print:hidden">{infoDgid} À compléter dans le classeur avant dépôt : fiches R2 à R4 (activités, dirigeants), tableau des notes et notes annexes, rubriques de la fiche R1 non renseignées dans le dossier.</p>}
       {chargement && <p className="text-slate-500">Calcul en cours…</p>}
       {erreur && <p className="rounded bg-amber-50 px-3 py-2 text-amber-900">{erreur}</p>}

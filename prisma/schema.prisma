@@ -4448,3 +4448,18 @@ model QuestionnaireControleInterne {
   @@index([cabinetId, clientId])
   @@map("internal_control_questionnaires")
 }
+
+/// Modèle officiel déposé par le cabinet (ex. classeur des états financiers de la DGID), réutilisé pour les exports.
+model ModeleOfficiel {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId  String?  @db.ObjectId
+  code       String   // DGID_NORMAL
+  nom        String
+  fichier    Bytes
+  taille     Int
+  deposeParId String? @db.ObjectId
+  deposeLe   DateTime @default(now())
+
+  @@index([cabinetId, code])
+  @@map("official_templates")
+}
