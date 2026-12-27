@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prismaSystem } from "@/lib/prisma";
-import { jetonValide } from "@/lib/securite/jetons-compte";
+import { jetonValide, NON_UTILISE } from "@/lib/securite/jetons-compte";
 import { controlerMotDePasse } from "@/lib/securite/regles";
 import { effacerEchecs, journaliser } from "@/lib/securite/connexion";
 
@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   if (!u) return NextResponse.json({ error: "Compte introuvable." }, { status: 404 });
   const manquements = controlerMotDePasse(motDePasse ?? "", { email: u.email, nom: u.lastName });
   if (manquements.length) return NextResponse.json({ error: `Mot de passe trop faible : ${manquements.join(" ; ")}.` }, { status: 400 });
-  const utilise = await prismaSystem.jetonCompte.updateMany({ where: { id: j.id, utiliseAt: null }, data: { utiliseAt: new Date() } });
+  const utilise = await prismaSystem.jetonCompte.updateMany({ where: { id: j.id, ...NON_UTILISE }, data: { utiliseAt: new Date() } });
   if (utilise.count !== 1) {
     // Double envoi du formulaire (double clic, Entrée + clic) : la première requête a déjà enregistré ce même
     // mot de passe. On confirme au lieu d'afficher une erreur qui laisse croire que rien n'a été enregistré.

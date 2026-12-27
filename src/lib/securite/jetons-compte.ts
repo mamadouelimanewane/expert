@@ -9,12 +9,16 @@ export const DUREE_INVITATION_JOURS = 7;
 export const empreinteJeton = (jeton: string) => createHash("sha256").update(`compte:${jeton}`).digest("hex");
 const base = () => (process.env.NEXT_PUBLIC_APP_URL || "https://expert-pi.vercel.app").replace(/\/+$/, "");
 
+/** Jeton non utilisé. Sur MongoDB, `utiliseAt: null` ne trouve pas un champ absent : un jeton tout juste
+ *  créé n'a pas de champ utiliseAt, il faut donc aussi accepter « champ absent ». */
+export const NON_UTILISE = { OR: [{ utiliseAt: null }, { utiliseAt: { isSet: false } }] };
+
 export async function creerJeton(userId: string, type: "REINITIALISATION" | "INVITATION"): Promise<string> {
   const jeton = randomBytes(32).toString("base64url");
   // Un nouveau lien annule les précédents du même type.
-  await prismaSystem.jetonCompte.updateMany({ where: { userId, type, utiliseAt: null }, data: { utiliseAt: new Date() } });
+  await prismaSystem.jetonCompte.updateMany({ where: { userId, type, ...NON_UTILISE }, data: { utiliseAt: new Date() } });
   const expireAt = new Date(Date.now() + (type === "INVITATION" ? DUREE_INVITATION_JOURS * 86_400_000 : DUREE_REINITIALISATION_MIN * 60_000));
-  await prismaSystem.jetonCompte.create({ data: { userId, type, empreinte: empreinteJeton(jeton), expireAt } });
+  await prismaSystem.jetonCompte.create({ data: { userId, type, empreinte: empreinteJeton(jeton), expireAt, utiliseAt: null } });
   return jeton;
 }
 
