@@ -95,6 +95,7 @@ type Compte = { firstName: string; lastName: string; email: string; phone: strin
 function MonCompte({ setMsg }: { setMsg: (m: string) => void }) {
   const [c, setC] = useState<Compte | null>(null);
   const [mdp, setMdp] = useState({ actuel: "", nouveau: "", confirmation: "" });
+  const [voirMdp, setVoirMdp] = useState(false);
   const charger = useCallback(async () => { const r = await appeler<Compte>("/api/compte/profil"); if (r.ok) setC(r.d); }, []);
   useEffect(() => { void charger(); }, [charger]);
   if (!c) return <p className="text-sm text-muted-foreground">Chargement…</p>;
@@ -114,9 +115,10 @@ function MonCompte({ setMsg }: { setMsg: (m: string) => void }) {
       <section className="apix-card space-y-3 p-5">
         <h2 className="flex items-center gap-2 font-semibold"><Lock size={16} /> Mot de passe</h2>
         <p className="text-xs text-muted-foreground">{c.motDePasseChangeLe ? `Changé le ${dt(c.motDePasseChangeLe)}. ` : ""}12 caractères au moins, trois types de caractères, aucun mot courant. Après le changement, toutes vos sessions sont fermées.</p>
-        <input type="password" autoComplete="current-password" className="w-full rounded border p-2 text-sm" placeholder="Mot de passe actuel" value={mdp.actuel} onChange={(e) => setMdp({ ...mdp, actuel: e.target.value })} />
-        <input type="password" autoComplete="new-password" className="w-full rounded border p-2 text-sm" placeholder="Nouveau mot de passe" value={mdp.nouveau} onChange={(e) => setMdp({ ...mdp, nouveau: e.target.value })} />
-        <input type="password" autoComplete="new-password" className="w-full rounded border p-2 text-sm" placeholder="Confirmer le nouveau mot de passe" value={mdp.confirmation} onChange={(e) => setMdp({ ...mdp, confirmation: e.target.value })} />
+        <input type={voirMdp ? "text" : "password"} autoComplete="current-password" className="w-full rounded border p-2 text-sm" placeholder="Mot de passe actuel" value={mdp.actuel} onChange={(e) => setMdp({ ...mdp, actuel: e.target.value })} />
+        <input type={voirMdp ? "text" : "password"} autoComplete="new-password" className="w-full rounded border p-2 text-sm" placeholder="Nouveau mot de passe" value={mdp.nouveau} onChange={(e) => setMdp({ ...mdp, nouveau: e.target.value })} />
+        <input type={voirMdp ? "text" : "password"} autoComplete="new-password" className="w-full rounded border p-2 text-sm" placeholder="Confirmer le nouveau mot de passe" value={mdp.confirmation} onChange={(e) => setMdp({ ...mdp, confirmation: e.target.value })} />
+        <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={voirMdp} onChange={(e) => setVoirMdp(e.target.checked)} /> Afficher les mots de passe</label>
         {mdp.confirmation && mdp.nouveau !== mdp.confirmation && <p className="text-xs text-red-700">Les deux saisies diffèrent.</p>}
         <button disabled={!mdp.actuel || !mdp.nouveau || mdp.nouveau !== mdp.confirmation} className="apix-btn apix-btn-primary disabled:opacity-50" onClick={async () => { const r = await appeler("/api/compte/mot-de-passe", { corps: { actuel: mdp.actuel, nouveau: mdp.nouveau } }); setMsg(r.d.message ?? r.d.error ?? ""); if (r.ok) { setMdp({ actuel: "", nouveau: "", confirmation: "" }); setTimeout(() => void signOut({ callbackUrl: "/login" }), 2500); } }}>Changer le mot de passe</button>
         <p className="text-sm">Double authentification : <b className={c.totpActif ? "text-emerald-700" : "text-amber-700"}>{c.totpActif ? "active" : "non activée"}</b> — <Link className="underline" href="/settings/double-authentification">{c.totpActif ? "gérer" : "l'activer"}</Link></p>

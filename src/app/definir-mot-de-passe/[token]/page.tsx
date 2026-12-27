@@ -13,6 +13,7 @@ export default function DefinirMotDePassePage({ params }: { params: Promise<{ to
   const [erreur, setErreur] = useState("");
   const [fini, setFini] = useState(false);
   const [occupe, setOccupe] = useState(false);
+  const [voir, setVoir] = useState(false);
   useEffect(() => { fetch(`/api/compte/definir?jeton=${encodeURIComponent(token)}`).then((r) => r.json()).then(setEtat).catch(() => setEtat({ valide: false })); }, [token]);
 
   const envoyer = async (e: React.FormEvent) => {
@@ -44,9 +45,12 @@ export default function DefinirMotDePassePage({ params }: { params: Promise<{ to
           <form onSubmit={envoyer}>
             <p style={{ fontSize: "0.9rem", color: "#475569", marginBottom: "1rem" }}>{invitation ? `Bonjour ${etat.prenom}, choisissez votre mot de passe pour le compte ${etat.email}.` : `Compte ${etat.email}.`} Au moins 12 caractères, avec trois types parmi minuscules, majuscules, chiffres et symboles. Une courte phrase fonctionne bien : « Baobab-Lumière-47 ».</p>
             <label htmlFor="mdp" style={{ display: "block", fontSize: "0.875rem", fontWeight: 500, marginBottom: "0.4rem" }}>Nouveau mot de passe</label>
-            <input id="mdp" type="password" autoComplete="new-password" required minLength={12} value={mdp} onChange={(e) => setMdp(e.target.value)} style={{ ...champ, marginBottom: "1rem" }} />
+            <input id="mdp" type={voir ? "text" : "password"} autoComplete="new-password" required minLength={12} value={mdp} onChange={(e) => setMdp(e.target.value)} style={{ ...champ, marginBottom: "1rem" }} />
             <label htmlFor="mdp2" style={{ display: "block", fontSize: "0.875rem", fontWeight: 500, marginBottom: "0.4rem" }}>Confirmer</label>
-            <input id="mdp2" type="password" autoComplete="new-password" required value={confirmation} onChange={(e) => setConfirmation(e.target.value)} style={{ ...champ, marginBottom: "1.25rem" }} />
+            <input id="mdp2" type={voir ? "text" : "password"} autoComplete="new-password" required value={confirmation} onChange={(e) => setConfirmation(e.target.value)} style={{ ...champ, marginBottom: "0.75rem" }} />
+            <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.875rem", color: "#475569", marginBottom: "1.25rem", cursor: "pointer" }}>
+              <input type="checkbox" checked={voir} onChange={(e) => setVoir(e.target.checked)} /> Afficher les mots de passe
+            </label>
             {erreur && <p role="alert" style={{ color: "#b91c1c", fontSize: "0.875rem", marginBottom: "1rem" }}>{erreur}</p>}
             <button type="submit" disabled={occupe} style={{ ...bouton, opacity: occupe ? 0.6 : 1 }}>{occupe ? "Enregistrement…" : "Enregistrer"}</button>
           </form>
