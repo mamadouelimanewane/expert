@@ -7,6 +7,7 @@ import { auditLogOperationAllowed, auditReviewEventOperationAllowed } from "./au
 import { TENANT_MODEL_NAMES } from "./tenant-models";
 import { ipAutorisee, ipDeRequete } from "./securite/ip";
 import { etatMaintenance, MaintenanceEnCours } from "./plateforme/maintenance";
+import { normaliserNullArgs, type ModeleDmmf } from "./prisma-null-mongo";
 
 const models = Prisma.dmmf.datamodel.models;
 const tenantModels = TENANT_MODEL_NAMES;
@@ -382,7 +383,16 @@ export function construireClient(clientSystem: PrismaClient) {
   });
 }
 
-const prismaSystemSingleton = () => new PrismaClient();
+// Filtres `{ champ: null }` : « null OU absent » sur MongoDB (voir prisma-null-mongo.ts). Appliqué au client
+// de base, donc aussi au client cloisonné construit dessus.
+const modelesDmmf = new Map<string, ModeleDmmf>(models.map((m) => [m.name, m as unknown as ModeleDmmf]));
+const prismaSystemSingleton = () => new PrismaClient().$extends({
+  query: {
+    async $allOperations({ model, args, query }) {
+      return query((model ? normaliserNullArgs(model, args, modelesDmmf) : args) as typeof args);
+    },
+  },
+}) as unknown as PrismaClient;
 declare global {
   // eslint-disable-next-line no-var
   var prismaGlobal: undefined | ReturnType<typeof prismaClientSingleton>;
