@@ -150,11 +150,7 @@ export default withAuth(
     enTetesRequete.delete("x-c360-context");
     enTetesRequete.delete("x-c360-session-iat");
     if (typeof token?.iat === "number") enTetesRequete.set("x-c360-session-iat", String(token.iat));
-    // Les routes NextAuth (connexion, session) ne reçoivent jamais le contexte d'une session déjà ouverte :
-    // sinon une connexion tentée depuis la démonstration serait cloisonnée au cabinet de démonstration,
-    // échouerait, et rouvrirait la démonstration sans le dire.
-    const routeAuth = pathname.startsWith("/api/auth");
-    if (!routeAuth && isObjectId(token?.cabinetId)) {
+    if (isObjectId(token?.cabinetId)) {
       enTetesRequete.set("x-c360-cabinet-id", token.cabinetId);
     }
     if (isObjectId(token?.id)) {

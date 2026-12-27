@@ -2,10 +2,11 @@ import type { NextAuthOptions } from "next-auth";
 import { getServerSession } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
-import prisma, { prismaSystem } from "./prisma";
+import { prismaSystem } from "./prisma";
 import { isCabinetActif } from "./tenant";
 import { DUREE_SESSION_HEURES, ROLES_2FA_OBLIGATOIRE } from "./securite/regles";
 import { ipAutorisee } from "./securite/ip";
+import { rateLimit } from "./rate-limit";
 import { effacerEchecs, journaliser, noterEchec, verifierSecondFacteur, verrouRestant } from "./securite/connexion";
 
 // Empreinte bcrypt d'une valeur qui n'est le mot de passe d'aucun compte :
@@ -46,7 +47,10 @@ async function authentifierReel(credentials: Record<string, string> | undefined,
   const compteDemoPartage = emailNormalise === "demo@cabinet360.com";
   const user = compteDemoPartage
     ? null
-    : await prisma.user.findUnique({ where: { email: emailNormalise } });
+    // prismaSystem : NextAuth n'exécute pas le proxy sur /api/auth, la requête n'a donc aucun contexte
+    // (ni cabinet, ni « auth ») et le client cloisonné refusait la recherche : aucune connexion réelle
+    // n'aboutissait. La recherche porte sur une clé unique (adresse) et ne renvoie que ce compte.
+    : await prismaSystem.user.findUnique({ where: { email: emailNormalise } });
 
   // Le message d'echec ne doit pas distinguer « compte inexistant » de
   // « mot de passe faux » : la version precedente repondait
@@ -80,7 +84,7 @@ async function authentifierReel(credentials: Record<string, string> | undefined,
   // Also enforce the subscription state at login; authorization is
   // rechecked on subsequent requests before tenant access is restored.
   if (!user.cabinetId) throw new Error(ECHEC);
-  const cabinet = await prisma.cabinet.findUnique({ where: { id: user.cabinetId } });
+  const cabinet = await prismaSystem.cabinet.findUnique({ where: { id: user.cabinetId } });
   if (!cabinet || !isCabinetActif(cabinet as any)) throw new Error(ECHEC);
   // Liste d'adresses IP du cabinet (facultative) : vérifiée après le mot de passe.
   if (!ipAutorisee((cabinet as { ipAutorisees?: string[] }).ipAutorisees, ip)) {
@@ -129,6 +133,13 @@ export const authOptions: NextAuthOptions = {
         // ouvre toujours une session réelle, marquée « authReelle ». Toute autre saisie ouvre, en phase
         // de test seulement, le cabinet de démonstration, sans jamais les droits d'un opérateur de la
         // plateforme : ceux-ci exigent une session réelle (voir estOperateurSession).
+        // Limite de tentatives par adresse IP, appliquée ici : le proxy ne s'exécute pas sur /api/auth.
+        {
+          const h = (req?.headers ?? {}) as Record<string, string | undefined>;
+          const ipLimite = (h["x-forwarded-for"] || "").split(",")[0].trim() || h["x-real-ip"] || "inconnue";
+          const lim = await rateLimit(`rl:connexion:${ipLimite}`, 10, 60, { repliMemoire: true });
+          if (!lim.success) throw new Error("VERROUILLE");
+        }
         if ((PHASE_TEST || process.env.TEST_MODE === "true") && credentials?.email?.trim() && credentials?.password?.trim()) {
           try {
             return await authentifierReel(credentials, req);
