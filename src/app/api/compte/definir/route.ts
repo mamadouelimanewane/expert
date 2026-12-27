@@ -23,7 +23,13 @@ export async function POST(req: Request) {
   const manquements = controlerMotDePasse(motDePasse ?? "", { email: u.email, nom: u.lastName });
   if (manquements.length) return NextResponse.json({ error: `Mot de passe trop faible : ${manquements.join(" ; ")}.` }, { status: 400 });
   const utilise = await prismaSystem.jetonCompte.updateMany({ where: { id: j.id, utiliseAt: null }, data: { utiliseAt: new Date() } });
-  if (utilise.count !== 1) return NextResponse.json({ error: "Ce lien vient d'être utilisé." }, { status: 410 });
+  if (utilise.count !== 1) {
+    // Double envoi du formulaire (double clic, Entrée + clic) : la première requête a déjà enregistré ce même
+    // mot de passe. On confirme au lieu d'afficher une erreur qui laisse croire que rien n'a été enregistré.
+    const actuel = await prismaSystem.user.findUnique({ where: { id: u.id }, select: { password: true, isActive: true } });
+    if (actuel?.isActive && actuel.password && (await bcrypt.compare(motDePasse!, actuel.password))) return NextResponse.json({ ok: true, email: u.email });
+    return NextResponse.json({ error: "Ce lien vient d'être utilisé." }, { status: 410 });
+  }
   await prismaSystem.user.update({ where: { id: u.id }, data: { password: await bcrypt.hash(motDePasse!, 12), isActive: true } });
   await effacerEchecs(u.email);
   await journaliser(j.type === "INVITATION" ? "INVITATION_ACCEPTEE" : "MOT_DE_PASSE_CHANGE", u.email, { cabinetId: u.cabinetId, userId: u.id });

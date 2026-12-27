@@ -17,7 +17,7 @@ export default function DefinirMotDePassePage({ params }: { params: Promise<{ to
   useEffect(() => { fetch(`/api/compte/definir?jeton=${encodeURIComponent(token)}`).then((r) => r.json()).then(setEtat).catch(() => setEtat({ valide: false })); }, [token]);
 
   const envoyer = async (e: React.FormEvent) => {
-    e.preventDefault(); setErreur("");
+    e.preventDefault(); if (occupe) return; setErreur("");
     if (mdp !== confirmation) { setErreur("Les deux mots de passe ne sont pas identiques."); return; }
     setOccupe(true);
     try {
