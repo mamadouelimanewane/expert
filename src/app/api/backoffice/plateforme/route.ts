@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { prismaSystem } from "@/lib/prisma";
 import { requireOperateur } from "@/lib/securite/operateur";
-import { isEmailSendConfigured } from "@/lib/email-send";
+import { isEmailSendConfigured, sendEmail } from "@/lib/email-send";
+import { journalOperateur } from "@/lib/securite/journal-operateur";
 import { descriptionLLM } from "@/lib/llm";
 import { versusConfigure } from "@/lib/paiements/versus";
 import { basePrincipale } from "@/lib/plateforme/mongo";
@@ -32,7 +33,7 @@ export async function GET() {
   const llm = descriptionLLM();
   const env = (k: string) => !!process.env[k];
   services.push(
-    { nom: "Envoi d'e-mails (SMTP)", etat: isEmailSendConfigured() ? "ok" : "panne", detail: isEmailSendConfigured() ? "configuré" : "non configuré : alertes, relances et invitations ne partent pas" },
+    { nom: "Envoi d'e-mails (SMTP)", etat: isEmailSendConfigured() ? "ok" : "panne", detail: isEmailSendConfigured() ? `serveur ${process.env.SMTP_HOST}:${process.env.SMTP_PORT || 587}, expéditeur ${process.env.SMTP_FROM || process.env.SMTP_USER} — utilisez « Envoyer un e-mail de test » pour vérifier` : "non configuré (SMTP_HOST, SMTP_USER, SMTP_PASSWORD) : mot de passe oublié, invitations, alertes et relances ne partent pas" },
     { nom: "Moteur IA", etat: llm.configured ? "ok" : "panne", detail: llm.configured ? `${llm.provider} (${llm.model ?? "modèle par défaut"})` : "aucune clé configurée" },
     { nom: "Paiement Versus", etat: versusConfigure() ? "ok" : "attention", detail: versusConfigure() ? "configuré" : "non configuré : paiement en ligne fermé" },
     { nom: "Limitation de débit (Upstash)", etat: env("UPSTASH_REDIS_REST_URL") && env("UPSTASH_REDIS_REST_TOKEN") ? "ok" : "attention", detail: env("UPSTASH_REDIS_REST_URL") ? "partagée entre serveurs" : "repli en mémoire par serveur" },
@@ -76,4 +77,23 @@ export async function GET() {
     volumes,
     operateurs: ops.map((o) => { const u = comptes.find((c) => c.email.toLowerCase() === o.email); return { ...o, compte: !!u, actif: u?.isActive ?? false, deuxFacteurs: u?.totpActif ?? false, derniereConnexion: u?.lastLoginAt ?? null }; }),
   });
+}
+
+/** E-mail de test envoyé à l'opérateur connecté, pour vérifier la configuration SMTP. */
+export async function POST(req: Request) {
+  const { session, denied } = await requireOperateur();
+  if (denied) return denied;
+  const corps = (await req.json().catch(() => null)) as { action?: string } | null;
+  if (corps?.action !== "testEmail") return NextResponse.json({ error: "Action inconnue." }, { status: 400 });
+  if (!isEmailSendConfigured()) return NextResponse.json({ error: "SMTP non configuré : ajoutez SMTP_HOST, SMTP_USER, SMTP_PASSWORD (et SMTP_PORT, SMTP_FROM) dans Vercel, puis redéployez." }, { status: 409 });
+  try {
+    const r = await sendEmail({ to: session.email, subject: "Cabinet 360 — e-mail de test", text: `Bonjour,\n\nCet e-mail confirme que l'envoi fonctionne depuis Cabinet 360 (serveur ${process.env.SMTP_HOST}). Les liens « mot de passe oublié », les invitations, les alertes et les relances partiront normalement.\n\nL'équipe Cabinet 360` });
+    await journalOperateur(session.email, "TEST_SMTP", `réussi (${r.messageId})`);
+    return NextResponse.json({ ok: true, message: `E-mail de test envoyé à ${session.email}. Vérifiez votre boîte de réception (et les indésirables).` });
+  } catch (e) {
+    const brut = e instanceof Error ? e.message : "erreur";
+    const raison = /auth|535|534|credentials/i.test(brut) ? "identifiant ou clé SMTP refusés par le serveur" : /ENOTFOUND|EAI_AGAIN/i.test(brut) ? "serveur SMTP introuvable (vérifiez SMTP_HOST)" : /ETIMEDOUT|ECONNREFUSED|ECONNRESET/i.test(brut) ? "connexion impossible (vérifiez SMTP_PORT et SMTP_SECURE)" : /sender|from|550|553/i.test(brut) ? "expéditeur refusé (l'adresse SMTP_FROM doit être validée chez le fournisseur)" : brut.slice(0, 200);
+    await journalOperateur(session.email, "TEST_SMTP", `échec : ${raison}`);
+    return NextResponse.json({ error: `Échec de l'envoi : ${raison}.` }, { status: 502 });
+  }
 }

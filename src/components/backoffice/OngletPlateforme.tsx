@@ -18,6 +18,7 @@ const TYPE: Record<string, string> = { TACHE_QUOTIDIENNE: "Tâche quotidienne", 
 export function OngletPlateforme() {
   const [d, setD] = useState<D | null>(null);
   const [erreur, setErreur] = useState("");
+  const [test, setTest] = useState("");
   useEffect(() => { void appeler<D>("/api/backoffice/plateforme").then((r) => (r.ok ? setD(r.d) : setErreur(r.d.error ?? "Erreur."))); }, []);
   if (!d) return <p className="text-sm">{erreur || "Chargement…"}</p>;
   const pannes = d.services.filter((s) => s.etat === "panne").length;
@@ -33,7 +34,8 @@ export function OngletPlateforme() {
       {d.maintenance.active && <p className="rounded bg-blue-50 p-2 text-blue-900">Maintenance en cours : les cabinets sont en lecture seule ({d.maintenance.message || "sans message"}).</p>}
 
       <section className="rounded border bg-white p-4">
-        <h3 className="mb-2 font-semibold">Santé des services</h3>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">Santé des services</h3><button className="rounded border px-3 py-1 text-xs" onClick={async () => { setTest("Envoi…"); const r = await appeler("/api/backoffice/plateforme", { action: "testEmail" }); setTest(r.d.message ?? r.d.error ?? ""); }}>Envoyer un e-mail de test</button></div>
+        {test && <p className="mb-2 rounded bg-slate-100 p-2 text-xs">{test}</p>}
         <ul className="space-y-1">{d.services.map((s) => <li key={s.nom} className="flex items-start gap-2"><span className={`mt-1.5 inline-block h-2.5 w-2.5 shrink-0 rounded-full ${PASTILLE[s.etat]}`} /><span><b>{s.nom}</b> — {s.detail}</span></li>)}</ul>
       </section>
 
