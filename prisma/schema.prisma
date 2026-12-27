@@ -387,6 +387,8 @@ model Mission {
   estimatedHours Float?
   hourlyRate     Float?
   fixedPrice     Float?
+  /// Dernier seuil d'alerte de budget signalé (0, 80 ou 100 % des heures prévues)
+  alerteBudgetNiveau Int @default(0)
 
   // Relations
   clientId String @db.ObjectId

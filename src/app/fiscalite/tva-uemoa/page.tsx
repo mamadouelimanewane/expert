@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   getPaysList,
@@ -23,6 +23,24 @@ export default function TvaUemoaPage() {
   const [caComparaison, setCaComparaison] = useState<number | "">("");
   const [resultatComparaison, setResultatComparaison] = useState<ResultatComparaisonPays[]>([]);
 
+  // Reprise des montants depuis la comptabilité d'un dossier (écritures validées du mois).
+  const [dossiers, setDossiers] = useState<{ id: string; name: string; country?: string | null }[]>([]);
+  const [dossier, setDossier] = useState("");
+  const [mois, setMois] = useState(() => { const d = new Date(); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7); });
+  const [reprise, setReprise] = useState("");
+  useEffect(() => { fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => setDossiers((d.clients ?? []).map((c: { id: string; companyName?: string; firstName?: string; lastName?: string; country?: string }) => ({ id: c.id, name: c.companyName || `${c.firstName ?? ""} ${c.lastName ?? ""}`.trim(), country: c.country })))).catch(() => undefined); }, []);
+  const reprendre = async () => {
+    if (!dossier) return;
+    setReprise("Calcul sur les écritures validées…");
+    const r = await fetch(`/api/compta/declarations?clientId=${dossier}&type=TVA&periode=${mois}`);
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { setReprise(d.error ?? "Reprise impossible."); return; }
+    const c = d.calcul ?? {};
+    setCaHT(c.caHT ?? 0); setTvaCollectee(c.collectee ?? 0); setTvaDeductible(c.deductibleApresProrata ?? 0);
+    const pd = dossiers.find((x) => x.id === dossier)?.country;
+    if (pd && paysList.some((p) => p.pays === pd)) setPays(pd);
+    setReprise(d.ecritures ? `Montants repris de ${d.ecritures} écriture(s) validée(s) de ${mois} (CA comptes 701 à 707, TVA collectée 443, déductible 445 après prorata). Vérifiez avant de calculer.` : `Aucune écriture validée en ${mois} pour ce dossier.`);
+  };
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -158,6 +176,20 @@ export default function TvaUemoaPage() {
               <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300 border-b border-slate-800 pb-2">
                 Données de la Déclaration
               </h2>
+
+              <div className="rounded-lg border border-slate-700 p-3 space-y-2 text-xs">
+                <p className="text-slate-300 font-medium">Reprendre les montants d&apos;un dossier</p>
+                <div className="flex flex-wrap gap-2">
+                  <select className="flex-1 min-w-40 rounded bg-slate-800 border border-slate-700 px-2 py-1.5 text-slate-100" value={dossier} onChange={(e) => setDossier(e.target.value)}>
+                    <option value="">Dossier…</option>
+                    {dossiers.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                  </select>
+                  <input type="month" className="rounded bg-slate-800 border border-slate-700 px-2 py-1.5 text-slate-100" value={mois} onChange={(e) => setMois(e.target.value)} />
+                  <button type="button" disabled={!dossier} onClick={() => void reprendre()} className="rounded bg-emerald-700 px-3 py-1.5 text-white disabled:opacity-50">Reprendre</button>
+                </div>
+                {reprise && <p className="text-slate-400">{reprise}</p>}
+                <p className="text-slate-500">Pour préparer et enregistrer la déclaration du dossier : <Link className="underline" href={dossier ? `/fiscalite/declaration-tva?clientId=${dossier}` : "/fiscalite/declaration-tva"}>Déclaration de TVA et d&apos;IS</Link>.</p>
+              </div>
 
               <div>
                 <label className="text-xs text-slate-400 block mb-1">Pays UEMOA d&apos;établissement</label>

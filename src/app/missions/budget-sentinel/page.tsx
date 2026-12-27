@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import {
     Clock,
     TrendingUp,
@@ -50,6 +50,18 @@ export default function MissionBudgetSentinelPage() {
     const [sentinelleResult, setSentinelleResult] = useState<SentinelleBoniMaliResult | null>(null);
     const [loadingSentinelle, setLoadingSentinelle] = useState(false);
     const [copieAvenant, setCopieAvenant] = useState(false);
+    // Missions réelles du cabinet (heures prévues, heures saisies, honoraires) pour remplir la sentinelle.
+    const [missionsReelles, setMissionsReelles] = useState<{ id: string; titre: string; client: string; heuresBudgetees: number; heuresPassees: number; honoraires: number | null; tauxHoraire: number | null }[]>([]);
+    useEffect(() => { fetch("/api/missions/budget-sentinel").then(async (r) => { if (r.ok) setMissionsReelles((await r.json()).missions ?? []); }).catch(() => undefined); }, []);
+    const reprendreMission = (id: string) => {
+        const m = missionsReelles.find((x) => x.id === id);
+        if (!m) return;
+        setHeuresBudget(m.heuresBudgetees);
+        setHeuresPassees(m.heuresPassees);
+        if (m.honoraires) setHonorairesSignes(Math.round(m.honoraires));
+        if (m.tauxHoraire) setTauxHoraireMoyen(Math.round(m.tauxHoraire));
+        setSentinelleResult(null);
+    };
 
     const calculerSizing = useCallback(async () => {
         setLoadingSizing(true);
@@ -303,6 +315,14 @@ export default function MissionBudgetSentinelPage() {
                             <Clock className="w-4 h-4 text-primary" />
                             Suivi d&apos;Avancement & Consommation des Heures
                         </h2>
+                        <div className="text-xs">
+                            <label className="block text-muted-foreground mb-1 font-medium">Reprendre une mission en cours (heures prévues, heures saisies, honoraires)</label>
+                            <select className="w-full rounded-lg border border-border bg-background px-2 py-1.5" defaultValue="" onChange={(e) => reprendreMission(e.target.value)}>
+                                <option value="">{missionsReelles.length ? "Choisir une mission…" : "Aucune mission en cours avec un budget d'heures"}</option>
+                                {missionsReelles.map((m) => <option key={m.id} value={m.id}>{m.client} — {m.titre} ({m.heuresPassees} h / {m.heuresBudgetees} h)</option>)}
+                            </select>
+                            <p className="mt-1 text-muted-foreground">Seul l&apos;avancement des travaux reste à estimer.</p>
+                        </div>
 
                         <div className="grid grid-cols-2 gap-3 text-xs">
                             <div>

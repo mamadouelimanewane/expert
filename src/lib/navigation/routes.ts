@@ -4,7 +4,7 @@
 // FICHIER GÉNÉRÉ — ne pas modifier à la main.
 // Régénérer avec : npm run routes:generate
 //
-// La barre latérale ne peut pas exposer les 435 écrans sans devenir
+// La barre latérale ne peut pas exposer les 441 écrans sans devenir
 // illisible : elle en présente une sélection. Cet inventaire alimente la page
 // « Plan de l'application » (/plan), qui rend chacun d'eux atteignable.
 //
@@ -748,6 +748,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
                 "label": "Auxiliaire"
             },
             {
+                "href": "/comptabilite/balance",
+                "label": "Balance"
+            },
+            {
                 "href": "/comptabilite/caisse",
                 "label": "Caisse"
             },
@@ -782,6 +786,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/comptabilite/cut-off",
                 "label": "Cut Off"
+            },
+            {
+                "href": "/comptabilite/ecritures-recurrentes",
+                "label": "Ecritures Recurrentes"
             },
             {
                 "href": "/comptabilite/export-liasse",
@@ -824,12 +832,20 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
                 "label": "Journal › Groupes"
             },
             {
+                "href": "/comptabilite/lettrage",
+                "label": "Lettrage"
+            },
+            {
                 "href": "/comptabilite/liasse-fiscale",
                 "label": "Liasse Fiscale"
             },
             {
                 "href": "/comptabilite/migration",
                 "label": "Migration"
+            },
+            {
+                "href": "/comptabilite/periodes",
+                "label": "Periodes"
             },
             {
                 "href": "/comptabilite/pieces-a-reclamer",
@@ -1383,6 +1399,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
                 "label": "Cadrage Tva"
             },
             {
+                "href": "/fiscalite/calendrier-dossier",
+                "label": "Calendrier Dossier"
+            },
+            {
                 "href": "/fiscalite/comparateur-regional",
                 "label": "Comparateur Regional"
             },
@@ -1393,6 +1413,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/fiscalite/conventions",
                 "label": "Conventions"
+            },
+            {
+                "href": "/fiscalite/declaration-tva",
+                "label": "Declaration Tva"
             },
             {
                 "href": "/fiscalite/deficits-reportables",

@@ -7,34 +7,25 @@ import {
   DonneesSuiviMission,
 } from "@/lib/ohada/mission-budget-sentinel";
 import { AuditService } from "@/lib/audit";
+import prisma from "@/lib/prisma";
 
-export async function GET(req: NextRequest) {
-  const { session, denied } = await requireStaff();
+// Missions en cours avec un budget d'heures : de quoi remplir la sentinelle avec des données réelles.
+export async function GET() {
+  const { denied } = await requireStaff();
   if (denied) return denied;
-
-  const demoMetriques: MetriquesDossierSizing = {
-    chiffreAffairesAnnuel: 350_000_000,
-    nombreEcrituresAnnuelles: 4_500,
-    nombreComptesTiersActifs: 65,
-    nombreLignesImmobilisations: 30,
-    nombreSalariesMensuel: 14,
-    complexiteFiscale: "INTERMEDIAIRE",
-    typeMission: "TENUE_COMPTABLE",
-  };
-
-  const sizing = calculerSizingMission(demoMetriques);
-
-  const demoSuivi: DonneesSuiviMission = {
-    heuresBudgetees: sizing.heuresTotalesRecommandees,
-    heuresPasseesADate: Math.round(sizing.heuresTotalesRecommandees * 0.7),
-    avancementTravauxPourcentage: 50, // alerte dérive
-    honorairesSignesHT: sizing.honorairesRecommandesHT,
-    tauxHoraireMoyenCabinet: 28_000,
-  };
-
-  const sentinelle = evaluerSentinelleBoniMali(demoSuivi);
-
-  return NextResponse.json({ ok: true, sizing, sentinelle, params: { demoMetriques, demoSuivi } });
+  const missions = await prisma.mission.findMany({
+    where: { status: { in: ["DRAFT", "IN_PROGRESS", "PENDING_REVIEW"] }, estimatedHours: { gt: 0 } },
+    orderBy: { deadline: "asc" }, take: 300,
+    select: { id: true, title: true, estimatedHours: true, hourlyRate: true, fixedPrice: true, client: { select: { companyName: true, firstName: true, lastName: true } }, timeEntries: { select: { duration: true } } },
+  });
+  return NextResponse.json({
+    ok: true,
+    missions: missions.map((m) => {
+      const heuresPassees = Math.round(m.timeEntries.reduce((t, x) => t + x.duration, 0) * 10) / 10;
+      const honoraires = m.fixedPrice ?? (m.hourlyRate && m.estimatedHours ? m.hourlyRate * m.estimatedHours : null);
+      return { id: m.id, titre: m.title, client: m.client.companyName || `${m.client.firstName ?? ""} ${m.client.lastName ?? ""}`.trim(), heuresBudgetees: m.estimatedHours, heuresPassees, honoraires, tauxHoraire: m.hourlyRate ?? (honoraires && m.estimatedHours ? Math.round(honoraires / m.estimatedHours) : null) };
+    }),
+  });
 }
 
 export async function POST(req: NextRequest) {

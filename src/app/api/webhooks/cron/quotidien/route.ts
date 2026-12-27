@@ -15,6 +15,7 @@ import { synthesesAutomatiques } from "@/lib/compta/synthese-serveur";
 import { genererAbonnements } from "@/lib/compta/abonnements-serveur";
 import { echeancesAbonnements } from "@/lib/saas/abonnement-serveur";
 import { detectionsQuotidiennes, rapportsMensuels } from "@/lib/securite/surveillance-plateforme";
+import { alertesBudgetMissions } from "@/lib/missions/alertes-budget";
 import { sequenceAccueil } from "@/lib/commercial/sequences-serveur";
 import { executerMissionsDues } from "@/lib/agents/equipe-serveur";
 
@@ -42,6 +43,7 @@ export async function GET(req: Request) {
   try { resultat.rappelsClients = await rappelsAutomatiques(maintenant); } catch (e) { resultat.rappelsClients = { erreur: e instanceof Error ? e.message : "erreur" }; }
   try { resultat.relancesHonoraires = await relancesHonorairesAutomatiques(maintenant); } catch (e) { resultat.relancesHonoraires = { erreur: e instanceof Error ? e.message : "erreur" }; }
   try { resultat.synthesesClients = await synthesesAutomatiques(maintenant); } catch (e) { resultat.synthesesClients = { erreur: e instanceof Error ? e.message : "erreur" }; }
+  try { resultat.budgetsMissions = await alertesBudgetMissions(); } catch (e) { resultat.budgetsMissions = { erreur: e instanceof Error ? e.message : "erreur" }; }
   try { resultat.securite = await detectionsQuotidiennes(maintenant); } catch (e) { resultat.securite = { erreur: e instanceof Error ? e.message : "erreur" }; }
   if (maintenant.getUTCDate() === 1) { try { resultat.rapportsSecurite = await rapportsMensuels(maintenant); } catch (e) { resultat.rapportsSecurite = { erreur: e instanceof Error ? e.message : "erreur" }; } }
   try { resultat.sequenceAccueil = await sequenceAccueil(maintenant); } catch (e) { resultat.sequenceAccueil = { erreur: e instanceof Error ? e.message : "erreur" }; }

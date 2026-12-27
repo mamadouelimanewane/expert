@@ -112,7 +112,7 @@ const menuItemsBruts: MenuItem[] = [
     { icon: MessageSquare, label: "Messagerie", href: "/messagerie" },
     { icon: ListChecks, label: "Demandes aux clients", href: "/demandes" },
     { icon: Mail, label: "Boîte mail de l'équipe", href: "/emails" },
-    { icon: Users, label: "Portail TPE / Client", href: "/portal/tpe-client" },
+    { icon: Users, label: "Portails clients", href: "/portal/tpe-client" },
     { icon: UserCheck, label: "Onboarding des clients", href: "/onboarding" },
 
     { header: "MISSIONS & HONORAIRES" },
@@ -146,6 +146,7 @@ const menuItemsBruts: MenuItem[] = [
     { icon: RefreshCw, label: "Production & Révision", href: "/comptabilite/production" },
     { icon: BookOpen, label: "Journal comptable", href: "/comptabilite/journal" },
     { icon: BookOpen, label: "Production des dossiers", href: "/comptabilite/journal/dossiers" },
+    { icon: RefreshCw, label: "Écritures récurrentes", href: "/comptabilite/ecritures-recurrentes" },
     { icon: BookOpen, label: "Consolidation de dossiers", href: "/comptabilite/journal/consolidation" },
     { icon: LayoutGrid, label: "Multisociété (groupes)", href: "/comptabilite/journal/groupes" },
     { icon: BrainCircuit, label: "Revue des imputations", href: "/comptabilite/revue-imputations" },
@@ -166,6 +167,8 @@ const menuItemsBruts: MenuItem[] = [
 
     { header: "FISCALITÉ, PAIE & SOCIAL" },
     { icon: CalendarDays, label: "Fiscalité & Simulateur", href: "/fiscalite" },
+    { icon: FileSpreadsheet, label: "Déclaration de TVA / IS", href: "/fiscalite/declaration-tva" },
+    { icon: CalendarDays, label: "Calendrier fiscal du dossier", href: "/fiscalite/calendrier-dossier" },
     { icon: ShieldAlert, label: "Sentinelle fiscale", href: "/fiscalite/sentinelle" },
     { icon: BookOpenCheck, label: "Assistant fiscal sourcé", href: "/fiscalite/assistant-source" },
     { icon: FileInput, label: "Factures électroniques reçues", href: "/fiscalite/efacture-reception" },

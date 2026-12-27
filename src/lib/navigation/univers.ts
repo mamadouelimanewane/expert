@@ -77,6 +77,9 @@ export const UNIVERS: Univers[] = [
           e("/comptabilite/journal/editions", "Éditions légales", "Journaux, grand livre, balance, à imprimer."),
           e("/comptabilite/auto-imputation", "Imputation automatique", "Propositions de comptes et lettrage assistés."),
           e("/comptabilite/auxiliaire", "Comptabilité auxiliaire", "Comptes clients et fournisseurs."),
+          e("/comptabilite/ecritures-recurrentes", "Écritures récurrentes", "Loyers, abonnements, échéances : un modèle généré en brouillon chaque mois."),
+          e("/comptabilite/lettrage", "Lettrage", "Grand livre et rapprochement des factures et des règlements."),
+          e("/comptabilite/balance", "Balance", "Balance générale et auxiliaire du dossier."),
           e("/comptabilite/caisse", "Caisse", "Brouillard et contrôle de caisse."),
           e("/comptabilite/copilote-vocal", "Saisie vocale", "Dicter des opérations, y compris par message vocal."),
           e("/fec-export", "Export du fichier des écritures", "Fichier normé des écritures comptables."),
@@ -89,7 +92,6 @@ export const UNIVERS: Univers[] = [
           e("/scan", "Numérisation", "Scanner une pièce avec reconnaissance de texte."),
           e("/ingest", "File de collecte", "Pièces en attente de validation."),
           e("/ingest/connectors", "Connecteurs de collecte", "Sources de pièces branchées au cabinet."),
-          e("/comptabilite/connecteurs-factures", "Factures des fournisseurs courants", "Électricité, téléphone, eau : récupération des factures."),
           e("/documents", "Gestion documentaire", "Tous les documents des dossiers."),
           e("/documents/generation", "Génération de documents", "Documents produits à partir des données du dossier."),
           e("/data-center", "Centre de données", "Imports de données du dossier."),
@@ -153,6 +155,7 @@ export const UNIVERS: Univers[] = [
         titre: "Clôtures",
         ecrans: [
           e("/comptabilite/cloture-mensuelle", "Clôture mensuelle guidée", "Les étapes de fin de mois, dans l'ordre."),
+          e("/comptabilite/periodes", "Périodes et verrouillage", "Verrouiller un mois, clôturer l'exercice."),
           e("/comptabilite/cloture-annuelle", "Clôture annuelle guidée", "Inventaire, écritures de fin d'exercice, à-nouveaux."),
           e("/comptabilite/cloture-collaborative", "Clôture avec le client", "Liste de contrôle partagée par cycle."),
           e("/comptabilite/cut-off", "Rattachement des charges et produits", "Écritures de régularisation et extournes."),
@@ -195,13 +198,15 @@ export const UNIVERS: Univers[] = [
     famille: "coeur",
     icone: "Receipt",
     couleur: "#b45309",
-    essentiels: ["/fiscalite", "/fiscalite/obligations", "/fiscalite/cadrage-tva", "/declarations", "/fiscalite/resultat-fiscal"],
+    essentiels: ["/fiscalite", "/fiscalite/obligations", "/fiscalite/declaration-tva", "/fiscalite/cadrage-tva", "/declarations", "/fiscalite/resultat-fiscal"],
     groupes: [
       {
         titre: "Obligations et déclarations",
         ecrans: [
           e("/fiscalite", "Fiscalité et calendrier", "Calculs d'impôts et échéances."),
           e("/fiscalite/obligations", "Obligations fiscales", "Ce que chaque dossier doit déclarer, et quand."),
+          e("/fiscalite/declaration-tva", "Déclaration de TVA et d'IS", "Projet calculé sur les écritures validées du dossier, enregistré au suivi des déclarations."),
+          e("/fiscalite/calendrier-dossier", "Calendrier fiscal du dossier", "Échéances de l'exercice reliées au suivi des déclarations."),
           e("/declarations", "Déclarations", "Suivi des déclarations des dossiers."),
           e("/declarations/e-depot", "Dépôt en ligne", "Préparer le dépôt sur le portail de l'administration."),
           e("/fiscalite/validateur-edi", "Contrôle avant dépôt", "Vérifications bloquantes et fichier à déposer."),
@@ -413,7 +418,7 @@ export const UNIVERS: Univers[] = [
           e("/portal/dashboard", "Portail du client", "Ce que voit le client dans son espace."),
           e("/portal/saisie", "Saisie par le client"),
           e("/portal/custom-dashboard", "Tableau de bord personnalisé du client"),
-          e("/portal/tpe-client", "Espace TPE"),
+          e("/portal/tpe-client", "Portails clients", "Activer, ouvrir, copier ou couper le portail de chaque dossier."),
           e("/portal", "Accès au portail"),
         ],
       },
@@ -839,7 +844,7 @@ export const ECRANS_HORS_UNIVERS = new Set([
   // Alias (redirections)
   "/academy", "/academy/lms", "/advisory", "/credit-insights", "/analysis/cash-flow-predictive", "/audit", "/audit/ai-assisted",
   "/audit/forensic", "/audit/intelligence", "/audit-forensique", "/audit/dossier-complet", "/ohada-library", "/bi/finthesis-reporting",
-  "/comptabilite/revision-cycles", "/kyc", "/liasse-fiscale", "/production", "/bank-reconciliation", "/reporting", "/simulator",
+  "/comptabilite/revision-cycles", "/comptabilite/connecteurs-factures", "/kyc", "/liasse-fiscale", "/production", "/bank-reconciliation", "/reporting", "/simulator",
   "/supervision", "/dashboard", "/nexus", "/nexus-legal", "/valorisation", "/billing/relances", "/comptabilite",
 ]);
 
@@ -897,6 +902,7 @@ export const PARCOURS: Parcours[] = [
     duree: "4 étapes",
     etapes: [
       { titre: "Voir les obligations du mois", href: "/fiscalite/obligations", aide: "Ce que chaque dossier doit déclarer." },
+      { titre: "Préparer la déclaration de TVA", href: "/fiscalite/declaration-tva", aide: "Projet du mois calculé sur les écritures validées." },
       { titre: "Cadrer la TVA", href: "/fiscalite/cadrage-tva", aide: "TVA collectée et déductible rapprochée des comptes." },
       { titre: "Contrôler avant le dépôt", href: "/fiscalite/validateur-edi", aide: "Les contrôles bloquants, puis le fichier à déposer." },
       { titre: "Suivre la déclaration", href: "/declarations", aide: "Statut et échéance de chaque déclaration." },

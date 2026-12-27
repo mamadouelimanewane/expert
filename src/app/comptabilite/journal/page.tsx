@@ -44,6 +44,8 @@ type Verrou = { periode: string; cloture: boolean };
 type LigneBal = { compte: string; intitule: string; debit: number; credit: number; soldeDebiteur: number; soldeCrediteur: number };
 
 const ONGLETS = ["Saisie", "Entité (société, ONG, GIE)", "Établissements", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Situation intermédiaire", "Analyse financière", "Trésorerie simplifiée (SMT)", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Contrats à long terme", "Immobilisations & provisions", "Emprunts", "Subventions, social & archives", "Analytique & budgets", "Révision", "Contrôles, budget & circularisation", "Dossier de révision", "Contrôle interne", "Synthèse de révision", "Assistant", "Inventaire & extournes", "Flux, fiscal & cut-off", "TVA, dérogatoires & paie", "Déclarations & états", "Annexe & capitaux propres", "Provisions, engagements & impôt", "Calendrier fiscal & liasse", "Clôture", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
+/** Identifiant d'onglet utilisable dans l'adresse (?onglet=declarations-etats). */
+const slugOnglet = (o: string) => o.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const fmt = (n: number) => (n ? n.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) : "");
 const vide = (): Ligne => ({ compte: "", libelle: "", debit: 0, credit: 0 });
 
@@ -123,6 +125,8 @@ export default function JournalComptablePage() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     if (Number(q.get("exercice"))) setExercice(Number(q.get("exercice")));
+    const o = q.get("onglet"); const trouve = o ? ONGLETS.find((x) => x === o || slugOnglet(x) === o) : undefined;
+    if (trouve) setOnglet(trouve);
     fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); const voulu = q.get("clientId"); setClientId(voulu && l.some((c) => c.id === voulu) ? voulu : l[0]?.id ?? ""); }).catch(() => {});
   }, []);
 
