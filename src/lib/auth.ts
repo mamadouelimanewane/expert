@@ -61,7 +61,10 @@ async function authentifierReel(credentials: Record<string, string> | undefined,
 
   // Verrouillage progressif (ISO 27001 8.5) : appliqué à toute adresse,
   // inscrite ou non, pour ne rien révéler sur l'existence d'un compte.
-  if ((await verrouRestant(emailNormalise)) > 0) {
+  // Suspendu pendant la phase de test (démonstrations, essais par les confrères) : un verrou au milieu
+  // d'une démonstration bloquerait tout. Il revient automatiquement quand PHASE_TEST passe à false.
+  // La limite de 8 tentatives par minute (src/proxy.ts) reste active.
+  if (!PHASE_TEST && (await verrouRestant(emailNormalise)) > 0) {
     await bcrypt.compare(credentials.password, EMPREINTE_LEURRE);
     throw new Error("VERROUILLE");
   }
@@ -132,6 +135,9 @@ export const authOptions: NextAuthOptions = {
           } catch (e) {
             // Mot de passe exact mais code de double authentification attendu ou faux : on le demande.
             if (e instanceof Error && (e.message === "CODE_REQUIS" || e.message === "CODE_INVALIDE")) throw e;
+            // Verrouillage et adresse IP refusée : on le dit au lieu d'ouvrir la démonstration. Le verrou
+            // s'applique à toute adresse, inscrite ou non : le signaler ne révèle pas l'existence d'un compte.
+            if (e instanceof Error && (e.message === "VERROUILLE" || e.message.startsWith("Connexion refusée"))) throw e;
           }
           const emailLower = credentials.email.trim().toLowerCase();
           const isAdminTest = emailLower === "admin@cabinet360.com" || emailLower.startsWith("admin@");

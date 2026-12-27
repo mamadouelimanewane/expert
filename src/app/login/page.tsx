@@ -56,7 +56,9 @@ function LoginContent() {
                             ? "Code de vérification incorrect. Saisissez le code actuel de votre application, ou un code de secours."
                             : res.error === "VERROUILLE"
                                 ? "Trop de tentatives : connexion suspendue quelques minutes. Réessayez plus tard."
-                                : "Email ou mot de passe incorrect."
+                                : res.error.startsWith("Connexion refusée")
+                                    ? res.error
+                                    : "Email ou mot de passe incorrect."
                 );
             }
             setIsLoading(false);

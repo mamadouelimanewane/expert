@@ -7,6 +7,7 @@ import { Sidebar } from "./Sidebar";
 import { TopNavbar } from "./TopNavbar";
 import { BandeauExemple } from "./BandeauExemple";
 import { BandeauPlateforme } from "./BandeauPlateforme";
+import { BandeauDemonstration } from "./BandeauDemonstration";
 import { CommandPalette } from "./CommandPalette";
 import { OnboardingGuide } from "@/components/onboarding/OnboardingGuide";
 import { NexusCopilot } from "@/components/nexus/NexusCopilot";
@@ -60,6 +61,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     {/* Top Navigation Bar avec Sélecteur Client & Quick Actions */}
                     <TopNavbar onOpenCommandPalette={() => setIsCommandPaletteOpen(true)} />
                     <BandeauExemple />
+                    <BandeauDemonstration />
                     <BandeauPlateforme />
                     <div className="flex-1 p-3 sm:p-5 lg:p-8 max-w-7xl w-full mx-auto space-y-4 sm:space-y-6 lg:space-y-8 animate-fade-in print:p-0 print:max-w-none print:space-y-0">
                         <ParcoursGuide />
