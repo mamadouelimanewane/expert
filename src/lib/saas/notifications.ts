@@ -1,5 +1,6 @@
 // E-mails d'abonnement : paiement confirmé ou refusé, échéance proche, retour à l'offre Gratuit.
 // Sans serveur d'envoi configuré, rien n'est envoyé et rien n'échoue : l'information reste visible sur la page Abonnement.
+import { veutEmail } from "@/lib/cabinet/espace";
 import { prismaSystem } from "@/lib/prisma";
 import { isEmailSendConfigured, sendEmail } from "@/lib/email-send";
 
@@ -33,7 +34,7 @@ export async function notifierAbonnement(cabinetId: string, e: Evenement) {
   try {
     const [c, admins] = await Promise.all([
       prismaSystem.cabinet.findUnique({ where: { id: cabinetId }, select: { nom: true, raisonSociale: true, email: true, slug: true } }),
-      prismaSystem.user.findMany({ where: { cabinetId, role: "ADMIN", isActive: true }, select: { email: true } }),
+      prismaSystem.user.findMany({ where: { cabinetId, role: "ADMIN", isActive: true }, select: { email: true, preferencesEmails: true } }).then((l) => l.filter((a) => veutEmail(a.preferencesEmails, "abonnement"))),
     ]);
     if (!c || c.slug.startsWith("demo-")) return { envoye: 0 };
     const site = (process.env.NEXT_PUBLIC_APP_URL || "https://expert-pi.vercel.app").replace(/\/+$/, "");

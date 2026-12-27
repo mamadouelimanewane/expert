@@ -260,7 +260,10 @@ export function Sidebar() {
     const [modeRole, setModeRole] = useState(false);
     useEffect(() => { setFavoris(lireFavoris()); setModeRole(lireModeRole()); }, []);
     const role = (session?.user as { role?: string } | undefined)?.role;
-    const sectionsRole = sectionsDuRole(role);
+    // Menu choisi par le cabinet : sections masquées pour tous et menu par rôle (Paramètres › Personnalisation).
+    const [menuCabinet, setMenuCabinet] = useState<{ masquees: string[]; parRole: Record<string, string[]> } | null>(null);
+    useEffect(() => { if (!session?.user) return; fetch("/api/cabinet/espace?menu=1").then(async (r) => { if (r.ok) setMenuCabinet(await r.json()); }).catch(() => undefined); }, [session?.user]);
+    const sectionsRole = (role && role !== "ADMIN" && menuCabinet?.parRole?.[role]) || sectionsDuRole(role);
     useEffect(() => { const a = lirePresentation(); setPresentation(a); ecrirePresentation(a); }, []);
 
     // Close sidebar on navigation (mobile)
@@ -330,7 +333,9 @@ export function Sidebar() {
         return groups;
     }, []);
     // « Menu de mon rôle » : seules les sections utiles au rôle (jamais pendant une recherche, ni pour l'administrateur).
-    const sections = modeRole && sectionsRole && !filter.trim() ? sectionsToutes.filter(([h]) => sectionsRole.includes(h.header ?? "") || h === enTeteActif) : sectionsToutes;
+    const masquees = menuCabinet?.masquees ?? [];
+    const sectionsCabinet = masquees.length && !filter.trim() ? sectionsToutes.filter(([h]) => !masquees.includes(h.header ?? "") || h === enTeteActif) : sectionsToutes;
+    const sections = modeRole && sectionsRole && !filter.trim() ? sectionsCabinet.filter(([h]) => sectionsRole.includes(h.header ?? "") || h === enTeteActif) : sectionsCabinet;
     const entreesFavoris = favoris.map((h) => menuItems.find((m) => m.href === h)).filter((m): m is MenuItem => !!m);
 
     return (

@@ -6,6 +6,7 @@ import { journalOperateur } from "@/lib/securite/journal-operateur";
 import { codeValide, normaliserCode } from "@/lib/saas/promo";
 import { isEmailSendConfigured, sendEmail } from "@/lib/email-send";
 import { SLUGS_DEMO } from "@/lib/demo/jeu-demo";
+import { veutEmail } from "@/lib/cabinet/espace";
 
 // Facturation de la plateforme : impayés et relances, codes promo,
 // recharges de crédits IA à confirmer, crédits offerts, consommation IA.
@@ -65,13 +66,13 @@ export async function POST(req: Request) {
   if (b.action === "relancer") {
     const c = await prismaSystem.cabinet.findUnique({ where: { id: b.cabinetId }, select: { id: true, nom: true, raisonSociale: true, email: true, abonnementFin: true } });
     if (!c) return NextResponse.json({ error: "Cabinet introuvable." }, { status: 404 });
-    const admins = await prismaSystem.user.findMany({ where: { cabinetId: c.id, role: "ADMIN", isActive: true }, select: { id: true, email: true, firstName: true } });
+    const admins = await prismaSystem.user.findMany({ where: { cabinetId: c.id, role: "ADMIN", isActive: true }, select: { id: true, email: true, firstName: true, preferencesEmails: true } });
     const texte = `Le renouvellement de l'abonnement de ${c.raisonSociale || c.nom}${c.abonnementFin ? `, arrivé à échéance le ${c.abonnementFin.toLocaleDateString("fr-FR")},` : ""} n'a pas encore été réglé. Vos données restent conservées ; pour garder l'offre payante, renouvelez depuis la page Abonnement. Si vous avez déjà payé, répondez à ce message avec la référence du paiement.`;
     await prismaSystem.notification.createMany({ data: admins.map((a) => ({ cabinetId: c.id, userId: a.id, type: "WARNING" as const, title: "Abonnement à renouveler", message: texte, lien: "/abonnement" })) }).catch(() => undefined);
     let envoyes = 0;
     if (isEmailSendConfigured()) {
       const base = process.env.NEXTAUTH_URL || "https://expert-pi.vercel.app";
-      for (const a of admins) { try { await sendEmail({ to: a.email, subject: "Cabinet 360 — abonnement à renouveler", text: `Bonjour ${a.firstName},\n\n${texte}\n\n${base}/abonnement\n\nL'équipe Cabinet 360` }); envoyes++; } catch { /* suivant */ } }
+      for (const a of admins.filter((x) => veutEmail(x.preferencesEmails, "abonnement"))) { try { await sendEmail({ to: a.email, subject: "Cabinet 360 — abonnement à renouveler", text: `Bonjour ${a.firstName},\n\n${texte}\n\n${base}/abonnement\n\nL'équipe Cabinet 360` }); envoyes++; } catch { /* suivant */ } }
     }
     await journalOperateur(op, "RELANCE_IMPAYE", `${admins.length} administrateur(s) notifié(s), ${envoyes} e-mail(s)`, c.id);
     return NextResponse.json({ ok: true, message: `Relance déposée dans les notifications${envoyes ? ` et envoyée par e-mail (${envoyes})` : ""}.` });

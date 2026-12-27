@@ -75,6 +75,9 @@ model Cabinet {
   parrainCabinetId    String?   @db.ObjectId
   marketingDesinscritLe DateTime?
   sequenceAccueilEtape Int      @default(0)
+  /// Personnalisation de l'espace : sections masquées du menu pour tout le cabinet, menu par rôle choisi par le cabinet
+  sectionsMasquees    String[]  @default([])
+  sectionsParRole     Json?
   maxDossiers         Int        @default(25)
   maxCollaborateurs   Int        @default(2)
   /// Niveau d'IA choisi pour les tâches exigeantes : economique | equilibre | premium
@@ -113,6 +116,9 @@ enum UserRole {
 model User {
   /// Déconnexion forcée : toute session ouverte avant cette date est refusée
   sessionsRevoqueesLe DateTime?
+  /// Préférences d'e-mails de l'utilisateur : { assistance, abonnement, securite } (true par défaut)
+  preferencesEmails Json?
+  motDePasseChangeLe DateTime?
   id          String    @id @default(auto()) @map("_id") @db.ObjectId
   email       String    @unique
   password    String

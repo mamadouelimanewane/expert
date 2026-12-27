@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Users, ShieldCheck, Lock, UserPlus, Settings, ShieldAlert, AlertTriangle, Loader2, CheckCircle2, Power } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -353,42 +354,22 @@ export default function UsersSettingsPage() {
 
             {activeTab === "securite" && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-2">
-                    <div className="apix-card space-y-6">
-                        <div className="flex items-center gap-3">
-                            <div className="p-3 bg-emerald-500/10 rounded-xl text-emerald-400">
-                                <Lock className="w-6 h-6" />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-foreground">Sécurité de Connexion</h3>
-                                <p className="text-xs text-muted-foreground">Protection des comptes et authentification forte.</p>
-                            </div>
-                        </div>
-
-                        <div className="space-y-4">
-                            <SecurityToggle label="Double Authentification (2FA)" status="Non implémenté" enabled={false} />
-                            <SecurityToggle label="Expiration des Sessions" status="Session NextAuth standard" enabled={false} />
-                            <SecurityToggle label="Restriction par IP (Bureau)" status="Non implémenté" enabled={false} />
-
-                            <p className="text-xs text-muted-foreground leading-relaxed">
-                                Les routes internes sont protégées par une session authentifiée avec contrôle de rôle (staff / admin). L&apos;authentification à deux facteurs et la liste blanche d&apos;IP ne sont pas encore implémentées.
-                            </p>
+                    <div className="apix-card space-y-3">
+                        <h3 className="font-bold text-foreground flex items-center gap-2"><Lock className="w-5 h-5" /> Sécurité de connexion</h3>
+                        <ul className="text-sm text-muted-foreground space-y-1.5 list-disc pl-5">
+                            <li>Double authentification obligatoire pour l&apos;administrateur, et pour tous les comptes si vous l&apos;exigez.</li>
+                            <li>Verrouillage progressif après 5 échecs de connexion.</li>
+                            <li>Sessions de 12 heures, fermeture à distance d&apos;un compte ou de tous les comptes.</li>
+                            <li>Accès limité à certaines adresses IP, si vous le souhaitez.</li>
+                        </ul>
+                        <div className="flex flex-wrap gap-2 pt-2">
+                            <Link href="/settings/securite-cabinet" className="apix-btn apix-btn-primary">Sécurité du cabinet</Link>
+                            <Link href="/settings/journal-connexions" className="apix-btn">Journal des connexions</Link>
                         </div>
                     </div>
-
-                    <div className="apix-card space-y-6">
-                        <div className="flex items-center gap-3">
-                            <div className="p-3 bg-rose-500/10 rounded-xl text-rose-400">
-                                <ShieldAlert className="w-6 h-6" />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-foreground">Politique de Mots de Passe</h3>
-                                <p className="text-xs text-muted-foreground">Exigences de complexité et de rotation.</p>
-                            </div>
-                        </div>
-
-                        <p className="text-xs text-muted-foreground leading-relaxed">
-                            Aucune politique de complexité ou de rotation n&apos;est appliquée par l&apos;application : la création de compte requiert un mot de passe, mais aucune longueur minimale ni expiration automatique ne sont configurées à ce jour.
-                        </p>
+                    <div className="apix-card space-y-3">
+                        <h3 className="font-bold text-foreground flex items-center gap-2"><ShieldAlert className="w-5 h-5" /> Politique de mots de passe</h3>
+                        <p className="text-sm text-muted-foreground">Chaque membre choisit lui-même son mot de passe à partir du lien d&apos;invitation : 12 caractères au moins, trois types de caractères parmi minuscules, majuscules, chiffres et symboles, aucun mot courant ni l&apos;adresse e-mail. Personne d&apos;autre, ni l&apos;administrateur ni l&apos;équipe Cabinet 360, ne le connaît. Chacun peut le changer depuis Paramètres › Mon compte.</p>
                     </div>
                 </div>
             )}
@@ -445,43 +426,19 @@ export default function UsersSettingsPage() {
     );
 }
 
-function SecurityToggle({ label, status, enabled }: { label: string, status: string, enabled: boolean }) {
-    return (
-        <div className="flex items-center justify-between p-4 bg-muted/30 rounded-2xl border border-border hover:border-border/80 transition-all group">
-            <div className="flex flex-col gap-0.5">
-                <span className="text-sm text-foreground group-hover:text-primary transition-colors">{label}</span>
-                <span className={cn("text-[10px] font-bold italic", enabled ? "text-emerald-500" : "text-muted-foreground")}>{status}</span>
-            </div>
-            <div className={cn(
-                "w-10 h-5 rounded-full relative transition-colors cursor-pointer",
-                enabled ? "bg-emerald-600" : "bg-muted"
-            )}>
-                <div className={cn(
-                    "w-4 h-4 bg-white rounded-full absolute top-0.5 transition-all shadow-md",
-                    enabled ? "left-5.5" : "left-0.5"
-                )} />
-            </div>
-        </div>
-    );
-}
 
 function SauvegardeSection() {
     return (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2">
-            <div className="apix-card">
-                <div className="flex items-start gap-4">
-                    <div className="shrink-0 w-12 h-12 rounded-xl bg-amber-500/10 flex items-center justify-center border border-amber-500/20">
-                        <AlertTriangle className="w-6 h-6 text-amber-500" />
-                    </div>
-                    <div>
-                        <div className="flex items-center gap-3 mb-1">
-                            <h3 className="text-lg font-bold text-foreground">Sauvegarde cloud non configurée</h3>
-                            <span className="text-[10px] px-2 py-1 bg-slate-500/10 text-slate-400 rounded-full font-black border border-slate-500/20">NON CONNECTÉ</span>
-                        </div>
-                        <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-                            Aucun fournisseur de stockage cloud immuable (Amazon S3 WORM ou équivalent) n'est connecté à Cabinet 360. La fréquence de sauvegarde, la rétention, la taille des archives et l'horodatage du dernier point de sauvegarde ne peuvent pas être affichés tant que cette intégration n'est pas mise en place — configurez les identifiants du fournisseur choisi pour l'activer.
-                        </p>
-                    </div>
+            <div className="apix-card space-y-3">
+                <h3 className="text-lg font-bold text-foreground">Sauvegarde et export des données</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
+                    La plateforme fait chaque nuit une copie chiffrée de toutes les données : les copies quotidiennes sont gardées 30 jours, celle du début de chaque mois 12 mois, et leur relecture est testée chaque mois. En cas de suppression par erreur, l&apos;équipe peut restaurer les éléments de votre cabinet sans toucher aux autres : écrivez à l&apos;assistance.
+                </p>
+                <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">Vous pouvez aussi télécharger à tout moment une archive complète des données du cabinet, à conserver de votre côté.</p>
+                <div className="flex flex-wrap gap-2">
+                    <a href="/api/cabinet/export-complet" download className="apix-btn apix-btn-primary">Exporter toutes les données</a>
+                    <Link href="/aide/support" className="apix-btn">Demander une restauration</Link>
                 </div>
             </div>
         </div>

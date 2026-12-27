@@ -1,4 +1,5 @@
 import { prismaSystem } from "@/lib/prisma";
+import { veutEmail } from "@/lib/cabinet/espace";
 import { isEmailSendConfigured, sendEmail } from "@/lib/email-send";
 
 // Support de la plateforme : règles et notifications des tickets.
@@ -46,6 +47,6 @@ export async function prevenirEquipe(numero: number, sujet: string, priorite: st
 export async function prevenirAuteur(t: { id: string; cabinetId: string; auteurId: string; numero: number; sujet: string }, texte: string) {
   await prismaSystem.notification.create({ data: { cabinetId: t.cabinetId, userId: t.auteurId, type: "INFO", title: `Réponse du support — ticket n° ${t.numero}`, message: texte.slice(0, 300), lien: `/aide/support?ticket=${t.id}` } }).catch(() => undefined);
   if (!isEmailSendConfigured()) return;
-  const u = await prismaSystem.user.findUnique({ where: { id: t.auteurId }, select: { email: true, firstName: true } });
-  if (u?.email) await sendEmail({ to: u.email, subject: `Cabinet 360 — réponse à votre demande n° ${t.numero} : ${t.sujet}`, text: `Bonjour ${u.firstName},\n\n${texte}\n\nPour répondre ou suivre votre demande : ${base()}/aide/support?ticket=${t.id}\n\nL'équipe Cabinet 360` }).catch(() => undefined);
+  const u = await prismaSystem.user.findUnique({ where: { id: t.auteurId }, select: { email: true, firstName: true, preferencesEmails: true } });
+  if (u?.email && veutEmail(u.preferencesEmails, "assistance")) await sendEmail({ to: u.email, subject: `Cabinet 360 — réponse à votre demande n° ${t.numero} : ${t.sujet}`, text: `Bonjour ${u.firstName},\n\n${texte}\n\nPour répondre ou suivre votre demande : ${base()}/aide/support?ticket=${t.id}\n\nL'équipe Cabinet 360` }).catch(() => undefined);
 }
