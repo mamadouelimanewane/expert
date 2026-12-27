@@ -1,7 +1,7 @@
 /**
  * Module Local File des Prix de Transfert & CbCR Dématérialisé
- * Conforme aux lois de finances récentes de l'espace UEMOA (Sénégal Art. 31 ter CGI, Côte d'Ivoire Art. 38 CGI)
- * et aux Principes applicables en matière de prix de transfert de l'OCDE.
+ * Inspiré des obligations de documentation des prix de transfert de l'espace UEMOA et des principes
+ * de l'OCDE. Les articles applicables (Sénégal, Côte d'Ivoire…) sont à vérifier dans le CGI en vigueur.
  */
 
 export type NatureFluxIntragroupe =

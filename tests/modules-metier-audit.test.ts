@@ -83,3 +83,16 @@ describe("agrégats de la balance pour les simulateurs", () => {
     expect(readFileSync("src/app/api/compta/agregats/route.ts", "utf8")).toContain("OBJECT_ID.test(clientId)");
   });
 });
+
+describe("références juridiques vérifiées", () => {
+  it("textes UEMOA à jour et articles OHADA confirmés", () => {
+    const o = readFileSync("src/lib/ohada/obligations-legales.ts", "utf8");
+    expect(o).toContain("Règlement 06/2024/CM/UEMOA");
+    expect(o).toContain("Art. 269 AUSCGIE");
+    expect(o).toContain("total du bilan supérieur à 125 millions FCFA");
+    const n = readFileSync("src/lib/ohada/nexus-legal-core.ts", "utf8");
+    expect(n).toContain("02/98/CM/UEMOA");
+    expect(n).not.toContain("01/2008/CM/UEMOA relative au régime de la TVA");
+    expect(readFileSync("src/lib/ohada/scanner-fiscal-predictif.ts", "utf8")).not.toMatch(/Art\. \d+/);
+  });
+});

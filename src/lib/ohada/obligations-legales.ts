@@ -43,7 +43,7 @@ export const OBLIGATIONS_LEGALES: ObligationLegale[] = [
         id: "livres-obligatoires",
         source: "OHADA",
         titre: "Tenue des livres comptables obligatoires",
-        article: "Art. 13 à 19 AUDCIF",
+        article: "AUDCIF (article à vérifier)",
         description:
             "Livre-journal, grand livre et livre d'inventaire doivent être tenus, et les livres cotés et paraphés conservés dix ans.",
         pieceProbante: "Livres cotés et paraphés, avec mention du greffe",
@@ -52,7 +52,7 @@ export const OBLIGATIONS_LEGALES: ObligationLegale[] = [
         id: "assemblee-generale",
         source: "OHADA",
         titre: "Tenue de l'assemblée générale ordinaire annuelle",
-        article: "Art. 348 AUSCGIE",
+        article: "AUSCGIE (article à vérifier)",
         description:
             "L'assemblée statuant sur les comptes doit se réunir dans les six mois de la clôture de l'exercice.",
         pieceProbante: "Procès-verbal d'assemblée générale signé",
@@ -61,16 +61,16 @@ export const OBLIGATIONS_LEGALES: ObligationLegale[] = [
         id: "commissaire-comptes",
         source: "OHADA",
         titre: "Désignation d'un commissaire aux comptes",
-        article: "Art. 376 et 702 AUSCGIE",
+        article: "Art. 376 AUSCGIE (SARL) ; SA : AUSCGIE",
         description:
-            "La désignation est obligatoire pour les SA, et pour les SARL dépassant deux des trois seuils légaux (capital, chiffre d'affaires, effectif).",
+            "La désignation est obligatoire pour les SA, et pour les SARL qui remplissent à la clôture deux des trois conditions : total du bilan supérieur à 125 millions FCFA, chiffre d'affaires supérieur à 250 millions FCFA, effectif permanent supérieur à 50 personnes.",
         pieceProbante: "Lettre d'acceptation et mandat en cours de validité",
     },
     {
         id: "rccm",
         source: "OHADA",
         titre: "Immatriculation et mises à jour au RCCM",
-        article: "Art. 44 et suivants AUDCG",
+        article: "AUDCG (immatriculation : art. 44 et 46 ; inscriptions modificatives : article à vérifier)",
         description:
             "Toute modification statutaire doit faire l'objet d'une inscription modificative au registre du commerce et du crédit mobilier.",
         pieceProbante: "Extrait RCCM à jour",
@@ -79,7 +79,7 @@ export const OBLIGATIONS_LEGALES: ObligationLegale[] = [
         id: "retenue-source-bnc",
         source: "CGI",
         titre: "Retenue à la source sur honoraires",
-        article: "Art. 200 CGI Sénégal ; art. 92 CGI Côte d'Ivoire",
+        article: "CGI du pays (article à vérifier)",
         description:
             "Les retenues opérées sur les rémunérations de prestataires non salariés doivent être reversées avant le 15 du mois suivant.",
         pieceProbante: "Quittance de reversement et état récapitulatif",
@@ -97,9 +97,9 @@ export const OBLIGATIONS_LEGALES: ObligationLegale[] = [
         id: "reglementation-changes",
         source: "UEMOA",
         titre: "Réglementation des changes",
-        article: "Règlement 09/2010/CM/UEMOA",
+        article: "Règlement 06/2024/CM/UEMOA (remplace le règlement 09/2010/CM/UEMOA)",
         description:
-            "Les transferts hors zone UEMOA doivent être domiciliés et déclarés auprès d'un intermédiaire agréé.",
+            "Les opérations financières avec l'étranger passent par un intermédiaire agréé et doivent être domiciliées et déclarées ; depuis le règlement de 2024, la domiciliation vaut aussi pour les importations et exportations de services.",
         pieceProbante: "Dossier de domiciliation bancaire",
     },
     {

@@ -184,7 +184,7 @@ export function genererDossierPrixTransfert(
     fluxList.map((f, i) => `  ${i + 1}. [${f.typeFlux}] Méthode ${f.methodeUtilisee} (Markup: ${f.margeAppliqueeTaux}%) - Rémunération : ${fmt(f.montantFactureAnnuel)} FCFA`).join("\n") +
     `\n\n3. CONCLUSION & ENGAGEMENTS DE DOCUMENTATION :\n` +
     `- Score de conformité du dossier documentaire : ${score}/100.\n` +
-    `- Justificatifs matériels des prestations conservés conformément à l'Art. 18 du CGI pour présentation à toute réquisition de l'Administration Fiscale.`;
+    `- Justificatifs matériels des prestations conservés pour présentation à toute demande de l'administration fiscale.`;
 
   return {
     totalFluxIntragroupe: totalFlux,

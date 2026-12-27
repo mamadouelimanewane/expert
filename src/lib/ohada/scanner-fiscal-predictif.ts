@@ -66,7 +66,7 @@ export function scannerRisquesFiscaux(data: DonneeControleFiscal): RapportScanne
     chefs.push({
       id: "CADRAGE_CA_TVA",
       intitule: "Écart de chiffre d'affaires entre la Liasse et les déclarations de TVA",
-      articleLegal: "Art. 352 et suivants du CGI / LPF - Présomption de recettes dissimulées",
+      articleLegal: "Présomption de recettes dissimulées (CGI / LPF du pays : texte à vérifier)",
       baseRedressement_XOF: ecartCaTva,
       rappelImpotPrincipal_XOF: rappelTva,
       natureImpot: "TVA",
@@ -88,7 +88,7 @@ export function scannerRisquesFiscaux(data: DonneeControleFiscal): RapportScanne
     chefs.push({
       id: "PRESCRIPTION_FOURNISSEURS",
       intitule: "Dettes fournisseurs éteintes non réintégrées (Prescription quadriennale)",
-      articleLegal: "Art. 18 & 24 CGI / Règle de la prescription quadriennale des dettes",
+      articleLegal: "Dettes anciennes non justifiées et règles de prescription (texte à vérifier)",
       baseRedressement_XOF: baseDette,
       rappelImpotPrincipal_XOF: rappelIs,
       natureImpot: "IS",
@@ -110,7 +110,7 @@ export function scannerRisquesFiscaux(data: DonneeControleFiscal): RapportScanne
     chefs.push({
       id: "AMORTISSEMENT_EXCEDENTAIRE",
       intitule: "Dépassement des plafonds d'amortissement fiscalement admis",
-      articleLegal: "Art. 9 CGI / Barème des taux d'amortissement maximum",
+      articleLegal: "Barème des taux d'amortissement admis (CGI du pays : texte à vérifier)",
       baseRedressement_XOF: excesAmortissement,
       rappelImpotPrincipal_XOF: rappelIs,
       natureImpot: "IS",
@@ -132,7 +132,7 @@ export function scannerRisquesFiscaux(data: DonneeControleFiscal): RapportScanne
     chefs.push({
       id: "HONORAIRES_NON_DECLARES",
       intitule: "Honoraires et commissions non reportés sur l'état récapitulatif annuel",
-      articleLegal: "Art. 200 CGI / Déclaration annuelle des tiers (DAS / État 2483)",
+      articleLegal: "Déclaration annuelle des sommes versées à des tiers (texte à vérifier)",
       baseRedressement_XOF: honorairesOublies,
       rappelImpotPrincipal_XOF: rappelIs,
       natureImpot: "AMENDE",
@@ -153,7 +153,7 @@ export function scannerRisquesFiscaux(data: DonneeControleFiscal): RapportScanne
     chefs.push({
       id: "SOUS_TRAITANCE_INJUSTIFIEE",
       intitule: "Sous-traitance sans contrat probant ou preuve de matérialité",
-      articleLegal: "Art. 8 CGI / Actes anormaux de gestion et factures de complaisance",
+      articleLegal: "Actes anormaux de gestion et factures de complaisance (texte à vérifier)",
       baseRedressement_XOF: data.chargesSousTraitance_XOF,
       rappelImpotPrincipal_XOF: rappelIs,
       natureImpot: "IS",
@@ -174,7 +174,7 @@ export function scannerRisquesFiscaux(data: DonneeControleFiscal): RapportScanne
     chefs.push({
       id: "ECART_STOCK",
       intitule: "Écart inexpliqué entre inventaire physique et inventaire permanent",
-      articleLegal: "Art. 13 CGI / Valorisation obligatoire des stocks SYSCOHADA",
+      articleLegal: "Évaluation des stocks selon le SYSCOHADA révisé",
       baseRedressement_XOF: ecartStock,
       rappelImpotPrincipal_XOF: rappelIs,
       natureImpot: "IS",

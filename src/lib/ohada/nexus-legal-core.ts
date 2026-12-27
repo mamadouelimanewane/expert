@@ -166,8 +166,8 @@ export function genererConsultationFiscaleSync(sujet: string, contexte: string, 
   const referencesDoctrine = [
     `CGI ${label} – dispositions générales sur l'impôt sur les sociétés et retenues à la source`,
     "Acte Uniforme OHADA relatif au droit des sociétés commerciales (AUSCGIE)",
-    "Directive UEMOA n°01/2008/CM/UEMOA relative au régime de la TVA",
-    "Règlement UEMOA n°09/2010/CM/UEMOA sur les transactions courantes",
+    "Directive n°02/98/CM/UEMOA portant harmonisation des législations en matière de TVA, modifiée par la directive n°02/2009/CM/UEMOA",
+    "Règlement n°06/2024/CM/UEMOA relatif aux relations financières extérieures (remplace le règlement 09/2010)",
   ];
 
   const reponse = `**Consultation Fiscale & Juridique – ${sujet}**\n\nPays d'application : ${label}\n\n**Contexte analysé :**\n${contexte}\n\n**Références doctrinales et réglementaires :**\n${referencesDoctrine.map((r) => `• ${r}`).join("\n")}\n\n**Analyse de premier niveau :**\n1. Vérifier la qualification des flux au regard des conventions de non double imposition (zone UEMOA / OCDE).\n2. Appliquer les retenues à la source (BRS / BIRC) selon les seuils du CGI de ${label}.\n3. Archiver les justificatifs probants (contrats, quittances, états certifiés).\n\n*Note : Pour une rédaction personnalisée intégrant les derniers arrêts CCJA, activez les clés API Nexus.*`;
