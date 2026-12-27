@@ -75,7 +75,10 @@ export default function PrixDeTransfertPage() {
   const [selectedFluxId, setSelectedFluxId] = useState<string>(FLUX_EXEMPLES[0].id);
   const [copieEffectuee, setCopieEffectuee] = useState(false);
 
-  const dossier = genererDossierPrixTransfert(fluxList, caBeneficiaire, rexBeneficiaire);
+  // Taux d'IS et de majorations : dépendent du pays de la filiale et du texte en vigueur, à vérifier.
+  const [tauxIS, setTauxIS] = useState(30);
+  const [tauxPenalites, setTauxPenalites] = useState(35);
+  const dossier = genererDossierPrixTransfert(fluxList, caBeneficiaire, rexBeneficiaire, { tauxIS: tauxIS / 100, tauxPenalites: tauxPenalites / 100 });
   const selectedAnalyse =
     dossier.analysesFlux.find((a) => a.flux.id === selectedFluxId) || dossier.analysesFlux[0];
 
@@ -145,6 +148,11 @@ export default function PrixDeTransfertPage() {
         setBeneficiaire(d.dossier.nom);
         setFluxList((l) => l.map((f) => ({ ...f, entiteBeneficiaire: d.dossier.nom })));
       }} />
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-3 text-xs">
+        <span><b>Paramètres à vérifier</b> pour le pays de la filiale : ils ne sont pas tirés d&apos;une source dans cet outil. Les fourchettes de marge et plafonds par nature de flux sont des repères indicatifs, à remplacer par l&apos;étude de comparables du dossier.</span>
+        <label>Taux d&apos;IS (%)<input type="number" min={0} className="ml-1 w-16 rounded border border-border bg-background p-1" value={tauxIS} onChange={(e) => setTauxIS(Number(e.target.value))} /></label>
+        <label>Majorations et intérêts (% des droits)<input type="number" min={0} className="ml-1 w-16 rounded border border-border bg-background p-1" value={tauxPenalites} onChange={(e) => setTauxPenalites(Number(e.target.value))} /></label>
+      </div>
       {exemples && <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
         <span>Les transactions affichées sont des <b>exemples</b> : remplacez-les par celles du dossier (factures intragroupe, conventions).</span>
         <button className="rounded border border-border px-2 py-1" onClick={() => { setFluxList([]); setExemples(false); setNouveau(fluxVide()); }}>Retirer les exemples et saisir les miennes</button>
@@ -184,7 +192,7 @@ export default function PrixDeTransfertPage() {
             {dossier.redressementEstimeGlobal.toLocaleString("fr-FR")} <span className="text-xs font-normal text-muted-foreground">FCFA</span>
           </div>
           <span className="text-xs text-muted-foreground mt-1 block">
-            Taux IS 30% + majorations
+            IS {tauxIS} % + majorations {tauxPenalites} % (à vérifier)
           </span>
         </div>
 

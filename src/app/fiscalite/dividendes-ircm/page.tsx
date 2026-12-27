@@ -45,7 +45,9 @@ export default function DividendesIrcmPage() {
     const [nombreParts, setNombreParts] = useState<number>(1000);
     const [afficherModalPV, setAfficherModalPV] = useState<boolean>(false);
 
-    const pays = PAYS_IRCM_CONFIG[paysCode];
+    // Taux de retenue : valeur par défaut du pays, modifiable, à vérifier dans le texte en vigueur.
+    const [tauxRetenue, setTauxRetenue] = useState<Record<string, number>>({});
+    const pays = { ...PAYS_IRCM_CONFIG[paysCode], tauxStandard: tauxRetenue[paysCode] ?? PAYS_IRCM_CONFIG[paysCode].tauxStandard };
 
     // Calcul dotation réserve légale (Art. 333 & 828 AUDSCGIG) : 5% du résultat tant que < 20% du capital
     const plafondReserve = capitalSocial * 0.20;
@@ -287,7 +289,7 @@ export default function DividendesIrcmPage() {
                                 <span>Régime Fiscal : {pays.nom}</span>
                             </div>
                             <p className="text-slate-600">
-                                <strong>Référence Légale :</strong> {pays.baseLegale}
+                                <strong>Référence indiquée (à vérifier) :</strong> {pays.baseLegale}. Le taux de retenue appliqué ici est <label className="inline-flex items-center gap-1"><input type="number" step="0.25" min={0} className="w-16 rounded border px-1" value={pays.tauxStandard} onChange={(e) => setTauxRetenue((t) => ({ ...t, [paysCode]: Number(e.target.value) }))} /> %</label> : contrôlez-le, ainsi que le délai de versement, dans le texte en vigueur et la situation de l&apos;associé (convention fiscale, société cotée).
                             </p>
                             <p className="text-slate-600">
                                 <strong>Obligation déclarative :</strong> La retenue à la source doit être déclarée et versée au Trésor Public territorialement compétent au plus tard le <strong>{pays.delaiVersement}</strong>.

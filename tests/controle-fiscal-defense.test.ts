@@ -82,12 +82,21 @@ describe("Bouclier Fiscal & Défense en Contrôle Fiscal", () => {
     expect(analyse.propositionTransactionnelle.economieTotaleRealisee).toBeGreaterThan(30_000_000);
   });
 
-  it("génère le mémoire en réponse formel conforme à l'article 42 du LPF", () => {
+  it("génère un projet de mémoire en réponse sans citer d'article ni de délai non sourcés", () => {
     const analyse = analyserDossierControleFiscal(dossierExemple, dateRef);
 
     expect(analyse.memoireReponseFormel).toContain("MÉMOIRE EN RÉPONSE");
-    expect(analyse.memoireReponseFormel).toContain("30 jours");
+    expect(analyse.memoireReponseFormel).toContain("délai de réponse qui nous est imparti");
     expect(analyse.memoireReponseFormel).toContain("transaction fiscale");
     expect(analyse.memoireReponseFormel).toContain("Société Industrielle du Cap Vert SA");
+  });
+});
+
+import { tauxMajoration, PARAMETRES_PENALITES_A_VERIFIER } from "@/lib/ohada/controle-fiscal-defense";
+describe("taux et délai paramétrables", () => {
+  it("le dossier peut fixer ses propres taux et délai", () => {
+    const p = { ...PARAMETRES_PENALITES_A_VERIFIER, manquementDelibere: 40, delaiReponseJours: 20 };
+    expect(tauxMajoration("MANQUEMENT_DELIBERE", p)).toBe(0.4);
+    expect(calculerDelaiReponse("2027-01-01", new Date("2027-01-01"), 20).dateEcheance).toBe("2027-01-21");
   });
 });

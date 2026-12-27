@@ -17,7 +17,9 @@ import {
   TrendingDown,
 } from "lucide-react";
 import {
+  PARAMETRES_PENALITES_A_VERIFIER,
   analyserDossierControleFiscal,
+  tauxMajoration,
   type DossierControleFiscal,
   type ChefRedressementFiscal,
 } from "@/lib/ohada/controle-fiscal-defense";
@@ -115,12 +117,12 @@ export default function ControleFiscalDefensePage() {
               Bouclier & Défense en Contrôle Fiscal
             </h1>
             <p className="text-sm text-muted-foreground">
-              Procédure contradictoire, calcul des pénalités LPF, négociation transactionnelle et rédaction des mémoires
+              Procédure contradictoire, calcul des pénalités, négociation transactionnelle et rédaction des mémoires
             </p>
           </div>
         </div>
 
-        {/* Compte à rebours 30 jours */}
+        {/* Compte à rebours du délai de réponse */}
         <div
           className={`flex items-center gap-2.5 px-3.5 py-1.5 rounded-lg border text-xs font-semibold ${
             analyse.joursRestantsPourRepondre <= 5
@@ -201,6 +203,12 @@ export default function ControleFiscalDefensePage() {
           <label className="col-span-2">Date de réception de la notification<input type="date" className="mt-0.5 w-full rounded border border-border bg-background p-1" value={dossier.dateReceptionNotification} onChange={(e) => maj({ dateReceptionNotification: e.target.value })} /></label>
         </div>
       </div>
+      <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-xs space-y-2">
+        <p><b>Taux de majoration et délai de réponse : à vérifier.</b> Ils dépendent du pays et du texte en vigueur (CGI, Livre des procédures fiscales) et ne sont pas tirés d&apos;une source dans cet outil. Reportez ceux de la notification reçue ou du texte applicable : les montants calculés en dépendent.</p>
+        <div className="flex flex-wrap gap-3">
+          {([["bonneFoi", "Bonne foi (%)"], ["manquementDelibere", "Manquement délibéré (%)"], ["manoeuvresFrauduleuses", "Manœuvres frauduleuses (%)"], ["delaiReponseJours", "Délai de réponse (jours)"]] as const).map(([k, l]) => <label key={k}>{l}<input type="number" min={0} className="ml-1 w-20 rounded border border-border bg-background p-1" value={(dossier.parametres ?? PARAMETRES_PENALITES_A_VERIFIER)[k]} onChange={(e) => maj({ parametres: { ...(dossier.parametres ?? PARAMETRES_PENALITES_A_VERIFIER), [k]: Number(e.target.value) } })} /></label>)}
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Colonne gauche : Liste des chefs notifiés */}
@@ -267,11 +275,7 @@ export default function ControleFiscalDefensePage() {
                     <div>
                       <span className="text-muted-foreground block">Majoration</span>
                       <span className="font-bold text-amber-400">
-                        {chef.degrePenalite === "MANQUEMENT_DELIBERE"
-                          ? "50%"
-                          : chef.degrePenalite === "MANOEUVRES_FRAUDULEUSES"
-                          ? "100%"
-                          : "25%"}
+                        {Math.round(tauxMajoration(chef.degrePenalite, dossier.parametres) * 100)} % (à vérifier)
                       </span>
                     </div>
                   </div>
@@ -288,13 +292,13 @@ export default function ControleFiscalDefensePage() {
           </div>
         </div>
 
-        {/* Colonne droite : Mémoire en Réponse formel (Art. 42 LPF) */}
+        {/* Colonne droite : Mémoire en réponse */}
         <div className="lg:col-span-6 space-y-4">
           <div className="p-5 rounded-xl bg-card/40 border border-border space-y-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                 <FileText className="w-4 h-4 text-cyan-400" />
-                Mémoire en Réponse Formel (Art. 42 LPF)
+                Mémoire en réponse (projet à relire)
               </h2>
               <button
                 onClick={() => handleCopier(analyse.memoireReponseFormel)}

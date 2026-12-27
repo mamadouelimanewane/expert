@@ -67,7 +67,8 @@ export function evaluerFluxIntragroupe(
   flux: FluxIntragroupe,
   chiffreAffairesBeneficiaire: number,
   resultatExploitationBeneficiaire: number,
-  tauxIS = 0.30 // Taux IS standard SN/CI/CM
+  tauxIS = 0.30, // taux d'IS du pays de la filiale : à vérifier (paramètre)
+  tauxPenalites = 0.35 // majorations et intérêts sur les droits redressés : à vérifier (paramètre)
 ): AnalysePrixTransfert {
   const benchmark = BENCHMARK_PLEINE_CONCURRENCE[flux.typeFlux];
   const pointsDeVigilance: string[] = [];
@@ -79,7 +80,7 @@ export function evaluerFluxIntragroupe(
 
   if (marge > benchmark.max) {
     pointsDeVigilance.push(
-      `Marge de ${marge}% supérieure au benchmark de pleine concurrence (max ${benchmark.max}%). Risque de transfert indirect de bénéfices (Art. 17 CGI).`
+      `Marge de ${marge}% supérieure au benchmark de pleine concurrence (max ${benchmark.max}%). Risque de transfert indirect de bénéfices (au Sénégal, art. 17 du CGI).`
     );
   } else if (marge < benchmark.min && flux.typeFlux !== "INTERETS_COMPTE_COURANT") {
     pointsDeVigilance.push(
@@ -107,9 +108,9 @@ export function evaluerFluxIntragroupe(
   }
 
   // 4. Estimation du redressement fiscal avec pénalités
-  // IS redressé = montantReintegrable * tauxIS (30%) + pénalité de mauvaise foi 25% + intérêts moratoires 10%
+  // IS redressé = montant réintégrable × taux d'IS, plus majorations et intérêts (taux paramétrés, à vérifier)
   const redressementIS = Math.round(montantReintegrable * tauxIS);
-  const penalites = Math.round(redressementIS * 0.35); // 35% de majorations et intérêts
+  const penalites = Math.round(redressementIS * tauxPenalites);
   const redressementTotal = redressementIS + penalites;
 
   // 5. Niveau de risque
@@ -149,10 +150,11 @@ export function evaluerFluxIntragroupe(
 export function genererDossierPrixTransfert(
   fluxList: FluxIntragroupe[],
   chiffreAffairesBeneficiaire: number,
-  resultatExploitationBeneficiaire: number
+  resultatExploitationBeneficiaire: number,
+  parametres: { tauxIS?: number; tauxPenalites?: number } = {}
 ): SyntheseDossierPrixTransfert {
   const analyses = fluxList.map((f) =>
-    evaluerFluxIntragroupe(f, chiffreAffairesBeneficiaire, resultatExploitationBeneficiaire)
+    evaluerFluxIntragroupe(f, chiffreAffairesBeneficiaire, resultatExploitationBeneficiaire, parametres.tauxIS, parametres.tauxPenalites)
   );
 
   const totalFlux = fluxList.reduce((s, f) => s + f.montantFactureAnnuel, 0);

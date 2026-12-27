@@ -12,9 +12,23 @@ export type TypeChefRedressement =
   | "INCOHERENCE_CHIFFRE_AFFAIRES";
 
 export type DegrePenaiteFiscale =
-  | "BONNE_FOI_STANDARD"        // 25% majoration
-  | "MANQUEMENT_DELIBERE"       // 50% majoration (mauvaise foi)
-  | "MANOEUVRES_FRAUDULEUSES";   // 100% majoration
+  | "BONNE_FOI_STANDARD"
+  | "MANQUEMENT_DELIBERE"       // mauvaise foi
+  | "MANOEUVRES_FRAUDULEUSES";
+
+/**
+ * Taux de majoration (% des droits simples) selon la qualification, et délai de
+ * réponse à la notification (jours). Ces valeurs dépendent du pays et du texte
+ * en vigueur (CGI / Livre des procédures fiscales) : elles ne sont pas sourcées
+ * ici et doivent être vérifiées dans le texte applicable avant tout usage.
+ */
+export type ParametresPenalites = { bonneFoi: number; manquementDelibere: number; manoeuvresFrauduleuses: number; delaiReponseJours: number };
+export const PARAMETRES_PENALITES_A_VERIFIER: ParametresPenalites = { bonneFoi: 25, manquementDelibere: 50, manoeuvresFrauduleuses: 100, delaiReponseJours: 30 };
+
+export function tauxMajoration(degre: DegrePenaiteFiscale, p: ParametresPenalites = PARAMETRES_PENALITES_A_VERIFIER): number {
+  const pct = degre === "MANOEUVRES_FRAUDULEUSES" ? p.manoeuvresFrauduleuses : degre === "MANQUEMENT_DELIBERE" ? p.manquementDelibere : p.bonneFoi;
+  return Math.max(0, pct) / 100;
+}
 
 export interface ChefRedressementFiscal {
   id: string;
@@ -37,10 +51,12 @@ export interface DossierControleFiscal {
   inspecteurNom: string;
   dateReceptionNotification: string; // YYYY-MM-DD
   chefsRedressement: ChefRedressementFiscal[];
+  /** Taux et délai retenus pour ce dossier ; à défaut, valeurs à vérifier. */
+  parametres?: ParametresPenalites;
 }
 
 export interface AnalyseControleFiscal {
-  dateEcheanceReponse: string;  // J+30 impératif
+  dateEcheanceReponse: string;  // date de réception + délai de réponse
   joursRestantsPourRepondre: number;
   estHorsDelai: boolean;
 
@@ -65,10 +81,10 @@ export interface AnalyseControleFiscal {
   memoireReponseFormel: string;
 }
 
-export function calculerDelaiReponse(dateReception: string, dateReference = new Date()): { dateEcheance: string; joursRestants: number; estHorsDelai: boolean } {
+export function calculerDelaiReponse(dateReception: string, dateReference = new Date(), delaiJours = PARAMETRES_PENALITES_A_VERIFIER.delaiReponseJours): { dateEcheance: string; joursRestants: number; estHorsDelai: boolean } {
   const dRec = new Date(dateReception);
   const dEch = new Date(dRec);
-  dEch.setDate(dEch.getDate() + 30); // 30 jours francs selon le Livre de Procédures Fiscales
+  dEch.setDate(dEch.getDate() + delaiJours); // délai indiqué dans la notification ou le texte applicable
 
   const diffTime = dEch.getTime() - dateReference.getTime();
   const joursRestants = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -86,7 +102,8 @@ export function analyserDossierControleFiscal(
 ): AnalyseControleFiscal {
   const { dateEcheance, joursRestants, estHorsDelai } = calculerDelaiReponse(
     dossier.dateReceptionNotification,
-    dateReference
+    dateReference,
+    dossier.parametres?.delaiReponseJours
   );
 
   let totalBaseRedresseeInitiale = 0;
@@ -102,7 +119,7 @@ export function analyserDossierControleFiscal(
     const droits = chef.droitsSimplesReclames;
     totalDroitsSimples += droits;
 
-    const txPena = chef.degrePenalite === "MANOEUVRES_FRAUDULEUSES" ? 1.0 : chef.degrePenalite === "MANQUEMENT_DELIBERE" ? 0.5 : 0.25;
+    const txPena = tauxMajoration(chef.degrePenalite, dossier.parametres);
     const pena = Math.round(droits * txPena);
     totalPenalites += pena;
 
@@ -121,7 +138,7 @@ export function analyserDossierControleFiscal(
   const totalReclame = totalDroitsSimples + totalPenalites;
   const montantTotalConteste = totalDroitsContestes + totalPenalitesContestees;
 
-  // Proposition transactionnelle (Art. LPF sur la transaction fiscale)
+  // Proposition transactionnelle (à adapter aux règles de transaction du pays)
   // Droits simples restant dus après contestation + pénalités ramenées à 10%
   const principalApresContest = totalDroitsSimples - totalDroitsContestes;
   const penalitesNegociees = Math.round(principalApresContest * 0.10); // 10% forfait transactionnel
@@ -130,7 +147,7 @@ export function analyserDossierControleFiscal(
 
   const fmt = (n: number) => n.toLocaleString("fr-FR");
 
-  // Rédaction du Mémoire Formel en Réponse (Art. 42 du Livre de Procédures Fiscales)
+  // Projet de mémoire en réponse à la notification (à relire et adapter au texte applicable)
   const memoireFormel =
     `MÉMOIRE EN RÉPONSE À LA NOTIFICATION DE REDRESSEMENTS\n` +
     `(Articles 40 à 46 du Livre de Procédures Fiscales — Procédure de Redressement Contradictoire)\n\n` +
@@ -138,7 +155,7 @@ export function analyserDossierControleFiscal(
     `Contribuable : ${dossier.contribuableNom} (NINEA/RCCM : ${dossier.nineaRccm})\n` +
     `Date de notification : ${dossier.dateReceptionNotification} — Date limite de réponse : ${dateEcheance}\n\n` +
     `Monsieur l'Inspecteur,\n\n` +
-    `Faisant suite à la notification de redressements citée en référence, par laquelle vos services envisagent de mettre à la charge de notre société un rappel de droits simples de ${fmt(totalDroitsSimples)} FCFA assorti de pénalités de ${fmt(totalPenalites)} FCFA (soit un total de ${fmt(totalReclame)} FCFA), nous avons l'honneur de vous soumettre nos observations contradictoires dans le délai légal impératif de 30 jours.\n\n` +
+    `Faisant suite à la notification de redressements citée en référence, par laquelle vos services envisagent de mettre à la charge de notre société un rappel de droits simples de ${fmt(totalDroitsSimples)} FCFA assorti de pénalités de ${fmt(totalPenalites)} FCFA (soit un total de ${fmt(totalReclame)} FCFA), nous avons l'honneur de vous soumettre nos observations contradictoires dans le délai de réponse qui nous est imparti.\n\n` +
     `1. OBSERVATIONS CHEF PAR CHEF :\n` +
     dossier.chefsRedressement.map((c, i) =>
       `  Chef N°${i + 1} : [${c.typeChef}] Exercice ${c.exerciceConcerne}\n` +
