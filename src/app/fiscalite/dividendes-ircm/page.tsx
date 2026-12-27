@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { RepriseDossier } from "@/components/fiscalite/RepriseDossier";
 import {
     Coins,
     Calculator,
@@ -124,6 +125,15 @@ export default function DividendesIrcmPage() {
                             <Calculator className="w-4 h-4 text-[#003d3d]" />
                             Paramètres de l'Exercice
                         </h2>
+
+                        <RepriseDossier aide="Capital (101 à 104), réserve légale (111), report à nouveau (121 / 129) et résultat de l'exercice repris de la balance du dossier." surReprise={(d) => {
+                            const a = d.agregats;
+                            if (a.capital) setCapitalSocial(a.capital);
+                            setReserveLegaleActuelle(Math.max(0, a.reserveLegale));
+                            setReportANouveau(a.reportANouveau);
+                            if (a.comptes) setResultatNet(a.resultatNet);
+                            if (PAYS_IRCM_CONFIG[d.dossier.pays]) setPaysCode(d.dossier.pays);
+                        }} />
 
                         <div>
                             <label className="text-xs font-semibold text-slate-600 block mb-1">Forme Juridique (AUDSCGIG)</label>

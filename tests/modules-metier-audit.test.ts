@@ -50,3 +50,36 @@ describe("maquettes retirées", () => {
     expect(readFileSync("src/app/api/missions/budget-sentinel/route.ts", "utf8")).not.toContain("demoMetriques");
   });
 });
+
+import { calculerAgregats } from "@/lib/compta/agregats";
+
+describe("journal regroupé par étapes", () => {
+  it("chaque onglet appartient à une seule étape", () => {
+    const s = readFileSync("src/app/comptabilite/journal/page.tsx", "utf8");
+    const onglets = [...s.match(/const ONGLETS = \[([^\]]+)\]/)![1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    const bloc = s.slice(s.indexOf("const GROUPES_ONGLETS"), s.indexOf("];", s.indexOf("const GROUPES_ONGLETS")));
+    const ranges = [...bloc.matchAll(/onglets: \[([^\]]+)\]/g)].flatMap((m) => [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]));
+    expect([...ranges].sort()).toEqual([...onglets].sort());
+  });
+});
+
+describe("agrégats de la balance pour les simulateurs", () => {
+  it("capital, réserves, report, résultat, CA, résultat d'exploitation", () => {
+    const a = calculerAgregats([
+      { compte: "101000", debit: 0, credit: 10_000_000 },
+      { compte: "111000", debit: 0, credit: 1_000_000 },
+      { compte: "121000", debit: 0, credit: 3_000_000 },
+      { compte: "701100", debit: 0, credit: 50_000_000 },
+      { compte: "601000", debit: 20_000_000, credit: 0 },
+      { compte: "661000", debit: 10_000_000, credit: 0 },
+      { compte: "671000", debit: 2_000_000, credit: 0 },
+      { compte: "891000", debit: 4_000_000, credit: 0 },
+    ]);
+    expect(a).toMatchObject({ capital: 10_000_000, reserveLegale: 1_000_000, reportANouveau: 3_000_000, chiffreAffaires: 50_000_000, resultatExploitation: 20_000_000, resultatNet: 14_000_000, comptes: 8 });
+  });
+  it("les simulateurs fiscaux reprennent le dossier et ne sont plus figés sur des exemples", () => {
+    for (const f of ["dividendes-ircm", "prix-transfert", "controle-defense"]) expect(readFileSync(`src/app/fiscalite/${f}/page.tsx`, "utf8"), f).toContain("<RepriseDossier");
+    expect(readFileSync("src/app/fiscalite/prix-transfert/page.tsx", "utf8")).toContain("setFluxList");
+    expect(readFileSync("src/app/api/compta/agregats/route.ts", "utf8")).toContain("OBJECT_ID.test(clientId)");
+  });
+});

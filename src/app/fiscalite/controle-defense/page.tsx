@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { RepriseDossier } from "@/components/fiscalite/RepriseDossier";
 import {
   ShieldAlert,
   Clock,
@@ -73,6 +74,10 @@ const DOSSIER_INIT: DossierControleFiscal = {
 export default function ControleFiscalDefensePage() {
   const [dossier, setDossier] = useState<DossierControleFiscal>(DOSSIER_INIT);
   const [copieEffectuee, setCopieEffectuee] = useState(false);
+  const [exemple, setExemple] = useState(true);
+  const chefVide = (): ChefRedressementFiscal => ({ id: `CHEF-${Date.now().toString(36)}`, typeChef: "REJET_CHARGE_DEDUCTIBLE", exerciceConcerne: new Date().getFullYear() - 1, motifInspecteur: "", baseRedressee: 0, tauxImposition: 30, droitsSimplesReclames: 0, degrePenalite: "BONNE_FOI_STANDARD", estContestable: true, argumentsContestation: "", baseAccepteeParContribuable: 0 });
+  const [nouveauChef, setNouveauChef] = useState<ChefRedressementFiscal | null>(null);
+  const maj = (champ: Partial<DossierControleFiscal>) => setDossier((d) => ({ ...d, ...champ }));
 
   const analyse = analyserDossierControleFiscal(dossier);
 
@@ -182,6 +187,21 @@ export default function ControleFiscalDefensePage() {
       </div>
 
       {/* Main Grid: Chefs de Redressement & Mémoire Formel */}
+      {exemple && <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
+        <span>La notification affichée est un <b>exemple</b>. Reprenez l&apos;identité du dossier contrôlé, puis saisissez les chefs de redressement de la notification reçue.</span>
+        <button className="rounded border border-border px-2 py-1" onClick={() => { setDossier({ contribuableNom: "", nineaRccm: "", centreDesImpots: "", inspecteurNom: "", dateReceptionNotification: new Date().toISOString().slice(0, 10), chefsRedressement: [] }); setExemple(false); setNouveauChef(chefVide()); }}>Partir d&apos;une notification vierge</button>
+      </div>}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <RepriseDossier aide="Raison sociale, NINEA et RCCM repris de la fiche du dossier contrôlé." surReprise={(d) => maj({ contribuableNom: d.dossier.nom, nineaRccm: [d.dossier.ninea, d.dossier.rccm].filter(Boolean).join(" / ") })} />
+        <div className="grid grid-cols-2 gap-2 rounded-xl border border-border p-3 text-xs">
+          <label>Contribuable<input className="mt-0.5 w-full rounded border border-border bg-background p-1" value={dossier.contribuableNom} onChange={(e) => maj({ contribuableNom: e.target.value })} /></label>
+          <label>NINEA / RCCM<input className="mt-0.5 w-full rounded border border-border bg-background p-1" value={dossier.nineaRccm} onChange={(e) => maj({ nineaRccm: e.target.value })} /></label>
+          <label>Centre des impôts<input className="mt-0.5 w-full rounded border border-border bg-background p-1" value={dossier.centreDesImpots} onChange={(e) => maj({ centreDesImpots: e.target.value })} /></label>
+          <label>Inspecteur<input className="mt-0.5 w-full rounded border border-border bg-background p-1" value={dossier.inspecteurNom} onChange={(e) => maj({ inspecteurNom: e.target.value })} /></label>
+          <label className="col-span-2">Date de réception de la notification<input type="date" className="mt-0.5 w-full rounded border border-border bg-background p-1" value={dossier.dateReceptionNotification} onChange={(e) => maj({ dateReceptionNotification: e.target.value })} /></label>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Colonne gauche : Liste des chefs notifiés */}
         <div className="lg:col-span-6 space-y-4">
@@ -190,6 +210,20 @@ export default function ControleFiscalDefensePage() {
               <Layers className="w-4 h-4 text-rose-400" />
               Chefs de Redressement Notifiés ({dossier.chefsRedressement.length})
             </h2>
+            <button className="text-xs underline" onClick={() => setNouveauChef(chefVide())}>+ Ajouter un chef de redressement</button>
+            {nouveauChef && <div className="space-y-2 rounded-xl border border-rose-500/40 bg-card/60 p-3 text-xs">
+              <div className="grid grid-cols-2 gap-2">
+                <label>Nature<select className="mt-0.5 w-full rounded border border-border bg-background p-1" value={nouveauChef.typeChef} onChange={(e) => setNouveauChef({ ...nouveauChef, typeChef: e.target.value as ChefRedressementFiscal["typeChef"] })}><option value="REJET_CHARGE_DEDUCTIBLE">Rejet de charge déductible</option><option value="REINTEGRATION_TVA">Réintégration de TVA</option><option value="OMISSION_RETENUE_BRS">Omission de retenue (BRS)</option><option value="AMORTISSEMENT_EXCEDENTAIRE">Amortissement excédentaire</option><option value="PROVISION_NON_DEDUCTIBLE">Provision non déductible</option><option value="INCOHERENCE_CHIFFRE_AFFAIRES">Incohérence du chiffre d&apos;affaires</option></select></label>
+                <label>Exercice<input type="number" className="mt-0.5 w-full rounded border border-border bg-background p-1" value={nouveauChef.exerciceConcerne} onChange={(e) => setNouveauChef({ ...nouveauChef, exerciceConcerne: Number(e.target.value) })} /></label>
+                <label>Base redressée (FCFA)<input type="number" className="mt-0.5 w-full rounded border border-border bg-background p-1" value={nouveauChef.baseRedressee} onChange={(e) => setNouveauChef({ ...nouveauChef, baseRedressee: Number(e.target.value) })} /></label>
+                <label>Taux d&apos;imposition appliqué (%)<input type="number" className="mt-0.5 w-full rounded border border-border bg-background p-1" value={nouveauChef.tauxImposition} onChange={(e) => setNouveauChef({ ...nouveauChef, tauxImposition: Number(e.target.value) })} /></label>
+                <label>Droits simples réclamés (FCFA)<input type="number" className="mt-0.5 w-full rounded border border-border bg-background p-1" placeholder="base × taux si vide" value={nouveauChef.droitsSimplesReclames || ""} onChange={(e) => setNouveauChef({ ...nouveauChef, droitsSimplesReclames: Number(e.target.value) })} /></label>
+                <label>Qualification retenue par l&apos;inspecteur<select className="mt-0.5 w-full rounded border border-border bg-background p-1" value={nouveauChef.degrePenalite} onChange={(e) => setNouveauChef({ ...nouveauChef, degrePenalite: e.target.value as ChefRedressementFiscal["degrePenalite"] })}><option value="BONNE_FOI_STANDARD">Bonne foi</option><option value="MANQUEMENT_DELIBERE">Manquement délibéré</option><option value="MANOEUVRES_FRAUDULEUSES">Manœuvres frauduleuses</option></select></label>
+                <label className="col-span-2">Motif de l&apos;inspecteur<input className="mt-0.5 w-full rounded border border-border bg-background p-1" value={nouveauChef.motifInspecteur} onChange={(e) => setNouveauChef({ ...nouveauChef, motifInspecteur: e.target.value })} /></label>
+                <label className="col-span-2">Arguments de contestation<textarea className="mt-0.5 h-16 w-full rounded border border-border bg-background p-1" value={nouveauChef.argumentsContestation} onChange={(e) => setNouveauChef({ ...nouveauChef, argumentsContestation: e.target.value })} /></label>
+              </div>
+              <div className="flex gap-2"><button disabled={!nouveauChef.motifInspecteur || nouveauChef.baseRedressee <= 0} className="rounded bg-rose-600 px-3 py-1 text-white disabled:opacity-50" onClick={() => { const c = { ...nouveauChef, droitsSimplesReclames: nouveauChef.droitsSimplesReclames || Math.round((nouveauChef.baseRedressee * nouveauChef.tauxImposition) / 100) }; setDossier((d) => ({ ...d, chefsRedressement: [...d.chefsRedressement, c] })); setNouveauChef(null); }}>Ajouter</button><button className="underline" onClick={() => setNouveauChef(null)}>Annuler</button></div>
+            </div>}
 
             <div className="space-y-3">
               {dossier.chefsRedressement.map((chef) => (
@@ -203,6 +237,7 @@ export default function ControleFiscalDefensePage() {
                         {chef.typeChef.replace(/_/g, " ")} — Ex. {chef.exerciceConcerne}
                       </div>
                       <div className="text-muted-foreground mt-0.5">{chef.motifInspecteur}</div>
+                      <button className="mt-1 text-[10px] text-red-500 underline" onClick={() => setDossier((d) => ({ ...d, chefsRedressement: d.chefsRedressement.filter((c) => c.id !== chef.id) }))}>retirer</button>
                     </div>
                     <button
                       onClick={() => toggleContestation(chef.id)}

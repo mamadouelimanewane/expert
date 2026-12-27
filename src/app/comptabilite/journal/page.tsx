@@ -44,6 +44,17 @@ type Verrou = { periode: string; cloture: boolean };
 type LigneBal = { compte: string; intitule: string; debit: number; credit: number; soldeDebiteur: number; soldeCrediteur: number };
 
 const ONGLETS = ["Saisie", "Entité (société, ONG, GIE)", "Établissements", "Écritures", "Tiers", "Grand livre & lettrage", "Balance", "Situation intermédiaire", "Analyse financière", "Trésorerie simplifiée (SMT)", "Rapprochement bancaire", "Paie, immobilisations & stocks", "Contrats à long terme", "Immobilisations & provisions", "Emprunts", "Subventions, social & archives", "Analytique & budgets", "Révision", "Contrôles, budget & circularisation", "Dossier de révision", "Contrôle interne", "Synthèse de révision", "Assistant", "Inventaire & extournes", "Flux, fiscal & cut-off", "TVA, dérogatoires & paie", "Déclarations & états", "Annexe & capitaux propres", "Provisions, engagements & impôt", "Calendrier fiscal & liasse", "Clôture", "Périodes & clôture", "Reprise & export", "Paramètres & plan"] as const;
+/** Onglets regroupés par étape du travail comptable : on choisit l'étape, puis l'onglet. */
+const GROUPES_ONGLETS: { titre: string; onglets: (typeof ONGLETS)[number][] }[] = [
+  { titre: "Saisie & tiers", onglets: ["Saisie", "Écritures", "Tiers", "Rapprochement bancaire", "Grand livre & lettrage", "Balance"] },
+  { titre: "Dossier & structure", onglets: ["Entité (société, ONG, GIE)", "Établissements", "Paramètres & plan", "Reprise & export"] },
+  { titre: "Opérations spécifiques", onglets: ["Paie, immobilisations & stocks", "Immobilisations & provisions", "Emprunts", "Contrats à long terme", "Subventions, social & archives", "Analytique & budgets"] },
+  { titre: "Analyse & pilotage", onglets: ["Situation intermédiaire", "Analyse financière", "Trésorerie simplifiée (SMT)", "Assistant"] },
+  { titre: "Révision", onglets: ["Révision", "Contrôles, budget & circularisation", "Dossier de révision", "Contrôle interne", "Synthèse de révision"] },
+  { titre: "Fiscalité & déclarations", onglets: ["TVA, dérogatoires & paie", "Déclarations & états", "Calendrier fiscal & liasse", "Flux, fiscal & cut-off"] },
+  { titre: "Clôture", onglets: ["Inventaire & extournes", "Provisions, engagements & impôt", "Annexe & capitaux propres", "Clôture", "Périodes & clôture"] },
+];
+
 /** Identifiant d'onglet utilisable dans l'adresse (?onglet=declarations-etats). */
 const slugOnglet = (o: string) => o.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const fmt = (n: number) => (n ? n.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) : "");
@@ -321,8 +332,11 @@ export default function JournalComptablePage() {
       </div>
       {clientId && <SelecteurGroupe clientId={clientId} ouvrir={setClientId} />}
 
+      <div className="flex flex-wrap gap-1.5">
+        {GROUPES_ONGLETS.map((g) => <button key={g.titre} onClick={() => { if (!g.onglets.includes(onglet)) setOnglet(g.onglets[0]); }} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${g.onglets.includes(onglet) ? "bg-emerald-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>{g.titre}</button>)}
+      </div>
       <div className="flex flex-wrap gap-1 border-b border-slate-200">
-        {ONGLETS.map((o) => <button key={o} onClick={() => setOnglet(o)} className={`px-3 py-2 text-sm ${onglet === o ? "border-b-2 border-emerald-600 font-semibold text-emerald-700" : "text-slate-600"}`}>{o}</button>)}
+        {(GROUPES_ONGLETS.find((g) => g.onglets.includes(onglet))?.onglets ?? ONGLETS).map((o) => <button key={o} onClick={() => setOnglet(o)} className={`px-3 py-2 text-sm ${onglet === o ? "border-b-2 border-emerald-600 font-semibold text-emerald-700" : "text-slate-600"}`}>{o}</button>)}
       </div>
 
       {message && <div className={`text-sm rounded px-3 py-2 ${message.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800"}`}>{message.texte}</div>}
