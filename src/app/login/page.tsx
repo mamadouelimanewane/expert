@@ -58,6 +58,8 @@ function LoginContent() {
                                 ? "Trop de tentatives : connexion suspendue quelques minutes. Réessayez plus tard."
                                 : res.error.startsWith("Connexion refusée")
                                     ? res.error
+                                    : res.error.startsWith("ERREUR_TECHNIQUE")
+                                    ? `Connexion impossible pour une raison technique (${res.error.slice(18).trim()}). Signalez-le à l'équipe.`
                                     : "Email ou mot de passe incorrect."
                 );
             }

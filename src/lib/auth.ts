@@ -138,6 +138,12 @@ export const authOptions: NextAuthOptions = {
             // Verrouillage et adresse IP refusée : on le dit au lieu d'ouvrir la démonstration. Le verrou
             // s'applique à toute adresse, inscrite ou non : le signaler ne révèle pas l'existence d'un compte.
             if (e instanceof Error && (e.message === "VERROUILLE" || e.message.startsWith("Connexion refusée"))) throw e;
+            // Panne technique (base, cloisonnement…) : ce n'est pas un mot de passe faux. Pendant la phase de test,
+            // on l'affiche au lieu d'ouvrir la démonstration, pour qu'elle soit vue et corrigée.
+            if (e instanceof Error && e.message !== "Identifiants incorrects ou compte inactif") {
+              console.error("[auth] échec technique de la connexion réelle", e);
+              throw new Error("ERREUR_TECHNIQUE: " + e.message.slice(0, 140));
+            }
           }
           const emailLower = credentials.email.trim().toLowerCase();
           const isAdminTest = emailLower === "admin@cabinet360.com" || emailLower.startsWith("admin@");
