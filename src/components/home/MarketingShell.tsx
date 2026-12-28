@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LienPiege } from "@/components/layout/Filigrane";
 import { ArrowRight } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -53,11 +54,12 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
       </header>
 
       <main className="flex-1">{children}</main>
+      <LienPiege />
 
       <footer className="bg-[#18181B] text-stone-300 py-8 px-5 sm:px-8 text-xs">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <span>
-            <span className="font-semibold text-[#FFFFFF]">CABINET 360</span> · Suite comptable et financière OHADA · Dakar
+            <span className="font-semibold text-[#FFFFFF]">CABINET 360</span> · Suite comptable et financière OHADA · Dakar · © {new Date().getFullYear()} Cabinet 360, tous droits réservés. Reproduction et extraction automatisée interdites.
           </span>
           <div className="flex flex-wrap gap-5 font-medium">
             {LIENS.map((l) => (

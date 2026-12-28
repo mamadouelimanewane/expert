@@ -20,6 +20,10 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Ne pas annoncer la technologie du serveur, ne jamais publier les cartes de sources
+  // (elles redonneraient le code d'origine lisible à partir du code minifié).
+  poweredByHeader: false,
+  productionBrowserSourceMaps: false,
   // tesseract.js lance un worker_thread depuis un chemin de node_modules :
   // bundlé par Turbopack, ce chemin n'existe plus et la reconnaissance ne
   // rend jamais la main (documents figés en PROCESSING). sharp embarque des

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { requireAdmin } from "@/lib/api-auth";
+import { requireAdmin, refusDemonstration } from "@/lib/api-auth";
 import { randomBytes, createHash } from "crypto";
 
 // Sélection de champs sûre : jamais `hashedKey` (ni la clé en clair, qui
@@ -47,6 +47,9 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const { session, denied } = await requireAdmin();
   if (denied) return denied;
+  // Une session de démonstration ne crée pas d'accès machine (contournerait la protection anti-aspiration).
+  const refus = refusDemonstration(session);
+  if (refus) return refus;
 
   try {
     const body = await request.json();

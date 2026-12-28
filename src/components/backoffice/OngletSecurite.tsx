@@ -42,13 +42,14 @@ export function OngletSecurite() {
           {!d.monCompte.doubleAuth && <p className="mt-1">La double authentification n&apos;est pas activée sur votre compte : <a className="underline" href="/settings/double-authentification">l&apos;activer</a>.</p>}
         </div>
       )}
-      <div className="grid gap-2 md:grid-cols-5">
+      <div className="grid gap-2 md:grid-cols-3 xl:grid-cols-6">
         {[
           ["Alertes ouvertes", ouvertes.length, ouvertes.some((a) => a.gravite === "CRITIQUE") ? "dont critiques" : ""],
           ["Connexions (24 h)", c("CONNEXION", "h24"), `${c("CONNEXION", "j7")} sur 7 jours`],
           ["Échecs (24 h)", c("ECHEC", "h24") + c("2FA_ECHEC", "h24"), `${c("ECHEC", "j7") + c("2FA_ECHEC", "j7")} sur 7 jours`],
           ["Comptes verrouillés", d.connexions.verrous, "en ce moment"],
           ["Double authentification", `${d.doubleAuth.taux} %`, "des comptes actifs"],
+          ["Aspirateurs piégés (7 j)", c("ASPIRATION_PIEGE", "j7"), "robots ayant suivi le lien piège"],
         ].map(([t, v, s]) => <div key={t as string} className="rounded-xl border bg-white p-3"><div className="text-xs text-slate-500">{t}</div><div className="text-2xl font-bold">{v}</div><div className="text-xs text-slate-500">{s}</div></div>)}
       </div>
       <div className="flex flex-wrap gap-2">

@@ -8,6 +8,7 @@ import { TopNavbar } from "./TopNavbar";
 import { BandeauExemple } from "./BandeauExemple";
 import { BandeauPlateforme } from "./BandeauPlateforme";
 import { BandeauDemonstration } from "./BandeauDemonstration";
+import { FiligraneDemonstration, LienPiege } from "./Filigrane";
 import { CommandPalette } from "./CommandPalette";
 import { OnboardingGuide } from "@/components/onboarding/OnboardingGuide";
 import { NexusCopilot } from "@/components/nexus/NexusCopilot";
@@ -66,7 +67,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <ParcoursGuide />
                         {children}
                     </div>
+                    <LienPiege />
                 </main>
+                <FiligraneDemonstration />
             </div>
         </>
     );

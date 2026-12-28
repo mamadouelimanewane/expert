@@ -5,6 +5,7 @@ import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { rateLimit } from "@/lib/rate-limit";
+import { CHEMIN_PIEGE, PAGE_TROP_DE_PAGES, estNavigationEcran, estPageVitrine, plafondsEcrans, refuserRobot } from "@/lib/securite/anti-aspiration";
 import { construireCsp, genererNonce, permissionsPolicy } from "@/lib/csp";
 import { decideTenantGate, isObjectId, isTenantPublicPath, tenantIsolationIsReady } from "@/lib/tenant-security";
 
@@ -99,6 +100,7 @@ const NO_SESSION_API_PREFIXES = [
   "/api/webhooks",
   "/api/externe",      // Signataires et tiers circularisés : jeton de la demande
   "/api/v1",           // API publique : clé d'API, contrôlée dans chaque route
+  CHEMIN_PIEGE,        // Lien piège anti-aspiration : journalise le robot qui le suit
   ...API_PUBLIQUES_COMPTE, // Mot de passe oublié, invitation, remontée d'erreurs
 ];
 
@@ -245,6 +247,28 @@ export default withAuth(
 
     if (isSensitiveRoute && !isWebhookEntrant && method === "POST" && isBotUserAgent(ua)) {
       return botResponse("bot_user_agent");
+    }
+
+    // ── 1 bis. ANTI-ASPIRATION ────────────────────────────────────────────
+    // Robots déclarés : refusés sur les écrans de l'application (le lien piège
+    // reste joignable pour être journalisé).
+    if (pathname !== CHEMIN_PIEGE) {
+      const refusRobot = refuserRobot(pathname, ua);
+      if (refusRobot) return botResponse(refusRobot);
+    }
+    // Plafond d'écrans ouverts par minute et par heure, plus bas en démonstration.
+    if (token && method === "GET" && !estPageVitrine(pathname) && estNavigationEcran(pathname, req.headers)) {
+      const demonstration = (token as { authReelle?: unknown }).authReelle !== true;
+      // Les visiteurs de la démonstration partagent un même compte : on les distingue par adresse.
+      const qui = !demonstration && isObjectId(token.id) ? `u:${token.id}` : `ip:${ip}`;
+      const p = plafondsEcrans(demonstration);
+      for (const [nom, regle] of [["m", p.minute], ["h", p.heure]] as const) {
+        const r = await rateLimit(`rl:ecrans:${nom}:${qui}`, regle.limite, regle.fenetre, { repliMemoire: true });
+        if (!r.success) {
+          console.warn(`[anti-aspiration] plafond d'écrans atteint (${nom}) pour ${qui}`);
+          return addSecurityHeaders(new NextResponse(PAGE_TROP_DE_PAGES, { status: 429, headers: { "Content-Type": "text/html; charset=utf-8", "Retry-After": String(regle.fenetre === 60 ? 60 : 600) } }), nonce);
+        }
+      }
     }
 
     // ── 2. RATE LIMITING ───────────────────────────────────────────────────

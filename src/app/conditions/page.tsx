@@ -20,11 +20,19 @@ export default function ConditionsPage() {
       <p>Les fonctions d'IA envoient aux fournisseurs d'IA les seuls extraits nécessaires à chaque demande. Elles ne valident jamais seules une écriture, une déclaration ou un document. L'administrateur peut désactiver l'IA pour son cabinet dans les paramètres.</p>
       <h2>7. Données du cabinet et réversibilité</h2>
       <p>Les données saisies restent la propriété du cabinet. L'administrateur peut à tout moment télécharger l'export complet des données de son cabinet. En fin de contrat, les données restent accessibles en lecture et en export pendant [30] jours, puis sont supprimées dans un délai de [90] jours, sauf obligation légale de conservation.</p>
-      <h2>8. Responsabilité</h2>
+      <h2>8. Propriété intellectuelle et usage loyal du service</h2>
+      <ul>
+        <li>La plateforme Cabinet 360 (logiciel, code, écrans, textes, modèles de documents, paramétrages, bases de règles et marques) appartient à son éditeur et est protégée par le droit d'auteur et le droit des marques. L'abonnement donne un droit d'usage personnel et non exclusif, pour les besoins du cabinet, pendant sa durée.</li>
+        <li>Sont interdits sans accord écrit de l'éditeur : la copie, la reproduction ou l'imitation de tout ou partie de la plateforme ; l'extraction automatisée de pages ou de contenus (aspiration, robots, navigateurs pilotés par programme) ; la décompilation ou l'ingénierie inverse, sauf dans les cas où la loi l'autorise ; la revente ou la mise à disposition de l'accès à des tiers ; l'usage des contenus pour entraîner un modèle d'intelligence artificielle.</li>
+        <li>L'accès de démonstration est offert pour découvrir le service : il ne vaut pas licence et ne peut servir à copier la plateforme. Les écrans de démonstration portent un filigrane identifiant la visite.</li>
+        <li>Pour protéger le service, l'éditeur limite le nombre d'écrans et de requêtes par utilisateur et bloque les robots d'aspiration. Toute tentative de contournement peut entraîner la suspension de l'accès, sans préjudice des poursuites.</li>
+        <li>Ces interdictions ne visent pas les données du cabinet, qui restent sa propriété et qu'il exporte librement (point 7), ni l'usage de l'API publique avec une clé d'API, dans les limites de sa documentation.</li>
+      </ul>
+      <h2>9. Responsabilité</h2>
       <p>La responsabilité de l'éditeur est limitée aux dommages directs et prouvés, dans la limite des sommes payées par le cabinet au cours des douze derniers mois. [Clause à faire valider par un juriste.]</p>
-      <h2>9. Durée et résiliation</h2>
+      <h2>10. Durée et résiliation</h2>
       <p>L'abonnement est conclu pour la durée choisie et se renouvelle sauf résiliation. Chaque partie peut résilier en cas de manquement grave non corrigé dans un délai de 30 jours après mise en demeure. [Préavis et modalités à compléter.]</p>
-      <h2>10. Droit applicable</h2>
+      <h2>11. Droit applicable</h2>
       <p>Les présentes conditions sont soumises au droit sénégalais. À défaut d'accord amiable, les tribunaux de Dakar sont compétents. [Clause à faire valider par un juriste.]</p>
     </PageLegale>
   );

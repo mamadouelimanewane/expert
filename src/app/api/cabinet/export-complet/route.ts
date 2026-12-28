@@ -1,5 +1,5 @@
 import { prismaSystem } from "@/lib/prisma";
-import { requireStaff } from "@/lib/api-auth";
+import { requireStaff, refusDemonstration } from "@/lib/api-auth";
 import { TENANT_PRISMA_MODELS } from "@/lib/tenant-models";
 import { nettoyer, nomFichierExport } from "@/lib/export-cabinet";
 import { journaliser } from "@/lib/securite/connexion";
@@ -13,6 +13,8 @@ type Delegue = { findMany: (a: unknown) => Promise<Record<string, unknown>[]> };
 export async function GET() {
   const { session, denied } = await requireStaff(["ADMIN"]);
   if (denied) return denied;
+  const refus = refusDemonstration(session);
+  if (refus) return refus;
   const cabinetId = session.cabinetId!;
   const cabinet = await prismaSystem.cabinet.findUnique({ where: { id: cabinetId } });
   if (!cabinet) return new Response("Cabinet introuvable", { status: 404 });
