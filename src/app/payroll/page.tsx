@@ -186,10 +186,10 @@ export default function PayrollDashboard() {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-8">
+      <div className="grid 2xl:grid-cols-12 gap-6">
         
         {/* Colonne Gauche : Sélection et Pointage */}
-        <div className="lg:col-span-4 space-y-6">
+        <div className="2xl:col-span-4 grid gap-6 md:grid-cols-2 2xl:block 2xl:space-y-6">
           
           <div className="bg-slate-900/40 border border-white/5 rounded-[28px] p-6 space-y-4">
             <h3 className="font-black text-white text-sm uppercase tracking-widest flex items-center gap-2">
@@ -267,7 +267,7 @@ export default function PayrollDashboard() {
         </div>
 
         {/* Colonne Droite : Variables et Paiement */}
-        <div className="lg:col-span-8 space-y-6">
+        <div className="2xl:col-span-8 space-y-6">
           {selectedClient && (
             <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-slate-900/40 p-4 text-sm">
               <label className="flex items-center gap-2 text-slate-300">Mois de paie
