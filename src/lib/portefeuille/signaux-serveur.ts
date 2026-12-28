@@ -6,6 +6,11 @@ const nomClient = (c: { companyName: string | null; firstName: string | null; la
 
 /** Signaux de tous les dossiers actifs du cabinet. */
 export async function signauxPortefeuille(cabinetId: string, maintenant = new Date()): Promise<Signal[]> {
+  return (await signauxPortefeuilleDetail(cabinetId, maintenant)).signaux;
+}
+
+/** Signaux et nombre de dossiers qui avaient des écritures sur la période analysée. */
+export async function signauxPortefeuilleDetail(cabinetId: string, maintenant = new Date()): Promise<{ signaux: Signal[]; dossiersAnalyses: number }> {
   const courant = `${maintenant.getUTCFullYear()}-${String(maintenant.getUTCMonth() + 1).padStart(2, "0")}`;
   const ref = moisAvant(courant, 1);
   const debut = moisAvant(ref, 6);
@@ -36,5 +41,5 @@ export async function signauxPortefeuille(cabinetId: string, maintenant = new Da
   for (const c of clients) {
     tous.push(...signauxDossier({ clientId: c.id, client: nomClient(c), lignes: parClient.get(c.id) ?? [], moisReference: ref, demandesEnAttente: attente.get(c.id) ?? [] }));
   }
-  return trierSignaux(tous);
+  return { signaux: trierSignaux(tous), dossiersAnalyses: parClient.size };
 }

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { signauxPortefeuille } from "@/lib/portefeuille/signaux-serveur";
+import { signauxPortefeuilleDetail } from "@/lib/portefeuille/signaux-serveur";
 
 // Bloc « Signaux du portefeuille » de la page Aujourd'hui (composant serveur).
 export async function SignauxPortefeuille({ cabinetId }: { cabinetId: string }) {
-  const signaux = await signauxPortefeuille(cabinetId).catch(() => null);
-  if (!signaux) return null;
+  const detail = await signauxPortefeuilleDetail(cabinetId).catch(() => null);
+  if (!detail) return null;
+  const { signaux, dossiersAnalyses } = detail;
   const risques = signaux.filter((s) => s.nature === "RISQUE");
   const occasions = signaux.filter((s) => s.nature === "OCCASION");
   const visibles = [...risques.slice(0, 6), ...occasions.slice(0, 2)];
@@ -13,9 +14,11 @@ export async function SignauxPortefeuille({ cabinetId }: { cabinetId: string }) 
     <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Signaux du portefeuille</h2>
-        <p className="text-xs text-slate-500">{risques.length} point(s) d&apos;attention · {occasions.length} occasion(s) · calculé sur tous les dossiers, à partir du dernier mois complet</p>
+        <p className="text-xs text-slate-500">{risques.length} point(s) d&apos;attention · {occasions.length} occasion(s) · {dossiersAnalyses} dossier(s) analysé(s), à partir du dernier mois complet</p>
       </div>
-      {visibles.length === 0 ? (
+      {dossiersAnalyses === 0 ? (
+        <p className="py-4 text-sm text-slate-500">Pas encore d&apos;écritures sur les six derniers mois : les signaux (trésorerie, TVA collectée, réponses des clients) apparaîtront dès que les dossiers seront tenus dans Cabinet 360.</p>
+      ) : visibles.length === 0 ? (
         <p className="py-4 text-sm text-slate-500">Rien d&apos;anormal sur les dossiers : trésorerie, TVA collectée et réponses des clients dans les habitudes.</p>
       ) : (
         <ul className="divide-y divide-slate-100 dark:divide-slate-800">
