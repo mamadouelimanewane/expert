@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { prismaSystem } from "@/lib/prisma";
-import { requireStaff } from "@/lib/api-auth";
+import { requireStaff, refusDemonstration } from "@/lib/api-auth";
 import { limitesCabinet, offreDePlan, ILLIMITE } from "@/lib/saas/abonnement";
 import { etatCredits } from "@/lib/ia/compteur";
 import { etapesDemarrage, sectionsParRoleCabinet, sectionsValides, SECTIONS_MENU, ROLES_MENU } from "@/lib/cabinet/espace";
@@ -60,6 +60,7 @@ const schema = z.object({
 export async function PATCH(req: Request) {
   const { session, denied } = await requireStaff(["ADMIN"]);
   if (denied) return denied;
+  { const demo = refusDemonstration(session); if (demo) return demo; }
   if (!session.cabinetId) return NextResponse.json({ error: "Cabinet requis." }, { status: 400 });
   const p = schema.safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: "Requête invalide." }, { status: 400 });

@@ -9,6 +9,7 @@ type D = {
   connexions: { h24: Record<string, number>; j7: Record<string, number>; verrous: number };
   doubleAuth: { taux: number; parCabinet: { id: string; nom: string; comptes: number; avec2fa: number; obligatoire: boolean; listeIp: number }[] };
   controles: { id: string; type: string; statut: string; resume: string; createdAt: string; details: { anomalies?: { modele: string; type: string; nombre: number }[] } | null }[];
+  monCompte?: { isole: boolean; cabinet: string | null; doubleAuth: boolean };
   inactifs: { id: string; firstName: string; lastName: string; email: string; role: string; lastLoginAt: string | null; createdAt: string; cabinet: string }[];
 };
 type J = { lignes: { id: string; createdAt: string; operateur: string; action: string; details: string }[]; verification: { ok: boolean; lignes: number; ligneRompue: { date: string; action: string } | null } };
@@ -29,6 +30,17 @@ export function OngletSecurite() {
   return (
     <div className="space-y-4 text-sm">
       {msg && <p className="rounded bg-slate-100 p-2">{msg}</p>}
+      {d.monCompte && (!d.monCompte.isole || !d.monCompte.doubleAuth) && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 p-3">
+          <b>Votre compte opérateur</b>
+          {!d.monCompte.isole && (
+            <p className="mt-1">Il se trouve dans le cabinet « {d.monCompte.cabinet ?? "—"} ». Pendant la phase de test, n&apos;importe qui peut entrer dans le cabinet de démonstration et y gérer les comptes : placez le vôtre dans le cabinet Plateforme, réservé aux opérateurs. Vous devrez vous reconnecter.{" "}
+              <button disabled={occupe} className="ml-1 rounded border border-amber-400 bg-white px-2 py-1" onClick={() => { if (confirm("Déplacer votre compte dans le cabinet Plateforme ? Vous serez déconnecté et devrez vous reconnecter.")) void agir({ action: "isolerOperateur" }); }}>Déplacer mon compte dans le cabinet Plateforme</button>
+            </p>
+          )}
+          {!d.monCompte.doubleAuth && <p className="mt-1">La double authentification n&apos;est pas activée sur votre compte : <a className="underline" href="/settings/double-authentification">l&apos;activer</a>.</p>}
+        </div>
+      )}
       <div className="grid gap-2 md:grid-cols-5">
         {[
           ["Alertes ouvertes", ouvertes.length, ouvertes.some((a) => a.gravite === "CRITIQUE") ? "dont critiques" : ""],

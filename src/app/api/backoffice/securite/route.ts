@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prismaSystem } from "@/lib/prisma";
+import { isolerCompteOperateur, SLUG_PLATEFORME } from "@/lib/saas/cabinet-essai";
 import { requireOperateur } from "@/lib/securite/operateur";
 import { comptesInactifs, controleCloisonnement, detectionsQuotidiennes } from "@/lib/securite/surveillance-plateforme";
 import { journalOperateur, verifierJournalOperateur } from "@/lib/securite/journal-operateur";
@@ -11,7 +12,7 @@ export const maxDuration = 300;
 const ID = z.string().regex(/^[a-f0-9]{24}$/i);
 
 export async function GET(req: Request) {
-  const { denied } = await requireOperateur({ lecture: true });
+  const { session, denied } = await requireOperateur({ lecture: true });
   if (denied) return denied;
   const vue = new URL(req.url).searchParams.get("vue") ?? "synthese";
   if (vue === "journal") {
@@ -44,6 +45,11 @@ export async function GET(req: Request) {
     doubleAuth: { taux: users.length ? Math.round((users.filter((u) => u.totpActif).length / users.length) * 100) : 0, parCabinet: parCab },
     controles,
     inactifs: inactifs.map((u) => ({ ...u, cabinet: u.cabinetId ? nomCab.get(u.cabinetId) ?? "—" : "—" })),
+    monCompte: await (async () => {
+      const moi = await prismaSystem.user.findUnique({ where: { id: session.id }, select: { cabinetId: true, totpActif: true } });
+      const cab = moi?.cabinetId ? await prismaSystem.cabinet.findUnique({ where: { id: moi.cabinetId }, select: { slug: true, nom: true } }) : null;
+      return { isole: cab?.slug === SLUG_PLATEFORME, cabinet: cab?.nom ?? null, doubleAuth: moi?.totpActif === true };
+    })(),
   });
 }
 
@@ -54,6 +60,7 @@ const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("desactiver"), userId: ID }),
   z.object({ action: z.literal("deconnecter"), userId: ID }),
   z.object({ action: z.literal("relancer2fa"), cabinetId: ID }),
+  z.object({ action: z.literal("isolerOperateur") }),
 ]);
 
 export async function POST(req: Request) {
@@ -62,6 +69,11 @@ export async function POST(req: Request) {
   const p = schema.safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
   const b = p.data, op = session.email;
+  if (b.action === "isolerOperateur") {
+    const r = await isolerCompteOperateur(session.id);
+    if (!r.deja) await journalOperateur(op, "OPERATEUR_ISOLE", `Compte déplacé dans le cabinet Plateforme (venait de ${r.ancien ?? "aucun cabinet"})`, r.cabinetId);
+    return NextResponse.json({ ok: true, deja: r.deja, message: r.deja ? "Votre compte est déjà dans le cabinet Plateforme." : "Votre compte est maintenant dans le cabinet Plateforme. Reconnectez-vous." });
+  }
   if (b.action === "traiter") {
     const a = await prismaSystem.alerteSecurite.update({ where: { id: b.id }, data: { traiteeLe: new Date(), traiteePar: op } });
     await journalOperateur(op, "ALERTE_TRAITEE", `${a.type} : ${a.message}`, a.cabinetCible);

@@ -10,6 +10,7 @@ export const PAGES_EXEMPLE: Record<string, "DONNEES" | "SIMULATEUR"> = {
   "/audit/tie-out": "DONNEES", "/compliance/rbe": "DONNEES", "/comptabilite/indemnites-fin-carriere": "DONNEES", "/comptabilite/revision-ia": "DONNEES",
   "/fintech/encaissement-liens": "DONNEES", "/accompagnement/recouvrement": "DONNEES", "/preparation": "DONNEES", "/comptabilite/informel": "DONNEES",
   "/comptabilite/copilote-vocal": "DONNEES", "/banque/import-universel": "DONNEES",
+  "/cabinet/partner": "DONNEES", "/mobile-money/bulk-payout": "DONNEES", "/audit/scanner-benford": "DONNEES",
   "/accompagnement/financement-bancaire": "SIMULATEUR", "/advisory/scoring-esg-brvm": "SIMULATEUR", "/agents/cfo-storytelling": "SIMULATEUR",
   "/analysis/dupont-waterfall": "SIMULATEUR", "/audit/remunerations-dirigeants": "SIMULATEUR", "/comptabilite/cut-off": "SIMULATEUR", "/douanes/zlecaf": "SIMULATEUR",
   "/fintech/scoring-pme": "SIMULATEUR", "/fintech/warrants": "SIMULATEUR", "/strategy/fonds-impact": "SIMULATEUR",

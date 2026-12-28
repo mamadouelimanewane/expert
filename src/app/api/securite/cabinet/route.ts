@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { prismaSystem } from "@/lib/prisma";
-import { requireStaff } from "@/lib/api-auth";
+import { requireStaff, refusDemonstration } from "@/lib/api-auth";
 import { entreeIpValide, ipAutorisee, ipDeRequete } from "@/lib/securite/ip";
 import { journaliser } from "@/lib/securite/connexion";
 
@@ -44,6 +44,7 @@ const schema = z.discriminatedUnion("action", [
 export async function POST(req: Request) {
   const c = await contexte();
   if (c.denied) return c.denied;
+  { const demo = refusDemonstration(c.session); if (demo) return demo; }
   const p = schema.safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
   const b = p.data, cabinetId = c.session.cabinetId;

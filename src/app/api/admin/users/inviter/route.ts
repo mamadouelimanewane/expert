@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { prismaSystem } from "@/lib/prisma";
-import { requireStaff } from "@/lib/api-auth";
+import { requireStaff, refusDemonstration } from "@/lib/api-auth";
 import { creerJeton, envoyerLien, lienDefinition } from "@/lib/securite/jetons-compte";
 import { journaliser } from "@/lib/securite/connexion";
 
@@ -19,6 +19,7 @@ const schema = z.object({
 export async function POST(req: Request) {
   const { session, denied } = await requireStaff();
   if (denied) return denied;
+  { const demo = refusDemonstration(session); if (demo) return demo; }
   if (session.role !== "ADMIN") return NextResponse.json({ error: "Réservé à l'administrateur du cabinet." }, { status: 403 });
   const p = schema.safeParse(await req.json().catch(() => ({})));
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });

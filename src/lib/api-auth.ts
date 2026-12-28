@@ -130,3 +130,16 @@ export function analyserEnum<T extends string>(
         raison: `${libelle} invalide : valeurs admises ${admises.join(", ")}.`,
     };
 }
+
+/**
+ * Pendant la phase de test, n'importe quelle adresse ouvre le cabinet de démonstration (session « non réelle »).
+ * Ces sessions ne doivent pas toucher aux comptes ni à la sécurité de ce cabinet partagé : sinon un visiteur
+ * pourrait désactiver un vrai compte, changer des rôles, inviter des personnes ou fermer l'accès par adresse IP.
+ */
+export function refusDemonstration(session: { authReelle?: boolean } | null | undefined): NextResponse | null {
+    if (session?.authReelle === true) return null;
+    return NextResponse.json(
+        { error: "Indisponible dans la démonstration : connectez-vous avec votre propre compte pour gérer les comptes et la sécurité." },
+        { status: 403 },
+    );
+}

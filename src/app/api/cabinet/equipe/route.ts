@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prismaSystem } from "@/lib/prisma";
-import { requireStaff } from "@/lib/api-auth";
+import { requireStaff, refusDemonstration } from "@/lib/api-auth";
 import { journaliser } from "@/lib/securite/connexion";
 
 // Gestion de l'équipe par l'administrateur : vue d'ensemble, fermeture des
@@ -29,6 +29,7 @@ const schema = z.discriminatedUnion("action", [
 export async function POST(req: Request) {
   const { session, denied } = await requireStaff(["ADMIN"]);
   if (denied) return denied;
+  { const demo = refusDemonstration(session); if (demo) return demo; }
   if (!session.cabinetId) return NextResponse.json({ error: "Cabinet requis." }, { status: 400 });
   const p = schema.safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: "Requête invalide." }, { status: 400 });

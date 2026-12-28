@@ -14,6 +14,19 @@ export default function ProspectsPage() {
   const [erreur, setErreur] = useState("");
   const [filtre, setFiltre] = useState("");
   const [lien, setLien] = useState("");
+  const [nv, setNv] = useState({ cabinet: "", prenom: "", nom: "", email: "", pays: "SN" });
+  const [creation, setCreation] = useState(false);
+  const creerDirect = async (e: React.FormEvent) => {
+    e.preventDefault(); if (creation) return;
+    if (!confirm(`Créer le cabinet d'essai « ${nv.cabinet} » et inviter ${nv.email} comme administrateur ?`)) return;
+    setCreation(true);
+    const r = await fetch("/api/admin/prospects", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(nv) });
+    const j = await r.json(); setCreation(false);
+    if (!r.ok) return toast.error(j.error);
+    toast.success(j.envoye ? "Cabinet créé, invitation envoyée" : "Cabinet créé : transmettez le lien d'invitation");
+    if (j.lien) setLien(j.lien);
+    setNv({ cabinet: "", prenom: "", nom: "", email: "", pays: "SN" });
+  };
   const charger = useCallback(() => fetch("/api/admin/prospects").then(async (r) => { const j = await r.json(); if (r.ok) setD(j); else setErreur(j.error); }).catch(() => setErreur("Erreur de chargement")), []);
   useEffect(() => { charger(); }, [charger]);
   const patch = async (id: string, data: object) => { const r = await fetch(`/api/admin/prospects/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); if (!r.ok) toast.error((await r.json()).error); charger(); };
@@ -35,6 +48,17 @@ export default function ProspectsPage() {
         <button onClick={() => setFiltre("")} className={`rounded-full border px-3 py-1 ${!filtre ? "bg-primary text-[#FFFFFF]" : "border-border"}`}>Toutes · {d.demandes.length}</button>
         {Object.entries(STATUTS).map(([k, l]) => <button key={k} onClick={() => setFiltre(k)} className={`rounded-full border px-3 py-1 ${filtre === k ? "bg-primary text-[#FFFFFF]" : "border-border"}`}>{l} · {d.compteurs[k] ?? 0}</button>)}
       </div>
+      <form onSubmit={creerDirect} className="apix-card space-y-3 p-5 text-sm">
+        <div><p className="font-semibold">Créer un cabinet d&apos;essai pour un confrère</p><p className="text-muted-foreground">Chaque confrère reçoit son propre cabinet, vide, et une invitation par e-mail pour choisir son mot de passe. Il ne voit ni la démonstration ni les données des autres testeurs.</p></div>
+        <div className="grid gap-2 md:grid-cols-5">
+          <input required minLength={2} placeholder="Nom du cabinet" value={nv.cabinet} onChange={(e) => setNv({ ...nv, cabinet: e.target.value })} className="rounded-lg border border-border bg-background px-3 py-2 md:col-span-2" />
+          <input required placeholder="Prénom" value={nv.prenom} onChange={(e) => setNv({ ...nv, prenom: e.target.value })} className="rounded-lg border border-border bg-background px-3 py-2" />
+          <input placeholder="Nom" value={nv.nom} onChange={(e) => setNv({ ...nv, nom: e.target.value })} className="rounded-lg border border-border bg-background px-3 py-2" />
+          <select value={nv.pays} onChange={(e) => setNv({ ...nv, pays: e.target.value })} className="rounded-lg border border-border bg-background px-3 py-2">{[["SN", "Sénégal"], ["CI", "Côte d'Ivoire"], ["ML", "Mali"], ["BF", "Burkina Faso"], ["BJ", "Bénin"], ["TG", "Togo"], ["NE", "Niger"], ["GW", "Guinée-Bissau"]].map(([c, l]) => <option key={c} value={c}>{l}</option>)}</select>
+          <input required type="email" placeholder="Adresse e-mail du confrère" value={nv.email} onChange={(e) => setNv({ ...nv, email: e.target.value })} className="rounded-lg border border-border bg-background px-3 py-2 md:col-span-3" />
+          <button disabled={creation} className="rounded-lg bg-primary px-3 py-2 font-semibold text-[#FFFFFF] md:col-span-2">{creation ? "Création…" : "Créer le cabinet et inviter"}</button>
+        </div>
+      </form>
       {lien && <div className="apix-card space-y-2 p-4 text-sm"><p className="font-semibold">Lien d&apos;invitation à transmettre (valable 7 jours, messagerie non configurée)</p><input readOnly value={lien} onFocus={(e) => e.target.select()} className="w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs" /></div>}
       <div className="apix-card overflow-x-auto p-5">
         <table className="w-full text-sm">

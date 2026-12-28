@@ -1,3 +1,4 @@
+import { refusDemonstration } from "@/lib/api-auth";
 import { NextResponse } from "next/server";
 import { refusLimite } from "@/lib/saas/abonnement-serveur";
 import { estOperateurSession } from "@/lib/ia/compteur";
@@ -20,6 +21,8 @@ export async function PATCH(
   } catch {
     return NextResponse.json({ error: "Accès refusé : rôle administrateur requis" }, { status: 403 });
   }
+
+  { const demo = refusDemonstration(session); if (demo) return demo; }
 
   const { id } = await context.params;
   if (!/^[0-9a-fA-F]{24}$/.test(id)) {
