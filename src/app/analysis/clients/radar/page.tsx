@@ -130,7 +130,7 @@ export default function ClientSuccessRadar() {
 
                                     <div className="flex items-center gap-4 sm:gap-6 lg:gap-10">
                                         <div className="text-center">
-                                            <p className="text-[9px] text-slate-500 font-black uppercase mb-1">Health Score</p>
+                                            <p className="text-[10px] text-slate-500 font-black uppercase mb-1">Health Score</p>
                                             <div className={cn(
                                                 "text-2xl font-black tracking-tighter",
                                                 client.score === null ? "text-slate-500" :
@@ -207,7 +207,7 @@ function HealthStat({ icon: Icon, label, value, unit, trend, color }: any) {
                 </div>
                 {trend && (
                     <div className={cn(
-                        "px-3 py-1 bg-white/5 rounded-full text-[9px] font-black uppercase tracking-tighter",
+                        "px-3 py-1 bg-white/5 rounded-full text-[10px] font-black uppercase tracking-tighter",
                         trend.startsWith('+') ? "text-emerald-400" : "text-rose-400"
                     )}>
                         {trend}
@@ -224,7 +224,7 @@ function MiniIndicator({ label, value, isCount }: { label: string, value: number
     if (isCount) {
         return (
             <div className="space-y-2">
-                <div className="flex justify-between text-[8px] font-black text-slate-500 uppercase tracking-widest">
+                <div className="flex justify-between text-[10px] font-black text-slate-500 uppercase tracking-widest">
                     <span>{label}</span>
                     <span className={cn(value && value > 0 ? "text-rose-400" : "text-white")}>{value ?? 0}</span>
                 </div>
@@ -233,7 +233,7 @@ function MiniIndicator({ label, value, isCount }: { label: string, value: number
     }
     return (
         <div className="space-y-2">
-            <div className="flex justify-between text-[8px] font-black text-slate-500 uppercase tracking-widest">
+            <div className="flex justify-between text-[10px] font-black text-slate-500 uppercase tracking-widest">
                 <span>{label}</span>
                 <span className="text-white">{value !== null ? `${value}%` : "—"}</span>
             </div>
@@ -256,7 +256,7 @@ function RiskItem({ client, reason, risk }: any) {
             <div className="flex justify-between items-center">
                 <h4 className="text-xs font-black text-white uppercase">{client}</h4>
                 <span className={cn(
-                    "px-2 py-0.5 rounded-md text-[8px] font-black uppercase",
+                    "px-2 py-0.5 rounded-md text-[10px] font-black uppercase",
                     risk === "High" ? "bg-rose-600 text-white" : "bg-amber-600 text-white"
                 )}>{risk} Risk</span>
             </div>

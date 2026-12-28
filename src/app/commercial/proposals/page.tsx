@@ -166,7 +166,7 @@ export default function ProposalsHub() {
                                                 <div className="flex items-center gap-3 mb-2">
                                                     <h4 className="text-base font-black text-white uppercase tracking-tight group-hover:text-primary transition-colors">{clientName(prop.client)}</h4>
                                                     <span className={cn(
-                                                        "px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-widest border",
+                                                        "px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-widest border",
                                                         prop.type === "AUDIT" ? "bg-amber-500/10 text-amber-400 border-amber-500/20" :
                                                             prop.type === "LEGAL" ? "bg-purple-500/10 text-purple-400 border-purple-500/20" :
                                                                 "bg-primary/10 text-primary border-primary/20"
@@ -187,7 +187,7 @@ export default function ProposalsHub() {
                                                     <p className="text-lg font-black text-white">{prop.amount.toLocaleString()} FCFA</p>
                                                 </div>
                                                 <span className={cn(
-                                                    "px-3 py-1 rounded-full text-[9px] font-black uppercase border",
+                                                    "px-3 py-1 rounded-full text-[10px] font-black uppercase border",
                                                     prop.status === "SIGNED" ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" :
                                                         prop.status === "SENT" ? "bg-primary/10 text-primary border-primary/20" :
                                                             "bg-slate-700/10 text-slate-500 border-slate-700/20"
@@ -300,7 +300,7 @@ export default function ProposalsHub() {
                                     <p><strong>Objet :</strong> {builderTitle || "—"}</p>
                                     <p><strong>Montant :</strong> {builderAmount ? `${parseInt(builderAmount).toLocaleString()} FCFA` : "—"}</p>
                                 </div>
-                                <p className="text-[9px] text-slate-400 mt-6">Aperçu de la proposition. Pour un PDF, utilisez Imprimer puis « Enregistrer en PDF ».</p>
+                                <p className="text-[10px] text-slate-400 mt-6">Aperçu de la proposition. Pour un PDF, utilisez Imprimer puis « Enregistrer en PDF ».</p>
                             </div>
                         </div>
                     </div>

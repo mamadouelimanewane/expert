@@ -69,10 +69,10 @@ export default function WelcomePackPage() {
                             <p className="text-sm font-bold">La Direction Associée</p>
                             <p className="text-xs text-slate-500 font-bold uppercase tracking-widest">Cabinet Expert & Consulting OHADA</p>
                             <div className="flex gap-6 grayscale opacity-80">
-                                <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-widest">
+                                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest">
                                     <Globe className="w-3 h-3 text-primary" /> Dakar - Abidjan - Cotonou
                                 </div>
-                                <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-widest">
+                                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest">
                                     <Mail className="w-3 h-3 text-primary" /> expert@ohada.pro
                                 </div>
                             </div>

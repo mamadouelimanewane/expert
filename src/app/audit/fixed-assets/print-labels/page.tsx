@@ -49,11 +49,11 @@ export default function PrintFixedAssetLabels() {
       <div className="grid grid-cols-3 gap-3">
         {assets.map((a) => (
           <div key={a.id} className="border border-black rounded-md p-3 text-slate-900 break-inside-avoid">
-            <p className="text-[9px] uppercase tracking-widest text-slate-500">Cabinet 360 — Inventaire</p>
+            <p className="text-[10px] uppercase tracking-widest text-slate-500">Cabinet 360 — Inventaire</p>
             <p className="font-mono font-bold text-sm mt-1">{a.code}</p>
             <p className="text-xs font-bold leading-tight mt-1">{a.label}</p>
             <p className="text-[10px] text-slate-600 mt-1">{a.category}</p>
-            <p className="text-[9px] text-slate-500 mt-1 truncate">{clientName(a.client)}</p>
+            <p className="text-[10px] text-slate-500 mt-1 truncate">{clientName(a.client)}</p>
           </div>
         ))}
       </div>

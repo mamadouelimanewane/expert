@@ -378,12 +378,12 @@ export default function ResourcePlanningPage() {
                                                                     )
                                                                     .join("\n")}
                                                             >
-                                                                <p className="text-[8px] font-black uppercase text-white truncate">
+                                                                <p className="text-[10px] font-black uppercase text-white truncate">
                                                                     {duJour[0].mission?.title ??
                                                                         duJour[0].task?.title ??
                                                                         "Affectation"}
                                                                 </p>
-                                                                <p className="text-[9px] font-bold text-white/80 tabular-nums">
+                                                                <p className="text-[10px] font-bold text-white/80 tabular-nums">
                                                                     {heures} h
                                                                     {capacite > 0 ? ` / ${capacite}` : ""}
                                                                     {duJour.length > 1

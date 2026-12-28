@@ -194,7 +194,7 @@ export default function CreditInsightsPage() {
                                     <div className="w-1 h-6 bg-white shadow-xl shadow-primary/50" />
                                     <div className="mt-1 px-3 py-1 bg-white text-primary text-[10px] font-black uppercase rounded-md">Ce dossier</div>
                                 </div>
-                                <div className="flex justify-between text-[8px] text-slate-500 font-black uppercase tracking-widest">
+                                <div className="flex justify-between text-[10px] text-slate-500 font-black uppercase tracking-widest">
                                     <span>Haut Risque</span>
                                     <span>Correct</span>
                                     <span>Bon</span>
@@ -283,7 +283,7 @@ export default function CreditInsightsPage() {
                                     >
                                         <div className="text-left">
                                             <p className={cn("text-xs font-black uppercase", selectedScore.id === s.id ? "text-white" : "text-slate-200")}>{s.entityName}</p>
-                                            <p className={cn("text-[9px] font-bold uppercase", selectedScore.id === s.id ? "text-primary-foreground/70" : "text-slate-500")}>{new Date(s.evaluatedAt).toLocaleDateString("fr-FR")}</p>
+                                            <p className={cn("text-[10px] font-bold uppercase", selectedScore.id === s.id ? "text-primary-foreground/70" : "text-slate-500")}>{new Date(s.evaluatedAt).toLocaleDateString("fr-FR")}</p>
                                         </div>
                                         <span className={cn("text-lg font-black", selectedScore.id === s.id ? "text-white" : getScoreColor(s.riskCategory))}>{s.score}</span>
                                     </button>

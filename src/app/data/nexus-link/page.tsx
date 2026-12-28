@@ -81,7 +81,7 @@ export default function DataLinkPage() {
                                 ].map(source => (
                                     <div key={source} className="flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/5 opacity-50">
                                         <span className="text-xs text-slate-400 font-bold">{source}</span>
-                                        <span className="text-[9px] text-slate-600 font-black uppercase">Non connecté</span>
+                                        <span className="text-[10px] text-slate-600 font-black uppercase">Non connecté</span>
                                     </div>
                                 ))}
                             </div>

@@ -297,7 +297,7 @@ export default function NexusGoPage() {
                                         <div className="space-y-0.5">{formatMessage(msg.content)}</div>
                                     )}
                                     <p className={cn(
-                                        "text-[9px] mt-2 font-mono",
+                                        "text-[10px] mt-2 font-mono",
                                         msg.role === "user" ? "text-primary-foreground/70 text-right" : "text-slate-600"
                                     )}>
                                         {msg.timestamp.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}

@@ -139,7 +139,7 @@ export default function CashFlowStressSimulatorPage() {
                                             className="w-full max-w-[40px] bg-gradient-to-t from-cyan-600/40 to-cyan-400 rounded-t-xl transition-all duration-500 group-hover:brightness-125 shadow-lg shadow-cyan-900/20"
                                             style={{ height: `${Math.max(10, (item.cash / 300000000) * 200)}px` }}
                                         />
-                                        <span className="absolute -top-8 text-[8px] font-black text-white opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                                        <span className="absolute -top-8 text-[10px] font-black text-white opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                                             {(item.cash / 1000000).toFixed(1)}M
                                         </span>
                                     </div>

@@ -163,7 +163,7 @@ function BriefItem({ type, title, desc, action, color }: any) {
     return (
         <div className="p-6 bg-white/[0.02] border border-white/5 rounded-3xl hover:bg-white/[0.04] transition-all group overflow-hidden relative">
             <div className="flex justify-between items-start mb-4">
-                <span className={cn("px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border", colors[color])}>
+                <span className={cn("px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border", colors[color])}>
                     {type}
                 </span>
                 <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="text-[10px] font-black text-slate-600 group-hover:text-white flex items-center gap-1 transition-colors uppercase tracking-widest">
@@ -185,14 +185,14 @@ function UserStatus({ name, hours, billable }: { name: string; hours: number; bi
                 </div>
                 <div>
                     <h5 className="text-xs font-black text-white">{name}</h5>
-                    <p className="text-[9px] text-slate-500 font-bold uppercase">{hours}h ce mois</p>
+                    <p className="text-[10px] text-slate-500 font-bold uppercase">{hours}h ce mois</p>
                 </div>
             </div>
             <div className="text-right">
-                <div className={cn("text-[9px] font-black uppercase mb-1", "text-primary")}>
+                <div className={cn("text-[10px] font-black uppercase mb-1", "text-primary")}>
                     {billable}%
                 </div>
-                <div className="text-[8px] text-slate-600 font-black uppercase">Facturable</div>
+                <div className="text-[10px] text-slate-600 font-black uppercase">Facturable</div>
             </div>
         </div>
     );

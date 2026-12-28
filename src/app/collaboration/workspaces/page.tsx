@@ -157,7 +157,7 @@ export default function CollaborationWorkspacesPage() {
                                     className="apix-card transition-all"
                                 >
                                     <div className="flex justify-between items-start mb-4">
-                                        <span className={cn("px-2 py-0.5 rounded text-[9px] font-black uppercase border", TYPE_COLOR[workspace.type])}>
+                                        <span className={cn("px-2 py-0.5 rounded text-[10px] font-black uppercase border", TYPE_COLOR[workspace.type])}>
                                             {TYPE_LABEL[workspace.type]}
                                         </span>
                                         {workspace.status === "ACTIF" ? (

@@ -246,14 +246,14 @@ export default function SignaturePage() {
                                             <ShieldCheck className="w-6 h-6" />
                                         </div>
                                         <div className="text-right">
-                                            <span className="text-[8px] font-black text-emerald-400 border border-emerald-400/30 px-2 py-0.5 rounded-full uppercase">Signé</span>
+                                            <span className="text-[10px] font-black text-emerald-400 border border-emerald-400/30 px-2 py-0.5 rounded-full uppercase">Signé</span>
                                         </div>
                                      </div>
                                      <h4 className="font-bold text-white text-sm mb-1">{doc.title}</h4>
                                      <p className="text-[10px] text-slate-500 mb-4 font-mono">{new Date(doc.ocrData.signedAt).toLocaleString("fr-FR")} • {doc.ocrData.signerName}</p>
                                      <div className="flex items-center gap-2 pt-4 border-t border-white/5 mt-2">
                                         <Fingerprint className="w-3 h-3 text-slate-600" />
-                                        <span className="text-[9px] text-slate-600 font-mono truncate flex-1">{doc.ocrData.hash}</span>
+                                        <span className="text-[10px] text-slate-600 font-mono truncate flex-1">{doc.ocrData.hash}</span>
                                      </div>
                                 </div>
                             ))}

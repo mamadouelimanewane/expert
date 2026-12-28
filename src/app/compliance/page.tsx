@@ -377,7 +377,7 @@ export default function NexusComplianceHubPage() {
                                     <button
                                         onClick={inserterRapport}
                                         title="Copie le texte de la réponse dans le presse-papiers pour l'insérer dans un document."
-                                        className="px-4 py-2 bg-white/5 hover:bg-white/10 text-white text-[9px] font-black uppercase rounded-lg border border-white/10 flex items-center gap-2"
+                                        className="px-4 py-2 bg-white/5 hover:bg-white/10 text-white text-[10px] font-black uppercase rounded-lg border border-white/10 flex items-center gap-2"
                                     >
                                         <Download className="w-3.5 h-3.5" /> {rapportCopie ? "Copié !" : "Insérer Rapport"}
                                     </button>

@@ -281,11 +281,11 @@ export default function SmartGEDPage() {
                                     <p className="text-[10px] text-slate-500 mb-4">{file.size} · {new Date(file.date).toLocaleDateString()}</p>
 
                                     <div className="space-y-2 mt-auto">
-                                        <div className="text-[9px] font-black uppercase text-slate-600 tracking-widest">{file.client}</div>
+                                        <div className="text-[10px] font-black uppercase text-slate-600 tracking-widest">{file.client}</div>
                                         <div className="flex items-center gap-2">
-                                            <span className="px-2 py-0.5 bg-slate-800 rounded text-[9px] font-black uppercase text-slate-400 border border-slate-700 truncate">{file.category}</span>
+                                            <span className="px-2 py-0.5 bg-slate-800 rounded text-[10px] font-black uppercase text-slate-400 border border-slate-700 truncate">{file.category}</span>
                                             {file.status === "PROCESSED" && (file.category !== "FACTURE" || file.reviewStatus === "VALIDATED") && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
-                                            {file.category === "FACTURE" && file.status === "PROCESSED" && file.reviewStatus !== "VALIDATED" && <span className="text-[9px] font-bold text-amber-300">OCR à valider</span>}
+                                            {file.category === "FACTURE" && file.status === "PROCESSED" && file.reviewStatus !== "VALIDATED" && <span className="text-[10px] font-bold text-amber-300">OCR à valider</span>}
                                             {file.status === "ERROR" && <Lock className="w-4 h-4 text-rose-400" />}
                                         </div>
                                     </div>

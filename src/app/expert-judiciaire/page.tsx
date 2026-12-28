@@ -219,7 +219,7 @@ export default function NexusJudicialCommandPage() {
                                 <div className="apix-card">
                                     <div className="flex justify-between items-center mb-4">
                                         <ScaleIcon className="w-6 h-6 text-amber-400" />
-                                        <span className="text-[9px] text-emerald-400 font-black uppercase">Juge en Charge</span>
+                                        <span className="text-[10px] text-emerald-400 font-black uppercase">Juge en Charge</span>
                                     </div>
                                     <div className="text-lg font-black text-white">{selectedCase.judge || "Non renseigné"}</div>
                                     <div className="text-[10px] text-slate-500 font-black uppercase mt-1">Titulaire du Siège</div>
@@ -227,7 +227,7 @@ export default function NexusJudicialCommandPage() {
                                 <div className="apix-card">
                                     <div className="flex justify-between items-center mb-4">
                                         <Clock className="w-6 h-6 text-rose-500" />
-                                        <span className="text-[9px] text-rose-500 font-black uppercase">Délai Légal</span>
+                                        <span className="text-[10px] text-rose-500 font-black uppercase">Délai Légal</span>
                                     </div>
                                     <div className="text-lg font-black text-white">{selectedCase.deadline ? new Date(selectedCase.deadline).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "Non fixé"}</div>
                                     {selectedCase.deadline && (
@@ -264,7 +264,7 @@ export default function NexusJudicialCommandPage() {
                                             </div>
                                             <div className="text-center">
                                                 <p className={cn("text-[10px] font-black uppercase tracking-tight", idx === currentStep ? "text-white" : "text-slate-600")}>{step.label}</p>
-                                                <p className="text-[9px] text-slate-500 italic mt-0.5">{step.desc}</p>
+                                                <p className="text-[10px] text-slate-500 italic mt-0.5">{step.desc}</p>
                                             </div>
                                             {idx < steps.length - 1 && (
                                                 <div className={cn(

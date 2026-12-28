@@ -184,7 +184,7 @@ export default function TrainingCommunityPage() {
                                             <div>
                                                 <h4 className="font-bold text-white text-sm flex items-center gap-2">
                                                     {post.author.name}
-                                                    <span className="px-2 py-0.5 bg-slate-800 text-[9px] font-black uppercase tracking-tighter text-slate-500 rounded-md">{post.author.role}</span>
+                                                    <span className="px-2 py-0.5 bg-slate-800 text-[10px] font-black uppercase tracking-tighter text-slate-500 rounded-md">{post.author.role}</span>
                                                 </h4>
                                                 <p className="text-[10px] text-slate-500 font-medium">{new Date(post.createdAt).toLocaleDateString("fr-FR")} • Dans <span className="text-sky-400"># {post.topic}</span></p>
                                             </div>

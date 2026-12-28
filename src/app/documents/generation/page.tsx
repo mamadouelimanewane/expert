@@ -183,7 +183,7 @@ export default function DocumentGenerationCenter() {
                       <Icon className={cn("w-6 h-6", doc.color)} />
                     </div>
                     {isSelected && (
-                      <span className="px-2.5 py-1 bg-primary/20 text-primary text-[9px] font-black uppercase rounded-lg border border-primary/20">
+                      <span className="px-2.5 py-1 bg-primary/20 text-primary text-[10px] font-black uppercase rounded-lg border border-primary/20">
                         Sélectionné
                       </span>
                     )}

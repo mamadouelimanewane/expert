@@ -1010,8 +1010,8 @@ body {
   background: var(--card);
   border-radius: 14px;
   padding: 1.5rem;
-  box-shadow: 0 4px 0 var(--panel-bar, rgba(0, 107, 63, 0.55)), 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-  border: 1px solid var(--panel-border, rgba(0, 107, 63, 0.28));
+  box-shadow: 0 3px 0 var(--panel-bar, rgba(0, 107, 63, 0.35)), 0 1px 3px rgba(16, 24, 40, 0.06);
+  border: 1px solid var(--panel-border, rgba(15, 23, 42, 0.09));
 }
 
 .dark .apix-card {
@@ -1039,12 +1039,9 @@ body {
    Deux teintes en sont volontairement exclues : l indigo (#6366f1), ecarte
    de l application a la demande du cabinet, et le rouge franc, qui sur une
    carte quelconque se lirait comme une alerte. */
-.apix-card:nth-child(6n + 1) { --panel-bar: rgba(0, 107, 63, 0.55);   --panel-border: rgba(0, 107, 63, 0.28); }
-.apix-card:nth-child(6n + 2) { --panel-bar: rgba(242, 148, 0, 0.55);  --panel-border: rgba(242, 148, 0, 0.28); }
-.apix-card:nth-child(6n + 3) { --panel-bar: rgba(8, 145, 178, 0.55);  --panel-border: rgba(8, 145, 178, 0.28); }
-.apix-card:nth-child(6n + 4) { --panel-bar: rgba(139, 92, 246, 0.55); --panel-border: rgba(139, 92, 246, 0.28); }
-.apix-card:nth-child(6n + 5) { --panel-bar: rgba(37, 99, 235, 0.55);  --panel-border: rgba(37, 99, 235, 0.28); }
-.apix-card:nth-child(6n + 6) { --panel-bar: rgba(219, 39, 119, 0.55); --panel-border: rgba(219, 39, 119, 0.28); }
+/* Rotation de teintes retirée : une couleur sans signification brouille la lecture. Toutes les cartes portent
+   le vert de marque ; une page qui donne un sens à ses couleurs l'impose toujours en style inline
+   (--panel-bar / --panel-border), comme /comptabilite/production. */
 
 /* Boutons */
 .apix-btn {

@@ -261,7 +261,7 @@ export default function FacturationElectroniquePage() {
               <p className="font-mono text-[10px] break-all text-slate-500">
                 {certif.codeUniqueFactureFiscale}
               </p>
-              <p className="font-mono text-[9px] text-slate-400 truncate">
+              <p className="font-mono text-[10px] text-slate-400 truncate">
                 {certif.signatureCryptographiqueSHA256}
               </p>
               <a

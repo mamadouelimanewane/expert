@@ -185,7 +185,7 @@ export default function NexusAuditPage() {
                                             </div>
                                         </div>
                                         <span className={cn(
-                                            "px-2 py-0.5 rounded text-[9px] font-black uppercase border",
+                                            "px-2 py-0.5 rounded text-[10px] font-black uppercase border",
                                             audit.riskLevel === "high" ? "bg-rose-500/10 text-rose-400 border-rose-500/20" :
                                                 audit.riskLevel === "medium" ? "bg-amber-500/10 text-amber-400 border-amber-500/20" :
                                                     "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
@@ -211,30 +211,30 @@ export default function NexusAuditPage() {
 
                                     <div className="grid grid-cols-2 gap-4 mb-6">
                                         <div className="p-3 bg-white/5 rounded-2xl border border-white/5">
-                                            <p className="text-[9px] text-slate-600 font-black uppercase mb-1">Observations</p>
+                                            <p className="text-[10px] text-slate-600 font-black uppercase mb-1">Observations</p>
                                             <div className="flex gap-3">
                                                 <span className="text-xs font-bold text-rose-400">{audit.findings.critical} Critiques</span>
                                                 <span className="text-xs font-bold text-slate-400">{audit.findings.medium} Réserves</span>
                                             </div>
                                         </div>
                                         <div className="p-3 bg-white/5 rounded-2xl border border-white/5">
-                                            <p className="text-[9px] text-slate-600 font-black uppercase mb-1">Échéance</p>
+                                            <p className="text-[10px] text-slate-600 font-black uppercase mb-1">Échéance</p>
                                             <p className="text-xs font-bold text-white">{audit.dueDate}</p>
                                         </div>
                                     </div>
 
                                     <div className="flex justify-between items-center pt-4 border-t border-white/5">
                                         <div className="flex gap-4">
-                                            <span className="flex items-center gap-1.5 text-[9px] text-slate-500 font-black uppercase">
+                                            <span className="flex items-center gap-1.5 text-[10px] text-slate-500 font-black uppercase">
                                                 <Building2 className="w-3 h-3" /> {audit.client}
                                             </span>
-                                            <span className="flex items-center gap-1.5 text-[9px] text-slate-500 font-black uppercase">
+                                            <span className="flex items-center gap-1.5 text-[10px] text-slate-500 font-black uppercase">
                                                 <User className="w-3 h-3" /> {audit.leadAuditor}
                                             </span>
                                         </div>
                                         <Link
                                             href={`/audit/dossier-travail?missionId=${audit.id}`}
-                                            className="px-4 py-1.5 bg-blue-600/20 text-blue-400 rounded-lg text-[9px] font-black uppercase hover:bg-blue-600 hover:text-white transition-all border border-blue-500/20"
+                                            className="px-4 py-1.5 bg-blue-600/20 text-blue-400 rounded-lg text-[10px] font-black uppercase hover:bg-blue-600 hover:text-white transition-all border border-blue-500/20"
                                         >
                                             Ouvrir Audit
                                         </Link>

@@ -214,7 +214,7 @@ export default function MissionTimesheetsPage() {
                                             <p className="text-[10px] text-slate-600 font-bold uppercase">{new Date(entry.date).toLocaleDateString("fr-FR")}</p>
                                         </div>
                                         <span className={cn(
-                                            "px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest border",
+                                            "px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border",
                                             entry.status === "INVOICED" ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-primary/10 text-primary border-primary/20"
                                         )}>
                                             {entry.status === "INVOICED" ? "Facturé" : entry.status}

@@ -139,7 +139,7 @@ export default function DossierCreditAuto() {
               return (
                 <div key={s.id} className="flex items-center gap-2 flex-shrink-0">
                   <div className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all ${isActive ? "bg-primary text-white" : isDone ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/20" : "bg-slate-800 text-slate-500"}`}>
-                    {isDone ? <CheckCircle className="w-3.5 h-3.5" /> : <span className="w-4 h-4 rounded-full border-2 border-current flex items-center justify-center text-[9px]">{i + 1}</span>}
+                    {isDone ? <CheckCircle className="w-3.5 h-3.5" /> : <span className="w-4 h-4 rounded-full border-2 border-current flex items-center justify-center text-[10px]">{i + 1}</span>}
                     {s.label}
                   </div>
                   {i < arr.length - 1 && <ChevronRight className="w-4 h-4 text-slate-700 flex-shrink-0" />}

@@ -252,10 +252,10 @@ export default function CollaborativeProductionPage() {
                                             <span className="font-bold text-white block group-hover:text-primary transition-colors">{flow.client.nom}</span>
                                             <p className="text-[10px] text-slate-500 mt-1 truncate max-w-xs">{flow.libelle}</p>
                                             <div className="flex gap-1 mt-1">
-                                                <span className="text-[8px] px-1.5 py-0.5 bg-white/5 rounded text-slate-500 uppercase font-black font-mono">
+                                                <span className="text-[10px] px-1.5 py-0.5 bg-white/5 rounded text-slate-500 uppercase font-black font-mono">
                                                     {flow.imputation.debit} / {flow.imputation.credit}
                                                 </span>
-                                                <span className="text-[8px] px-1.5 py-0.5 bg-white/5 rounded text-slate-500 uppercase font-black">{flow.origine}</span>
+                                                <span className="text-[10px] px-1.5 py-0.5 bg-white/5 rounded text-slate-500 uppercase font-black">{flow.origine}</span>
                                             </div>
                                         </div>
                                     </td>
@@ -264,7 +264,7 @@ export default function CollaborativeProductionPage() {
                                     </td>
                                     <td className="px-6 py-6">
                                         <span className={cn(
-                                            "px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest border",
+                                            "px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border",
                                             flow.sens === "RECETTE" ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-amber-500/10 text-amber-400 border-amber-500/20"
                                         )}>
                                             {flow.sens === "RECETTE" ? "Vente" : "Achat"}
@@ -377,7 +377,7 @@ function PortfolioProgress({ client, progress, status, color = "bg-primary" }: a
         <div className="space-y-2">
             <div className="flex justify-between text-xs font-bold">
                 <span className="text-white">{client}</span>
-                <span className="text-slate-500 uppercase tracking-widest text-[9px]">{status}</span>
+                <span className="text-slate-500 uppercase tracking-widest text-[10px]">{status}</span>
             </div>
             <div className="w-full h-2 bg-muted rounded-full overflow-hidden border border-border">
                 <div className={cn("h-full transition-all duration-1000", color)} style={{ width: `${progress}%` }} />

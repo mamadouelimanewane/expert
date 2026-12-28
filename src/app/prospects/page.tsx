@@ -231,7 +231,7 @@ export default function ProspectsPage() {
                                         </td>
                                         <td className="px-6 py-6 text-center">
                                             <span className={cn(
-                                                "px-3 py-1 rounded-full text-[9px] font-black uppercase border",
+                                                "px-3 py-1 rounded-full text-[10px] font-black uppercase border",
                                                 prospect.etape === "GAGNE" ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" :
                                                     prospect.etape === "NEGOCIATION" ? "bg-purple-500/10 text-purple-400 border-purple-500/20" :
                                                         prospect.etape === "PROPOSITION" ? "bg-amber-500/10 text-amber-400 border-amber-500/20" :
@@ -303,7 +303,7 @@ function StatCard({ icon: Icon, label, value, unit, color }: any) {
                 <Icon className={cn("w-5 h-5", color)} />
             </div>
             <div>
-                <p className="text-[9px] text-slate-500 font-black uppercase tracking-widest">{label}</p>
+                <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest">{label}</p>
                 <div className="flex items-baseline gap-1">
                     <h4 className={cn("text-xl font-black", color)}>{value}</h4>
                     {unit && <span className="text-[10px] text-slate-600 font-bold">{unit}</span>}
@@ -320,7 +320,7 @@ function ProspectCard({ prospect, stageColor, onAdvance }: { prospect: Prospect,
 
             <div className="flex items-start justify-between mb-3">
                 <span className={cn(
-                    "px-2 py-0.5 rounded-md text-[8px] font-black uppercase tracking-widest border",
+                    "px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-widest border",
                     prospect.score >= 80 ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" :
                         prospect.score >= 50 ? "bg-amber-500/10 text-amber-400 border-amber-500/20" :
                             "bg-slate-700 text-slate-500 border-slate-600"

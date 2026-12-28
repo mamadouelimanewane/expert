@@ -238,7 +238,7 @@ export default function NexusTaxIntelligencePage() {
 
                                     {risk.potentialImpact != null && (
                                         <div className="mb-6 p-4 bg-black/20 rounded-2xl border border-white/5 w-fit">
-                                            <p className="text-[9px] text-slate-500 font-black uppercase tracking-widest mb-1">Impact Financier Estimé</p>
+                                            <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest mb-1">Impact Financier Estimé</p>
                                             <p className="text-sm font-black text-rose-400">{risk.potentialImpact.toLocaleString("fr-FR")} FCFA</p>
                                         </div>
                                     )}
@@ -248,15 +248,15 @@ export default function NexusTaxIntelligencePage() {
                                     </p>
 
                                     <div className="flex justify-between items-center pt-4 border-t border-white/5">
-                                        <span className="text-[9px] font-black uppercase text-slate-500">Statut : {STATUS_LABEL[risk.status]}</span>
+                                        <span className="text-[10px] font-black uppercase text-slate-500">Statut : {STATUS_LABEL[risk.status]}</span>
                                         <div className="flex gap-2">
                                             {risk.status === "IDENTIFIE" && (
-                                                <button onClick={() => updateRiskStatus(risk.id, "EN_TRAITEMENT")} className="px-6 py-2 bg-amber-600/10 hover:bg-amber-600/20 text-amber-400 text-[9px] font-black uppercase rounded-xl border border-amber-500/20 transition-all">
+                                                <button onClick={() => updateRiskStatus(risk.id, "EN_TRAITEMENT")} className="px-6 py-2 bg-amber-600/10 hover:bg-amber-600/20 text-amber-400 text-[10px] font-black uppercase rounded-xl border border-amber-500/20 transition-all">
                                                     Mettre en traitement
                                                 </button>
                                             )}
                                             {risk.status === "EN_TRAITEMENT" && (
-                                                <button onClick={() => updateRiskStatus(risk.id, "RESOLU")} className="px-6 py-2 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 text-[9px] font-black uppercase rounded-xl border border-emerald-500/20 transition-all">
+                                                <button onClick={() => updateRiskStatus(risk.id, "RESOLU")} className="px-6 py-2 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 text-[10px] font-black uppercase rounded-xl border border-emerald-500/20 transition-all">
                                                     Marquer résolu
                                                 </button>
                                             )}
@@ -288,7 +288,7 @@ export default function NexusTaxIntelligencePage() {
                                         <div key={item.id} className="flex justify-between items-center p-3 bg-white/5 rounded-xl border border-white/5">
                                             <div>
                                                 <p className="text-[10px] text-white font-bold">Déclaration {item.type} — {item.period}</p>
-                                                <p className="text-[9px] text-slate-500">{new Date(item.dueDate).toLocaleDateString("fr-FR")}</p>
+                                                <p className="text-[10px] text-slate-500">{new Date(item.dueDate).toLocaleDateString("fr-FR")}</p>
                                             </div>
                                             <div className={cn("w-2 h-2 rounded-full", late ? "bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.5)]" : "bg-slate-600")} />
                                         </div>
@@ -326,7 +326,7 @@ export default function NexusTaxIntelligencePage() {
                                             {taxRegimeComparison.map((row) => (
                                                 <tr key={row.regime} className={cn("hover:bg-white/5 transition-all", row.regime === client?.fiscalRegime && "bg-emerald-500/5")}>
                                                     <td className="px-6 py-5 text-sm font-bold text-white">{row.label}</td>
-                                                    <td className="px-6 py-5 text-sm font-mono text-slate-400 text-right">{row.baseImposable.toLocaleString("fr-FR")} <span className="text-[9px] uppercase">({row.baseLabel})</span></td>
+                                                    <td className="px-6 py-5 text-sm font-mono text-slate-400 text-right">{row.baseImposable.toLocaleString("fr-FR")} <span className="text-[10px] uppercase">({row.baseLabel})</span></td>
                                                     <td className="px-6 py-5 text-sm font-black text-white text-right">{row.estimatedTax.toLocaleString("fr-FR")} FCFA</td>
                                                     <td className="px-6 py-5 text-center">
                                                         {row.regime === client?.fiscalRegime && <span className="px-3 py-1 bg-emerald-500/20 text-emerald-400 rounded-lg font-black text-[10px]">Régime actuel</span>}

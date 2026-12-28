@@ -154,7 +154,7 @@ export function NexusCopilot() {
                             </button>
                         </div>
                     </div>
-                    <p className="text-[9px] text-center text-slate-500 mt-3 font-medium">NEXUS IA 3.1 PRO — Les réponses peuvent être imprécises.</p>
+                    <p className="text-[10px] text-center text-slate-500 mt-3 font-medium">NEXUS IA 3.1 PRO — Les réponses peuvent être imprécises.</p>
                 </div>
             </div>
         </div>

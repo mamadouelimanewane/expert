@@ -141,7 +141,7 @@ export default function MissionBudgetPage() {
                                         <div className="col-span-1 md:col-span-1">
                                             <h4 className="text-sm font-black text-white group-hover:text-primary transition-colors truncate uppercase">{budget.client}</h4>
                                             <p className="text-[10px] text-slate-500 font-bold truncate uppercase">{budget.name}</p>
-                                            <p className="text-[9px] text-slate-600 font-bold truncate uppercase mt-0.5">{budget.expert}</p>
+                                            <p className="text-[10px] text-slate-600 font-bold truncate uppercase mt-0.5">{budget.expert}</p>
                                         </div>
 
                                         <div className="col-span-1 md:col-span-2">

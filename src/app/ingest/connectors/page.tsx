@@ -184,7 +184,7 @@ export default function ConnectorsPage() {
                                 <div className="flex-1">
                                     <div className="flex justify-between items-center mb-1">
                                         <h3 className="text-lg font-black text-slate-200">{conn.name}</h3>
-                                        <span className="px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-widest bg-slate-800 text-slate-400">
+                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-slate-800 text-slate-400">
                                             {conn.badge}
                                         </span>
                                     </div>

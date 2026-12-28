@@ -107,7 +107,7 @@ export default function MissionsBudgetPage() {
                         </td>
                         <td className="py-4 text-right">
                           <span className={cn(
-                            "px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest",
+                            "px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest",
                             m.status === 'SAIN' ? "bg-emerald-500/10 text-emerald-400" :
                             m.status === 'ATTENTION' ? "bg-amber-500/10 text-amber-400" :
                             "bg-red-500/10 text-red-400"
@@ -198,7 +198,7 @@ export default function MissionsBudgetPage() {
                       <div className="flex justify-between items-start mb-2">
                         <p className="text-sm font-bold text-white">{m.client}</p>
                         <span className={cn(
-                          "px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest",
+                          "px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest",
                           m.status === 'ATTENTION' ? "bg-amber-500/10 text-amber-400" : "bg-red-500/10 text-red-400"
                         )}>{m.status}</span>
                       </div>

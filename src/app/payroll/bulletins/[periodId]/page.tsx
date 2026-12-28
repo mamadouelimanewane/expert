@@ -150,13 +150,13 @@ export default function BulletinsPage() {
 
                         <section className="grid grid-cols-2 gap-4 mb-4 text-[11px]">
                             <div className="border border-slate-300 rounded p-3">
-                                <p className="text-[9px] uppercase tracking-widest text-slate-500 mb-1">Salarié</p>
+                                <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Salarié</p>
                                 <p className="font-black text-sm">{p.employee.firstName} {p.employee.lastName}</p>
                                 <p>{p.employee.position || "—"}</p>
                                 <p className="text-slate-600">Situation : {situation}</p>
                             </div>
                             <div className="border border-slate-300 rounded p-3">
-                                <p className="text-[9px] uppercase tracking-widest text-slate-500 mb-1">Période</p>
+                                <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Période</p>
                                 <p>Paie de <span className="font-bold">{periode.periodName}</span></p>
                                 <p>Absences : {p.absencesDays} j · Heures sup. : {p.overtimeHours} h</p>
                                 <p>Statut : {p.paiementStatut === "PAYE" ? `réglé le ${new Date(p.paiementLe ?? periode.paidAt ?? periode.createdAt).toLocaleDateString("fr-FR")}${p.paiementRef ? ` (réf. ${p.paiementRef})` : ""}` : periode.status === "PAID" ? `payé le ${new Date(periode.paidAt ?? periode.createdAt).toLocaleDateString("fr-FR")}${periode.paymentMode ? ` (${MODES_PAIEMENT[periode.paymentMode] ?? periode.paymentMode})` : ""}` : `validé le ${new Date(periode.createdAt).toLocaleDateString("fr-FR")}`}</p>
@@ -166,7 +166,7 @@ export default function BulletinsPage() {
 
                         <table className="w-full border-collapse">
                             <thead>
-                                <tr className="bg-slate-100 text-[9px] uppercase tracking-wider">
+                                <tr className="bg-slate-100 text-[10px] uppercase tracking-wider">
                                     <th className="border border-slate-300 px-2 py-1 text-left w-12">Code</th>
                                     <th className="border border-slate-300 px-2 py-1 text-left">Rubrique</th>
                                     <th className="border border-slate-300 px-2 py-1 text-right w-24">Base</th>
@@ -185,7 +185,7 @@ export default function BulletinsPage() {
                         {(p.gainsDetail?.length ?? 0) > 0 && (
                             <table className="w-full border-collapse mt-3">
                                 <tbody>
-                                    <tr><td colSpan={2} className="border border-slate-300 px-2 py-1 bg-slate-50 font-black uppercase text-[9px] tracking-widest">Détail des primes (comprises dans le brut)</td></tr>
+                                    <tr><td colSpan={2} className="border border-slate-300 px-2 py-1 bg-slate-50 font-black uppercase text-[10px] tracking-widest">Détail des primes (comprises dans le brut)</td></tr>
                                     {p.gainsDetail!.map((g, i) => <tr key={i}><td className="border border-slate-300 px-2 py-1">{g.libelle}</td><td className="border border-slate-300 px-2 py-1 text-right tabular-nums w-28">{fmt(g.montant)}</td></tr>)}
                                 </tbody>
                             </table>
@@ -193,7 +193,7 @@ export default function BulletinsPage() {
                         {(p.retenues?.length ?? 0) > 0 && (
                             <table className="w-full border-collapse mt-3">
                                 <tbody>
-                                    <tr><td colSpan={2} className="border border-slate-300 px-2 py-1 bg-slate-50 font-black uppercase text-[9px] tracking-widest">Retenues sur le net</td></tr>
+                                    <tr><td colSpan={2} className="border border-slate-300 px-2 py-1 bg-slate-50 font-black uppercase text-[10px] tracking-widest">Retenues sur le net</td></tr>
                                     <tr><td className="border border-slate-300 px-2 py-1">Net avant retenues</td><td className="border border-slate-300 px-2 py-1 text-right tabular-nums w-28">{fmt(p.netSalary)}</td></tr>
                                     {p.retenues!.map((r, i) => <tr key={i}><td className="border border-slate-300 px-2 py-1">{r.libelle}</td><td className="border border-slate-300 px-2 py-1 text-right tabular-nums w-28">-{fmt(r.montant)}</td></tr>)}
                                 </tbody>
@@ -201,27 +201,27 @@ export default function BulletinsPage() {
                         )}
                         {cumuls[p.employee.id] && cumuls[p.employee.id].bulletins > 0 && (
                             <table className="w-full border-collapse mt-3 text-[10px]">
-                                <thead><tr className="bg-slate-100 text-[9px] uppercase tracking-wider">{["Cumuls de l'année", "Brut", "Imposable", "Impôt", "Cotisations sal.", "Net", "Net payé"].map((h) => <th key={h} className="border border-slate-300 px-2 py-1 text-right first:text-left">{h}</th>)}</tr></thead>
+                                <thead><tr className="bg-slate-100 text-[10px] uppercase tracking-wider">{["Cumuls de l'année", "Brut", "Imposable", "Impôt", "Cotisations sal.", "Net", "Net payé"].map((h) => <th key={h} className="border border-slate-300 px-2 py-1 text-right first:text-left">{h}</th>)}</tr></thead>
                                 <tbody><tr>{[`${cumuls[p.employee.id].bulletins} mois`, cumuls[p.employee.id].brut, cumuls[p.employee.id].imposable, cumuls[p.employee.id].impots, cumuls[p.employee.id].cotisationsSalariales, cumuls[p.employee.id].net, cumuls[p.employee.id].netPaye].map((v, i) => <td key={i} className={`border border-slate-300 px-2 py-1 tabular-nums ${i ? "text-right" : ""}`}>{typeof v === "number" ? fmt(v) : v}</td>)}</tr></tbody>
                             </table>
                         )}
 
                         <footer className="mt-6 grid grid-cols-3 gap-4 text-[10px]">
                             <div className="border border-slate-300 rounded p-3 text-center">
-                                <p className="text-[9px] uppercase tracking-widest text-slate-500">Net à payer</p>
+                                <p className="text-[10px] uppercase tracking-widest text-slate-500">Net à payer</p>
                                 <p className="text-lg font-black">{fmt(p.netAPayer ?? p.netSalary)} F CFA</p>
-                                <p className="text-[8px] text-slate-500">{montantEnLettres(p.netAPayer ?? p.netSalary)}</p>
+                                <p className="text-[10px] text-slate-500">{montantEnLettres(p.netAPayer ?? p.netSalary)}</p>
                             </div>
                             <div className="border border-slate-300 rounded p-3 text-center">
-                                <p className="text-[9px] uppercase tracking-widest text-slate-500">Coût employeur</p>
+                                <p className="text-[10px] uppercase tracking-widest text-slate-500">Coût employeur</p>
                                 <p className="text-lg font-black">{fmt(p.grossSalary + p.employerSocials)} F CFA</p>
                             </div>
                             <div className="border border-slate-300 rounded p-3 text-center text-slate-500">
-                                <p className="text-[9px] uppercase tracking-widest">Signature employeur</p>
+                                <p className="text-[10px] uppercase tracking-widest">Signature employeur</p>
                                 <div className="h-8" />
                             </div>
                         </footer>
-                        <p className="mt-4 text-[9px] text-slate-400">
+                        <p className="mt-4 text-[10px] text-slate-400">
                             Bulletin établi par Cabinet 360 selon la législation indiquée. À conserver sans limitation de durée.
                         </p>
                     </article>
@@ -235,7 +235,7 @@ function SectionRows({ titre, rubriques }: { titre: string; rubriques: ReturnTyp
     return (
         <>
             <tr>
-                <td colSpan={6} className="border border-slate-300 px-2 py-1 bg-slate-50 font-black uppercase text-[9px] tracking-widest">{titre}</td>
+                <td colSpan={6} className="border border-slate-300 px-2 py-1 bg-slate-50 font-black uppercase text-[10px] tracking-widest">{titre}</td>
             </tr>
             {rubriques.map((r) => {
                 const total = r.code === "199" || r.code === "999" || r.code === "960";

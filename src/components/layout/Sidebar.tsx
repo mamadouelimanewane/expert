@@ -400,7 +400,7 @@ export function Sidebar() {
                         />
                         {filter.trim().length >= 2 && <div className="absolute left-0 right-0 top-full z-[80] mt-2 max-h-[55vh] overflow-y-auto rounded-xl border border-border bg-background shadow-2xl" role="listbox" aria-label="Résultats de recherche">
                             {searchLoading ? <p className="p-3 text-xs text-muted-foreground">Recherche…</p> : searchResults.length === 0 ? <p className="p-3 text-xs text-muted-foreground">Aucun dossier correspondant. Les modules restent filtrés ci-dessous.</p> : searchResults.map((result) => <Link key={`${result.type}-${result.id}`} href={result.href} role="option" onClick={() => { setFilter(""); setIsOpen(false); }} className="block border-b border-border/50 p-3 last:border-0 hover:bg-muted/60 focus:bg-muted/60 outline-none">
-                                <span className="block text-[9px] font-black uppercase tracking-widest text-primary">{result.type === "CLIENT" ? "Client" : result.type === "MISSION" ? "Mission" : result.type === "FACTURE" ? "Facture" : "Document"}</span>
+                                <span className="block text-[10px] font-black uppercase tracking-widest text-primary">{result.type === "CLIENT" ? "Client" : result.type === "MISSION" ? "Mission" : result.type === "FACTURE" ? "Facture" : "Document"}</span>
                                 <span className="mt-0.5 block truncate text-xs font-semibold text-foreground">{result.label}</span>
                                 <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">{result.detail}</span>
                             </Link>)}
@@ -508,7 +508,7 @@ export function Sidebar() {
                         </div>
                         <div className="flex-1 min-w-0">
                             <p className="text-xs font-bold text-foreground truncate leading-tight">{session?.user?.name || "Expert Comptable"}</p>
-                            <p className="text-[9px] text-muted-foreground truncate leading-tight opacity-80">{session?.user?.email || ""}</p>
+                            <p className="text-[10px] text-muted-foreground truncate leading-tight opacity-80">{session?.user?.email || ""}</p>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
                             <button

@@ -133,7 +133,7 @@ export default function AssistantPage() {
                                 )}>
                                     <p className="text-sm leading-relaxed">{msg.content}</p>
                                 </div>
-                                <span className="text-[9px] font-black text-slate-700 uppercase">{msg.timestamp}</span>
+                                <span className="text-[10px] font-black text-slate-700 uppercase">{msg.timestamp}</span>
                             </div>
                         </div>
                     ))}

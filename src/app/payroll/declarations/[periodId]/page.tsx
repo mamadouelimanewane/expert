@@ -134,24 +134,24 @@ function BordereauA4({ b, employeur, adresse, identifiant, periodName, legislati
 
             <section className="grid grid-cols-3 gap-4 mb-4">
                 <div className="border border-slate-300 rounded p-3">
-                    <p className="text-[9px] uppercase tracking-widest text-slate-500 mb-1">Période</p>
+                    <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Période</p>
                     <p className="font-black text-sm capitalize">{periodName}</p>
                     {b.reference && <p className="text-slate-600">{b.reference}</p>}
                 </div>
                 <div className="border border-slate-300 rounded p-3">
-                    <p className="text-[9px] uppercase tracking-widest text-slate-500 mb-1">Effectif déclaré</p>
+                    <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Effectif déclaré</p>
                     <p className="font-black text-sm">{b.effectif} salarié{b.effectif > 1 ? "s" : ""}</p>
                     <p className="text-slate-600">Masse salariale brute : {fmt(masseSalariale)} F</p>
                 </div>
                 <div className="border border-slate-300 rounded p-3 text-center">
-                    <p className="text-[9px] uppercase tracking-widest text-slate-500 mb-1">Montant à verser</p>
+                    <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Montant à verser</p>
                     <p className="text-lg font-black">{fmt(b.total)} F CFA</p>
                 </div>
             </section>
 
             <table className="w-full border-collapse mb-5">
                 <thead>
-                    <tr className="bg-slate-100 text-[9px] uppercase tracking-wider">
+                    <tr className="bg-slate-100 text-[10px] uppercase tracking-wider">
                         <th className="border border-slate-300 px-2 py-1 text-left">Cotisation / retenue</th>
                         <th className="border border-slate-300 px-2 py-1 text-right w-24">Assiette</th>
                         <th className="border border-slate-300 px-2 py-1 text-right w-16">Taux sal.</th>
@@ -182,10 +182,10 @@ function BordereauA4({ b, employeur, adresse, identifiant, periodName, legislati
                 </tbody>
             </table>
 
-            <p className="text-[9px] uppercase tracking-widest text-slate-500 mb-1">Annexe nominative</p>
+            <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Annexe nominative</p>
             <table className="w-full border-collapse text-[10px]">
                 <thead>
-                    <tr className="bg-slate-100 text-[8px] uppercase tracking-wider">
+                    <tr className="bg-slate-100 text-[10px] uppercase tracking-wider">
                         {b.colonnes.map((c, i) => (
                             <th key={c} className={`${cellule} py-1 ${i === 0 ? "text-left" : "text-right"}`}>{c}</th>
                         ))}
@@ -209,16 +209,16 @@ function BordereauA4({ b, employeur, adresse, identifiant, periodName, legislati
 
             <footer className="mt-6 grid grid-cols-2 gap-4 text-[10px]">
                 <div className="border border-slate-300 rounded p-3 text-slate-500">
-                    <p className="text-[9px] uppercase tracking-widest">Fait à ……………………, le ……………………</p>
+                    <p className="text-[10px] uppercase tracking-widest">Fait à ……………………, le ……………………</p>
                     <div className="h-10" />
-                    <p className="text-[9px] uppercase tracking-widest">Signature et cachet de l&apos;employeur</p>
+                    <p className="text-[10px] uppercase tracking-widest">Signature et cachet de l&apos;employeur</p>
                 </div>
                 <div className="border border-slate-300 rounded p-3 text-slate-500">
-                    <p className="text-[9px] uppercase tracking-widest">Cadre réservé à l&apos;organisme</p>
+                    <p className="text-[10px] uppercase tracking-widest">Cadre réservé à l&apos;organisme</p>
                     <div className="h-16" />
                 </div>
             </footer>
-            <p className="mt-4 text-[9px] text-slate-400">
+            <p className="mt-4 text-[10px] text-slate-400">
                 Bordereau pré-rempli par Cabinet 360 à partir des bulletins validés ; à reporter sur le formulaire ou le portail de l&apos;organisme. Les taux et plafonds appliqués sont ceux de la législation indiquée et doivent être vérifiés par le déclarant.
             </p>
         </article>

@@ -286,7 +286,7 @@ export default function AuditForensiqueJETPage() {
                   {es.controlesDeclenches.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-2">
                       {es.controlesDeclenches.slice(0, 3).map((c) => (
-                        <span key={c.code} className="px-1.5 py-0.5 bg-slate-800 text-slate-400 rounded text-[9px] font-mono">
+                        <span key={c.code} className="px-1.5 py-0.5 bg-slate-800 text-slate-400 rounded text-[10px] font-mono">
                           {c.code.replace(/_/g, " ")}
                         </span>
                       ))}

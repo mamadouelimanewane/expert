@@ -90,7 +90,7 @@ export function Note({ texte }: { texte: string }) {
         const t = l.trim();
         if (!t) return <div key={i} className="h-1" />;
         const html = t.replace(/^#+\s*/, "").replace(/^[-•*]\s+/, "");
-        const morceaux = html.split(/(\[F\d+\])/g).map((m, j) => /^\[F\d+\]$/.test(m) ? <sup key={j} className="ml-0.5 text-[9px] font-semibold text-primary">{m.slice(1, -1)}</sup> : m.replace(/\*\*/g, ""));
+        const morceaux = html.split(/(\[F\d+\])/g).map((m, j) => /^\[F\d+\]$/.test(m) ? <sup key={j} className="ml-0.5 text-[10px] font-semibold text-primary">{m.slice(1, -1)}</sup> : m.replace(/\*\*/g, ""));
         if (/^#/.test(t) || (i === 0 && !/^[-•*]/.test(t))) return <p key={i} className="font-bold">{morceaux}</p>;
         if (/^[-•*]\s+/.test(t)) return <p key={i} className="pl-4 before:-ml-3 before:mr-2 before:content-['•']">{morceaux}</p>;
         return <p key={i}>{morceaux}</p>;

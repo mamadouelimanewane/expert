@@ -166,21 +166,21 @@ function PortalDashboardInner() {
           <div className="p-3 bg-slate-800/40 rounded-xl border border-white/5 flex items-center gap-3">
             <Upload className="w-4 h-4 text-blue-400 shrink-0" />
             <div>
-              <p className="text-[9px] text-slate-500 uppercase font-bold">Écritures envoyées</p>
+              <p className="text-[10px] text-slate-500 uppercase font-bold">Écritures envoyées</p>
               <p className="text-sm font-black text-white">{client._count.tpeJournals}</p>
             </div>
           </div>
           <div className="p-3 bg-slate-800/40 rounded-xl border border-white/5 flex items-center gap-3">
             <Clock className="w-4 h-4 text-amber-400 shrink-0" />
             <div>
-              <p className="text-[9px] text-slate-500 uppercase font-bold">Missions en cours</p>
+              <p className="text-[10px] text-slate-500 uppercase font-bold">Missions en cours</p>
               <p className="text-sm font-black text-white">{client._count.missions}</p>
             </div>
           </div>
           <div className={cn("p-3 rounded-xl border flex items-center gap-3", pendingDocs > 0 ? "bg-amber-500/10 border-amber-500/20" : "bg-slate-800/40 border-white/5")}>
             <FileText className={cn("w-4 h-4 shrink-0", pendingDocs > 0 ? "text-amber-400" : "text-slate-500")} />
             <div>
-              <p className="text-[9px] text-slate-500 uppercase font-bold">Documents</p>
+              <p className="text-[10px] text-slate-500 uppercase font-bold">Documents</p>
               <p className={cn("text-sm font-black", pendingDocs > 0 ? "text-amber-400" : "text-white")}>{pendingDocs}</p>
             </div>
           </div>

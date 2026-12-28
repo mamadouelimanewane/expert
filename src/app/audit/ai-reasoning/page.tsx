@@ -258,7 +258,7 @@ export default function AuditAIReasoningPage() {
                                                     <span className="font-semibold text-primary">[{r.assertion}]</span> {r.diligenceSuggeree}
                                                     <div className="text-[10px] text-muted-foreground mt-0.5">{r.referenceNormative}</div>
                                                 </div>
-                                                <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold uppercase ${
+                                                <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold uppercase ${
                                                     r.priorite === "HAUTE" ? "bg-rose-500/20 text-rose-400" : "bg-secondary text-muted-foreground"
                                                 }`}>
                                                     {r.priorite}

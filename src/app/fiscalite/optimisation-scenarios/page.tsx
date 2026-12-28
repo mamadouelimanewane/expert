@@ -242,7 +242,7 @@ export default function OptimisationISScenariosPage() {
 
                                 {/* Optimisé Dynamique */}
                                 <div className="p-4 rounded-xl border border-amber-500/40 bg-card/40 space-y-3 relative overflow-hidden">
-                                    <div className="absolute top-0 right-0 bg-amber-500 text-black text-[9px] font-bold px-2 py-0.5 rounded-bl">
+                                    <div className="absolute top-0 right-0 bg-amber-500 text-black text-[10px] font-bold px-2 py-0.5 rounded-bl">
                                         MAX GAIN
                                     </div>
                                     <div className="flex items-center justify-between">

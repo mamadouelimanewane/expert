@@ -253,7 +253,7 @@ export default function ComparateurFiscalRegionalPage() {
                           <td className="py-2.5 font-mono">
                             {pays.impotSocieteDu_XOF.toLocaleString("fr-FR")}
                             {pays.regimeApplique === "IMF" && (
-                              <span className="text-[9px] text-amber-400 block font-sans">
+                              <span className="text-[10px] text-amber-400 block font-sans">
                                 (Base IMF)
                               </span>
                             )}

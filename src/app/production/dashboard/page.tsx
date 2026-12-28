@@ -205,7 +205,7 @@ export default function ProductionDashboard() {
                                                 <p className="text-xs text-slate-500 uppercase tracking-wide font-bold">{mission.title}</p>
                                             </div>
                                             <div className={cn(
-                                                "px-3 py-1 rounded-full text-[9px] font-black uppercase border",
+                                                "px-3 py-1 rounded-full text-[10px] font-black uppercase border",
                                                 mission.status === "critical" ? "bg-rose-500/10 text-rose-400 border-rose-500/20 animate-pulse" :
                                                     "bg-amber-500/10 text-amber-400 border-amber-500/20"
                                             )}>

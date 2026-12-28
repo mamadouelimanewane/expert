@@ -232,7 +232,7 @@ export default function WhatsAppBotHub() {
                     <p className="text-[11px] text-slate-400 truncate mt-0.5">{conv.lastMessage.content}</p>
                   </div>
                   {conv.unread > 0 && (
-                    <div className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center text-[9px] font-black text-white shrink-0">
+                    <div className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center text-[10px] font-black text-white shrink-0">
                       {conv.unread}
                     </div>
                   )}
@@ -264,7 +264,7 @@ export default function WhatsAppBotHub() {
                     <div key={msg.id} className="flex justify-start">
                       <div className="max-w-[75%] rounded-2xl px-4 py-3 text-sm bg-slate-800 text-white rounded-tl-sm">
                         <p className="leading-relaxed whitespace-pre-line">{msg.content}</p>
-                        <p className="text-[9px] opacity-50 text-right mt-1">
+                        <p className="text-[10px] opacity-50 text-right mt-1">
                           {new Date(msg.date).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}
                         </p>
                       </div>

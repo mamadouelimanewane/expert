@@ -125,7 +125,7 @@ export default function TpeProcessing() {
                 {flows.map((f, i) => (
                   <div key={i} className="self-end bg-emerald-600/20 border border-emerald-500/20 text-emerald-100 rounded-2xl rounded-tr-sm p-3 max-w-[85%] text-sm">
                     {f.rawContent}
-                    <div className="text-[9px] text-emerald-400/60 text-right mt-1 font-bold">14:02 • Envoyé au cabinet</div>
+                    <div className="text-[10px] text-emerald-400/60 text-right mt-1 font-bold">14:02 • Envoyé au cabinet</div>
                   </div>
                 ))}
               </div>

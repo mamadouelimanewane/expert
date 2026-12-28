@@ -166,7 +166,7 @@ export function FinancialHealthGauge({ score, rating, clientName, compact = fals
               <div className="mt-1 h-1 bg-white/10 rounded-full overflow-hidden">
                 <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${Math.max(0, Math.min(100, f.val))}%`, background: config.color }} />
               </div>
-              <p className="text-[9px] text-slate-500 font-bold mt-1 uppercase">{f.label}</p>
+              <p className="text-[10px] text-slate-500 font-bold mt-1 uppercase">{f.label}</p>
             </div>
           ))}
         </div>

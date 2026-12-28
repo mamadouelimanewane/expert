@@ -315,7 +315,7 @@ export default function ReportingAutomationPage() {
                                 <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-950 tracking-tighter">{nomClient}</h1>
                                 <p className="text-slate-500 font-bold mt-2">Situation mensuelle — {selectedPeriod}</p>
                             </div>
-                            <p className="text-[8px] font-black uppercase tracking-widest text-slate-400">Généré par Cabinet 360</p>
+                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Généré par Cabinet 360</p>
                         </div>
 
                         {inclureSyntheseIA && (

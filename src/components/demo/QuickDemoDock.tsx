@@ -188,7 +188,7 @@ export function QuickDemoDock() {
                     <span className="truncate">{item.label}</span>
                   </div>
                   <span
-                    className={`text-[9px] font-mono uppercase px-2 py-0.5 rounded-md shrink-0 ${
+                    className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded-md shrink-0 ${
                       isActive
                         ? "bg-[#003d3d]/20 text-[#003d3d] font-bold"
                         : "bg-white/5 text-white/60"

@@ -337,7 +337,7 @@ export default function TimesheetsPage() {
                                                         />
                                                     </div>
                                                     {isOverBudget && (
-                                                        <p className="text-[9px] text-rose-400 font-bold flex items-center gap-1">
+                                                        <p className="text-[10px] text-rose-400 font-bold flex items-center gap-1">
                                                             <AlertTriangle className="w-3 h-3" /> Dépassement ! Facturer hors-forfait.
                                                         </p>
                                                     )}

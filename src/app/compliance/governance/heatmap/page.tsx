@@ -209,7 +209,7 @@ function IncidentCard({ title, desc, risk }: any) {
         <div className="p-4 bg-white/5 rounded-2xl border border-white/5 flex flex-col gap-2">
             <div className="flex justify-between items-center">
                 <h4 className="text-xs font-black text-white uppercase">{title}</h4>
-                <span className="text-[8px] font-black px-2 py-0.5 bg-rose-500/20 text-rose-400 rounded-full border border-rose-500/30 uppercase">{risk}</span>
+                <span className="text-[10px] font-black px-2 py-0.5 bg-rose-500/20 text-rose-400 rounded-full border border-rose-500/30 uppercase">{risk}</span>
             </div>
             <p className="text-[11px] text-slate-400 font-medium leading-relaxed">{desc}</p>
         </div>

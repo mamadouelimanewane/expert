@@ -223,7 +223,7 @@ export default function NexusPerformancePage() {
                                             <FileText className="w-4 h-4 text-slate-500" />
                                             <div>
                                                 <p className="text-xs text-slate-300 font-bold truncate max-w-[160px]">{doc.name}</p>
-                                                <p className="text-[9px] text-slate-600">{relativeDateFr(doc.date)}</p>
+                                                <p className="text-[10px] text-slate-600">{relativeDateFr(doc.date)}</p>
                                             </div>
                                         </div>
                                         <ExternalLink className="w-3 h-3 text-slate-600" />

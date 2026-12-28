@@ -246,7 +246,7 @@ export default function ResourcesPlanning() {
                                                         <div className="h-1 bg-slate-800 rounded-full overflow-hidden w-16">
                                                             <div className={cn("h-full", occ.pct > 100 ? "bg-rose-500" : "bg-emerald-500")} style={{ width: `${Math.min(100, occ.pct)}%` }} />
                                                         </div>
-                                                        <span className="text-[8px] font-black text-slate-500">{occ.hasData ? `${occ.pct}%` : "—"}</span>
+                                                        <span className="text-[10px] font-black text-slate-500">{occ.hasData ? `${occ.pct}%` : "—"}</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -262,14 +262,14 @@ export default function ResourcesPlanning() {
                                                         isOverloaded ? "border-rose-500/30 bg-rose-500/5" : "border-white/5 bg-white/[0.01]"
                                                     )}>
                                                         {cell.length === 0 ? (
-                                                            <span className="text-[9px] text-slate-700 text-center py-4">—</span>
+                                                            <span className="text-[10px] text-slate-700 text-center py-4">—</span>
                                                         ) : cell.map((a) => (
                                                             <div key={a.id} onClick={() => handleRemove(a.id)} title="Cliquer pour retirer" className={cn(
                                                                 "rounded-lg px-1.5 py-1 cursor-pointer hover:opacity-70 transition-all",
                                                                 isOverloaded ? "bg-rose-500/10 text-rose-300" : "bg-primary/10 text-primary-foreground/70"
                                                             )}>
-                                                                <p className="text-[8px] font-black uppercase tracking-tighter truncate">{a.mission?.title || a.task?.title || "Allocation"}</p>
-                                                                <p className="text-[7px] font-bold opacity-70">{a.durationHours}h</p>
+                                                                <p className="text-[10px] font-black uppercase tracking-tighter truncate">{a.mission?.title || a.task?.title || "Allocation"}</p>
+                                                                <p className="text-[10px] font-bold opacity-70">{a.durationHours}h</p>
                                                             </div>
                                                         ))}
                                                     </div>
@@ -314,7 +314,7 @@ export default function ResourcesPlanning() {
                             <div className="flex items-center justify-center p-6 border-b border-white/5 mb-6">
                                 <div className="text-center">
                                     <p className="text-2xl sm:text-3xl lg:text-5xl font-black text-white">{averageOccupancy !== null ? `${averageOccupancy}%` : "—"}</p>
-                                    <p className="text-[9px] text-slate-500 font-bold uppercase mt-2">
+                                    <p className="text-[10px] text-slate-500 font-bold uppercase mt-2">
                                         {averageOccupancy !== null ? "Moyenne cette semaine" : "Aucune donnée cette semaine"}
                                     </p>
                                 </div>
@@ -343,7 +343,7 @@ export default function ResourcesPlanning() {
                                     <div key={t.id} className="flex items-center justify-between p-3 bg-white/5 rounded-2xl gap-3">
                                         <div className="min-w-0">
                                             <p className="text-[10px] font-black text-white truncate">{t.title}</p>
-                                            <p className="text-[8px] text-slate-500 uppercase truncate">{t.mission?.title} {t.mission?.client ? `· ${clientLabel(t.mission.client)}` : ""}</p>
+                                            <p className="text-[10px] text-slate-500 uppercase truncate">{t.mission?.title} {t.mission?.client ? `· ${clientLabel(t.mission.client)}` : ""}</p>
                                         </div>
                                         <button onClick={() => openModalForTask(t.id)} className="shrink-0 p-2 bg-primary hover:brightness-110 rounded-lg text-white">
                                             <Plus className="w-3.5 h-3.5" />

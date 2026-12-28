@@ -119,7 +119,7 @@ export default async function MissionsPage({ searchParams }: { searchParams?: Pr
 
                                             <div className="flex items-start justify-between mb-3">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary text-[9px] font-bold uppercase tracking-wider border border-primary/20">
+                                                    <span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary text-[10px] font-bold uppercase tracking-wider border border-primary/20">
                                                         #{mission.id.slice(-4)}
                                                     </span>
                                                 </div>

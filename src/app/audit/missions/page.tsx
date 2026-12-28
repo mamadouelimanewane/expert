@@ -214,7 +214,7 @@ export default function NexusAuditAssurancePage() {
                                 <span className="text-[10px] font-black text-emerald-400 uppercase leading-none">
                                     {missionCourante?.status ?? "\u2014"}
                                 </span>
-                                <span className="text-[9px] text-slate-500 uppercase leading-none mt-1">
+                                <span className="text-[10px] text-slate-500 uppercase leading-none mt-1">
                                     Diligences achevees
                                 </span>
                             </div>
@@ -229,13 +229,13 @@ export default function NexusAuditAssurancePage() {
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="p-4 bg-white/5 border border-white/5 rounded-2xl">
-                                <p className="text-[8px] font-black text-slate-500 uppercase mb-1">Sections du dossier</p>
+                                <p className="text-[10px] font-black text-slate-500 uppercase mb-1">Sections du dossier</p>
                                 <p className="text-sm font-black text-white tabular-nums">
                                     {sections.filter(x => x.progress === 100).length} / {sections.length}
                                 </p>
                             </div>
                             <div className="p-4 bg-white/5 border border-white/5 rounded-2xl">
-                                <p className="text-[8px] font-black text-slate-500 uppercase mb-1">Sections non entamees</p>
+                                <p className="text-[10px] font-black text-slate-500 uppercase mb-1">Sections non entamees</p>
                                 <p className="text-sm font-black text-rose-400 tabular-nums">
                                     {sections.filter(x => x.progress === 0).length}
                                 </p>
@@ -312,7 +312,7 @@ export default function NexusAuditAssurancePage() {
                                                 {section.name}
                                             </h4>
                                             {section.conclusion && (
-                                                <span className="text-[9px] font-black text-slate-500 bg-black/40 px-3 py-1 rounded-full border border-white/5 uppercase tracking-widest">
+                                                <span className="text-[10px] font-black text-slate-500 bg-black/40 px-3 py-1 rounded-full border border-white/5 uppercase tracking-widest">
                                                     {section.conclusion}
                                                 </span>
                                             )}

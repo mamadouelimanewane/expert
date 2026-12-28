@@ -162,11 +162,11 @@ export default function NexusMarketIntelligencePage() {
                                                 </div>
                                                 <div className="flex items-end gap-8">
                                                     <div className="text-right">
-                                                        <p className="text-[9px] font-black text-slate-600 uppercase mb-1">Moyenne Secteur</p>
+                                                        <p className="text-[10px] font-black text-slate-600 uppercase mb-1">Moyenne Secteur</p>
                                                         <p className="text-lg font-black text-slate-600 italic">Non configuré</p>
                                                     </div>
                                                     <div className="text-right">
-                                                        <p className="text-[9px] font-black text-cyan-500 uppercase mb-1">Valeur Réelle</p>
+                                                        <p className="text-[10px] font-black text-cyan-500 uppercase mb-1">Valeur Réelle</p>
                                                         <p className="text-xl sm:text-2xl lg:text-3xl font-black text-white">
                                                             {value !== null ? ind.format(value) : "—"}
                                                         </p>

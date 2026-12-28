@@ -237,7 +237,7 @@ export default function ExpensesPage() {
                                 <FileText className="w-8 h-8 text-emerald-400" />
                             </div>
                             <p className="text-[10px] font-black text-white uppercase tracking-widest">Saisie Manuelle</p>
-                            <span className="text-[8px] text-slate-500 font-bold uppercase">Formulaire</span>
+                            <span className="text-[10px] text-slate-500 font-bold uppercase">Formulaire</span>
                         </div>
 
                         <div className="relative z-10 text-center space-y-3 p-4 bg-white/5 rounded-3xl border border-white/10 scale-110 shadow-2xl">
@@ -245,7 +245,7 @@ export default function ExpensesPage() {
                                 <Users className="w-8 h-8 text-white" />
                             </div>
                             <p className="text-[10px] font-black text-white uppercase tracking-widest">Approbation Manager</p>
-                            <span className="text-[8px] text-primary font-black uppercase">En cours ({pendingCount})</span>
+                            <span className="text-[10px] text-primary font-black uppercase">En cours ({pendingCount})</span>
                         </div>
 
                         <div className="relative z-10 text-center space-y-3">
@@ -253,7 +253,7 @@ export default function ExpensesPage() {
                                 <FileText className="w-8 h-8 text-slate-500" />
                             </div>
                             <p className="text-[10px] font-black text-white uppercase tracking-widest">Compta - Export FEC</p>
-                            <span className="text-[8px] text-slate-500 font-bold uppercase">Manuel</span>
+                            <span className="text-[10px] text-slate-500 font-bold uppercase">Manuel</span>
                         </div>
 
                         <div className="relative z-10 text-center space-y-3">
@@ -261,7 +261,7 @@ export default function ExpensesPage() {
                                 <TrendingUp className="w-8 h-8 text-slate-500" />
                             </div>
                             <p className="text-[10px] font-black text-white uppercase tracking-widest">Remboursement</p>
-                            <span className="text-[8px] text-slate-500 font-bold uppercase">Virement</span>
+                            <span className="text-[10px] text-slate-500 font-bold uppercase">Virement</span>
                         </div>
                     </div>
                 </div>
@@ -418,7 +418,7 @@ export default function ExpensesPage() {
                                             ) : exp.status === "APPROUVEE" ? (
                                                 <button
                                                     onClick={() => updateExpenseStatus(exp.id, "REMBOURSEE")}
-                                                    className="px-3 py-1.5 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 text-[9px] font-black uppercase rounded-lg border border-emerald-500/20 transition-all">
+                                                    className="px-3 py-1.5 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 text-[10px] font-black uppercase rounded-lg border border-emerald-500/20 transition-all">
                                                     Marquer remboursé
                                                 </button>
                                             ) : (
@@ -481,7 +481,7 @@ export default function ExpensesPage() {
                                     </div>
                                     <div>
                                         <p className="text-xs font-bold text-white">{om.user ? `${om.user.firstName} ${om.user.lastName}` : "—"}</p>
-                                        <p className="text-[9px] text-slate-500 font-black uppercase">Responsable Mission</p>
+                                        <p className="text-[10px] text-slate-500 font-black uppercase">Responsable Mission</p>
                                     </div>
                                 </div>
                                 <div className="text-right">

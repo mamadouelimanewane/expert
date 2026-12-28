@@ -155,7 +155,7 @@ export default function ClientProfitabilityPage() {
                                         </td>
                                         <td className="px-6 py-6">
                                             <div className={cn(
-                                                "flex items-center gap-2 text-[9px] font-black uppercase px-3 py-1 rounded-full border w-fit",
+                                                "flex items-center gap-2 text-[10px] font-black uppercase px-3 py-1 rounded-full border w-fit",
                                                 client.status === "Rentable" ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" :
                                                     client.status === "Sous-facturé" ? "bg-rose-500/10 text-rose-400 border-rose-500/20" :
                                                         client.status === "À Surveiller" ? "bg-amber-500/10 text-amber-400 border-amber-500/20" :
@@ -194,7 +194,7 @@ export default function ClientProfitabilityPage() {
                                 <div key={i} className="flex justify-between items-center text-xs font-bold text-white">
                                     <div>
                                         <span className="block">{c.name}</span>
-                                        <span className="text-[9px] text-slate-500 font-medium uppercase">{c.role} · {c.hours}h</span>
+                                        <span className="text-[10px] text-slate-500 font-medium uppercase">{c.role} · {c.hours}h</span>
                                     </div>
                                     <span className="text-slate-300 font-mono">{c.avgValuePerHour !== null ? `${c.avgValuePerHour.toLocaleString("fr-FR")} F/h` : "—"}</span>
                                 </div>

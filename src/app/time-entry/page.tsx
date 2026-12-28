@@ -327,7 +327,7 @@ export default function TimeEntryPage() {
                                             <div className="flex items-center gap-3 mb-2">
                                                 <h4 className="text-sm font-bold text-white group-hover:text-primary transition-colors">{entry.client?.companyName || "—"}</h4>
                                                 <span className={cn(
-                                                    "px-2 py-0.5 text-[8px] font-black uppercase rounded border",
+                                                    "px-2 py-0.5 text-[10px] font-black uppercase rounded border",
                                                     entry.category !== "AUTRE" ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-slate-800 text-slate-400 border-slate-700"
                                                 )}>
                                                     {entry.category !== "AUTRE" ? "Facturable" : entry.category}
@@ -369,7 +369,7 @@ function QuickStat({ icon: Icon, label, value, color }: any) {
                     <Icon className="w-5 h-5" />
                 </div>
                 <div>
-                    <p className="text-[9px] text-slate-500 font-black uppercase tracking-[0.2em]">{label}</p>
+                    <p className="text-[10px] text-slate-500 font-black uppercase tracking-[0.2em]">{label}</p>
                     <h3 className={cn("text-xl font-black tracking-tight", color)}>{value}</h3>
                 </div>
             </div>

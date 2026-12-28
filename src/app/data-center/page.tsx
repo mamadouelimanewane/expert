@@ -157,7 +157,7 @@ export default function DataCenterPage() {
                                             <td className="px-6 py-6 text-center text-xs font-black text-slate-400">{data.type}</td>
                                             <td className="px-6 py-6 text-center">
                                                 <span className="text-primary font-mono text-xs font-black">{data.rows === null ? "—" : data.rows.toLocaleString()}</span>
-                                                <p className="text-[8px] text-slate-600 font-black uppercase">Lignes</p>
+                                                <p className="text-[10px] text-slate-600 font-black uppercase">Lignes</p>
                                             </td>
                                             <td className="px-6 py-6 text-xs text-slate-500 font-bold">{data.date}</td>
                                             <td className="px-8 py-6 text-right">
@@ -234,7 +234,7 @@ function ConnectorItem({ name }: { name: string }) {
             <span className="text-xs font-bold text-slate-300 group-hover:text-white transition-colors">{name}</span>
             <div className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 rounded-full bg-slate-600" />
-                <span className="text-[9px] font-black uppercase text-slate-500">Non connecté</span>
+                <span className="text-[10px] font-black uppercase text-slate-500">Non connecté</span>
             </div>
         </div>
     );

@@ -169,7 +169,7 @@ export default function ProceduresPage() {
                                     <div className="flex justify-between items-start mb-1">
                                         <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{proc.category}</span>
                                         <span className={cn(
-                                            "text-[8px] px-1.5 py-0.5 rounded-full font-bold border",
+                                            "text-[10px] px-1.5 py-0.5 rounded-full font-bold border",
                                             proc.status === "PUBLIEE" ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-slate-800 text-slate-500 border-slate-700"
                                         )}>{STATUS_LABEL[proc.status]}</span>
                                     </div>

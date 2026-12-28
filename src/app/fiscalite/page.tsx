@@ -243,7 +243,7 @@ export default function FiscaliteOhada() {
               >
                 <div className="flex items-start justify-between gap-2 mb-3">
                   <p className={cn("font-bold text-sm", selected?.id === ob.id ? "text-rose-300" : "text-white")}>{ob.titre}</p>
-                  <span className={cn("text-[9px] px-2 py-1 rounded-lg border font-black uppercase shrink-0", URGENCE_STYLE[ob.urgence])}>
+                  <span className={cn("text-[10px] px-2 py-1 rounded-lg border font-black uppercase shrink-0", URGENCE_STYLE[ob.urgence])}>
                     {ob.urgence}
                   </span>
                 </div>
@@ -252,7 +252,7 @@ export default function FiscaliteOhada() {
                     <span className={cn("text-[10px] font-black", TYPE_COLOR[ob.type])}>{ob.type}</span>
                     <span className="text-[10px] text-slate-500">· {ob.pays.join(", ")}</span>
                   </div>
-                  <span className={cn("text-[9px] px-2 py-0.5 rounded-lg border font-black uppercase", STATUT_STYLE[ob.statut])}>
+                  <span className={cn("text-[10px] px-2 py-0.5 rounded-lg border font-black uppercase", STATUT_STYLE[ob.statut])}>
                     {ob.statut.replace("_", " ")}
                   </span>
                 </div>
@@ -447,7 +447,7 @@ export default function FiscaliteOhada() {
                     <div className="mt-1 space-y-1">
                       {evts.map((ev, idx) => (
                         <div key={idx} className={cn(
-                          "text-[8px] px-1.5 py-1 rounded font-black truncate",
+                          "text-[10px] px-1.5 py-1 rounded font-black truncate",
                           ev.urgence === "IMMINENTE" ? "bg-rose-500/20 text-rose-300" : "bg-blue-500/20 text-blue-300"
                         )}>
                           {ev.type}

@@ -169,7 +169,7 @@ export default function BankingPage() {
                                             {tx.type === "CREDIT" ? "+" : "-"}{Math.abs(tx.amount).toLocaleString()}
                                         </p>
                                         {tx.status === "RECONCILED" && (
-                                            <span className="text-[8px] mt-1 text-emerald-500 font-bold flex items-center gap-1 justify-end">
+                                            <span className="text-[10px] mt-1 text-emerald-500 font-bold flex items-center gap-1 justify-end">
                                                 <ShieldCheck className="w-2.5 h-2.5" /> Lettré
                                             </span>
                                         )}
@@ -209,7 +209,7 @@ export default function BankingPage() {
                                     )}
                                 >
                                     {suggestion && (
-                                        <div className="absolute top-0 right-0 bg-cyan-500 text-white text-[8px] font-black uppercase px-2 py-1 rounded-bl-lg">
+                                        <div className="absolute top-0 right-0 bg-cyan-500 text-white text-[10px] font-black uppercase px-2 py-1 rounded-bl-lg">
                                             Indice {suggestion.score}/100 · heuristique
                                         </div>
                                     )}
@@ -231,7 +231,7 @@ export default function BankingPage() {
                                                 {inv.amount.toLocaleString()}
                                             </p>
                                             {inv.outstandingAmount === 0 && (
-                                                <p className="mt-1 max-w-40 text-[9px] text-amber-200/80">Mouvement déjà associé · confirmez le règlement dans la facturation</p>
+                                                <p className="mt-1 max-w-40 text-[10px] text-amber-200/80">Mouvement déjà associé · confirmez le règlement dans la facturation</p>
                                             )}
                                             {selectedTx && mouvementSelectionne?.type === "CREDIT" && (
                                                 <button

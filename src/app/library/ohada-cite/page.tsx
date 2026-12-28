@@ -261,7 +261,7 @@ export default function OhadaCitePage() {
                                     <div>
                                         <div className="flex items-center gap-3 mb-1">
                                             <h4 className="text-lg font-black text-white">{citation.reference}</h4>
-                                            <span className={cn("px-2 py-0.5 rounded text-[9px] font-black uppercase", getStatusColor(citation.status))}>
+                                            <span className={cn("px-2 py-0.5 rounded text-[10px] font-black uppercase", getStatusColor(citation.status))}>
                                                 {citation.status === "valid" ? "En vigueur" :
                                                     citation.status === "modified" ? "Modifié" :
                                                         citation.status === "abrogated" ? "Abrogé" : "Vérification..."}

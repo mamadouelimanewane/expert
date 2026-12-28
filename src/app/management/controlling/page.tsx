@@ -157,7 +157,7 @@ export default function ControllingPage() {
             </div>
             <div className="flex justify-between mt-4">
               {data.monthly.map((p: any, i: number) => (
-                <div key={i} className={cn("text-[9px] font-black uppercase tracking-widest flex-1 text-center", p.reel !== null ? "text-slate-400" : "text-slate-600")}>
+                <div key={i} className={cn("text-[10px] font-black uppercase tracking-widest flex-1 text-center", p.reel !== null ? "text-slate-400" : "text-slate-600")}>
                   {p.mois}
                 </div>
               ))}

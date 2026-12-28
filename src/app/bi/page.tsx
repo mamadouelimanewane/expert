@@ -123,9 +123,9 @@ export default async function BusinessIntelligencePage() {
                 <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-black/5 dark:border-white/5">
                   <div className="text-left sm:text-right">
                     <p className="text-xs sm:text-sm font-black text-slate-800 dark:text-white">{format(new Date(task.dueDate), 'dd MMM', { locale: fr })}</p>
-                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Date limite</p>
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Date limite</p>
                   </div>
-                  <span className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-widest border shadow-sm ${task.status === 'VALIDATED' ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400" :
+                  <span className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-[10px] font-black uppercase tracking-widest border shadow-sm ${task.status === 'VALIDATED' ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400" :
                     task.status === 'PENDING' ? "bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400" :
                       "bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-white/10"
                     }`}>
@@ -150,7 +150,7 @@ export default async function BusinessIntelligencePage() {
                 <div className="absolute -left-[29px] sm:-left-[33px] top-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border-4 border-white dark:border-slate-900 bg-[#006B3F] shadow-[0_0_15px_rgba(0,107,63,0.5)] group-hover:scale-125 transition-all" />
                 <p className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-[#006B3F] dark:group-hover:text-white transition-colors leading-snug">{act.action}</p>
                 <p className="text-xs text-slate-500 mt-1 font-medium leading-relaxed">{act.details || "Action effectuée dans le système"}</p>
-                <p className="text-[9px] font-black text-slate-400 dark:text-slate-600 mt-2 sm:mt-3 uppercase tracking-widest flex items-center gap-2">
+                <p className="text-[10px] font-black text-slate-400 dark:text-slate-600 mt-2 sm:mt-3 uppercase tracking-widest flex items-center gap-2">
                   <span className="w-1.5 h-1.5 bg-slate-400 dark:bg-slate-700 rounded-full" />
                   {formatHeure.format(new Date(act.createdAt))} • {act.user?.firstName || "Système"}
                 </p>

@@ -269,7 +269,7 @@ export default function LettresMissionPage() {
                                     </td>
                                     <td className="px-6 py-6 text-center">
                                         <span className={cn(
-                                            "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-tighter border",
+                                            "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter border",
                                             getStatusColor(lettre.status)
                                         )}>
                                             {getStatusIcon(lettre.status)}

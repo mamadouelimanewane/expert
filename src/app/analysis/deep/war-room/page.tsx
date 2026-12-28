@@ -134,7 +134,7 @@ export default function PartnerWarRoom() {
                             <div className="flex justify-between items-center mb-10">
                                 <h3 className="text-2xl font-black text-white uppercase tracking-tighter">Production Critique (Retards)</h3>
                                 <div className="flex gap-2">
-                                    <span className="px-3 py-1 bg-rose-500/10 text-rose-500 text-[9px] font-black uppercase rounded-full border border-rose-500/20">
+                                    <span className="px-3 py-1 bg-rose-500/10 text-rose-500 text-[10px] font-black uppercase rounded-full border border-rose-500/20">
                                         {retards.length} Dossier{retards.length > 1 ? "s" : ""} Bloqué{retards.length > 1 ? "s" : ""}
                                     </span>
                                 </div>
@@ -208,7 +208,7 @@ function BottleneckRow({ client, mission, delay, expert }: any) {
             </div>
             {expert && (
                 <div className="hidden sm:block text-right">
-                    <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Chargé de Mission</p>
+                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Chargé de Mission</p>
                     <span className="text-xs font-bold text-white uppercase">{expert}</span>
                 </div>
             )}

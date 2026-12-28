@@ -139,7 +139,7 @@ function MissionCard({ mission }: { mission: WorkflowMission }) {
         <div className="apix-card hover:scale-[1.02] transition-all group">
             <div className="flex justify-between items-start mb-3">
                 <span className={cn(
-                    "text-[8px] px-1.5 py-0.5 rounded-full font-black uppercase tracking-tighter",
+                    "text-[10px] px-1.5 py-0.5 rounded-full font-black uppercase tracking-tighter",
                     mission.uiStatus === "Urgent" ? "bg-rose-500 text-white" :
                         mission.uiStatus === "En retard" ? "bg-amber-500 text-slate-900" :
                             mission.uiStatus === "Terminé" ? "bg-emerald-500 text-white" :
@@ -153,7 +153,7 @@ function MissionCard({ mission }: { mission: WorkflowMission }) {
 
             <div className="mt-4 flex items-center justify-between">
                 <div className="flex -space-x-2">
-                    <div className="w-6 h-6 rounded-full bg-primary border border-slate-900 flex items-center justify-center text-[8px] font-black text-white">
+                    <div className="w-6 h-6 rounded-full bg-primary border border-slate-900 flex items-center justify-center text-[10px] font-black text-white">
                         {mission.collaborator[0] || "?"}
                     </div>
                 </div>
@@ -164,7 +164,7 @@ function MissionCard({ mission }: { mission: WorkflowMission }) {
             </div>
 
             {mission.deadline && (
-                <p className="mt-3 text-[9px] text-slate-500 font-bold uppercase tracking-widest">
+                <p className="mt-3 text-[10px] text-slate-500 font-bold uppercase tracking-widest">
                     Échéance : {new Date(mission.deadline).toLocaleDateString("fr-FR")}
                 </p>
             )}

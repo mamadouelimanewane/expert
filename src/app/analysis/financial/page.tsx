@@ -408,7 +408,7 @@ function CashBar({ label, value, kind, maxAbs }: { label: string; value: number;
                 <div className={cn("w-full rounded-t-lg", colorClass)} style={{ height: `${height}%`, opacity: 0.85 }} />
             </div>
             <span className={cn("text-xs font-black", value >= 0 ? "text-white" : "text-rose-300")}>{value >= 0 ? "+" : ""}{fmt(value)}</span>
-            <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tighter text-center">{label}</span>
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-tighter text-center">{label}</span>
         </div>
     );
 }
@@ -418,7 +418,7 @@ function DuPontCard({ label, value, desc, color }: { label: string; value: strin
         <div className="bg-slate-800/50 rounded-2xl p-4 border border-white/5 text-center flex flex-col items-center justify-center flex-1 min-w-[120px]">
             <span className="text-[10px] font-black text-slate-500 uppercase mb-1">{label}</span>
             <span className={cn("text-2xl font-black mb-1", color)}>{value}</span>
-            <span className="text-[9px] text-slate-600 leading-tight">{desc}</span>
+            <span className="text-[10px] text-slate-600 leading-tight">{desc}</span>
         </div>
     );
 }

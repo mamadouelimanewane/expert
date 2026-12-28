@@ -288,11 +288,11 @@ export default function MobileMoneyPage() {
                                         <span className={cn("font-black font-mono text-base", tx.type === "IN" ? "text-emerald-400" : "text-rose-400")}>
                                             {tx.type === "IN" ? "+" : "-"}{tx.amount.toLocaleString()}
                                         </span>
-                                        <p className="text-[9px] text-slate-600 font-bold">FCFA</p>
+                                        <p className="text-[10px] text-slate-600 font-bold">FCFA</p>
                                     </td>
                                     <td className="px-6 py-5 text-center">
                                         <span className={cn(
-                                            "px-3 py-1 rounded-full text-[9px] font-black uppercase border",
+                                            "px-3 py-1 rounded-full text-[10px] font-black uppercase border",
                                             tx.status === "RECONCILED"
                                                 ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
                                                 : "bg-amber-500/10 text-amber-400 border-amber-500/20"

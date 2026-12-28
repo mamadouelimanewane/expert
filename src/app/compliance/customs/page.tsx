@@ -466,11 +466,11 @@ Fait à ${pays.city}, le ${date}`;
                                                             />
                                                         </label>
                                                         <div className="text-right">
-                                                            <p className="text-[9px] text-slate-600 uppercase font-black">Droit ({entry.rate}%)</p>
+                                                            <p className="text-[10px] text-slate-600 uppercase font-black">Droit ({entry.rate}%)</p>
                                                             <p className="text-sm font-bold text-white">{r.principal.toLocaleString("fr-FR")}</p>
                                                         </div>
                                                         <div className="text-right">
-                                                            <p className="text-[9px] text-red-500/60 uppercase font-black">Pénalité ({entry.penaltyRate}%)</p>
+                                                            <p className="text-[10px] text-red-500/60 uppercase font-black">Pénalité ({entry.penaltyRate}%)</p>
                                                             <p className="text-sm font-bold text-red-400">{r.penalty.toLocaleString("fr-FR")}</p>
                                                         </div>
                                                     </div>

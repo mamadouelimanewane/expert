@@ -224,18 +224,18 @@ export default function FiscalObligationsPage() {
                                                 ) : (
                                                     <p className="text-[10px] font-black uppercase text-slate-400">INDIC.</p>
                                                 )}
-                                                {isRuleValidated && <p className="text-[8px] font-black uppercase text-slate-500">JOURS</p>}
+                                                {isRuleValidated && <p className="text-[10px] font-black uppercase text-slate-500">JOURS</p>}
                                             </div>
 
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-start gap-3 flex-wrap mb-2">
                                                     {ob.pays.slice(0, 3).map((p) => <span key={p} className="text-lg">{COUNTRY_FLAGS[p] || "🌍"}</span>)}
                                                     <h3 className="font-black text-white text-base">{ob.titre}</h3>
-                                                    <span className={cn("px-2 py-0.5 rounded-full text-[9px] font-black border uppercase", TYPE_COLORS[ob.categorie])}>
+                                                    <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-black border uppercase", TYPE_COLORS[ob.categorie])}>
                                                         {ob.categorie}
                                                     </span>
-                                                    {isOverdue && <span className="px-2 py-0.5 rounded-full text-[9px] font-black border bg-rose-500/20 text-rose-400 border-rose-500/30 uppercase">Dépassée</span>}
-                                                    {isUrgent && <span className="px-2 py-0.5 rounded-full text-[9px] font-black border bg-amber-500/20 text-amber-400 border-amber-500/30 uppercase animate-pulse">Urgent</span>}
+                                                    {isOverdue && <span className="px-2 py-0.5 rounded-full text-[10px] font-black border bg-rose-500/20 text-rose-400 border-rose-500/30 uppercase">Dépassée</span>}
+                                                    {isUrgent && <span className="px-2 py-0.5 rounded-full text-[10px] font-black border bg-amber-500/20 text-amber-400 border-amber-500/30 uppercase animate-pulse">Urgent</span>}
                                                 </div>
                                                 <p className="text-sm text-slate-400">{ob.description}</p>
                                                 <div className="flex items-center gap-4 mt-2 flex-wrap">

@@ -337,17 +337,17 @@ export default function ScoringEsgBrvmPage() {
                     <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
                       <span className="text-[10px] text-emerald-400 block font-bold">Pilier E</span>
                       <span className="text-base font-black text-white">{rapport.pilierEnvironnement.score}/35</span>
-                      <span className="text-[9px] text-slate-500 block">{rapport.pilierEnvironnement.pourcentage}%</span>
+                      <span className="text-[10px] text-slate-500 block">{rapport.pilierEnvironnement.pourcentage}%</span>
                     </div>
                     <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
                       <span className="text-[10px] text-blue-400 block font-bold">Pilier S</span>
                       <span className="text-base font-black text-white">{rapport.pilierSocial.score}/35</span>
-                      <span className="text-[9px] text-slate-500 block">{rapport.pilierSocial.pourcentage}%</span>
+                      <span className="text-[10px] text-slate-500 block">{rapport.pilierSocial.pourcentage}%</span>
                     </div>
                     <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
                       <span className="text-[10px] text-purple-400 block font-bold">Pilier G</span>
                       <span className="text-base font-black text-white">{rapport.pilierGouvernance.score}/30</span>
-                      <span className="text-[9px] text-slate-500 block">{rapport.pilierGouvernance.pourcentage}%</span>
+                      <span className="text-[10px] text-slate-500 block">{rapport.pilierGouvernance.pourcentage}%</span>
                     </div>
                   </div>
                 </div>

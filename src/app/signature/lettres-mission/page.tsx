@@ -124,7 +124,7 @@ export default function SignaturePage() {
                   <div className="flex justify-between items-start mb-2">
                     <p className={cn("text-sm font-bold", selectedDoc?.id === doc.id ? "text-primary" : "text-white")}>{doc.client}</p>
                     <span className={cn(
-                      "px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest",
+                      "px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest",
                       doc.status === 'En attente' ? "bg-amber-500/10 text-amber-400" :
                       doc.status === 'Signé' ? "bg-emerald-500/10 text-emerald-400" :
                       "bg-slate-500/10 text-slate-400"

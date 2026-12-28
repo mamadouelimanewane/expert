@@ -64,7 +64,7 @@ export default function TaxSimulatorPage() {
                       )}
                     >
                       <span className="text-sm font-bold text-white flex items-center gap-2"><span className="text-lg">{c.flag}</span> {c.name}</span>
-                      <span className="text-[9px] font-black text-amber-300">INDICATIF</span>
+                      <span className="text-[10px] font-black text-amber-300">INDICATIF</span>
                     </button>
                   ))}
                 </div>

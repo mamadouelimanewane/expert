@@ -123,7 +123,7 @@ export default function CommunicationPage() {
                                         <div>
                                             <p className={cn("text-sm font-bold", !msg.read ? "text-white" : "text-slate-300")}>{msg.sender}</p>
                                             <div className="flex items-center gap-1.5">
-                                                <span className="text-[9px] uppercase font-bold text-slate-500">{msg.type}</span>
+                                                <span className="text-[10px] uppercase font-bold text-slate-500">{msg.type}</span>
                                             </div>
                                         </div>
                                     </div>

@@ -313,11 +313,11 @@ export default function FraudDetectionPage() {
                                         <div>
                                             <div className="flex items-center gap-3 mb-1">
                                                 <h4 className="text-lg font-black text-white">{alert.title}</h4>
-                                                <span className={cn("px-2 py-0.5 rounded text-[9px] font-black uppercase border", getSeverityColor(alert.severity))}>
+                                                <span className={cn("px-2 py-0.5 rounded text-[10px] font-black uppercase border", getSeverityColor(alert.severity))}>
                                                     {SEVERITY_LABEL[alert.severity]}
                                                 </span>
                                                 {alert.status === "NOUVELLE" && (
-                                                    <span className="px-2 py-0.5 bg-primary/20 text-primary rounded text-[9px] font-black uppercase border border-primary/20">
+                                                    <span className="px-2 py-0.5 bg-primary/20 text-primary rounded text-[10px] font-black uppercase border border-primary/20">
                                                         Nouveau
                                                     </span>
                                                 )}
@@ -360,16 +360,16 @@ export default function FraudDetectionPage() {
                                     </span>
                                     <div className="flex-1" />
                                     {alert.status === "NOUVELLE" && (
-                                        <button onClick={(e) => { e.stopPropagation(); updateStatus(alert.id, "EN_ANALYSE"); }} className="px-3 py-1.5 bg-amber-600/10 hover:bg-amber-600/20 text-amber-400 text-[9px] font-black uppercase rounded-lg border border-amber-500/20 transition-all">
+                                        <button onClick={(e) => { e.stopPropagation(); updateStatus(alert.id, "EN_ANALYSE"); }} className="px-3 py-1.5 bg-amber-600/10 hover:bg-amber-600/20 text-amber-400 text-[10px] font-black uppercase rounded-lg border border-amber-500/20 transition-all">
                                             Mettre en analyse
                                         </button>
                                     )}
                                     {alert.status === "EN_ANALYSE" && (
                                         <>
-                                            <button onClick={(e) => { e.stopPropagation(); updateStatus(alert.id, "CONFIRMEE"); }} className="px-3 py-1.5 bg-rose-600/10 hover:bg-rose-600/20 text-rose-400 text-[9px] font-black uppercase rounded-lg border border-rose-500/20 transition-all">
+                                            <button onClick={(e) => { e.stopPropagation(); updateStatus(alert.id, "CONFIRMEE"); }} className="px-3 py-1.5 bg-rose-600/10 hover:bg-rose-600/20 text-rose-400 text-[10px] font-black uppercase rounded-lg border border-rose-500/20 transition-all">
                                                 Confirmer
                                             </button>
-                                            <button onClick={(e) => { e.stopPropagation(); updateStatus(alert.id, "ECARTEE"); }} className="px-3 py-1.5 bg-slate-700/50 hover:bg-slate-700 text-slate-300 text-[9px] font-black uppercase rounded-lg border border-white/10 transition-all">
+                                            <button onClick={(e) => { e.stopPropagation(); updateStatus(alert.id, "ECARTEE"); }} className="px-3 py-1.5 bg-slate-700/50 hover:bg-slate-700 text-slate-300 text-[10px] font-black uppercase rounded-lg border border-white/10 transition-all">
                                                 Écarter
                                             </button>
                                         </>

@@ -169,7 +169,7 @@ export default function PartnerDashboard() {
                                         </td>
                                         <td className="px-6 py-6">
                                             <span className={cn(
-                                                "px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-tighter border",
+                                                "px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter border",
                                                 m.status === "Top" ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" :
                                                     m.status === "Moyen" ? "bg-amber-500/10 text-amber-400 border-amber-500/20" :
                                                         m.status === "Alerte" ? "bg-rose-500/10 text-rose-400 border-rose-500/20" :

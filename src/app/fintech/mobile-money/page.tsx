@@ -183,7 +183,7 @@ export default function MobileMoneyPage() {
                                             <div className={`w-2 h-2 rounded-full ${row.operator === 'Wave' ? 'bg-blue-500' : row.operator === 'Orange Money' ? 'bg-orange-500' : 'bg-yellow-500'}`}></div>
                                             {row.operator}
                                             {row.reference?.startsWith('SIM-') && (
-                                                <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-violet-500/10 text-violet-400 border border-violet-500/20">Test</span>
+                                                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-violet-500/10 text-violet-400 border border-violet-500/20">Test</span>
                                             )}
                                         </td>
                                         <td className="px-6 py-4 text-muted-foreground">

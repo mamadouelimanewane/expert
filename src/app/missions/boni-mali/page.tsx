@@ -340,7 +340,7 @@ export default function BoniMaliPage() {
                                                         {m.tauxBoniMali >= 0 ? "+" : ""}
                                                         {m.tauxBoniMali.toFixed(1)}%
                                                     </span>
-                                                    <span className="text-[9px] text-slate-500 font-bold uppercase tracking-tighter">
+                                                    <span className="text-[10px] text-slate-500 font-bold uppercase tracking-tighter">
                                                         {fcfa(m.boniMali ?? 0)} F
                                                     </span>
                                                 </div>
@@ -349,7 +349,7 @@ export default function BoniMaliPage() {
                                         <td className="px-6 py-6 text-center">
                                             <span
                                                 className={cn(
-                                                    "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-tighter border",
+                                                    "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter border",
                                                     STATUT_STYLE[m.statut]
                                                 )}
                                             >

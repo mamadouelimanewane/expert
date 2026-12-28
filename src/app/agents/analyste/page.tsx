@@ -25,7 +25,7 @@ function Courbe({ serie }: { serie: Rapport["serie"] }) {
             <span className="w-1/2 rounded-t bg-emerald-600" style={{ height: `${Math.max(2, (x.ventes / max) * 100)}%` }} title={`Ventes ${x.mois} : ${x.ventes.toLocaleString("fr-FR")} FCFA`} />
             <span className="w-1/2 rounded-t bg-rose-400" style={{ height: `${Math.max(2, (x.charges / max) * 100)}%` }} title={`Charges ${x.mois} : ${x.charges.toLocaleString("fr-FR")} FCFA`} />
           </div>
-          <span className="text-[9px] text-muted-foreground">{x.mois.slice(2)}</span>
+          <span className="text-[10px] text-muted-foreground">{x.mois.slice(2)}</span>
         </div>
       ))}
     </div>

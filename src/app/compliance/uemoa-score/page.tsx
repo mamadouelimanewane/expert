@@ -155,7 +155,7 @@ export default function UemoaScorePage() {
                           <div key={item.id} className="flex items-center justify-between p-3 rounded-xl hover:bg-slate-800/30 transition-colors group">
                             <div className="flex-1">
                               <p className="text-sm text-slate-300">{item.description}</p>
-                              <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Poids: {item.weight}</span>
+                              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Poids: {item.weight}</span>
                             </div>
                             <div className="flex gap-1">
                               <button 

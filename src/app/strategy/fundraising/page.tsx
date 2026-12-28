@@ -95,7 +95,7 @@ function TabButton({ active, onClick, icon: Icon, label, badge }: any) {
             <Icon className={cn("w-4 h-4", active ? "text-emerald-400" : "text-slate-600")} />
             {label}
             {badge && (
-                <span className="ml-1 text-[8px] px-1.5 py-0.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-full">
+                <span className="ml-1 text-[10px] px-1.5 py-0.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-full">
                     {badge}
                 </span>
             )}

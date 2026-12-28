@@ -218,7 +218,7 @@ export default function ClientScoringPage() {
                                 </svg>
                                 <div className="absolute inset-0 flex items-center justify-center flex-col">
                                     <span className={cn("text-xl sm:text-2xl lg:text-3xl font-black", getScoreColor(selectedClient.score))}>{selectedClient.score}</span>
-                                    <span className="text-[8px] text-slate-500 uppercase">Score Global</span>
+                                    <span className="text-[10px] text-slate-500 uppercase">Score Global</span>
                                 </div>
                             </div>
                         </div>

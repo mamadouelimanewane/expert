@@ -237,7 +237,7 @@ export default function TpeDashboard() {
                       </span>
                     )}
                   </div>
-                  <p className="text-[9px] text-slate-600 mt-2">Client depuis {tpe.since}</p>
+                  <p className="text-[10px] text-slate-600 mt-2">Client depuis {tpe.since}</p>
                 </div>
               );
             })}

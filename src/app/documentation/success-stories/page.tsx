@@ -71,7 +71,7 @@ export default function SuccessStoriesPage() {
                     <div key={scenario.id} className="apix-card relative group overflow-hidden transition-all hover:border-primary/30">
                         <div className="flex justify-between items-start mb-8 relative z-10">
                             <div>
-                                <span className={cn("px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest", scenario.bg, scenario.color)}>
+                                <span className={cn("px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest", scenario.bg, scenario.color)}>
                                     Exemple illustratif
                                 </span>
                                 <h3 className="text-2xl font-black text-white uppercase mt-3">{scenario.sector}</h3>

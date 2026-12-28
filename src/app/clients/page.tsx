@@ -9,6 +9,7 @@ import { Users, Building2, Search, MapPin, Phone, FileText, LayoutGrid, List, Ac
 import { cn } from "@/lib/utils";
 import { Client } from "@/types/prisma";
 import { ResponsiveDataList } from "@/components/layout/ResponsiveComponents";
+import { EnTetePage } from "@/components/ui/EnTetePage";
 
 interface ClientWithCount extends Client {
     portalToken?: string;
@@ -55,7 +56,8 @@ export default function ClientsPage() {
     });
 
     return (
-        <div className="space-y-8 animate-in fade-in zoom-in-95 duration-700">
+        <div className="space-y-8 animate-in fade-in duration-300">
+            <EnTetePage surtitre="Clients et relation" titre="Portefeuille clients" description="Les dossiers du cabinet : coordonnées, santé du dossier, portail et échanges." />
             {/* Actions & Filters */}
             <div className="flex flex-col sm:flex-row justify-between items-center gap-4 sm:gap-6">
                 <div className="flex gap-2 p-1 bg-card border border-border rounded-2xl self-start sm:self-auto shadow-sm">
@@ -84,8 +86,8 @@ export default function ClientsPage() {
                     />
                 </div>
 
-                <Link href="/clients/new" className="w-full sm:w-auto px-6 py-3 sm:py-3.5 bg-primary hover:brightness-110 text-white rounded-2xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-3 transition-all shadow-md shadow-primary/20 active:scale-95">
-                    <Briefcase className="w-4 h-4" /> Nouveau Dossier
+                <Link href="/clients/new" className="w-full sm:w-auto px-5 h-11 bg-primary hover:bg-[#005535] text-white rounded-lg font-semibold text-sm flex items-center justify-center gap-2 transition-colors shadow-sm">
+                    <Briefcase className="w-4 h-4" /> Nouveau dossier
                 </Link>
             </div>
 
@@ -135,7 +137,7 @@ export default function ClientsPage() {
                                     <h3 className="font-bold text-foreground text-base leading-tight mb-1 line-clamp-2">
                                         <Link href={`/clients/${client.id}`} className="hover:text-primary">{name}</Link>
                                     </h3>
-                                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{client.sector || "SECTEUR NON DÉFINI"}</p>
+                                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{client.sector || "Secteur non renseigné"}</p>
                                 </div>
 
                                 <div className="space-y-3 mb-4 relative z-10">
@@ -144,7 +146,7 @@ export default function ClientsPage() {
                                         <span className="truncate">{client.city ? `${client.city}, ` : ""}{client.country}</span>
                                     </div>
                                     <div className="flex items-center justify-between p-3 bg-slate-800/50 rounded-xl border border-white/5">
-                                        <span className="text-[10px] text-slate-500 font-bold uppercase">Santé Client</span>
+                                        <span className="text-[11px] text-slate-500 font-semibold">Santé du dossier</span>
                                         {healthScore == null ? (
                                             <span className="text-[10px] font-black text-slate-500">Non évalué</span>
                                         ) : (
@@ -172,7 +174,7 @@ export default function ClientsPage() {
                                         <Link
                                             href={`/clients/${client.id}#portail`}
                                             onClick={(e) => e.stopPropagation()}
-                                            className="flex items-center gap-1 px-2 py-1 bg-primary/20 hover:brightness-110/30 rounded-lg text-primary text-[9px] font-black transition-colors"
+                                            className="flex items-center gap-1 px-2 py-1 bg-primary/20 hover:brightness-110/30 rounded-lg text-primary text-[10px] font-black transition-colors"
                                         >
                                             <Copy className="w-3 h-3" /> Lien d&apos;accès
                                         </Link>
@@ -186,7 +188,7 @@ export default function ClientsPage() {
                                         <Link href={`/clients/${client.id}`} title="Fiche client" className="p-2.5 rounded-xl bg-slate-800/50 text-slate-400 hover:brightness-110 hover:text-white transition-all hover:scale-110 hover:shadow-lg border border-white/5"><FileText className="w-3.5 h-3.5" /></Link>
                                     </div>
                                     <span className={cn(
-                                        "px-2.5 py-1 rounded-full text-[8px] sm:text-[9px] font-black uppercase tracking-wider border",
+                                        "px-2.5 py-1 rounded-full text-[10px] sm:text-[10px] font-black uppercase tracking-wider border",
                                         client.isActive ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-slate-700/30 text-slate-400 border-slate-600/30"
                                     )}>
                                         {client.isActive ? "Actif" : "Inactif"}
@@ -201,7 +203,7 @@ export default function ClientsPage() {
                         <div className="w-16 h-16 rounded-full bg-slate-800 group-hover:brightness-110 transition-colors flex items-center justify-center shadow-2xl">
                             <Briefcase className="w-6 h-6 text-slate-400 group-hover:text-white" />
                         </div>
-                        <p className="text-[10px] font-black text-slate-500 group-hover:text-primary uppercase tracking-widest">Nouveau Dossier</p>
+                        <p className="text-xs font-semibold text-slate-500 group-hover:text-primary">Nouveau dossier</p>
                     </Link>
                 </div>
             ) : (
@@ -219,7 +221,7 @@ export default function ClientsPage() {
                                         <div className="min-w-0">
                                             <p className="font-bold text-white text-sm truncate">{name}</p>
                                             <div className="flex items-center gap-2 mt-0.5">
-                                                <span className="text-[9px] px-2 py-0.5 bg-slate-800 rounded-full text-slate-500 font-bold uppercase">{client.sector || "SECTEUR NON DÉFINI"}</span>
+                                                <span className="text-[10px] px-2 py-0.5 bg-slate-800 rounded-full text-slate-500 font-bold uppercase">{client.sector || "Secteur non renseigné"}</span>
                                                 <span className="text-[10px] text-emerald-400 font-black uppercase text-xs">ACTIF</span>
                                             </div>
                                         </div>
@@ -282,7 +284,7 @@ export default function ClientsPage() {
                                                     </td>
                                                     <td className="px-6 py-6 text-center">
                                                         <span className={cn(
-                                                            "px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-wider border",
+                                                            "px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border",
                                                             client.isActive ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-slate-700/30 text-slate-400 border-slate-600/30"
                                                         )}>
                                                             {client.isActive ? "Actif" : "Inactif"}
@@ -338,11 +340,11 @@ function KPICard({ label, value, trend, icon: Icon, color }: KPICardProps) {
                 <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-                <p className="text-[8px] sm:text-[9px] text-slate-500 font-black uppercase tracking-widest mb-0.5">{label}</p>
+                <p className="text-[10px] sm:text-[10px] text-slate-500 font-black uppercase tracking-widest mb-0.5">{label}</p>
                 <div className="flex items-baseline gap-2">
                     <span className="text-lg sm:text-xl font-black text-white tracking-tight">{value}</span>
                     {trend && (
-                        <span className={cn("text-[8px] sm:text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-white/5", color)}>
+                        <span className={cn("text-[10px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-white/5", color)}>
                             {trend}
                         </span>
                     )}

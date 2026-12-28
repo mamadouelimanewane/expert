@@ -428,7 +428,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
             <div>
               <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
                 <span>{resultats.length} écran(s) trouvé(s)</span>
-                <span className="text-[9px] text-slate-500 font-normal">
+                <span className="text-[10px] text-slate-500 font-normal">
                   Utiliser ↑ ↓ pour naviguer, Entrée pour ouvrir
                 </span>
               </div>
@@ -475,13 +475,13 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         <div className="px-4 py-2.5 border-t border-slate-800/80 bg-slate-950/80 flex items-center justify-between text-[11px] text-slate-400">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 text-[9px] bg-slate-800 rounded border border-slate-700">↑↓</kbd> Naviguer
+              <kbd className="px-1.5 py-0.5 text-[10px] bg-slate-800 rounded border border-slate-700">↑↓</kbd> Naviguer
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 text-[9px] bg-slate-800 rounded border border-slate-700">↵</kbd> Ouvrir
+              <kbd className="px-1.5 py-0.5 text-[10px] bg-slate-800 rounded border border-slate-700">↵</kbd> Ouvrir
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 text-[9px] bg-slate-800 rounded border border-slate-700">ESC</kbd> Fermer
+              <kbd className="px-1.5 py-0.5 text-[10px] bg-slate-800 rounded border border-slate-700">ESC</kbd> Fermer
             </span>
           </div>
           <span className="text-[10px] font-semibold text-emerald-400">

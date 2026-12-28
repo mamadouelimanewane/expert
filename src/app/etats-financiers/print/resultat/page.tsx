@@ -48,7 +48,7 @@ function PrintResultatInner() {
     }
 
     return (
-        <div className="font-serif text-[9px]">
+        <div className="font-serif text-[10px]">
             <LiasseHeader title="COMPTE DE RÉSULTAT" client={client} year={periode.slice(0, 4)} />
 
             <table className="w-full border-collapse border border-black">
@@ -90,18 +90,18 @@ function PrintResultatInner() {
                 </tbody>
             </table>
 
-            <div className="mt-4 text-[8px] italic">
+            <div className="mt-4 text-[10px] italic">
                 <p>(X) Montant négatif ou solde créditeur pour les charges, montant négatif ou solde débiteur pour les produits.</p>
             </div>
 
             <div className="mt-8 grid grid-cols-2 gap-8 print:break-inside-avoid">
                 <div className="border border-black p-4 h-24 text-center">
                     <p className="underline font-bold mb-2">L'EXPERT COMPTABLE</p>
-                    <p className="text-[8px] italic">(Cachet et Signature)</p>
+                    <p className="text-[10px] italic">(Cachet et Signature)</p>
                 </div>
                 <div className="border border-black p-4 h-24 text-center">
                     <p className="underline font-bold mb-2">LE DIRIGEANT</p>
-                    <p className="text-[8px] italic">(Cachet et Signature)</p>
+                    <p className="text-[10px] italic">(Cachet et Signature)</p>
                 </div>
             </div>
         </div>

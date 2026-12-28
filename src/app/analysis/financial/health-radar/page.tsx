@@ -158,7 +158,7 @@ export default function FinancialHealthRadarPage() {
                                     return (
                                         <div
                                             key={i}
-                                            className="absolute font-black text-[9px] sm:text-[10px] text-white uppercase tracking-wide -translate-x-1/2 -translate-y-1/2 text-center leading-tight max-w-[32%]"
+                                            className="absolute font-black text-[10px] sm:text-[10px] text-white uppercase tracking-wide -translate-x-1/2 -translate-y-1/2 text-center leading-tight max-w-[32%]"
                                             style={{ left: `${x}%`, top: `${y}%` }}
                                         >
                                             {ratio.label}
@@ -195,7 +195,7 @@ export default function FinancialHealthRadarPage() {
                                         <span className="text-xs font-bold text-slate-300">{ratio.label}</span>
                                         <div className="flex items-baseline gap-1">
                                             <span className={cn("text-lg font-black", ratio.color)}>{ratio.value}%</span>
-                                            <span className="text-[8px] text-slate-600 font-bold uppercase">Objectif {ratio.ideal}%</span>
+                                            <span className="text-[10px] text-slate-600 font-bold uppercase">Objectif {ratio.ideal}%</span>
                                         </div>
                                     </div>
                                     <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">

@@ -350,7 +350,7 @@ export default function PayrollDashboard() {
                               <Users className="w-4 h-4 text-slate-500" />
                               <div>
                                 <p className="font-bold text-white text-sm">{v.employeeName}</p>
-                                <p className="text-[9px] text-slate-500 uppercase tracking-widest">{v.maritalStatus} · {v.childrenCount} Enf. {v.isCadre && "· CADRE"}</p>
+                                <p className="text-[10px] text-slate-500 uppercase tracking-widest">{v.maritalStatus} · {v.childrenCount} Enf. {v.isCadre && "· CADRE"}</p>
                               </div>
                             </div>
                           </td>

@@ -140,7 +140,7 @@ function Editions() {
         </section>
       ))}
 
-      <footer className="mt-3 pt-1 border-t border-black text-[9px] text-gray-600">Édition établie à partir des écritures validées et numérotées du journal ; les écritures validées sont intangibles (correction par contrepassation).</footer>
+      <footer className="mt-3 pt-1 border-t border-black text-[10px] text-gray-600">Édition établie à partir des écritures validées et numérotées du journal ; les écritures validées sont intangibles (correction par contrepassation).</footer>
     </div>
   );
 }
