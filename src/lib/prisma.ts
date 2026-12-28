@@ -1,4 +1,3 @@
-import { motDePasseExpose } from "@/lib/securite/comptes-exposes";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { cloisonnerComptage, cloisonnerSelect } from "./tenant-agregats";
 import { headers } from "next/headers";
@@ -57,11 +56,9 @@ async function validateSessionOwner(
     const valid = (async () => {
       const user = await client.user.findFirst({
         where: { id: userId, cabinetId, isActive: true },
-        select: { id: true, role: true, sessionsRevoqueesLe: true, email: true, motDePasseChangeLe: true },
+        select: { id: true, role: true, sessionsRevoqueesLe: true },
       });
       if (!user || user.role !== role) return false;
-      // Mot de passe exposé dans l'ancien historique du code, pas encore changé : session refusée.
-      if (motDePasseExpose(user.email, user.motDePasseChangeLe)) return false;
       // Déconnexion forcée par un opérateur ou l'administrateur : les sessions ouvertes avant sont refusées.
       const iat = Number(requestHeaders.get("x-c360-session-iat"));
       if (user.sessionsRevoqueesLe && (!iat || iat * 1000 < user.sessionsRevoqueesLe.getTime())) return false;
