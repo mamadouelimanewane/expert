@@ -155,6 +155,7 @@ export const UNIVERS: Univers[] = [
         titre: "Clôtures",
         ecrans: [
           e("/comptabilite/cloture-mensuelle", "Clôture mensuelle guidée", "Les étapes de fin de mois, dans l'ordre."),
+          e("/comptabilite/cloture-continue", "Clôture en continu", "Où en est chaque dossier pour le mois en cours, mis à jour chaque jour."),
           e("/comptabilite/periodes", "Périodes et verrouillage", "Verrouiller un mois, clôturer l'exercice."),
           e("/comptabilite/cloture-annuelle", "Clôture annuelle guidée", "Inventaire, écritures de fin d'exercice, à-nouveaux."),
           e("/comptabilite/cloture-collaborative", "Clôture avec le client", "Liste de contrôle partagée par cycle."),
@@ -723,6 +724,7 @@ export const UNIVERS: Univers[] = [
           e("/agents/planificateur", "Agent planificateur", "Trois scénarios de trésorerie et des actions à proposer."),
           e("/agents/parametrage", "Agent de paramétrage", "Comptes manquants et règles d'imputation à valider."),
           e("/agents/missions", "Missions planifiées", "Un travail récurrent confié à un agent, rapport dans la boîte de réception."),
+          e("/agents/procedures", "Routines automatiques", "Vos routines (relances, clôture, alertes), exécutées par les agents et journalisées."),
           e("/agents/connaissances", "Connaissances du cabinet", "Procédures, modèles et vocabulaire que les agents respectent."),
           e("/agents/orchestrateur", "Supervision des agents"),
           e("/comptabilite/agent-cloture", "Agent de clôture mensuelle"),
@@ -784,6 +786,7 @@ export const UNIVERS: Univers[] = [
         ecrans: [
           e("/comptabilite/migration", "Reprise depuis un autre logiciel"),
           e("/settings/api-keys", "Clés d'accès et API"),
+          e("/settings/connecteurs", "Facture électronique et paiements", "Certification FNE (Côte d'Ivoire), paiement instantané PI-SPI."),
           e("/developpeurs", "Documentation de l'API"),
         ],
       },

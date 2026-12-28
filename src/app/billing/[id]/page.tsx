@@ -112,7 +112,7 @@ export default function FacturePage() {
                 </div>
             </div>
 
-            <div className="max-w-4xl mx-auto"><PanneauEfacture invoiceId={facture.id} statut={facture.status} /></div>
+            <div className="max-w-4xl mx-auto"><PanneauEfacture invoiceId={facture.id} statut={facture.status} tauxTva={facture.taxRate} /></div>
 
             {facture.status === "DRAFT" && (
                 <div className={cn("max-w-4xl mx-auto rounded-xl border p-4 text-sm print:hidden", manquants.length ? "border-amber-300 bg-amber-50 text-amber-900" : "border-emerald-300 bg-emerald-50 text-emerald-900")}>

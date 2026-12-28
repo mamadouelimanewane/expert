@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { completer } from "@/lib/llm";
 import { CreditsIAEpuises } from "@/lib/ia/compteur";
-import { SYSTEME_FISCAL, citationsUtilisees, messageUtilisateur, rechercher } from "@/lib/fiscalite/recherche-sourcee";
+import { SYSTEME_FISCAL, citationsUtilisees, fraicheur, messageUtilisateur, rechercher } from "@/lib/fiscalite/recherche-sourcee";
 
 export const maxDuration = 60;
 
@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   const b = (await req.json().catch(() => null)) as { question?: string } | null;
   const question = (b?.question ?? "").trim().slice(0, 2000);
   if (question.length < 5) return NextResponse.json({ error: "Posez une question." }, { status: 400 });
-  const textes = await prisma.texteReference.findMany({ where: { cabinetId: session.cabinetId }, select: { id: true, titre: true, source: true, reference: true, contenu: true, url: true } });
+  const textes = await prisma.texteReference.findMany({ where: { cabinetId: session.cabinetId }, select: { id: true, titre: true, source: true, reference: true, contenu: true, url: true, version: true, verifieLe: true } });
   if (!textes.length) return NextResponse.json({ error: "La base documentaire est vide : ajoutez d'abord les textes (CGI, Actes uniformes, conventions…) que l'assistant doit citer." }, { status: 409 });
   const passages = rechercher(textes, question, 8);
   if (!passages.length) return NextResponse.json({ reponse: "Aucun passage de votre base documentaire ne traite cette question. Ajoutez le texte concerné, puis reposez-la.", sources: [] });
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     const utilisees = citationsUtilisees(reponse, passages.length);
     return NextResponse.json({
       reponse,
-      sources: passages.map((p, i) => ({ numero: i + 1, titre: p.titre, source: p.source, reference: p.reference, url: p.url, extrait: p.extrait.slice(0, 1200), citee: utilisees.includes(i + 1) })),
+      sources: passages.map((p, i) => ({ numero: i + 1, titre: p.titre, source: p.source, reference: p.reference, url: p.url, version: p.version ?? null, fraicheur: fraicheur(p.verifieLe), extrait: p.extrait.slice(0, 1200), citee: utilisees.includes(i + 1) })),
     });
   } catch (e) {
     if (e instanceof CreditsIAEpuises) return NextResponse.json({ error: e.message }, { status: 402 });

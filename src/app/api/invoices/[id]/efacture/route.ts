@@ -3,6 +3,8 @@ import { prismaSystem } from "@/lib/prisma";
 import { requireStaff, requireWriteAccess } from "@/lib/api-auth";
 import { isObjectId } from "@/lib/tenant-security";
 import { empreinte, transmettre, verifierMentions, versUbl, type FactureEfacture } from "@/lib/efacture/senegal";
+import { certifierAvoirFne, certifierFne, verifierFne, versPayloadFne, type EtatFne, type FactureFne, type MoyenPaiementFne } from "@/lib/efacture/cote-ivoire";
+import { configFne, connecteursCabinet } from "@/lib/connecteurs/cabinet";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -23,8 +25,19 @@ async function construire(cabinetId: string, id: string) {
       : [{ designation: inv.notes || "Honoraires", quantite: 1, prixUnitaireHT: inv.subtotal }],
     tauxTva: inv.taxRate, notes: inv.notes,
   };
-  return { inv, facture };
+  const pays = (cab?.pays || "SN").toUpperCase();
+  const fne: FactureFne = {
+    numero: inv.invoiceNumber,
+    client: { nom: facture.client.nom, ncc: inv.client.ninea, email: inv.client.email, telephone: inv.client.phone, pays: inv.client.country || "CI" },
+    lignes: facture.lignes.map((l) => ({ designation: l.designation, quantite: l.quantite, prixUnitaireHT: l.prixUnitaireHT })),
+    tauxTva: inv.taxRate,
+    message: inv.notes ? inv.notes.slice(0, 200) : null,
+  };
+  return { inv, facture, pays, fne };
 }
+
+type EtatStocke = { format?: string; empreinte?: string; transmission?: { statut: string }; fne?: EtatFne; avoir?: EtatFne };
+const MOYENS: MoyenPaiementFne[] = ["cash", "card", "check", "mobile-money", "transfer", "deferred"];
 
 // GET : contrôle des mentions, et ?format=xml pour télécharger la facture UBL.
 export async function GET(req: Request, { params }: Params) {
@@ -34,21 +47,28 @@ export async function GET(req: Request, { params }: Params) {
   if (!session.cabinetId || !isObjectId(id)) return NextResponse.json({ error: "Identifiant invalide." }, { status: 400 });
   const r = await construire(session.cabinetId, id);
   if (!r) return NextResponse.json({ error: "Facture introuvable." }, { status: 404 });
+  if (r.pays === "CI") {
+    const exo = new URL(req.url).searchParams.get("exoneration");
+    const fne = { ...r.fne, exoneration: exo === "CONVENTIONNELLE" || exo === "LEGALE" ? exo : null } as FactureFne;
+    const conf = (await connecteursCabinet(session.cabinetId)).fne;
+    return NextResponse.json({ regime: "FNE", verification: verifierFne(fne), etat: r.inv.efacture ?? null, plateformeConfiguree: !!conf, mode: conf?.mode ?? null });
+  }
   const xml = versUbl(r.facture);
   if (new URL(req.url).searchParams.get("format") === "xml") {
     return new NextResponse(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Content-Disposition": `attachment; filename="${r.inv.invoiceNumber.replace(/[^A-Za-z0-9_-]/g, "_")}.xml"` } });
   }
-  return NextResponse.json({ verification: verifierMentions(r.facture), empreinte: empreinte(xml), etat: r.inv.efacture ?? null, plateformeConfiguree: !!process.env.DGID_EFACTURE_URL });
+  return NextResponse.json({ regime: "UBL", verification: verifierMentions(r.facture), empreinte: empreinte(xml), etat: r.inv.efacture ?? null, plateformeConfiguree: !!process.env.DGID_EFACTURE_URL });
 }
 
 // POST : scelle la facture (empreinte) et la transmet si la plateforme officielle est configurée.
-export async function POST(_req: Request, { params }: Params) {
+export async function POST(req: Request, { params }: Params) {
   const { session, denied } = await requireWriteAccess();
   if (denied) return denied;
   const { id } = await params;
   if (!session.cabinetId || !isObjectId(id)) return NextResponse.json({ error: "Identifiant invalide." }, { status: 400 });
   const r = await construire(session.cabinetId, id);
   if (!r) return NextResponse.json({ error: "Facture introuvable." }, { status: 404 });
+  if (r.pays === "CI") return certifierCoteIvoire(req, session, r);
   if (r.inv.status === "DRAFT" || r.inv.status === "CANCELLED") return NextResponse.json({ error: "Émettez d'abord la facture (statut Envoyée)." }, { status: 409 });
   const verification = verifierMentions(r.facture);
   if (!verification.conforme) return NextResponse.json({ error: "Mentions obligatoires manquantes.", verification }, { status: 422 });
@@ -63,4 +83,40 @@ export async function POST(_req: Request, { params }: Params) {
   await prismaSystem.invoice.update({ where: { id: r.inv.id }, data: { efacture: etat } });
   await prismaSystem.auditLog.create({ data: { cabinetId: session.cabinetId, userId: session.id, action: "UPDATE", entity: "INVOICE", entityId: r.inv.id, details: `Facture électronique scellée (${hash.slice(0, 12)}…) — ${transmission.statut}` } }).catch(() => undefined);
   return NextResponse.json({ etat });
+}
+
+// Côte d'Ivoire : certification FNE (une seule fois par facture) ou avoir sur facture certifiée.
+async function certifierCoteIvoire(req: Request, session: { id: string; cabinetId?: string | null }, r: NonNullable<Awaited<ReturnType<typeof construire>>>) {
+  const cabinetId = session.cabinetId!;
+  const b = (await req.json().catch(() => ({}))) as { action?: string; exoneration?: string; moyenPaiement?: string };
+  const ancien = (r.inv.efacture ?? null) as EtatStocke | null;
+  const config = await configFne(cabinetId);
+
+  if (b.action === "avoir") {
+    if (ancien?.fne?.statut !== "CERTIFIEE" || !ancien.fne.invoiceId) return NextResponse.json({ error: "La facture n'a pas été certifiée par la DGI : pas d'avoir FNE possible." }, { status: 409 });
+    if (ancien.avoir?.statut === "CERTIFIEE") return NextResponse.json({ error: "Un avoir a déjà été certifié pour cette facture." }, { status: 409 });
+    const ids = ancien.fne.itemIds ?? [];
+    const items = ids.map((id, i) => ({ id, quantity: r.fne.lignes[i]?.quantite ?? 1 }));
+    const avoir = await certifierAvoirFne(config, ancien.fne.invoiceId, items);
+    const etat = { ...ancien, avoir };
+    await prismaSystem.invoice.update({ where: { id: r.inv.id }, data: { efacture: etat } });
+    await prismaSystem.auditLog.create({ data: { cabinetId, userId: session.id, action: "UPDATE", entity: "INVOICE", entityId: r.inv.id, details: `Avoir FNE — ${avoir.statut}${avoir.reference ? ` (${avoir.reference})` : ""}` } }).catch(() => undefined);
+    return NextResponse.json({ etat }, { status: avoir.statut === "CERTIFIEE" ? 200 : 502 });
+  }
+
+  if (r.inv.status === "DRAFT" || r.inv.status === "CANCELLED") return NextResponse.json({ error: "Émettez d'abord la facture (statut Envoyée)." }, { status: 409 });
+  if (ancien?.fne?.statut === "CERTIFIEE") return NextResponse.json({ error: "Facture déjà certifiée par la DGI : toute correction passe par un avoir." }, { status: 409 });
+  const fne: FactureFne = {
+    ...r.fne,
+    exoneration: b.exoneration === "CONVENTIONNELLE" || b.exoneration === "LEGALE" ? b.exoneration : null,
+    moyenPaiement: MOYENS.includes(b.moyenPaiement as MoyenPaiementFne) ? (b.moyenPaiement as MoyenPaiementFne) : "transfer",
+  };
+  const verification = verifierFne(fne);
+  if (!verification.conforme) return NextResponse.json({ error: "Informations obligatoires manquantes.", verification }, { status: 422 });
+  if (!config) return NextResponse.json({ error: "Connexion FNE non configurée : renseignez l'adresse et la clé dans Paramètres › Facture électronique et paiements." }, { status: 409 });
+  const resultat = await certifierFne(config, versPayloadFne(fne, config));
+  const etat = { format: "FNE-CI", fne: resultat, avertissements: verification.avertissements };
+  if (resultat.statut === "CERTIFIEE" || !ancien?.fne) await prismaSystem.invoice.update({ where: { id: r.inv.id }, data: { efacture: etat } });
+  await prismaSystem.auditLog.create({ data: { cabinetId, userId: session.id, action: "UPDATE", entity: "INVOICE", entityId: r.inv.id, details: `Certification FNE — ${resultat.statut}${resultat.reference ? ` (${resultat.reference})` : ""}` } }).catch(() => undefined);
+  return NextResponse.json({ etat }, { status: resultat.statut === "CERTIFIEE" ? 200 : 502 });
 }

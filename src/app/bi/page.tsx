@@ -1,6 +1,6 @@
 export const dynamic = 'force-dynamic';
 
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import prisma from "@/lib/prisma";
 import { format } from "date-fns";
@@ -9,6 +9,7 @@ import { TaxDeclaration, Client } from "@prisma/client";
 import { AuditService } from "@/lib/audit";
 import { AuthService } from "@/lib/auth";
 import { TodayWorkspace } from "@/components/dashboard/TodayWorkspace";
+import { SignauxPortefeuille } from "@/components/dashboard/SignauxPortefeuille";
 import { LayoutGrid, ArrowRight } from "lucide-react";
 import { prismaSystem } from "@/lib/prisma";
 
@@ -101,6 +102,12 @@ export default async function BusinessIntelligencePage() {
           </Link>
         ))}
       </div>
+
+      {cid && (
+        <Suspense fallback={<div className="h-24 animate-pulse rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900" />}>
+          <SignauxPortefeuille cabinetId={cid} />
+        </Suspense>
+      )}
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">

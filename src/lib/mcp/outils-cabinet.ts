@@ -189,5 +189,28 @@ export function outilsCabinet(cabinetId: string): OutilMcp[] {
         return { nombre: runs.length, rapports: runs };
       },
     },
+    {
+      nom: "signaux_portefeuille",
+      titre: "Signaux du portefeuille",
+      description: "Points d'attention calculés sur tous les dossiers à partir du dernier mois complet : trésorerie en baisse, TVA collectée anormale, client qui ne répond plus, pertes sur six mois. Chaque signal cite ses chiffres. Calcul direct, sans IA.",
+      schema: { type: "object", properties: {}, additionalProperties: false },
+      executer: async () => {
+        const { signauxPortefeuille } = await import("@/lib/portefeuille/signaux-serveur");
+        const s = await signauxPortefeuille(cabinetId);
+        return { nombre: s.length, signaux: s.map(({ clientId, client, nature, titre, detail }) => ({ clientId, client, nature, titre, detail })) };
+      },
+    },
+    {
+      nom: "cloture_continue",
+      titre: "Clôture en continu",
+      description: "État « prêt à clôturer » de chaque dossier pour le mois en cours : avancement, contrôles restant à faire, écritures proposées par l'agent en attente de validation.",
+      schema: { type: "object", properties: {}, additionalProperties: false },
+      executer: async () => {
+        const { etatsClotureContinue } = await import("@/lib/cloture/continue-serveur");
+        const { synthese } = await import("@/lib/cloture/continue");
+        const etats = await etatsClotureContinue(cabinetId);
+        return { synthese: synthese(etats), dossiers: etats };
+      },
+    },
   ];
 }

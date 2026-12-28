@@ -7,6 +7,8 @@ import { planDonneAccesAgents, restrictionAgentsActive } from "@/lib/agents/acce
 import { genererFacturesRecurrentes } from "@/lib/facturation/recurrente";
 import { prismaSystem } from "@/lib/prisma";
 import { lancerAgentCloture } from "@/lib/agents/cloture-serveur";
+import { rafraichirClotureContinue } from "@/lib/cloture/continue-serveur";
+import { executerProceduresDues } from "@/lib/procedures/procedures-serveur";
 import { lancerAgentPersonnalise } from "@/lib/agents/serveur-agents";
 import { recapitulatifErreurs } from "@/lib/surveillance/erreurs";
 import { rappelsAutomatiques } from "@/lib/relances/echeances-serveur";
@@ -58,6 +60,12 @@ export async function GET(req: Request) {
     if (expirees.length) await prismaSystem.proposal.updateMany({ where: { id: { in: expirees }, status: "SENT" }, data: { status: "EXPIRED" } });
     resultat.propositionsExpirees = expirees.length;
   } catch (e) { resultat.propositionsExpirees = { erreur: e instanceof Error ? e.message : "erreur" }; }
+  // Clôture en continu : chaque jour, le mois en cours des dossiers qui ont reçu des écritures depuis 26 h (sans IA).
+  try {
+    resultat.clotureContinue = await rafraichirClotureContinue({ depuis: new Date(maintenant.getTime() - 26 * 3_600_000), tempsMaxMs: 60_000 });
+  } catch (e) { resultat.clotureContinue = { erreur: e instanceof Error ? e.message : "erreur" }; }
+  // Procédures décrites par les cabinets, arrivées à échéance (préparent le travail, n'envoient rien).
+  try { resultat.procedures = await executerProceduresDues(maintenant); } catch (e) { resultat.procedures = { erreur: e instanceof Error ? e.message : "erreur" }; }
   // Le 5 du mois : l'agent de clôture passe sur tous les dossiers pour le mois écoulé,
   // puis les agents personnalisés mensuels (hors portée « dossier », qui demande un choix).
   if (maintenant.getUTCDate() === 5) {

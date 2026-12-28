@@ -32,7 +32,12 @@ export default function AgentCloturePage() {
   const [occupe, setOccupe] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (l[0]) setClientId(dossierParDefaut(l)); }).catch(() => {});
+    // Lien depuis la clôture en continu : ?clientId=…&periode=AAAA-MM
+    const q = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+    const demande = q?.get("clientId") ?? "";
+    const periodeDemandee = q?.get("periode") ?? "";
+    if (/^\d{4}-(0[1-9]|1[0-2])$/.test(periodeDemandee)) setPeriode(periodeDemandee);
+    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (demande && l.some((c) => c.id === demande)) setClientId(demande); else if (l[0]) setClientId(dossierParDefaut(l)); }).catch(() => {});
   }, []);
 
   const charger = useCallback(() => {

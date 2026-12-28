@@ -1,14 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BookOpenCheck, Loader2, Plus, Send, Trash2, Upload } from "lucide-react";
+import { BadgeCheck, BookOpenCheck, ExternalLink, Loader2, Plus, Send, Trash2, Upload } from "lucide-react";
 import { toast } from "@/lib/toast";
 
 // Assistant fiscal sourcé : le cabinet dépose ses textes de référence, pose
 // ses questions, et chaque réponse cite le passage exact qui la fonde.
 
-type Texte = { id: string; titre: string; source: string; reference: string | null; url: string | null; updatedAt: string; caracteres: number };
-type Source = { numero: number; titre: string; source: string; reference: string | null; url: string | null; extrait: string; citee: boolean };
+type Fraicheur = { statut: string; libelle: string };
+type Texte = { id: string; titre: string; source: string; reference: string | null; url: string | null; updatedAt: string; caracteres: number; version?: string | null; fraicheur?: Fraicheur };
+type Source = { numero: number; titre: string; source: string; reference: string | null; url: string | null; extrait: string; citee: boolean; version?: string | null; fraicheur?: Fraicheur };
+const TON: Record<string, string> = { VERIFIE: "text-emerald-700", A_REVERIFIER: "text-amber-700", NON_VERIFIE: "text-slate-500" };
+// Portails officiels où se procurer les textes en vigueur (le cabinet charge lui-même la version qu'il tient à jour).
+const OFFICIELS: [string, string, string][] = [["OHADA", "Actes uniformes et jurisprudence de la CCJA", "https://www.ohada.org"], ["DGID Sénégal", "Code général des impôts, lois de finances, instructions", "https://www.dgid.sn"], ["DGI Côte d'Ivoire", "Code général des impôts, annexes fiscales, communiqués", "https://www.dgi.gouv.ci"]];
 const LIB: Record<string, string> = { CGI: "Code général des impôts", LPF: "Livre des procédures fiscales", OHADA: "Acte uniforme OHADA", CONVENTION: "Convention fiscale", CIRCULAIRE: "Circulaire / instruction", LOI_FINANCES: "Loi de finances", DOCTRINE: "Doctrine", INTERNE: "Note interne", AUTRE: "Autre" };
 
 export default function AssistantSourcePage() {
@@ -17,10 +21,11 @@ export default function AssistantSourcePage() {
   const [reponse, setReponse] = useState<{ reponse: string; sources: Source[] } | null>(null);
   const [occupe, setOccupe] = useState(false);
   const [ajout, setAjout] = useState(false);
-  const [f, setF] = useState({ titre: "", source: "CGI", reference: "", url: "", contenu: "" });
+  const [f, setF] = useState({ titre: "", source: "CGI", reference: "", version: "", enVigueurDu: "", url: "", contenu: "" });
+  const [peutVerifier, setPeutVerifier] = useState(false);
   const [fichier, setFichier] = useState<File | null>(null);
 
-  const charger = useCallback(() => fetch("/api/fiscalite/textes").then((r) => r.json()).then((d) => setTextes(d.textes ?? [])).catch(() => {}), []);
+  const charger = useCallback(() => fetch("/api/fiscalite/textes").then((r) => r.json()).then((d) => { setTextes(d.textes ?? []); setPeutVerifier(!!d.peutVerifier); }).catch(() => {}), []);
   useEffect(() => { charger(); }, [charger]);
 
   const demander = async () => {
@@ -41,8 +46,13 @@ export default function AssistantSourcePage() {
       const d = await r.json();
       if (!r.ok) { toast.error(d.error); return; }
       toast.success(`Texte ajouté (${d.caracteres.toLocaleString("fr-FR")} caractères).`);
-      setF({ titre: "", source: "CGI", reference: "", url: "", contenu: "" }); setFichier(null); setAjout(false); charger();
+      setF({ titre: "", source: "CGI", reference: "", version: "", enVigueurDu: "", url: "", contenu: "" }); setFichier(null); setAjout(false); charger();
     } finally { setOccupe(false); }
+  };
+  const verifier = async (id: string) => {
+    const r = await fetch(`/api/fiscalite/textes?id=${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "verifier" }) });
+    const d = await r.json();
+    if (!r.ok) toast.error(d.error); else { toast.success("Texte marqué comme vérifié aujourd'hui."); charger(); }
   };
   const supprimer = async (id: string) => { await fetch(`/api/fiscalite/textes?id=${id}`, { method: "DELETE" }); charger(); };
 
@@ -71,7 +81,8 @@ export default function AssistantSourcePage() {
             {reponse.sources.map((s) => (
               <div key={s.numero} id={`source-${s.numero}`} className={`rounded-lg border p-2 text-xs ${s.citee ? "border-primary" : "border-border opacity-70"}`}>
                 <p className="font-semibold">[{s.numero}] {s.titre}{s.reference ? ` — ${s.reference}` : ""}</p>
-                <p className="text-muted-foreground">{LIB[s.source] ?? s.source}{s.url && <> · <a href={s.url} target="_blank" rel="noreferrer" className="underline">texte</a></>}</p>
+                <p className="text-muted-foreground">{LIB[s.source] ?? s.source}{s.version ? ` · ${s.version}` : ""}{s.url && <> · <a href={s.url} target="_blank" rel="noreferrer" className="underline">texte</a></>}</p>
+                {s.fraicheur && <p className={`font-semibold ${TON[s.fraicheur.statut] ?? ""}`}>{s.fraicheur.libelle}</p>}
                 <p className="mt-1 whitespace-pre-wrap">{s.extrait}</p>
               </div>
             ))}
@@ -85,7 +96,9 @@ export default function AssistantSourcePage() {
           <div className="grid gap-2 md:grid-cols-2 rounded-lg border border-border p-3">
             <input placeholder="Titre (ex. CGI Sénégal, version 2026)" value={f.titre} onChange={(e) => setF({ ...f, titre: e.target.value })} className={champ} />
             <select value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })} className={champ}>{Object.entries(LIB).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-            <input placeholder="Référence (version, date, articles couverts)" value={f.reference} onChange={(e) => setF({ ...f, reference: e.target.value })} className={champ} />
+            <input placeholder="Référence (articles couverts)" value={f.reference} onChange={(e) => setF({ ...f, reference: e.target.value })} className={champ} />
+            <input placeholder="Version (ex. Loi de finances 2026)" value={f.version} onChange={(e) => setF({ ...f, version: e.target.value })} className={champ} />
+            <label className="text-xs text-muted-foreground">En vigueur depuis le<input type="date" value={f.enVigueurDu} onChange={(e) => setF({ ...f, enVigueurDu: e.target.value })} className={`${champ} mt-1`} /></label>
             <input placeholder="Lien vers la source officielle (facultatif)" value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} className={champ} />
             <textarea placeholder="Collez le texte ici… ou joignez un PDF texte / .txt" rows={5} value={f.contenu} onChange={(e) => setF({ ...f, contenu: e.target.value })} className={`${champ} md:col-span-2`} />
             <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold"><Upload size={14} /> {fichier ? fichier.name : "Joindre un PDF ou un .txt"}<input type="file" accept=".pdf,.txt,.md" className="hidden" onChange={(e) => setFichier(e.target.files?.[0] ?? null)} /></label>
@@ -94,10 +107,14 @@ export default function AssistantSourcePage() {
         )}
         <table className="w-full text-sm">
           <tbody>{textes.map((t) => (
-            <tr key={t.id} className="border-t border-border"><td className="py-2"><p className="font-medium">{t.titre}</p><p className="text-xs text-muted-foreground">{LIB[t.source] ?? t.source}{t.reference ? ` · ${t.reference}` : ""} · {t.caracteres.toLocaleString("fr-FR")} caractères · mis à jour le {new Date(t.updatedAt).toLocaleDateString("fr-FR")}</p></td>
-              <td className="text-right"><button onClick={() => supprimer(t.id)} className="p-1 text-[#991B1B]"><Trash2 size={14} /></button></td></tr>
+            <tr key={t.id} className="border-t border-border"><td className="py-2"><p className="font-medium">{t.titre}</p><p className="text-xs text-muted-foreground">{LIB[t.source] ?? t.source}{t.version ? ` · ${t.version}` : ""}{t.reference ? ` · ${t.reference}` : ""} · {t.caracteres.toLocaleString("fr-FR")} caractères · mis à jour le {new Date(t.updatedAt).toLocaleDateString("fr-FR")}</p>{t.fraicheur && <p className={`text-xs font-semibold ${TON[t.fraicheur.statut] ?? ""}`}>{t.fraicheur.libelle}</p>}</td>
+              <td className="whitespace-nowrap text-right">{peutVerifier && t.fraicheur?.statut !== "VERIFIE" && <button type="button" onClick={() => verifier(t.id)} title="J'atteste que ce texte est la version en vigueur" className="mr-1 inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-semibold"><BadgeCheck size={13} /> Vérifié</button>}<button type="button" onClick={() => supprimer(t.id)} className="p-1 text-[#991B1B]"><Trash2 size={14} /></button></td></tr>
           ))}</tbody>
         </table>
+        <div className="rounded-lg bg-muted/50 p-3 text-xs">
+          <p className="font-semibold">Où trouver les textes officiels</p>
+          <ul className="mt-1 space-y-0.5">{OFFICIELS.map(([n, d, u]) => <li key={u}><a href={u} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold underline">{n} <ExternalLink size={11} /></a> — {d}</li>)}</ul>
+        </div>
         <p className="text-xs text-muted-foreground">Tenez la base à jour après chaque loi de finances : l&apos;assistant cite ce que contient la base, pas les textes en vigueur qu&apos;il ignorerait.</p>
       </div>
     </div>

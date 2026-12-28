@@ -30,6 +30,7 @@ import {
     CalendarDays,
     Building,
     RefreshCw,
+    Zap,
     ShieldCheck,
     Clock,
     FilePieChart,
@@ -132,6 +133,7 @@ const menuItemsBruts: MenuItem[] = [
     { icon: Bot, label: "Équipe d'agents IA", href: "/agents" },
     { icon: LineChart, label: "Agent analyste", href: "/agents/analyste" },
     { icon: CalendarDays, label: "Missions planifiées", href: "/agents/missions" },
+    { icon: Zap, label: "Routines automatiques", href: "/agents/procedures" },
     { icon: Sparkles, label: "Collègue IA", href: "/collegue-ia" },
     { icon: Bot, label: "Agent de clôture mensuelle", href: "/comptabilite/agent-cloture" },
     { icon: FileInput, label: "Agent de pointage", href: "/agents/pointage" },
@@ -161,6 +163,7 @@ const menuItemsBruts: MenuItem[] = [
 
     { header: "CLÔTURE & ÉTATS FINANCIERS" },
     { icon: CalendarDays, label: "Clôture mensuelle", href: "/comptabilite/cloture-mensuelle" },
+    { icon: RefreshCw, label: "Clôture en continu", href: "/comptabilite/cloture-continue" },
     { icon: ClipboardCheck, label: "Clôture annuelle", href: "/comptabilite/cloture-annuelle" },
     { icon: FileSpreadsheet, label: "Liasse fiscale", href: "/comptabilite/liasse-fiscale" },
     { icon: FilePieChart, label: "États financiers SYSCOHADA", href: "/etats-financiers" },

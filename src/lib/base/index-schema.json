@@ -2028,5 +2028,20 @@
    "createdAt"
   ],
   "unique": false
+ },
+ {
+  "collection": "procedures_cabinet",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "procedures_cabinet",
+  "champs": [
+   "actif",
+   "prochainLancementAt"
+  ],
+  "unique": false
  }
 ]

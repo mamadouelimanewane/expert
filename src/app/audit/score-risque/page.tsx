@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Loader2, Radar, Upload } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import type { EcritureScoree } from "@/lib/audit/score-ecritures";
+import type { Benford, EcritureScoree } from "@/lib/audit/score-ecritures";
 import { dossierParDefaut, useDossierSynchronise } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -15,7 +15,9 @@ import { dossierParDefaut, useDossierSynchronise } from "@/lib/dossier-par-defau
 
 type Client = { id: string; companyName?: string | null; firstName?: string | null; lastName?: string | null };
 type Ligne = { cycle: string; "0-19": number; "20-39": number; "40-59": number; "60+": number; montantRisque: number };
-type Resultat = { source: string; total: number; montantTotal: number; aRisque: number; montantARisque: number; carte: Ligne[]; ecritures: EcritureScoree[] };
+type Resultat = { source: string; total: number; montantTotal: number; aRisque: number; montantARisque: number; carte: Ligne[]; ecritures: EcritureScoree[]; benford?: Benford };
+
+const CONFORMITE: Record<string, [string, string]> = { CONFORME: ["Conforme", "text-emerald-700"], ACCEPTABLE: ["Acceptable", "text-emerald-700"], MARGINALE: ["Marginale", "text-amber-700"], NON_CONFORME: ["Non conforme", "text-rose-700"], INSUFFISANT: ["Population trop petite (moins de 300 écritures)", "text-muted-foreground"] };
 
 const nomClient = (c: Client) => c.companyName || [c.firstName, c.lastName].filter(Boolean).join(" ") || "Client";
 const f = (n: number) => Math.round(n).toLocaleString("fr-FR");
@@ -83,6 +85,32 @@ export default function ScoreRisquePage() {
               <div key={l} className="apix-card p-4"><div className="text-xs text-muted-foreground">{l}</div><div className="mt-1 text-xl font-bold">{v}</div></div>
             ))}
           </div>
+
+          {res.benford && (
+            <div className="apix-card p-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-lg font-semibold">Loi de Benford (premier chiffre)</h2>
+                <span className={`text-sm font-semibold ${CONFORMITE[res.benford.conformite]?.[1] ?? ""}`}>{CONFORMITE[res.benford.conformite]?.[0] ?? res.benford.conformite}{res.benford.conformite !== "INSUFFISANT" ? ` · écart moyen ${(res.benford.ecartMoyen * 100).toFixed(2)} %` : ""}</span>
+              </div>
+              <p className="text-xs text-muted-foreground">Fréquence observée du premier chiffre des montants, comparée à la loi de Benford (seuils de Nigrini). Un écart oriente les tests ; il ne prouve pas une fraude.</p>
+              <div className="mt-3 grid grid-cols-9 items-end gap-2" style={{ height: 120 }}>
+                {res.benford.repartition.map((r) => {
+                  const max = Math.max(...res.benford!.repartition.flatMap((x) => [x.observe, x.attendu]), 0.01);
+                  const exces = res.benford!.enExces.includes(r.chiffre);
+                  return (
+                    <div key={r.chiffre} className="flex h-full flex-col items-center justify-end gap-1" title={`${r.chiffre} : observé ${(r.observe * 100).toFixed(1)} %, attendu ${(r.attendu * 100).toFixed(1)} %`}>
+                      <div className="relative w-full flex-1">
+                        <div className={`absolute bottom-0 left-1/2 w-3/5 -translate-x-1/2 rounded-t ${exces ? "bg-rose-500" : "bg-primary/70"}`} style={{ height: `${(r.observe / max) * 100}%` }} />
+                        <div className="absolute left-0 right-0 border-t-2 border-dashed border-foreground/50" style={{ bottom: `${(r.attendu / max) * 100}%` }} />
+                      </div>
+                      <span className="text-xs font-medium">{r.chiffre}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">Barres : fréquence observée ({res.benford.effectif.toLocaleString("fr-FR")} montants). Trait pointillé : fréquence attendue.{res.benford.enExces.length ? ` Chiffres en excès : ${res.benford.enExces.join(", ")}.` : ""}</p>
+            </div>
+          )}
 
           <div className="apix-card p-5">
             <h2 className="text-lg font-semibold">Carte de chaleur par cycle</h2>

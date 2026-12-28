@@ -3,14 +3,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Download, FileCode2, Loader2, ShieldCheck, TriangleAlert } from "lucide-react";
 import { toast } from "@/lib/toast";
+import { PanneauFne } from "./PanneauFne";
 
 type Etat = { format: string; empreinte: string; scelleeAt: string; avertissements: string[]; transmission: { statut: string; at: string; reference?: string | null; message?: string | null } };
-type Reponse = { verification: { conforme: boolean; erreurs: string[]; avertissements: string[] }; empreinte: string; etat: Etat | null; plateformeConfiguree: boolean };
+type Reponse = { regime?: string; verification: { conforme: boolean; erreurs: string[]; avertissements: string[] }; empreinte: string; etat: Etat | null; plateformeConfiguree: boolean };
 
 const STATUTS: Record<string, string> = { NON_CONFIGUREE: "Scellée — en attente de la plateforme officielle", TRANSMISE: "Transmise à l'administration", ECHEC: "Échec de transmission" };
 
 /** Facture électronique : mentions obligatoires, format UBL, empreinte et transmission. */
-export function PanneauEfacture({ invoiceId, statut }: { invoiceId: string; statut: string }) {
+export function PanneauEfacture({ invoiceId, statut, tauxTva = 18 }: { invoiceId: string; statut: string; tauxTva?: number }) {
   const [d, setD] = useState<Reponse | null>(null);
   const [occupe, setOccupe] = useState(false);
   const charger = useCallback(() => { fetch(`/api/invoices/${invoiceId}/efacture`).then((r) => r.json()).then(setD).catch(() => {}); }, [invoiceId]);
@@ -28,6 +29,7 @@ export function PanneauEfacture({ invoiceId, statut }: { invoiceId: string; stat
   };
 
   if (!d) return null;
+  if (d.regime === "FNE") return <PanneauFne invoiceId={invoiceId} statut={statut} tauxTva={tauxTva} />;
   const emise = statut !== "DRAFT" && statut !== "CANCELLED";
   return (
     <div className="rounded-2xl border border-border bg-card p-5 print:hidden">
@@ -51,7 +53,7 @@ export function PanneauEfacture({ invoiceId, statut }: { invoiceId: string; stat
             {d.etat.transmission.message && <p className="mt-1 text-muted-foreground">{d.etat.transmission.message}</p>}
           </div>
         )}
-        {!d.plateformeConfiguree && <p className="text-xs text-muted-foreground">La transmission automatique s&apos;activera quand la plateforme officielle de la DGID sera ouverte ; la facture est déjà produite au format structuré international (UBL 2.1).</p>}
+        {!d.plateformeConfiguree && <p className="text-xs text-muted-foreground">La transmission automatique s&apos;activera quand l&apos;arrêté d&apos;application et la plateforme officielle de la DGID seront publiés ; la facture est déjà produite au format structuré international (UBL 2.1).</p>}
       </div>
     </div>
   );

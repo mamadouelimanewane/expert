@@ -257,7 +257,9 @@ function TousLesReglages({ estAdmin }: { estAdmin: boolean }) {
       { href: "/api/cabinet/export-complet", titre: "Exporter toutes les données du cabinet", desc: "Archive complète à conserver ou à reprendre ailleurs.", admin: true, telechargement: true },
     ] },
     { titre: "Intégrations", icone: KeyRound, liens: [
+      { href: "/settings/connecteurs", titre: "Facture électronique et paiements", desc: "Certification FNE (Côte d'Ivoire), paiement instantané PI-SPI.", admin: true },
       { href: "/settings/api-keys", titre: "Clés d'API et webhooks", desc: "Connecter vos outils à Cabinet 360.", admin: true },
+      { href: "/developpeurs#mcp", titre: "Assistants IA (MCP)", desc: "Interroger vos dossiers depuis votre assistant IA habituel." },
       { href: "/developpeurs", titre: "Documentation de l'API", desc: "Pour vos prestataires informatiques." },
     ] },
     { titre: "Aide", icone: LifeBuoy, liens: [

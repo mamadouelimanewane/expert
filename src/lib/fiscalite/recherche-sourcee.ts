@@ -9,8 +9,19 @@
 // au lieu d'improviser.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type Texte = { id: string; titre: string; source: string; reference: string | null; contenu: string; url: string | null };
-export type Passage = { texteId: string; titre: string; source: string; reference: string | null; url: string | null; extrait: string; score: number };
+export type Texte = { id: string; titre: string; source: string; reference: string | null; contenu: string; url: string | null; version?: string | null; verifieLe?: Date | string | null };
+export type Passage = { texteId: string; titre: string; source: string; reference: string | null; url: string | null; extrait: string; score: number; version?: string | null; verifieLe?: Date | string | null };
+
+export type Fraicheur = { statut: "VERIFIE" | "A_REVERIFIER" | "NON_VERIFIE"; libelle: string };
+
+/** Un texte vérifié il y a plus d'un an (une loi de finances au moins est passée) est à revérifier. */
+export function fraicheur(verifieLe: Date | string | null | undefined, maintenant = new Date()): Fraicheur {
+  if (!verifieLe) return { statut: "NON_VERIFIE", libelle: "Non vérifié par un expert" };
+  const d = new Date(verifieLe);
+  const jours = Math.floor((maintenant.getTime() - d.getTime()) / 86_400_000);
+  const quand = d.toLocaleDateString("fr-FR", { timeZone: "UTC" });
+  return jours > 365 ? { statut: "A_REVERIFIER", libelle: `Vérifié le ${quand} — à revérifier` } : { statut: "VERIFIE", libelle: `Vérifié le ${quand}` };
+}
 
 const VIDES = new Set("a au aux avec ce ces dans de des du elle en et est il ils la le les leur lui mais me ne ni nous on ou par pas pour qu que qui sa se ses son sont sur ta te tes ton tu un une vos votre vous y d l s c n m j quel quelle quels quelles comment combien quand quoi est-ce faut doit peut-on".split(" "));
 
@@ -71,7 +82,7 @@ export function rechercher(textes: Texte[], question: string, k = 8): Passage[] 
     }
     // Bonus si un numéro d'article ou un taux cité dans la question figure tel quel.
     for (const n of question.match(/\b\d+(?:[.,]\d+)?\s*%?|\b[LR]\.?\s?\d+\b/g) ?? []) if (p.extrait.includes(n.trim())) score += 1.5;
-    return { texteId: p.t.id, titre: p.t.titre, source: p.t.source, reference: p.t.reference, url: p.t.url, extrait: p.extrait, score };
+    return { texteId: p.t.id, titre: p.t.titre, source: p.t.source, reference: p.t.reference, url: p.t.url, version: p.t.version ?? null, verifieLe: p.t.verifieLe ?? null, extrait: p.extrait, score };
   });
   return notes.filter((n) => n.score > 0).sort((a, b) => b.score - a.score).slice(0, k);
 }
@@ -81,11 +92,12 @@ Règles impératives :
 - Tu réponds UNIQUEMENT à partir des passages numérotés fournis. Tu n'utilises aucune connaissance extérieure pour les taux, seuils, délais, articles ou sanctions.
 - Chaque affirmation est suivie de sa citation entre crochets, par exemple [1] ou [2][4].
 - Si les passages ne permettent pas de répondre, ou seulement en partie, tu le dis clairement et tu indiques quel texte il faudrait ajouter à la base.
-- Si deux passages se contredisent (versions différentes d'un texte), tu le signales.
+- Si deux passages se contredisent (versions différentes d'un texte), tu le signales et tu privilégies la version la plus récente indiquée.
+- Si un passage est marqué « non vérifié » ou « à revérifier », tu le précises à côté de la citation.
 - Réponse en français, structurée : réponse courte d'abord, puis le détail, puis les points d'attention. Pas plus de 350 mots.`;
 
 export function messageUtilisateur(question: string, passages: Passage[]): string {
-  const blocs = passages.map((p, i) => `[${i + 1}] ${p.titre}${p.reference ? ` — ${p.reference}` : ""} (${p.source})\n${p.extrait}`).join("\n\n---\n\n");
+  const blocs = passages.map((p, i) => `[${i + 1}] ${p.titre}${p.reference ? ` — ${p.reference}` : ""}${p.version ? ` — version : ${p.version}` : ""} (${p.source} ; ${fraicheur(p.verifieLe).libelle.toLowerCase()})\n${p.extrait}`).join("\n\n---\n\n");
   return `Passages de la base documentaire du cabinet :\n\n${blocs}\n\nQuestion : ${question}`;
 }
 

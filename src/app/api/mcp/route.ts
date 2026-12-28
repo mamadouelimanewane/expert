@@ -4,6 +4,8 @@ import { prismaSystem } from "@/lib/prisma";
 import { isObjectId } from "@/lib/tenant-security";
 import { traiterMessage, ERREURS, type Reponse } from "@/lib/mcp/protocole";
 import { outilsCabinet } from "@/lib/mcp/outils-cabinet";
+import { rateLimit } from "@/lib/rate-limit";
+import { cleAutoriseeMcp } from "@/lib/mcp/acces";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Point d'entrée MCP de Cabinet 360 : https://<domaine>/api/mcp
@@ -29,14 +31,21 @@ async function authentifier(request: Request) {
   const cle = entete.match(/^Bearer\s+(c360_live_sk_[a-f0-9]{64})$/i)?.[1];
   if (!cle) return null;
   const hashedKey = createHash("sha256").update(cle).digest("hex");
-  const apiKey = await prismaSystem.apiKey.findUnique({ where: { hashedKey }, select: { id: true, cabinetId: true, status: true } });
+  const apiKey = await prismaSystem.apiKey.findUnique({ where: { hashedKey }, select: { id: true, cabinetId: true, status: true, scopes: true } });
   if (!apiKey || apiKey.status !== "ACTIVE" || !isObjectId(apiKey.cabinetId)) return null;
+  if (!cleAutoriseeMcp(apiKey.scopes)) return null;
   return { apiKeyId: apiKey.id, cabinetId: apiKey.cabinetId };
 }
 
 export async function POST(request: Request) {
   const auth = await authentifier(request);
   if (!auth) return nonAutorise("Clé d'API absente, invalide ou révoquée. Créez une clé dans Paramètres › Clés API.");
+
+  // 120 requêtes par minute et par clé : protège le service sans gêner un assistant IA.
+  const lim = await rateLimit(`rl:mcp:${auth.apiKeyId}`, 120, 60, { repliMemoire: true });
+  if (!lim.success) {
+    return NextResponse.json({ jsonrpc: "2.0", id: null, error: { code: -32029, message: "Trop de requêtes : réessayez dans une minute." } }, { status: 429, headers: { "Retry-After": "60" } });
+  }
 
   let corps: unknown;
   try {

@@ -15,6 +15,8 @@ export type EcritureAuditee = {
   debitCompte: string;
   creditCompte: string;
   source?: string | null;
+  /** Date de saisie dans le logiciel (AAAA-MM-JJ ou ISO), si connue. */
+  saisieLe?: string | null;
 };
 
 export type Indicateur = { code: string; libelle: string; poids: number };
@@ -56,6 +58,38 @@ function statsRobustes(v: number[]) {
   return { med, mad };
 }
 
+// Loi de Benford sur le premier chiffre : P(d) = log10(1 + 1/d).
+const BENFORD = [0, ...Array.from({ length: 9 }, (_, i) => Math.log10(1 + 1 / (i + 1)))];
+export const premierChiffre = (m: number) => { const a = Math.abs(m); if (!(a >= 1)) return null; return Number(String(Math.floor(a))[0]); };
+
+export type Benford = { effectif: number; ecartMoyen: number; conformite: "CONFORME" | "ACCEPTABLE" | "MARGINALE" | "NON_CONFORME" | "INSUFFISANT"; enExces: number[]; repartition: { chiffre: number; attendu: number; observe: number }[] };
+
+/** Test de Benford sur la population (seuils de Nigrini pour l'écart absolu moyen du 1er chiffre). */
+export function testBenford(montants: number[]): Benford {
+  const compte = Array(10).fill(0);
+  for (const m of montants) { const d = premierChiffre(m); if (d) compte[d]++; }
+  const n = compte.reduce((a, b) => a + b, 0);
+  const repartition = Array.from({ length: 9 }, (_, i) => ({ chiffre: i + 1, attendu: BENFORD[i + 1], observe: n ? compte[i + 1] / n : 0 }));
+  if (n < 300) return { effectif: n, ecartMoyen: 0, conformite: "INSUFFISANT", enExces: [], repartition };
+  const ecartMoyen = repartition.reduce((s, r) => s + Math.abs(r.observe - r.attendu), 0) / 9;
+  const conformite = ecartMoyen <= 0.006 ? "CONFORME" : ecartMoyen <= 0.012 ? "ACCEPTABLE" : ecartMoyen <= 0.015 ? "MARGINALE" : "NON_CONFORME";
+  // Chiffre en excès : écart significatif (test z au seuil de 1 %).
+  const enExces = repartition.filter((r) => {
+    const z = (Math.abs(r.observe - r.attendu) - 1 / (2 * n)) / Math.sqrt((r.attendu * (1 - r.attendu)) / n);
+    return r.observe > r.attendu && z > 2.57;
+  }).map((r) => r.chiffre);
+  return { effectif: n, ecartMoyen, conformite, enExces, repartition };
+}
+
+/** Nombre de jours entre la fin du mois de l'écriture et sa saisie. */
+export function retardSaisie(date: string, saisieLe: string) {
+  const [a, m] = date.split("-").map(Number);
+  const finMois = Date.UTC(a, m, 0);
+  const s = Date.parse(saisieLe.length === 10 ? `${saisieLe}T00:00:00Z` : saisieLe);
+  if (!Number.isFinite(s) || !Number.isFinite(finMois)) return null;
+  return Math.floor((s - finMois) / 86_400_000);
+}
+
 export function scorerEcritures(ecritures: EcritureAuditee[], opts: { finExercice: string; seuil?: number }): EcritureScoree[] {
   const seuil = opts.seuil ?? 0;
   const couples = new Map<string, number>();
@@ -72,6 +106,8 @@ export function scorerEcritures(ecritures: EcritureAuditee[], opts: { finExercic
   const stats = new Map<string, { med: number; mad: number }>();
   for (const [c, v] of parCompte) if (v.length >= 8) stats.set(c, statsRobustes(v));
   const total = ecritures.length;
+  const benford = testBenford(ecritures.map((e) => e.montant));
+  const chiffresSuspects = benford.conformite === "NON_CONFORME" || benford.conformite === "MARGINALE" ? new Set(benford.enExces) : new Set<number>();
 
   return ecritures.map((e) => {
     const ind: Indicateur[] = [];
@@ -92,6 +128,13 @@ export function scorerEcritures(ecritures: EcritureAuditee[], opts: { finExercic
     if (!e.libelle?.trim() || LIBELLES_VAGUES.test(sansAccents(e.libelle.trim()))) ind.push({ code: "LIBELLE", libelle: "Libellé vague ou absent", poids: 10 });
     const tresorerie = /^5/.test(e.debitCompte) || /^5/.test(e.creditCompte);
     if (tresorerie && (e.source ?? "").toUpperCase() === "MANUAL") ind.push({ code: "MANUELLE_TRESO", libelle: "Écriture manuelle de trésorerie", poids: 15 });
+    if (e.saisieLe) {
+      const r = retardSaisie(e.date, e.saisieLe);
+      if (r !== null && r > 45) ind.push({ code: "SAISIE_TARDIVE", libelle: `Saisie ${r} jours après la fin du mois`, poids: 15 });
+      const apresCloture = joursDeLaFin(e.saisieLe.slice(0, 10), opts.finExercice);
+      if (e.date <= opts.finExercice && apresCloture > 0 && apresCloture <= 120 && joursDeLaFin(e.date, opts.finExercice) >= -31) ind.push({ code: "POST_CLOTURE", libelle: "Passée après la clôture sur le dernier mois de l'exercice", poids: 15 });
+    }
+    { const d = premierChiffre(e.montant); if (d && chiffresSuspects.has(d) && e.montant >= 10_000) ind.push({ code: "BENFORD", libelle: `Premier chiffre « ${d} » en excès dans la population (Benford)`, poids: 5 }); }
     if (seuil > 0 && e.montant >= seuil) ind.push({ code: "SEUIL", libelle: "Supérieure au seuil de signification", poids: 20 });
 
     const cycle = cycleDe(e);
@@ -102,6 +145,8 @@ export function scorerEcritures(ecritures: EcritureAuditee[], opts: { finExercic
       if (i.code === "ATYPIQUE" || i.code === "ROND") assertions.add("Évaluation");
       if (i.code === "COUPLE_RARE" || i.code === "LIBELLE") assertions.add("Classement");
       if (i.code === "MANUELLE_TRESO" || i.code === "WEEKEND") assertions.add("Réalité");
+      if (i.code === "SAISIE_TARDIVE" || i.code === "POST_CLOTURE") assertions.add("Séparation des exercices");
+      if (i.code === "BENFORD") assertions.add("Réalité");
     }
     return { ...e, score: Math.min(100, ind.reduce((t, i) => t + i.poids, 0)), indicateurs: ind, cycle, assertions: [...assertions] };
   }).sort((a, b) => b.score - a.score);

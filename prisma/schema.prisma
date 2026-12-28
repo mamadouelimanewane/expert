@@ -78,6 +78,8 @@ model Cabinet {
   /// Personnalisation de l'espace : sections masquées du menu pour tout le cabinet, menu par rôle choisi par le cabinet
   sectionsMasquees    String[]  @default([])
   sectionsParRole     Json?
+  /// Connecteurs externes (FNE Côte d'Ivoire, PI-SPI…) ; les secrets y sont chiffrés (AES-256-GCM).
+  connecteurs         Json?
   maxDossiers         Int        @default(25)
   maxCollaborateurs   Int        @default(2)
   /// Niveau d'IA choisi pour les tâches exigeantes : economique | equilibre | premium
@@ -3289,6 +3291,12 @@ model TexteReference {
   reference  String?
   contenu    String
   url        String?
+  /// Version du texte (ex. « Loi de finances 2026 », « AUSCGIE révisé 2014 »)
+  version    String?
+  enVigueurDu DateTime?
+  /// Dernière vérification par un expert que le texte est à jour
+  verifieLe   DateTime?
+  verifieParId String? @db.ObjectId
   creeParId  String?  @db.ObjectId
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
@@ -5059,4 +5067,31 @@ model AvisClient {
 
   @@index([cabinetId, createdAt])
   @@index([createdAt])
+}
+
+/// Procédure du cabinet : une routine décrite par le cabinet (quoi, quand), exécutée par les agents.
+/// Elle prépare le travail (messages prêts, recalculs) sans rien envoyer seule ; chaque passage est journalisé.
+model ProcedureCabinet {
+  id                  String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId           String?   @db.ObjectId
+  nom                 String
+  /// RELANCE_PIECES | RELANCE_HONORAIRES | RAPPEL_ECHEANCES | CLOTURE_CONTINUE | SIGNAUX_PORTEFEUILLE
+  action              String
+  /// HEBDOMADAIRE | MENSUELLE
+  frequence           String    @default("MENSUELLE")
+  /// Jour du mois (1 à 28) ou de la semaine (1 = lundi … 7 = dimanche)
+  jour                Int       @default(5)
+  destinataires       String[]  @db.ObjectId
+  actif               Boolean   @default(true)
+  creeParId           String?   @db.ObjectId
+  prochainLancementAt DateTime
+  dernierLancementAt  DateTime?
+  dernierRunId        String?   @db.ObjectId
+  derniereErreur      String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([cabinetId])
+  @@index([actif, prochainLancementAt])
+  @@map("procedures_cabinet")
 }

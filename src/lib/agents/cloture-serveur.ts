@@ -7,7 +7,7 @@ import { analyserCloture, moisPrecedents, type LigneJournal, type ResultatClotur
 export type ResultatAgentCloture = ResultatCloture & { synthese?: string | null; client: string };
 
 /** Lance l'agent de clôture sur un dossier et un mois ; enregistre l'exécution. */
-export async function lancerAgentCloture(p: { cabinetId: string; clientId: string; periode: string; userId?: string | null; avecSynthese?: boolean }) {
+export async function lancerAgentCloture(p: { cabinetId: string; clientId: string; periode: string; userId?: string | null; avecSynthese?: boolean; type?: "CLOTURE_MENSUELLE" | "CLOTURE_CONTINUE" }) {
   const { cabinetId, clientId, periode } = p;
   const client = await prismaSystem.client.findFirst({ where: { id: clientId, cabinetId }, select: { id: true, companyName: true, firstName: true, lastName: true } });
   if (!client) return null;
@@ -62,7 +62,7 @@ export async function lancerAgentCloture(p: { cabinetId: string; clientId: strin
 
   const complet: ResultatAgentCloture = { ...resultat, synthese, client: nom };
   await prismaSystem.agentRun.create({
-    data: { cabinetId, type: "CLOTURE_MENSUELLE", clientId, periode, resultat: complet as object, statut: "TERMINE", lanceParId: p.userId ?? null },
+    data: { cabinetId, type: p.type ?? "CLOTURE_MENSUELLE", clientId, periode, resultat: complet as object, statut: "TERMINE", lanceParId: p.userId ?? null },
   });
   return complet;
 }

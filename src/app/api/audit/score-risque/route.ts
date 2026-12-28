@@ -3,7 +3,7 @@ import { prismaSystem } from "@/lib/prisma";
 import { requireStaff } from "@/lib/api-auth";
 import { isObjectId } from "@/lib/tenant-security";
 import { normaliserDateISO } from "@/lib/validation";
-import { carteChaleur, lireCsvEcritures, scorerEcritures, type EcritureAuditee } from "@/lib/audit/score-ecritures";
+import { carteChaleur, lireCsvEcritures, scorerEcritures, testBenford, type EcritureAuditee } from "@/lib/audit/score-ecritures";
 
 export const maxDuration = 60;
 
@@ -29,12 +29,12 @@ export async function POST(req: Request) {
     if (!isObjectId(clientId)) return NextResponse.json({ error: "clientId requis." }, { status: 400 });
     const brutes = await prismaSystem.tpeJournal.findMany({
       where: { cabinetId: session.cabinetId, clientId, status: { not: "REJECTED" } },
-      select: { id: true, date: true, libelle: true, montant: true, debitCompte: true, creditCompte: true, source: true },
+      select: { id: true, date: true, libelle: true, montant: true, debitCompte: true, creditCompte: true, source: true, createdAt: true },
       take: 100_000,
     });
     for (const b of brutes) {
       const d = normaliserDateISO(b.date);
-      if (d && d.startsWith(exercice)) ecritures.push({ ...b, date: d });
+      if (d && d.startsWith(exercice)) ecritures.push({ id: b.id, date: d, libelle: b.libelle, montant: b.montant, debitCompte: b.debitCompte, creditCompte: b.creditCompte, source: b.source, saisieLe: b.createdAt.toISOString() });
     }
   }
 
@@ -47,6 +47,7 @@ export async function POST(req: Request) {
     aRisque: aRisque.length,
     montantARisque: Math.round(aRisque.reduce((s, e) => s + e.montant, 0)),
     carte: carteChaleur(scorees),
+    benford: testBenford(ecritures.map((e) => e.montant)),
     ecritures: scorees.slice(0, 300),
   });
 }
