@@ -137,7 +137,7 @@ export default function ClientsPage() {
                                     <h3 className="font-bold text-foreground text-base leading-tight mb-1 line-clamp-2">
                                         <Link href={`/clients/${client.id}`} className="hover:text-primary">{name}</Link>
                                     </h3>
-                                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{client.sector || "Secteur non renseigné"}</p>
+                                    <p className="text-xs font-medium text-muted-foreground">{client.sector || "Secteur non renseigné"}</p>
                                 </div>
 
                                 <div className="space-y-3 mb-4 relative z-10">
@@ -170,7 +170,7 @@ export default function ClientsPage() {
                                 {(client as any).portalEnabled && (
                                     <div className="flex items-center gap-2 p-2.5 bg-primary/5 border border-primary/15 rounded-xl relative z-10">
                                         <ExternalLink className="w-3 h-3 text-primary flex-shrink-0" />
-                                        <span className="text-[10px] text-primary font-bold flex-1 truncate">Portail actif</span>
+                                        <span className="text-xs text-primary font-semibold flex-1 truncate">Portail actif</span>
                                         <Link
                                             href={`/clients/${client.id}#portail`}
                                             onClick={(e) => e.stopPropagation()}
@@ -181,14 +181,14 @@ export default function ClientsPage() {
                                     </div>
                                 )}
 
-                                <div className="pt-4 border-t border-white/5 flex items-center justify-between gap-2 relative z-10">
+                                <div className="pt-4 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 relative z-10">
                                     <div className="flex gap-1">
                                         <ActionButton icon={Phone} title={client.phone ? `Appeler ${client.phone}` : "Aucun téléphone renseigné"} href={client.phone ? `tel:${client.phone}` : undefined} />
                                         <ActionButton icon={MessageSquare} title={client.phone ? "Ouvrir WhatsApp" : "Aucun téléphone renseigné"} href={client.phone ? `https://wa.me/${client.phone.replace(/\D/g, "")}` : undefined} />
                                         <Link href={`/clients/${client.id}`} title="Fiche client" className="p-2.5 rounded-xl bg-slate-800/50 text-slate-400 hover:brightness-110 hover:text-white transition-all hover:scale-110 hover:shadow-lg border border-white/5"><FileText className="w-3.5 h-3.5" /></Link>
                                     </div>
                                     <span className={cn(
-                                        "px-2.5 py-1 rounded-full text-[10px] sm:text-[10px] font-black uppercase tracking-wider border",
+                                        "shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold border",
                                         client.isActive ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-slate-700/30 text-slate-400 border-slate-600/30"
                                     )}>
                                         {client.isActive ? "Actif" : "Inactif"}
