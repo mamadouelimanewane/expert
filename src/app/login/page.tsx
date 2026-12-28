@@ -65,6 +65,8 @@ function LoginContent() {
                         ? "Email ou mot de passe incorrect."
                         : res.error === "CODE_INVALIDE"
                             ? "Code de vérification incorrect. Saisissez le code actuel de votre application, ou un code de secours."
+                            : res.error === "MOT_DE_PASSE_EXPOSE"
+                            ? "Le mot de passe de ce compte doit être changé pour des raisons de sécurité : cliquez sur « Mot de passe oublié » pour en définir un nouveau."
                             : res.error === "VERROUILLE"
                                 ? "Trop de tentatives : connexion suspendue quelques minutes. Réessayez plus tard."
                                 : res.error.startsWith("Connexion refusée")

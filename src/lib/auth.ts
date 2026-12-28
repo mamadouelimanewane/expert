@@ -7,6 +7,7 @@ import { isCabinetActif } from "./tenant";
 import { DUREE_SESSION_HEURES, ROLES_2FA_OBLIGATOIRE } from "./securite/regles";
 import { ipAutorisee } from "./securite/ip";
 import { rateLimit } from "./rate-limit";
+import { motDePasseExpose } from "./securite/comptes-exposes";
 import { effacerEchecs, journaliser, noterEchec, verifierSecondFacteur, verrouRestant } from "./securite/connexion";
 
 // Empreinte bcrypt d'une valeur qui n'est le mot de passe d'aucun compte :
@@ -81,6 +82,13 @@ async function authentifierReel(credentials: Record<string, string> | undefined,
     throw new Error(ECHEC);
   }
 
+  // Mot de passe ayant figuré en clair dans l'ancien historique du code : connexion refusée
+  // tant qu'un nouveau mot de passe n'a pas été défini (voir src/lib/securite/comptes-exposes.ts).
+  if (motDePasseExpose(user.email, user.motDePasseChangeLe)) {
+    await journaliser("MOT_DE_PASSE_EXPOSE", emailNormalise, { ip, cabinetId: user.cabinetId, userId: user.id });
+    throw new Error("MOT_DE_PASSE_EXPOSE");
+  }
+
   // A valid staff password is not sufficient without an owning cabinet.
   // Also enforce the subscription state at login; authorization is
   // rechecked on subsequent requests before tenant access is restored.
@@ -149,7 +157,7 @@ export const authOptions: NextAuthOptions = {
             if (e instanceof Error && (e.message === "CODE_REQUIS" || e.message === "CODE_INVALIDE")) throw e;
             // Verrouillage et adresse IP refusée : on le dit au lieu d'ouvrir la démonstration. Le verrou
             // s'applique à toute adresse, inscrite ou non : le signaler ne révèle pas l'existence d'un compte.
-            if (e instanceof Error && (e.message === "VERROUILLE" || e.message.startsWith("Connexion refusée"))) throw e;
+            if (e instanceof Error && (e.message === "VERROUILLE" || e.message === "MOT_DE_PASSE_EXPOSE" || e.message.startsWith("Connexion refusée"))) throw e;
             // Panne technique (base, cloisonnement…) : ce n'est pas un mot de passe faux. Pendant la phase de test,
             // on l'affiche au lieu d'ouvrir la démonstration, pour qu'elle soit vue et corrigée.
             if (e instanceof Error && e.message !== "Identifiants incorrects ou compte inactif") {
