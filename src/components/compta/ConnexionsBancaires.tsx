@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { appelApi, champ, type Message } from "./commun";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type C = { id: string; compteBanque: string; banque: string; actif: boolean; derniereReception: string | null; operationsRecues: number; adresse: string };
 
@@ -31,7 +32,7 @@ export default function ConnexionsBancaires({ clientId, signaler }: { clientId: 
       )}
       {liste.length > 0 && <table className="w-full text-xs"><tbody>{liste.map((c) => (
         <tr key={c.id} className={`border-t border-slate-100 ${c.actif ? "" : "text-slate-400"}`}><td>{c.banque}</td><td>{c.compteBanque}</td><td>{c.operationsRecues} opération(s) reçue(s){c.derniereReception && `, dernière le ${new Date(c.derniereReception).toLocaleString("fr-FR")}`}</td>
-          <td className="space-x-2 text-right"><button className="underline" onClick={() => poster({ action: "basculer", id: c.id })}>{c.actif ? "suspendre" : "réactiver"}</button><button className="underline" onClick={() => { if (confirm("Générer un nouveau secret ? L'ancien cessera de fonctionner immédiatement.")) void poster({ action: "nouveauSecret", id: c.id }); }}>nouveau secret</button></td></tr>
+          <td className="space-x-2 text-right"><button className="underline" onClick={() => poster({ action: "basculer", id: c.id })}>{c.actif ? "suspendre" : "réactiver"}</button><button className="underline" onClick={async () => { if ((await confirmer("Générer un nouveau secret ? L'ancien cessera de fonctionner immédiatement."))) void poster({ action: "nouveauSecret", id: c.id }); }}>nouveau secret</button></td></tr>
       ))}</tbody></table>}
     </div>
   );

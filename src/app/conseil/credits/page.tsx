@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Landmark, Plus } from "lucide-react";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type Dossier = { id: string; nom: string; banque: string | null; objet: string; montant: number; statut: string; pays: string; updatedAt: string };
 type Client = { id: string; companyName?: string | null; firstName?: string | null; lastName?: string | null };
@@ -66,7 +67,7 @@ export default function DossiersCreditPage() {
           <button disabled={f.pour === "client" ? !f.clientId : !f.nom} onClick={() => void creer()} className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-50">Créer le dossier</button>
         </section>
       )}
-      {dossiers === null ? <p className="text-sm text-muted-foreground">Chargement…</p> : !dossiers.length ? (
+      {dossiers === null ? <LoadingState /> : !dossiers.length ? (
         <div className="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground"><Landmark className="mx-auto mb-2 h-8 w-8" />Aucun dossier de crédit. Créez le premier avec « Nouveau dossier ».</div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-border bg-card"><table className="w-full text-sm">

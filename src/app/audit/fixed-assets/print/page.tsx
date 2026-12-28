@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // Rapport imprimable d'inventaire des immobilisations. Recharge la meme
 // liste reelle que /audit/fixed-assets (aucune donnee serialisee transmise)
@@ -72,7 +73,7 @@ export default function PrintFixedAssetsReport() {
     return () => clearTimeout(timer);
   }, [loading]);
 
-  if (loading) return <div className="p-8 text-sm">Chargement…</div>;
+  if (loading) return <LoadingState />;
 
   const foundCount = assets.filter((a) => a.status === "FOUND").length;
   const coveragePct = assets.length > 0 ? Math.round((foundCount / assets.length) * 100) : 0;

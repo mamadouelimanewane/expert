@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // Rapport de revision imprimable. Recharge le meme dossier reel que
 // /comptabilite/revision (memes sections, memes taches, meme avancement).
@@ -56,7 +57,7 @@ export default function PrintRevisionReport() {
     return () => clearTimeout(timer);
   }, [loading]);
 
-  if (loading) return <div className="p-8 text-sm">Chargement…</div>;
+  if (loading) return <LoadingState />;
 
   const alertes = sections.filter((s) => s.status === "alert").length;
   const verifiees = sections.filter((s) => s.status === "done").length;

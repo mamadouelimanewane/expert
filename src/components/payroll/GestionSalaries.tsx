@@ -5,6 +5,7 @@ import { Loader2, Pencil, Plus, Save, Trash2, Users, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
 import { MODES_PAIEMENT } from "@/lib/payroll/declarations";
+import { confirmer } from "@/components/ui/Confirmation";
 
 /**
  * Salariés et paramètres de paie d'un dossier client.
@@ -154,7 +155,7 @@ export function GestionSalaries({ clientId, onChange }: { clientId: string | nul
   };
 
   const supprimer = async (s: Salarie) => {
-    if (!confirm(`Supprimer ${s.firstName} ${s.lastName} ?`)) return;
+    if (!(await confirmer(`Supprimer ${s.firstName} ${s.lastName} ?`))) return;
     const res = await fetch(`/api/payroll/employes/${s.id}`, { method: "DELETE" });
     const data = await res.json();
     if (!res.ok) { toast.error(data.error || "Suppression impossible"); return; }

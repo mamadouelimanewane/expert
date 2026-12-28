@@ -1,6 +1,7 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type R = { don: { numero: number; date: string; donateur: string; nature: string; montant: number; devise: string; objet: string | null; affecte: boolean }; entite: { companyName: string | null; address: string | null; city: string | null; ninea: string | null } | null; deductible: boolean; error?: string };
 const NATURE: Record<string, string> = { ESPECES: "espèces", VIREMENT: "virement", CHEQUE: "chèque", MOBILE: "mobile money", NATURE: "don en nature" };
@@ -10,7 +11,7 @@ export default function RecuPage({ params }: { params: Promise<{ id: string }> }
   const { id } = use(params);
   const [r, setR] = useState<R | null>(null);
   useEffect(() => { fetch(`/api/ebnl/dons/${id}`).then((x) => x.json()).then(setR).catch(() => {}); }, [id]);
-  if (!r) return <p className="p-8">Chargement…</p>;
+  if (!r) return <LoadingState />;
   if (r.error) return <p className="p-8">{r.error}</p>;
   const e = r.entite;
   return (

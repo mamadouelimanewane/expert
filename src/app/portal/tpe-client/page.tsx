@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ExternalLink, Link2, ShieldOff, Users } from "lucide-react";
+import { confirmer } from "@/components/ui/Confirmation";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Portails clients, vue du cabinet. Cette page était une maquette (« Mamadou
@@ -41,7 +42,7 @@ export default function PortailsClientsPage() {
   };
   const action = async (c: Client, a: "regenerate" | "revoke") => {
     const texte = a === "revoke" ? `Couper le portail de ${nom(c)} ? Le lien actuel cessera immédiatement de fonctionner.` : c.portalEnabled ? `Créer un nouveau lien pour ${nom(c)} ? L'ancien lien cessera immédiatement de fonctionner.` : `Activer le portail de ${nom(c)} ?`;
-    if (!confirm(texte)) return;
+    if (!(await confirmer(texte))) return;
     setOccupe(c.id);
     const r = await fetch(`/api/clients/${c.id}/portal-link`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: a }) });
     const d = await r.json().catch(() => ({}));

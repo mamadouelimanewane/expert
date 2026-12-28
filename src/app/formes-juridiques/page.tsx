@@ -9,6 +9,7 @@ import { champ, dateFr, json } from "@/components/secteur-public/outils";
 import { Membres } from "@/components/formes/Membres";
 import { Affectation } from "@/components/formes/Affectation";
 import { Entreprenant } from "@/components/formes/Entreprenant";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Fiche = { libelle: string; famille: string; texte: string; referentiel: string; imposition: string; membres: "AUCUN" | "QUOTE_PART" | "PARTS"; affectation: string; obligations: string[] };
 type Client = { id: string; nom: string; forme: string | null; formeSaisie: string | null; fiscalRegime: string; optionIS: boolean; dateOptionIS: string | null; activiteCgu: string | null; maisonMere: string | null; dateCreation: string | null; referentiel: string; imposition: { regime: string; libelle: string }; succursale: { echeance: string; jours: number; depasse: boolean; proche: boolean } | null };
@@ -96,7 +97,7 @@ export default function FormesJuridiquesPage() {
               <select value={c.activiteCgu ?? "NEGOCE"} onChange={(e) => maj({ activiteCgu: e.target.value })} className={`${champ} mt-1 block w-full`}><option value="NEGOCE">Livraisons de biens (2 %)</option><option value="SERVICES">Prestations de services (5 %)</option></select>
             </label>}
             {(fiche.imposition === "TRANSPARENCE" || c.forme === "SUARL") && <div className="space-y-2 rounded-lg border border-border p-3">
-              <label className="flex items-center gap-2 font-medium"><input type="checkbox" checked={c.optionIS} onChange={(e) => (!e.target.checked && !confirm("L'option pour l'IS est en principe irrévocable. La retirer seulement pour corriger une erreur de saisie ?") ? null : maj({ optionIS: e.target.checked }))} /> Option pour l&apos;impôt sur les sociétés</label>
+              <label className="flex items-center gap-2 font-medium"><input type="checkbox" checked={c.optionIS} onChange={async (e) => (!e.target.checked && !(await confirmer("L'option pour l'IS est en principe irrévocable. La retirer seulement pour corriger une erreur de saisie ?")) ? null : maj({ optionIS: e.target.checked }))} /> Option pour l&apos;impôt sur les sociétés</label>
               {c.optionIS && <label className="block">Date de notification<input type="date" value={c.dateOptionIS?.slice(0, 10) ?? ""} onChange={(e) => maj({ dateOptionIS: e.target.value || null })} className={`${champ} mt-1 block w-full`} /></label>}
               <p className="text-xs text-muted-foreground">À notifier avant la fin du quatrième mois de l&apos;exercice ; définitive et irrévocable (CGI, art. 4).</p>
             </div>}

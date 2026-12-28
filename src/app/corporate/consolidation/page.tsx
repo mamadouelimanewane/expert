@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Layers, FileSpreadsheet, Building2, Calculator, CheckCircle2, ChevronRight, Upload, X, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import ImpotsDifferes from "@/components/consolidation/ImpotsDifferes";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 interface BalanceLine {
   id: string;
@@ -127,7 +128,7 @@ export default function ConsolidationPage() {
   };
 
   if (loading || !group) {
-    return <div className="p-8 text-slate-400">Chargement…</div>;
+    return <LoadingState />;
   }
 
   const totalEliminations = group.eliminations.reduce((s, e) => s + e.amount, 0);

@@ -14,6 +14,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -310,7 +311,7 @@ export default function PaymentsPage() {
             </h2>
 
             {loadingTx ? (
-              <div className="py-16 text-center text-sm text-slate-500">Chargement…</div>
+              <LoadingState />
             ) : transactions.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-white/10 py-16 text-center">
                 <XCircle className="h-8 w-8 text-slate-600" />

@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Printer } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { champ, f, json } from "@/components/secteur-public/outils";
+import { LoadingState } from "@/components/ui/LoadingState";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Ligne = { nom: string; quotePart?: number; operations?: number; montant: number };
 type Details = { lignes?: Ligne[]; reserve?: number; interets?: Ligne[]; ristournes?: Ligne[]; report?: number; parametres?: { reservePct: number; tauxInteretParts: number; ristournePct: number } };
@@ -22,13 +24,13 @@ export function Affectation({ clientId, nom, exercice, role }: { clientId: strin
   }, [clientId, exercice]);
   useEffect(() => { charger(); }, [charger]);
   const enregistrer = async (valider: boolean) => {
-    if (valider && !confirm("Valider l'affectation ? Elle ne pourra plus être modifiée pour cet exercice.")) return;
+    if (valider && !(await confirmer("Valider l'affectation ? Elle ne pourra plus être modifiée pour cet exercice."))) return;
     try {
       await json("/api/formes/affectation", { method: "POST", body: JSON.stringify({ clientId, exercice, resultat: Number(resultat) || 0, valider, ...(d?.mode === "RISTOURNE" ? { parametres: { reservePct: Number(p.reservePct) || 0, tauxInteretParts: Number(p.tauxInteretParts) || 0, ristournePct: Number(p.ristournePct) || 0 }, operations: Object.fromEntries(Object.entries(ops).map(([k, v]) => [k, Number(v) || 0])) } : {}) }) });
       toast.success(valider ? "Affectation validée" : "Calcul enregistré"); charger();
     } catch (e) { toast.error((e as Error).message); }
   };
-  if (!d) return <p className="apix-card p-6 text-sm text-muted-foreground">Chargement…</p>;
+  if (!d) return <LoadingState />;
   const e = d.enregistree;
   const verrou = !!e?.validee;
   return (

@@ -7,6 +7,7 @@ import * as XLSX from "xlsx";
 import { UploadCloud, FileSpreadsheet, CheckCircle2, AlertTriangle, Trash2, ArrowRight, X, ScanLine, Plus, Loader2, Sparkles, BookOpen, LockKeyhole, LockKeyholeOpen } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { confirmer } from "@/components/ui/Confirmation";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Import d'une balance générale (CSV / Excel).
@@ -252,7 +253,7 @@ export default function ImportBalancePage() {
 
     const supprimer = async (p: string) => {
         if (verrou?.lockedAt && p === periode) { toast.error("Cette période est verrouillée."); return; }
-        if (!window.confirm(`Supprimer la balance ${p} ? Les états financiers de cette période reviendront au journal d'écritures.`)) return;
+        if (!(await confirmer(`Supprimer la balance ${p} ? Les états financiers de cette période reviendront au journal d'écritures.`))) return;
         const r = await fetch(`/api/comptabilite/balance?clientId=${clientId}&periode=${p}`, { method: "DELETE" });
         if (r.ok) { toast.success("Balance supprimée"); setExistantes((x) => x.filter((b) => b.periode !== p)); }
         else toast.error("Suppression impossible");

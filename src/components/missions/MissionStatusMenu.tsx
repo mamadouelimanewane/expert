@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { MoreVertical, ExternalLink, Play, CheckCircle2, Eye, XCircle, RotateCcw } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { confirmer } from "@/components/ui/Confirmation";
 
 export type StatutMission = "DRAFT" | "IN_PROGRESS" | "PENDING_REVIEW" | "COMPLETED" | "CANCELLED";
 
@@ -67,7 +68,7 @@ export function MissionStatusMenu({ id, statut }: { id: string; statut: StatutMi
     }, [open]);
 
     const appliquer = async (s: StatutMission) => {
-        if (s === "CANCELLED" && !window.confirm("Annuler cette mission ? Les temps et factures déjà rattachés sont conservés.")) return;
+        if (s === "CANCELLED" && !(await confirmer("Annuler cette mission ? Les temps et factures déjà rattachés sont conservés."))) return;
         setBusy(true);
         try {
             if (await changerStatut(id, s)) { setOpen(false); router.refresh(); }

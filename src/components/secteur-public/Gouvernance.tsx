@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Check, Plus, Printer, Save, X } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { champ, dateFr, json } from "./outils";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type Fiche = { statutsConformes: boolean; dateMiseConformite: string | null; organeDeliberant: boolean; administrateursIndependants: number; representantsSalaries: number; comiteAudit: boolean; comiteRemuneration: boolean; commissaireAuxComptes: string | null; controleInterne: boolean; controleGestion: boolean; auditInterne: boolean; contratPerformance: boolean; notes: string | null };
 type Reunion = { id: string; organe: string; date: string; objet: string; pvSigne: boolean };
@@ -23,7 +24,7 @@ export function Gouvernance({ clientId, exercice, nom }: { clientId: string; exe
   const enregistrer = async () => { try { await json("/api/secteur-public/gouvernance", { method: "PUT", body: JSON.stringify({ clientId, ...fiche }) }); toast.success("Fiche de gouvernance enregistrée"); charger(); } catch (e) { toast.error((e as Error).message); } };
   const ajouterReunion = async () => { try { await json("/api/secteur-public/reunions", { method: "POST", body: JSON.stringify({ clientId, ...r }) }); setR({ ...r, objet: "" }); charger(); } catch (e) { toast.error((e as Error).message); } };
   const basculerPv = async (x: Reunion) => { try { await json("/api/secteur-public/reunions", { method: "PATCH", body: JSON.stringify({ id: x.id, pvSigne: !x.pvSigne }) }); charger(); } catch (e) { toast.error((e as Error).message); } };
-  if (!d) return <p className="apix-card p-6 text-sm text-muted-foreground">Chargement…</p>;
+  if (!d) return <LoadingState />;
 
   return (
     <div className="grid gap-6 lg:grid-cols-3">

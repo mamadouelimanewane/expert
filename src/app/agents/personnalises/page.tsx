@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Loader2, Play, Trash2, Wand2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { BIBLIOTHEQUE_AGENTS, DOMAINES_AGENTS } from "@/lib/agents/bibliotheque";
+import { confirmer } from "@/components/ui/Confirmation";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Agents personnalisés : le cabinet écrit ses propres agents en langage
@@ -56,7 +57,7 @@ export default function AgentsPersonnalisesPage() {
   };
 
   const supprimer = async (a: Agent) => {
-    if (!confirm(`Supprimer l'agent « ${a.nom} » ?`)) return;
+    if (!(await confirmer(`Supprimer l'agent « ${a.nom} » ?`))) return;
     await fetch(`/api/agents/personnalises/${a.id}`, { method: "DELETE" });
     charger();
   };

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { appeler, dt, dth } from "./outils";
+import { LoadingState } from "@/components/ui/LoadingState";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Ticket = { id: string; numero: number; cabinetId: string; cabinet: string; auteurNom: string; sujet: string; categorie: string; priorite: string; statut: string; assigneA: string | null; createdAt: string; updatedAt: string; enRetard: boolean; satisfaction: number | null };
 type Liste = { tickets: Ticket[]; stats: { ouverts: number; crees30j: number; resolus30j: number; delaiPremiereReponseH: number | null }; categories: Record<string, string>; priorites: Record<string, string>; statuts: Record<string, string> };
@@ -32,7 +34,7 @@ function Tickets({ setMsg }: { setMsg: (m: string) => void }) {
   const ouvrir = async (id: string) => { const r = await appeler<Detail>(`/api/backoffice/support?vue=ticket&id=${id}`); if (r.ok) setD(r.d); };
   useEffect(() => { void charger(); }, [charger]);
   const agir = async (corps: object) => { const r = await appeler("/api/backoffice/support", corps); setMsg(r.d.message ?? r.d.error ?? ""); if (d) void ouvrir(d.ticket.id); void charger(); return r.ok; };
-  if (!l) return <p>Chargement…</p>;
+  if (!l) return <LoadingState />;
   return (
     <div className="space-y-3">
       <div className="grid gap-2 md:grid-cols-4">{[["Tickets ouverts", l.stats.ouverts], ["Créés (30 j)", l.stats.crees30j], ["Résolus (30 j)", l.stats.resolus30j], ["1re réponse en moyenne", l.stats.delaiPremiereReponseH === null ? "—" : `${l.stats.delaiPremiereReponseH} h`]].map(([t, v]) => <div key={t as string} className="rounded-xl border bg-white p-3"><div className="text-xs text-slate-500">{t}</div><div className="text-2xl font-bold">{v}</div></div>)}</div>
@@ -75,7 +77,7 @@ function Annonces({ setMsg }: { setMsg: (m: string) => void }) {
   const charger = useCallback(async () => { const r = await appeler<NonNullable<typeof d>>("/api/backoffice/support?vue=annonces"); if (r.ok) setD(r.d); }, []);
   useEffect(() => { void charger(); }, [charger]);
   const agir = async (corps: object) => { const r = await appeler("/api/backoffice/support", corps); setMsg(r.d.message ?? r.d.error ?? ""); void charger(); return r.ok; };
-  if (!d) return <p>Chargement…</p>;
+  if (!d) return <LoadingState />;
   const iso = (v: string) => (v ? new Date(v).toISOString() : null);
   return (
     <div className="space-y-3">
@@ -83,7 +85,7 @@ function Annonces({ setMsg }: { setMsg: (m: string) => void }) {
         <h3 className="font-semibold">Mode maintenance {d.maintenance.active ? "— ACTIF" : ""}</h3>
         <p className="text-xs text-slate-600">Passe tous les cabinets en lecture seule : ils consultent leurs données mais aucun enregistrement n&apos;est accepté. Un bandeau les prévient et la page de statut publique l&apos;affiche. À utiliser pour une opération sur la base ou une migration.</p>
         {d.maintenance.active ? <><p>{d.maintenance.message || "(sans message)"}{d.maintenance.fin ? ` — fin prévue ${dth(d.maintenance.fin)}` : ""}</p><button className="rounded bg-slate-900 px-3 py-1 text-white" onClick={() => void agir({ action: "maintenance", active: false })}>Lever la maintenance</button></>
-          : <div className="flex flex-wrap gap-2"><input className="min-w-72 flex-1 rounded border p-1" placeholder="Message affiché aux cabinets" value={m.message} onChange={(e) => setM({ ...m, message: e.target.value })} /><label className="text-xs">Fin prévue <input type="datetime-local" className="rounded border p-1" value={m.fin} onChange={(e) => setM({ ...m, fin: e.target.value })} /></label><button className="rounded bg-blue-700 px-3 py-1 text-white" onClick={() => { if (confirm("Passer toute la plateforme en lecture seule ?")) void agir({ action: "maintenance", active: true, message: m.message, fin: iso(m.fin) }); }}>Activer la maintenance</button></div>}
+          : <div className="flex flex-wrap gap-2"><input className="min-w-72 flex-1 rounded border p-1" placeholder="Message affiché aux cabinets" value={m.message} onChange={(e) => setM({ ...m, message: e.target.value })} /><label className="text-xs">Fin prévue <input type="datetime-local" className="rounded border p-1" value={m.fin} onChange={(e) => setM({ ...m, fin: e.target.value })} /></label><button className="rounded bg-blue-700 px-3 py-1 text-white" onClick={async () => { if ((await confirmer("Passer toute la plateforme en lecture seule ?"))) void agir({ action: "maintenance", active: true, message: m.message, fin: iso(m.fin) }); }}>Activer la maintenance</button></div>}
       </section>
 
       <section className="rounded border bg-white p-4 space-y-2">
@@ -105,7 +107,7 @@ function Annonces({ setMsg }: { setMsg: (m: string) => void }) {
         <table className="w-full text-xs"><tbody>{d.annonces.map((a) => <tr key={a.id} className="border-t align-top"><td className="py-1.5">{dt(a.debut)}{a.fin ? ` → ${dt(a.fin)}` : ""}</td><td>{a.type.toLowerCase()}{a.statutIncident ? ` (${a.statutIncident.toLowerCase().replace("_", " ")})` : ""}</td><td><b>{a.titre}</b><div className="text-slate-500">{a.message}</div>{a.suivi?.map((s, i) => <div key={i} className="text-slate-500">· {dth(s.date)} {s.texte}</div>)}</td><td>{a.cible.toLowerCase()}{a.publique ? " · public" : ""}</td><td>{a.active ? "active" : "retirée"}</td>
           <td className="space-x-2 whitespace-nowrap"><button className="underline" onClick={() => setF({ id: a.id, titre: a.titre, message: a.message, type: a.type, cible: a.cible, cabinetCible: a.cabinetCible ?? "", fin: a.fin ? a.fin.slice(0, 16) : "", active: a.active, publique: a.publique })}>modifier</button>
             <button className="underline" onClick={() => void agir({ action: "annonce", id: a.id, titre: a.titre, message: a.message, type: a.type, cible: a.cible, cabinetCible: a.cabinetCible, debut: a.debut, fin: a.fin, active: !a.active, publique: a.publique, statutIncident: a.statutIncident })}>{a.active ? "retirer" : "réactiver"}</button>
-            {a.type === "INCIDENT" && a.statutIncident !== "RESOLU" && <button className="underline" onClick={() => { const t = prompt("Point de situation (visible des cabinets) :"); if (!t) return; const statut = confirm("L'incident est-il résolu ? (OK = résolu, Annuler = toujours en cours)") ? "RESOLU" : "SURVEILLANCE"; void agir({ action: "suivi", id: a.id, texte: t, statutIncident: statut }); }}>point de situation</button>}</td></tr>)}{!d.annonces.length && <tr><td className="text-slate-500">Aucune annonce.</td></tr>}</tbody></table>
+            {a.type === "INCIDENT" && a.statutIncident !== "RESOLU" && <button className="underline" onClick={async () => { const t = prompt("Point de situation (visible des cabinets) :"); if (!t) return; const statut = (await confirmer("L'incident est-il résolu ? (OK = résolu, Annuler = toujours en cours)")) ? "RESOLU" : "SURVEILLANCE"; void agir({ action: "suivi", id: a.id, texte: t, statutIncident: statut }); }}>point de situation</button>}</td></tr>)}{!d.annonces.length && <tr><td className="text-slate-500">Aucune annonce.</td></tr>}</tbody></table>
         <p className="mt-2 text-xs text-slate-500">Page de statut publique : <a className="underline" href="/statut" target="_blank" rel="noreferrer">/statut</a></p>
       </section>
     </div>
@@ -116,7 +118,7 @@ function Avis() {
   type A = { nps: { score: number | null; promoteurs: number; passifs: number; detracteurs: number }; npsTotal: { score: number | null }; satisfactionSupport: number | null; notesSupport: number; avis: { id: string; cabinet: string; note: number; commentaire: string | null; createdAt: string }[] };
   const [d, setD] = useState<A | null>(null);
   useEffect(() => { void appeler<A>("/api/backoffice/support?vue=avis").then((r) => r.ok && setD(r.d)); }, []);
-  if (!d) return <p>Chargement…</p>;
+  if (!d) return <LoadingState />;
   return (
     <div className="space-y-3">
       <div className="grid gap-2 md:grid-cols-4">{[["NPS (90 jours)", d.nps.score ?? "—", `${d.nps.promoteurs} promoteurs, ${d.nps.passifs} passifs, ${d.nps.detracteurs} détracteurs`], ["NPS (depuis le début)", d.npsTotal.score ?? "—", "de −100 à +100"], ["Satisfaction support", d.satisfactionSupport === null ? "—" : `${d.satisfactionSupport}/5`, `${d.notesSupport} ticket(s) noté(s)`], ["Avis reçus", d.avis.length, "administrateurs des cabinets"]].map(([t, v, s]) => <div key={t as string} className="rounded-xl border bg-white p-3"><div className="text-xs text-slate-500">{t}</div><div className="text-2xl font-bold">{v}</div><div className="text-xs text-slate-500">{s}</div></div>)}</div>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { appelApi, champ, type Message } from "./commun";
 import DroitsDossier from "./DroitsDossier";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type Params = { comptes: Record<string, string>; tauxTVA: number; seuils: { joursTiersAnciens: number; tvaMin: number; tvaMax: number }; planStrict: boolean; fiscalite: { prorata: number; regimeTVA: "DEBITS" | "ENCAISSEMENTS"; tauxRetenues: Record<string, number> } };
 type Compte = { id: string; numero: string; intitule: string; actif: boolean };
@@ -34,7 +35,7 @@ export default function OngletParametres({ clientId, signaler, surChangement }: 
     if (d) { signaler({ ok: true, texte: ok.replace("{n}", String(d.ajoutes ?? "")) }); void charger(); surChangement(); }
   };
 
-  if (!p) return <p className="text-sm text-slate-500">Chargement…</p>;
+  if (!p) return <LoadingState />;
   const liste = plan.filter((c) => !filtre || c.numero.startsWith(filtre) || c.intitule.toLowerCase().includes(filtre.toLowerCase()));
   return (
     <div className="space-y-4">

@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // Rapport imprimable du simulateur de droits de douane. Recalcule les memes
 // formules reelles que /douanes/simulateur a partir des parametres transmis
@@ -93,7 +94,7 @@ function PrintSimulateurInner() {
 
 export default function PrintSimulateurPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-sm">Chargement…</div>}>
+    <Suspense fallback={<LoadingState />}>
       <PrintSimulateurInner />
     </Suspense>
   );

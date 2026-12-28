@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Printer } from "lucide-react";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type Bulletin = { id: string; periodId: string; grossSalary: number; netSalary: number; netAPayer: number | null; taxes: number; employeeSocials: number; bonuses: number; paiementStatut: string; paiementLe: string | null; period: { periodName: string; mois: string | null } };
 type D = {
@@ -28,7 +29,7 @@ export default function SalariePage() {
   }, [employeeId]);
   const derniers = useMemo(() => (d?.bulletins ?? []).filter((b) => b.period.mois).slice(0, nbMois), [d, nbMois]);
   if (erreur) return <p className="p-8 text-sm text-red-700">{erreur}</p>;
-  if (!d) return <p className="p-8 text-sm">Chargement…</p>;
+  if (!d) return <LoadingState />;
   const e = d.employe, c = e.client;
   const employeur = c.companyName || `${c.firstName ?? ""} ${c.lastName ?? ""}`.trim();
   const ident = c.ninea ? `NINEA ${c.ninea}` : c.ifu ? `IFU ${c.ifu}` : c.rccm ? `RCCM ${c.rccm}` : "";

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CalendarClock, Loader2, Pause, Play, Trash2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { SelecteurDossier, useDossiers } from "@/components/agents/commun";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Mission = { id: string; nom: string; agent: string; portee: string; clientId: string | null; frequence: string; redaction: boolean; destinataires: string[]; actif: boolean; prochainLancementAt: string; dernierLancementAt: string | null; dernierRunId: string | null; derniereErreur: string | null };
 type Utilisateur = { id: string; firstName: string | null; lastName: string | null; email: string };
@@ -38,7 +39,7 @@ export default function MissionsPage() {
     } finally { setOccupe(""); }
   };
   const action = async (m: Mission, quoi: "lancer" | "basculer" | "supprimer") => {
-    if (quoi === "supprimer" && !window.confirm(`Supprimer la mission « ${m.nom} » ? Les rapports déjà produits sont conservés.`)) return;
+    if (quoi === "supprimer" && !(await confirmer(`Supprimer la mission « ${m.nom} » ? Les rapports déjà produits sont conservés.`))) return;
     setOccupe(m.id);
     try {
       const r = quoi === "lancer" ? await fetch("/api/agents/missions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: m.id, lancer: true }) })

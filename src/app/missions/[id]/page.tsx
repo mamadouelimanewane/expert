@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { cn } from "@/lib/utils";
 import { changerStatut, LIBELLES, TRANSITIONS, type StatutMission } from "@/components/missions/MissionStatusMenu";
+import { confirmer } from "@/components/ui/Confirmation";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Fiche mission : statut (transitions contrôlées), échéance, budget, temps,
@@ -66,7 +67,7 @@ export default function MissionDetailPage() {
     useEffect(() => { charger(); }, [charger]);
 
     const appliquerStatut = async (s: StatutMission) => {
-        if (s === "CANCELLED" && !window.confirm("Annuler cette mission ? Les temps et factures déjà rattachés sont conservés.")) return;
+        if (s === "CANCELLED" && !(await confirmer("Annuler cette mission ? Les temps et factures déjà rattachés sont conservés."))) return;
         setBusy(true);
         try { if (await changerStatut(id, s)) { await charger(); router.refresh(); } } finally { setBusy(false); }
     };

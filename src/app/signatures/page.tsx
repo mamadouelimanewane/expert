@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Copy, Loader2, PenLine, RotateCw, Send, ShieldCheck, X } from "lucide-react";
 import { toast } from "@/lib/toast";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // Signature électronique : le cabinet envoie un document ou un texte, le
 // signataire reçoit un lien et signe après vérification d'un code par e-mail.
@@ -109,7 +110,7 @@ export default function SignaturesPage() {
       </div>
 
       <div className="apix-card overflow-x-auto">
-        {chargement ? <p className="p-6 text-sm text-muted-foreground">Chargement…</p> : demandes.length === 0 ? <p className="p-6 text-sm text-muted-foreground">Aucune demande de signature pour l'instant.</p> : (
+        {chargement ? <LoadingState /> : demandes.length === 0 ? <p className="p-6 text-sm text-muted-foreground">Aucune demande de signature pour l'instant.</p> : (
           <table className="w-full text-sm">
             <thead><tr className="text-left text-muted-foreground border-b border-border"><th className="p-3">Document</th><th className="p-3">Signataire</th><th className="p-3">État</th><th className="p-3">Preuve</th><th className="p-3"></th></tr></thead>
             <tbody>

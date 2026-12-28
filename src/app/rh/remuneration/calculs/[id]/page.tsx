@@ -4,6 +4,7 @@ import { Fragment, use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { appel, bouton, boutonSec, champ, dateFr, EnteteRH, fcfa, Message } from "@/components/rh/ui";
 import { INDICATEURS, type Definition, type LigneCalcul } from "@/lib/rh/remuneration";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Resultat = { userId: string; nom: string; indicateurs: Record<string, number>; lignes: LigneCalcul[]; brut: number; total: number; final: number; notes: string[]; prelevements?: number; solde?: number; ajustement?: { montant: number; motif: string } };
 type Res = { resultats: Resultat[]; total: number; enveloppe: number | null; cabinet: { encaisse: number; facture: number }; avertissements: string[] };
@@ -113,9 +114,9 @@ export default function CalculRemunerationPage({ params }: { params: Promise<{ i
 
       <div className="flex flex-wrap gap-2 print:hidden">
         {brouillon && <button className={bouton} disabled={ajustIncomplet} onClick={() => void action({ action: "RECALCULER", saisies: s }, "Calcul mis à jour avec les données les plus récentes.")}>Recalculer avec les saisies</button>}
-        {brouillon && <button className={bouton} onClick={() => { if (window.confirm("Valider ce calcul ? Il ne pourra plus être modifié.")) void action({ action: "VALIDER" }, "Calcul validé."); }}>Valider</button>}
+        {brouillon && <button className={bouton} onClick={async () => { if ((await confirmer("Valider ce calcul ? Il ne pourra plus être modifié."))) void action({ action: "VALIDER" }, "Calcul validé."); }}>Valider</button>}
         {["VALIDE", "REPORTE_EN_PAIE"].includes(c.statut) && !associes && <button className={bouton} onClick={() => void action({ action: "REPORTER_PAIE" }, "Primes prêtes à reporter dans la paie du dossier interne.")}>{c.statut === "VALIDE" ? "Reporter dans la paie" : "Revoir le report en paie"}</button>}
-        {["BROUILLON", "VALIDE"].includes(c.statut) && <button className={boutonSec} onClick={() => { if (window.confirm("Annuler ce calcul ?")) void action({ action: "ANNULER" }, "Calcul annulé."); }}>Annuler le calcul</button>}
+        {["BROUILLON", "VALIDE"].includes(c.statut) && <button className={boutonSec} onClick={async () => { if ((await confirmer("Annuler ce calcul ?"))) void action({ action: "ANNULER" }, "Calcul annulé."); }}>Annuler le calcul</button>}
         <button className={boutonSec} onClick={exporter}>Exporter (CSV)</button>
         <button className={boutonSec} onClick={() => window.print()}>Imprimer</button>
       </div>

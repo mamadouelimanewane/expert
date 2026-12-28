@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Printer } from "lucide-react";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // Certificat d'utilisateur Cabinet 360, imprimable, quand les 10 parcours sont validés.
 export function Certificat({ PARCOURS, DUREE_TOTALE_MINUTES }: { PARCOURS: { id: string; titre: string }[]; DUREE_TOTALE_MINUTES: number }) {
   const [d, setD] = useState<{ nom: string; certifieLe: string | null; meilleursScores: Record<string, number> } | null>(null);
   useEffect(() => { fetch("/api/academie").then((r) => r.json()).then(setD).catch(() => {}); }, []);
-  if (!d) return <p className="p-8 text-sm">Chargement…</p>;
+  if (!d) return <LoadingState />;
   if (!d.certifieLe) return <div className="p-8 space-y-3"><p>Le certificat sera disponible quand les {PARCOURS.length} parcours seront validés.</p><Link href="/academie" className="underline">Retour à l&apos;Académie</Link></div>;
   const moyenne = Math.round(PARCOURS.reduce((s, p) => s + (d.meilleursScores[p.id] ?? 0), 0) / PARCOURS.length);
   return (

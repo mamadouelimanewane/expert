@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { appelApi, champ, type Message } from "./commun";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Regle = { id: string; clientId: string | null; motif: string; sens: string; compte: string; tauxTVA: number; libelle: string | null; priorite: number; utilisations: number; actif: boolean };
 type Proposition = { motif: string; sens: string; compte: string; occurrences: number };
@@ -32,7 +33,7 @@ export default function ReglesBancaires({ clientId, signaler, surChangement }: {
         </div>
         {props.length > 0 && <div className="text-xs bg-emerald-50 rounded p-2">Règles suggérées d&apos;après vos rapprochements : {props.map((p) => <button key={p.motif + p.sens} className="ml-2 underline text-emerald-700" onClick={() => poster({ action: "creer", motif: p.motif, sens: p.sens, compte: p.compte }, `Règle « ${p.motif} » → ${p.compte} créée.`)}>« {p.motif} » → {p.compte} ({p.occurrences} fois)</button>)}</div>}
         <table className="w-full text-xs"><thead><tr className="text-left text-slate-500"><th>Motif</th><th>Sens</th><th>Compte</th><th>TVA</th><th>Portée</th><th>Utilisée</th><th /></tr></thead>
-          <tbody>{regles.map((r) => <tr key={r.id} className={`border-t border-slate-100 ${r.actif ? "" : "text-slate-400"}`}><td>{r.motif}</td><td>{({ IN: "entrées", OUT: "sorties", TOUS: "tous" } as Record<string, string>)[r.sens]}</td><td>{r.compte}</td><td>{r.tauxTVA ? `${r.tauxTVA} %` : "—"}</td><td>{r.clientId ? "dossier" : "cabinet"}</td><td>{r.utilisations}</td><td className="space-x-2"><button className="underline" onClick={() => poster({ action: "basculer", id: r.id }, r.actif ? "Règle suspendue." : "Règle réactivée.")}>{r.actif ? "suspendre" : "réactiver"}</button><button className="underline text-red-600" onClick={() => { if (confirm("Supprimer cette règle ?")) void poster({ action: "supprimer", id: r.id }, "Règle supprimée."); }}>supprimer</button></td></tr>)}
+          <tbody>{regles.map((r) => <tr key={r.id} className={`border-t border-slate-100 ${r.actif ? "" : "text-slate-400"}`}><td>{r.motif}</td><td>{({ IN: "entrées", OUT: "sorties", TOUS: "tous" } as Record<string, string>)[r.sens]}</td><td>{r.compte}</td><td>{r.tauxTVA ? `${r.tauxTVA} %` : "—"}</td><td>{r.clientId ? "dossier" : "cabinet"}</td><td>{r.utilisations}</td><td className="space-x-2"><button className="underline" onClick={() => poster({ action: "basculer", id: r.id }, r.actif ? "Règle suspendue." : "Règle réactivée.")}>{r.actif ? "suspendre" : "réactiver"}</button><button className="underline text-red-600" onClick={async () => { if ((await confirmer("Supprimer cette règle ?"))) void poster({ action: "supprimer", id: r.id }, "Règle supprimée."); }}>supprimer</button></td></tr>)}
             {!regles.length && <tr><td colSpan={7} className="text-slate-500 py-2">Aucune règle pour l&apos;instant.</td></tr>}</tbody></table>
       </>}
     </div>

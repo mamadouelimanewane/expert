@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type P = { id: string; cabinet: string; offre: string; periodicite: string; utilisateurs: number; montant: number; statut: string; message: string | null; referenceExterne: string; createdAt: string; numeroRecu?: string | null; modeReglement?: string | null; annuleMotif?: string | null };
 const MODES: Record<string, string> = { EN_LIGNE: "en ligne", VIREMENT: "virement", ESPECES: "espèces", CHEQUE: "chèque", MOBILE_MONEY: "Mobile Money" };
@@ -29,7 +30,7 @@ export function AdminAbonnements() {
           <label className="text-xs text-gray-500">Mode<select className="block w-full border rounded px-2 py-1" value={hl.mode} onChange={(e) => setHl({ ...hl, mode: e.target.value })}>{["VIREMENT", "ESPECES", "CHEQUE", "MOBILE_MONEY"].map((m) => <option key={m} value={m}>{MODES[m]}</option>)}</select></label>
           <label className="text-xs text-gray-500">Référence (remise, chèque…)<input className="block w-full border rounded px-2 py-1" value={hl.reference} onChange={(e) => setHl({ ...hl, reference: e.target.value })} /></label>
         </div>
-        <button className="mt-2 rounded bg-emerald-700 px-3 py-1.5 text-white disabled:opacity-50" disabled={!hl.cabinetId} onClick={() => { if (window.confirm("Enregistrer ce règlement, émettre le reçu et activer l'abonnement ?")) void action({ action: "horsLigne", cabinetId: hl.cabinetId, offre: hl.offre, periodicite: hl.periodicite, utilisateurs: Number(hl.utilisateurs) || 1, ...(hl.montant ? { montant: Number(hl.montant) } : {}), mode: hl.mode, ...(hl.reference ? { reference: hl.reference } : {}) }, "Règlement enregistré."); }}>Enregistrer et émettre le reçu</button>
+        <button className="mt-2 rounded bg-emerald-700 px-3 py-1.5 text-white disabled:opacity-50" disabled={!hl.cabinetId} onClick={async () => { if ((await confirmer("Enregistrer ce règlement, émettre le reçu et activer l'abonnement ?"))) void action({ action: "horsLigne", cabinetId: hl.cabinetId, offre: hl.offre, periodicite: hl.periodicite, utilisateurs: Number(hl.utilisateurs) || 1, ...(hl.montant ? { montant: Number(hl.montant) } : {}), mode: hl.mode, ...(hl.reference ? { reference: hl.reference } : {}) }, "Règlement enregistré."); }}>Enregistrer et émettre le reçu</button>
       </details>
       {msg && <p className="text-sm bg-gray-100 rounded p-2">{msg}</p>}
       {d.demandesOrdre.length > 0 && <div className="rounded border bg-white p-3 text-sm"><h3 className="font-semibold mb-1">Demandes « cabinet inscrit à l&apos;Ordre »</h3>{d.demandesOrdre.map((x) => <div key={x.id} className="flex gap-3 items-center border-t py-1"><span className="flex-1">{x.raisonSociale || x.nom} — n° {x.numeroOrdre ?? "?"} (le {new Date(x.ordreDemandeAt).toLocaleDateString("fr-FR")})</span><button className="underline text-emerald-700" onClick={() => action({ action: "ordre", cabinetId: x.id, accorde: true }, "Inscription vérifiée.")}>vérifiée</button><button className="underline text-red-600" onClick={() => action({ action: "ordre", cabinetId: x.id, accorde: false }, "Demande refusée.")}>refuser</button></div>)}</div>}

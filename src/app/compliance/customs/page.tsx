@@ -13,6 +13,7 @@ import {
     Printer,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Contentieux douanier.
@@ -309,7 +310,7 @@ Fait à ${pays.city}, le ${date}`;
 
                     <div className="space-y-3">
                         {chargement ? (
-                            <p className="text-sm text-slate-500">Chargement…</p>
+                            <LoadingState />
                         ) : dossiers.length === 0 ? (
                             <p className="text-sm text-slate-500">Aucun contentieux douanier enregistré.</p>
                         ) : (

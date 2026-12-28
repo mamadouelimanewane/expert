@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { json } from "./outils";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type Entite = { id: string; nom: string; libelleType: string; regime: string; tutelle: string | null; scoreGouvernance: number; alertes: number; recosOuvertes: number; recosEnRetard: number; tauxEngagement: number | null; tauxRecouvrement: number | null };
 
@@ -9,7 +10,7 @@ type Entite = { id: string; nom: string; libelleType: string; regime: string; tu
 export function Portefeuille({ exercice, ouvrir }: { exercice: number; ouvrir: (id: string) => void }) {
   const [entites, setEntites] = useState<Entite[] | null>(null);
   useEffect(() => { json(`/api/secteur-public/portefeuille?exercice=${exercice}`).then((d) => setEntites(d.entites)).catch(() => setEntites([])); }, [exercice]);
-  if (!entites) return <p className="apix-card p-6 text-sm text-muted-foreground">Chargement…</p>;
+  if (!entites) return <LoadingState />;
   if (!entites.length) return <p className="apix-card p-6 text-sm text-muted-foreground">Aucune entité publique pour l'instant. Choisissez un client ci-dessus et indiquez sa catégorie (établissement public, agence, société nationale ou société à participation publique majoritaire).</p>;
   const couleur = (s: number) => (s >= 80 ? "text-[#15803D]" : s >= 50 ? "text-[#B45309]" : "text-[#B91C1C]");
   return (

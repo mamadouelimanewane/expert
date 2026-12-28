@@ -7,6 +7,7 @@ import { ArrowLeft, CheckCircle2, AlertTriangle, XCircle, Loader2, Sparkles, Sav
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { STATUTS, TYPES_MISSION, TYPES_PIECE, calculOffreFinanciere, type StatutAO, type LigneFinanciere } from "@/lib/appels-offres/regles";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Facteur = { critere: string; points: number; max: number; detail: string; bloquant?: boolean };
 type LigneConf = { libelle: string; type: string; fournie?: boolean; etat: string; piece: { libelle: string; expireLe: string | null } | null };
@@ -213,7 +214,7 @@ function Technique({ d, recharger, maj }: { d: Donnees; recharger: () => void; m
   useEffect(() => { setSections(d.appelOffre.offreTechnique?.sections ?? []); }, [d.appelOffre.offreTechnique]);
 
   const rediger = async () => {
-    if (sections.length && !confirm("Remplacer l'offre technique actuelle par une nouvelle version rédigée par l'IA ?")) return;
+    if (sections.length && !(await confirmer("Remplacer l'offre technique actuelle par une nouvelle version rédigée par l'IA ?"))) return;
     setRedaction(true);
     try {
       const r = await fetch(`/api/appels-offres/${d.appelOffre.id}/rediger`, { method: "POST" });

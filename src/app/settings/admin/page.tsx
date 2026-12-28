@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Users, ShieldCheck, Lock, UserPlus, Settings, ShieldAlert, AlertTriangle, Loader2, CheckCircle2, Power } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { confirmer } from "@/components/ui/Confirmation";
 
 interface UserAccount {
     id: string;
@@ -308,7 +309,7 @@ export default function UsersSettingsPage() {
                                                 type="button"
                                                 disabled={busyUserId === user.id}
                                                 onClick={async () => {
-                                                    if (!confirm(`Réinitialiser la double authentification de ${user.name} ? À utiliser s'il a perdu son téléphone : il la réactivera à sa prochaine connexion.`)) return;
+                                                    if (!(await confirmer(`Réinitialiser la double authentification de ${user.name} ? À utiliser s'il a perdu son téléphone : il la réactivera à sa prochaine connexion.`))) return;
                                                     const r = await fetch(`/api/admin/users/${user.id}/double-auth`, { method: "DELETE" });
                                                     const d = await r.json();
                                                     if (r.ok) afficherFeedback(`Double authentification de ${user.name} réinitialisée.`); else setUsersError(d.error);

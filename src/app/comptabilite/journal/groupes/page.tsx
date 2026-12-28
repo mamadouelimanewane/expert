@@ -2,6 +2,8 @@
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { LoadingState } from "@/components/ui/LoadingState";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Client = { id: string; name: string };
 type Groupe = { id: string; nom: string; meneId: string | null; societes: { id: string; nom: string }[] };
@@ -45,7 +47,7 @@ function Groupes() {
         <label>Groupe<br /><select className={champ} value={actif} onChange={(e) => setActif(e.target.value)}>{groupes.map((g) => <option key={g.id} value={g.id}>{g.nom}</option>)}</select></label>
         <label>Exercice<br /><input type="number" className={`${champ} w-24`} value={exercice} onChange={(e) => setExercice(Number(e.target.value))} /></label>
         {actif && <button className="underline" onClick={() => { const g = groupes.find((x) => x.id === actif); if (g) setForm({ id: g.id, nom: g.nom, societes: g.societes.map((s) => s.id), meneId: g.meneId ?? "" }); }}>modifier ce groupe</button>}
-        {actif && <button className="underline text-red-600" onClick={async () => { if (confirm("Supprimer ce groupe ? Les comptabilités des sociétés ne sont pas touchées.") && await appel(`/api/compta/groupes?id=${actif}`, { method: "DELETE" })) { setActif(""); void chargerGroupes(); } }}>supprimer</button>}
+        {actif && <button className="underline text-red-600" onClick={async () => { if ((await confirmer("Supprimer ce groupe ? Les comptabilités des sociétés ne sont pas touchées.")) && await appel(`/api/compta/groupes?id=${actif}`, { method: "DELETE" })) { setActif(""); void chargerGroupes(); } }}>supprimer</button>}
         {t && <a className="underline" href={`/comptabilite/journal/consolidation?ids=${t.societes.map((s) => s.id).join(",")}&exercice=${exercice}`}>balance consolidée</a>}
       </div>
 
@@ -66,4 +68,4 @@ function Groupes() {
   );
 }
 
-export default function Page() { return <Suspense fallback={<p className="p-6 text-sm">Chargement…</p>}><Groupes /></Suspense>; }
+export default function Page() { return <Suspense fallback={<LoadingState />}><Groupes /></Suspense>; }

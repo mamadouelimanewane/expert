@@ -35,6 +35,7 @@ import OngletControleInterne from "@/components/compta/OngletControleInterne";
 import OngletAnalytique, { type Section } from "@/components/compta/OngletAnalytique";
 import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
 import { EnTetePage } from "@/components/ui/EnTetePage";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Client = { id: string; name: string };
 type Journal = { code: string; libelle: string };
@@ -222,8 +223,8 @@ export default function JournalComptablePage() {
   };
 
   const action = async (e: Ecriture, a: "valider" | "contrepasser" | "supprimer") => {
-    if (a === "contrepasser" && !confirm("Créer l'écriture inverse, datée d'aujourd'hui ?")) return;
-    if (a === "supprimer" && !confirm("Supprimer ce brouillon ?")) return;
+    if (a === "contrepasser" && !(await confirmer("Créer l'écriture inverse, datée d'aujourd'hui ?"))) return;
+    if (a === "supprimer" && !(await confirmer("Supprimer ce brouillon ?"))) return;
     const d = a === "supprimer" ? await appel(`/api/compta/ecritures/${e.id}`, { method: "DELETE" }) : await appel(`/api/compta/ecritures/${e.id}`, { method: "POST", body: JSON.stringify({ action: a }) });
     if (d) { setMessage({ ok: true, texte: a === "valider" ? `Validée sous le numéro ${e.journal}${d.numero}.` : a === "contrepasser" ? "Contrepassation créée et validée." : "Brouillon supprimé." }); void charger(); }
   };
@@ -242,7 +243,7 @@ export default function JournalComptablePage() {
     if (d) void charger();
   };
   const cloturer = async () => {
-    if (!confirm(`Clôturer l'exercice ${exercice} ? Tous ses mois seront verrouillés définitivement et les à-nouveaux générés au premier jour de l'exercice suivant.`)) return;
+    if (!(await confirmer(`Clôturer l'exercice ${exercice} ? Tous ses mois seront verrouillés définitivement et les à-nouveaux générés au premier jour de l'exercice suivant.`))) return;
     const d = await appel("/api/compta/cloture", { method: "POST", body: JSON.stringify({ clientId, exercice }) });
     if (d) { setMessage({ ok: true, texte: `Exercice clôturé. Résultat : ${fmt(d.resultat) || 0} FCFA ; ${d.lignesANouveaux} ligne(s) d'à-nouveaux.` }); void charger(); }
   };
@@ -292,7 +293,7 @@ export default function JournalComptablePage() {
     else { setApercuImport(null); setMessage({ ok: !(d.erreurs?.length), texte: typeImport === "TIERS" ? `${d.importes} tiers importé(s), ${d.dejaPresents} déjà présent(s).` : typeImport === "IMMOBILISATIONS" ? `${d.importees} immobilisation(s) ajoutée(s) au registre, ${d.dejaPresentes} déjà présente(s).` : typeImport === "PAIE" ? `Écriture de paie créée en brouillon (${d.salaries} salariés) : à valider dans l'onglet Écritures.` : typeImport === "OUVERTURE" ? `À-nouveaux importés en brouillon (${d.comptes} comptes) : validez-les dans l'onglet Écritures.` : `${d.importees} écriture(s) importée(s) en brouillon, ${d.doublons} doublon(s) ignoré(s), ${d.desequilibreesIgnorees} déséquilibrée(s) écartée(s)${d.tiersCrees ? `, ${d.tiersCrees} tiers créé(s) depuis les comptes auxiliaires` : ""}.${d.erreurs?.length ? " " + d.erreurs.join(" ; ") : ""}` }); void charger(); }
   };
   const validerLot = async () => {
-    if (!confirm("Valider tous les brouillons de l'exercice, dans l'ordre des dates ? Les écritures validées ne seront plus modifiables.")) return;
+    if (!(await confirmer("Valider tous les brouillons de l'exercice, dans l'ordre des dates ? Les écritures validées ne seront plus modifiables."))) return;
     const d = await appel("/api/compta/ecritures/lot", { method: "POST", body: JSON.stringify({ clientId, exercice }) });
     if (d) { setMessage({ ok: !d.erreurs.length, texte: `${d.validees} écriture(s) validée(s).${d.nonSoumises ? ` ${d.nonSoumises} brouillon(s) non soumis laissé(s) en attente (validation à deux niveaux).` : ""}${d.erreurs.length ? " " + d.erreurs.join(" ; ") : ""}` }); void charger(); }
   };

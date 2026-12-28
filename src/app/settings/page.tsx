@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
 import { Activity, Building, CreditCard, Cpu, Database, KeyRound, LayoutDashboard, LayoutList, LifeBuoy, Lock, ShieldCheck, User, Users } from "lucide-react";
+import { LoadingState } from "@/components/ui/LoadingState";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Onglet = "apercu" | "compte" | "equipe" | "menu" | "journal" | "tout";
 const ONGLETS: { id: Onglet; label: string; icone: typeof User; admin?: boolean }[] = [
@@ -98,7 +100,7 @@ function MonCompte({ setMsg }: { setMsg: (m: string) => void }) {
   const [voirMdp, setVoirMdp] = useState(false);
   const charger = useCallback(async () => { const r = await appeler<Compte>("/api/compte/profil"); if (r.ok) setC(r.d); }, []);
   useEffect(() => { void charger(); }, [charger]);
-  if (!c) return <p className="text-sm text-muted-foreground">Chargement…</p>;
+  if (!c) return <LoadingState />;
   const enregistrer = async (corps: object) => { const r = await appeler("/api/compte/profil", { method: "PATCH", corps }); setMsg(r.d.message ?? r.d.error ?? ""); void charger(); };
   return (
     <div className="grid gap-5 lg:grid-cols-2">
@@ -142,7 +144,7 @@ function Equipe({ setMsg }: { setMsg: (m: string) => void }) {
   const [rapport, setRapport] = useState<string[]>([]);
   const charger = useCallback(async () => { const r = await appeler<{ equipe: Membre[] }>("/api/cabinet/equipe"); if (r.ok) setL(r.d.equipe); }, []);
   useEffect(() => { void charger(); }, [charger]);
-  if (!l) return <p className="text-sm text-muted-foreground">Chargement…</p>;
+  if (!l) return <LoadingState />;
   const actifs = l.filter((m) => m.isActive);
   const inviterLot = async () => {
     const { lireInvitations } = await import("@/lib/cabinet/espace");
@@ -156,7 +158,7 @@ function Equipe({ setMsg }: { setMsg: (m: string) => void }) {
       <section className="apix-card p-5">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Équipe du cabinet ({actifs.length} actif(s))</h2><Link className="apix-btn" href="/settings/admin">Inviter, changer un rôle, désactiver →</Link></div>
         <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="p-2">Membre</th><th>Rôle</th><th>2FA</th><th>Dernière connexion</th><th>Missions en cours</th><th>Échecs (30 j)</th><th /></tr></thead>
-          <tbody>{l.map((m) => <tr key={m.id} className={`border-b ${m.isActive ? "" : "text-muted-foreground"}`}><td className="p-2">{m.firstName} {m.lastName}<div className="text-xs text-muted-foreground">{m.email}</div></td><td>{ROLE[m.role] ?? m.role}{m.isActive ? "" : " (désactivé)"}</td><td className={m.totpActif ? "text-emerald-700" : "text-amber-700"}>{m.totpActif ? "oui" : "non"}</td><td>{m.lastLoginAt ? dth(m.lastLoginAt) : "jamais"}</td><td>{m.missionsEnCours}</td><td className={m.echecs30j >= 5 ? "font-semibold text-red-700" : ""}>{m.echecs30j}</td><td>{m.isActive && <button className="text-xs underline" onClick={async () => { if (!confirm(`Fermer toutes les sessions de ${m.firstName} ${m.lastName} ?`)) return; const r = await appeler("/api/cabinet/equipe", { corps: { action: "deconnecter", userId: m.id } }); setMsg(r.d.message ?? r.d.error ?? ""); }}>déconnecter</button>}</td></tr>)}</tbody></table></div>
+          <tbody>{l.map((m) => <tr key={m.id} className={`border-b ${m.isActive ? "" : "text-muted-foreground"}`}><td className="p-2">{m.firstName} {m.lastName}<div className="text-xs text-muted-foreground">{m.email}</div></td><td>{ROLE[m.role] ?? m.role}{m.isActive ? "" : " (désactivé)"}</td><td className={m.totpActif ? "text-emerald-700" : "text-amber-700"}>{m.totpActif ? "oui" : "non"}</td><td>{m.lastLoginAt ? dth(m.lastLoginAt) : "jamais"}</td><td>{m.missionsEnCours}</td><td className={m.echecs30j >= 5 ? "font-semibold text-red-700" : ""}>{m.echecs30j}</td><td>{m.isActive && <button className="text-xs underline" onClick={async () => { if (!(await confirmer(`Fermer toutes les sessions de ${m.firstName} ${m.lastName} ?`))) return; const r = await appeler("/api/cabinet/equipe", { corps: { action: "deconnecter", userId: m.id } }); setMsg(r.d.message ?? r.d.error ?? ""); }}>déconnecter</button>}</td></tr>)}</tbody></table></div>
       </section>
       <section className="apix-card space-y-2 p-5">
         <h2 className="font-semibold">Départ d&apos;un collaborateur : transférer ses missions</h2>
@@ -183,7 +185,7 @@ function Personnalisation({ setMsg }: { setMsg: (m: string) => void }) {
   const [d, setD] = useState<{ menu: { masquees: string[]; parRole: Record<string, string[]> }; sections: string[]; roles: string[] } | null>(null);
   const charger = useCallback(async () => { const r = await appeler<NonNullable<typeof d>>("/api/cabinet/espace"); if (r.ok) setD(r.d); }, []);
   useEffect(() => { void charger(); }, [charger]);
-  if (!d) return <p className="text-sm text-muted-foreground">Chargement…</p>;
+  if (!d) return <LoadingState />;
   const sauver = async (corps: object) => { const r = await appeler("/api/cabinet/espace", { method: "PATCH", corps }); setMsg(r.d.message ?? r.d.error ?? ""); void charger(); };
   const basculer = (liste: string[], s: string) => (liste.includes(s) ? liste.filter((x) => x !== s) : [...liste, s]);
   return (
@@ -198,7 +200,7 @@ function Personnalisation({ setMsg }: { setMsg: (m: string) => void }) {
         <p className="text-xs text-muted-foreground">Quand un membre coche « Menu de mon rôle » dans le menu, seules les sections choisies ici pour son rôle s&apos;affichent. L&apos;administrateur voit toujours tout.</p>
         <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left text-xs text-muted-foreground"><th className="p-1">Section</th>{d.roles.map((r) => <th key={r} className="p-1">{ROLE[r]}</th>)}</tr></thead>
           <tbody>{d.sections.map((s) => <tr key={s} className="border-t"><td className="p-1">{s.charAt(0) + s.slice(1).toLowerCase()}</td>{d.roles.map((r) => <td key={r} className="p-1"><input type="checkbox" checked={(d.menu.parRole[r] ?? []).includes(s)} onChange={() => void sauver({ sectionsParRole: { ...d.menu.parRole, [r]: basculer(d.menu.parRole[r] ?? [], s) } })} /></td>)}</tr>)}</tbody></table></div>
-        <button className="text-sm underline" onClick={() => { if (confirm("Revenir au menu par défaut de l'application ?")) void sauver({ reinitialiserMenu: true }); }}>Revenir au menu par défaut</button>
+        <button className="text-sm underline" onClick={async () => { if ((await confirmer("Revenir au menu par défaut de l'application ?"))) void sauver({ reinitialiserMenu: true }); }}>Revenir au menu par défaut</button>
       </section>
     </div>
   );
@@ -224,7 +226,7 @@ function Journal() {
         <label className="text-xs">au <input type="date" className="rounded border p-1" value={f.au} onChange={(e) => { setPage(0); setF({ ...f, au: e.target.value }); }} /></label>
         <a className="apix-btn" href={`/api/cabinet/journal?${params}&format=csv`}>Exporter en CSV</a>
       </div>
-      {!d ? <p className="text-sm text-muted-foreground">Chargement…</p> : <>
+      {!d ? <LoadingState /> : <>
         <div className="overflow-x-auto"><table className="w-full text-xs"><thead><tr className="border-b text-left text-muted-foreground"><th className="p-1.5">Date</th><th>Membre</th><th>Action</th><th>Objet</th><th>Détail</th></tr></thead>
           <tbody>{d.lignes.map((l) => <tr key={l.id} className="border-b align-top"><td className="p-1.5 whitespace-nowrap">{dth(l.createdAt)}</td><td>{l.auteur}</td><td>{l.action}</td><td>{l.entity}</td><td>{l.details}</td></tr>)}{!d.lignes.length && <tr><td className="p-2 text-muted-foreground" colSpan={5}>Aucune entrée.</td></tr>}</tbody></table></div>
         <div className="flex items-center gap-3 text-sm"><span>{d.total.toLocaleString("fr-FR")} entrée(s)</span><button disabled={page === 0} className="underline disabled:opacity-40" onClick={() => setPage(page - 1)}>précédentes</button><button disabled={(page + 1) * 100 >= d.total} className="underline disabled:opacity-40" onClick={() => setPage(page + 1)}>suivantes</button></div>

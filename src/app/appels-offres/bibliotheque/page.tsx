@@ -6,6 +6,7 @@ import { ArrowLeft, Loader2, Plus, Trash2, Import, AlertTriangle } from "lucide-
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { TYPES_MISSION, TYPES_PIECE } from "@/lib/appels-offres/regles";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Piece = { id: string; type: keyof typeof TYPES_PIECE; libelle: string; delivreeLe: string | null; expireLe: string | null };
 type Ref = { id: string; intitule: string; client: string; bailleur: string | null; typeMission: keyof typeof TYPES_MISSION; annee: number; montant: number | null; missionId: string | null };
@@ -35,7 +36,7 @@ export default function BibliothequePage() {
     charger(); return j;
   };
   const supprimer = async (genre: string, id: string) => {
-    if (!confirm("Supprimer cet élément de la bibliothèque ?")) return;
+    if (!(await confirmer("Supprimer cet élément de la bibliothèque ?"))) return;
     const r = await fetch(`/api/appels-offres/bibliotheque?genre=${genre}&id=${id}`, { method: "DELETE" });
     if (r.ok) charger(); else toast.error("Suppression impossible");
   };

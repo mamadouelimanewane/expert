@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, BarChart3, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Plan de charge de l'équipe.
@@ -148,7 +149,7 @@ export default function CapacityPlanningPage() {
                 </h3>
 
                 {chargement ? (
-                    <p className="text-sm text-slate-500">Chargement…</p>
+                    <LoadingState />
                 ) : parCollaborateur.length === 0 ? (
                     <p className="text-sm text-slate-500">Aucun collaborateur actif.</p>
                 ) : (

@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { calculateDCF, calculateEBITDAMultiple, calculateANR } from "@/lib/valuation-engine";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // Rapport imprimable de valorisation. Recalcule les memes formules reelles
 // que /valorisation/transmission a partir des parametres transmis dans
@@ -104,7 +105,7 @@ function PrintValorisationInner() {
 
 export default function PrintValorisationPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-sm">Chargement…</div>}>
+    <Suspense fallback={<LoadingState />}>
       <PrintValorisationInner />
     </Suspense>
   );

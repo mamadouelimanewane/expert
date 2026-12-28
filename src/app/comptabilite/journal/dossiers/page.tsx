@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { EnTetePage } from "@/components/ui/EnTetePage";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type Dossier = { clientId: string; nom: string; validees: number; brouillons: number; derniereEcriture: string | null; derniereActivite: string | null; resultat: number; tresorerie: number; moisVerrouilles: number; cloture: boolean };
 const f = (n: number) => Math.round(n).toLocaleString("fr-FR");
@@ -15,7 +16,7 @@ export default function DossiersProductionPage() {
     <div className="p-6 space-y-4">
       <EnTetePage titre="Production comptable des dossiers" description="Avancement de la tenue de chaque dossier dans le journal comptable : écritures, brouillons à valider, mois verrouillés, résultat et trésorerie provisoires." />
       <label className="text-sm">Exercice <input type="number" className="border border-slate-300 rounded px-2 py-1 w-24" value={exercice} onChange={(e) => setExercice(Number(e.target.value))} /></label>
-      {!d ? <p className="text-sm text-slate-500">Chargement…</p> : d.error ? <p className="text-sm text-red-700">{d.error}</p> : (
+      {!d ? <LoadingState /> : d.error ? <p className="text-sm text-red-700">{d.error}</p> : (
         <>
           <table className="w-full text-sm">
             <thead><tr className="text-left text-slate-500"><th>Dossier</th><th className="text-right">Écritures</th><th className="text-right">Brouillons</th><th>Dernière écriture</th><th>Mois verrouillés</th><th className="text-right">Résultat provisoire</th><th className="text-right">Trésorerie</th><th>État</th></tr></thead>

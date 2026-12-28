@@ -5,6 +5,7 @@ import { Copy, FileSignature, Loader2, Plus, Repeat, Send, Trash2 } from "lucide
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { FREQUENCES, totauxProposition, type Frequence, type LigneProposition } from "@/lib/propositions/regles";
+import { confirmer } from "@/components/ui/Confirmation";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Proposition en ligne → lettre de mission → facturation récurrente.
@@ -130,7 +131,7 @@ export default function PropositionsEnLignePage() {
                   <td><span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", cls)}>{lib}</span>{p.signataire && <div className="text-xs text-muted-foreground">par {p.signataire}</div>}</td>
                   <td className="whitespace-nowrap text-right">
                     {p.status !== "SIGNED" && <button title={p.tokenPublic ? "Copier le lien" : "Envoyer"} onClick={() => agir(p.id, "envoyer")} className="rounded p-1 hover:bg-muted">{p.tokenPublic ? <Copy className="h-4 w-4" /> : <Send className="h-4 w-4" />}</button>}
-                    {p.status !== "SIGNED" && <button title="Supprimer" onClick={() => { if (confirm("Supprimer cette proposition ?")) agir(p.id, "supprimer"); }} className="rounded p-1 text-muted-foreground hover:bg-muted"><Trash2 className="h-4 w-4" /></button>}
+                    {p.status !== "SIGNED" && <button title="Supprimer" onClick={async () => { if ((await confirmer("Supprimer cette proposition ?"))) agir(p.id, "supprimer"); }} className="rounded p-1 text-muted-foreground hover:bg-muted"><Trash2 className="h-4 w-4" /></button>}
                   </td>
                 </tr>
               );
@@ -150,7 +151,7 @@ export default function PropositionsEnLignePage() {
               <tr key={a.id} className={cn("border-t", !a.actif && "opacity-50")}>
                 <td className="py-2">{nomDe.get(a.clientId) ?? "—"}</td><td>{a.libelle}</td><td className="text-right">{f(a.montantHT)}</td><td>{FREQUENCES[a.frequence]?.libelle}</td>
                 <td>{a.actif ? new Date(a.prochaineDate).toLocaleDateString("fr-FR") : "Arrêté"}</td><td>{a.revalorisationPct ? `${a.revalorisationPct} %/an` : "—"}</td>
-                <td className="text-right">{a.actif && <button onClick={() => { if (confirm("Arrêter cet abonnement ?")) agir(a.id, "arreter-abonnement"); }} className="text-xs underline">Arrêter</button>}</td>
+                <td className="text-right">{a.actif && <button onClick={async () => { if ((await confirmer("Arrêter cet abonnement ?"))) agir(a.id, "arreter-abonnement"); }} className="text-xs underline">Arrêter</button>}</td>
               </tr>
             ))}
           </tbody>

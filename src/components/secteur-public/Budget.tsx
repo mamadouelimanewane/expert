@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Download, Plus, Printer } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { champ, f, json } from "./outils";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type Ligne = { id: string; nature: string; code: string; libelle: string; ouverts: number; engage: number; liquide: number; ordonnance: number; paye: number; disponible: number; resteAPayer: number; taux: number; tauxRecouvrement: number };
 type Tot = { ouverts: number; engage: number; liquide: number; ordonnance: number; paye: number; disponible: number; resteAPayer: number };
@@ -30,7 +31,7 @@ export function Budget({ clientId, exercice, nom, role }: { clientId: string; ex
     if (e === "REJETER") { motif = prompt("Motif du rejet :") ?? undefined; if (!motif) return; }
     appel(`/api/secteur-public/budget/operations/${op.id}`, "PATCH", { etape: e, montant, motif });
   };
-  if (!d) return <p className="apix-card p-6 text-sm text-muted-foreground">Chargement…</p>;
+  if (!d) return <LoadingState />;
   const ex = d.execution;
   const lignes = (n: string) => ex.lignes.filter((x) => x.nature === n);
   const actions = (op: Op) => {

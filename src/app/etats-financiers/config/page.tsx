@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import React, { useState, useEffect } from 'react';
 import { Save, AlertTriangle } from 'lucide-react';
+import { LoadingState } from "@/components/ui/LoadingState";
 
 export default function ConfigPage() {
     const [clients, setClients] = useState<any[]>([]);
@@ -23,7 +24,7 @@ export default function ConfigPage() {
     const identifiant = client ? (client.ninea || client.ifu || client.nif || client.rccm || "—") : "—";
 
     if (loading) {
-        return <div className="text-slate-500">Chargement…</div>;
+        return <LoadingState />;
     }
 
     return (

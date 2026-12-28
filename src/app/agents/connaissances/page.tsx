@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { BookMarked, Loader2, Pencil, Trash2 } from "lucide-react";
 import { toast } from "@/lib/toast";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Fiche = { id: string; titre: string; categorie: string; contenu: string; actif: boolean; updatedAt: string };
 const CATEGORIES: Record<string, string> = { PROCEDURE: "Procédure", MODELE: "Modèle de courrier", BAREME: "Barème et tarifs", VOCABULAIRE: "Vocabulaire du cabinet", AUTRE: "Autre" };
@@ -25,7 +26,7 @@ export default function ConnaissancesPage() {
     } finally { setOccupe(false); }
   };
   const supprimer = async (x: Fiche) => {
-    if (!window.confirm(`Supprimer la fiche « ${x.titre} » ?`)) return;
+    if (!(await confirmer(`Supprimer la fiche « ${x.titre} » ?`))) return;
     const r = await fetch(`/api/agents/connaissances?id=${x.id}`, { method: "DELETE" });
     const d = await r.json(); if (!r.ok) toast.error(d.error ?? "Suppression impossible."); charger();
   };

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus, FolderKanban } from "lucide-react";
 import { LIBELLES_STATUT } from "@/lib/conseil/business-plan-schema";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type Projet = { id: string; nom: string; secteur: string | null; pays: string; statut: keyof typeof LIBELLES_STATUT; pour: string; updatedAt: string };
 type Client = { id: string; companyName?: string | null; firstName?: string | null; lastName?: string | null };
@@ -79,7 +80,7 @@ export default function ProjetsPage() {
       <div className="flex flex-wrap gap-2 text-sm">
         {[["ACTIFS", "En cours"], ...Object.entries(LIBELLES_STATUT), ["TOUS", "Tous"]].map(([k, l]) => <button key={k} onClick={() => setFiltre(k)} className={`rounded-lg px-3 py-1.5 font-semibold ${filtre === k ? "bg-primary text-white" : "border border-border bg-card"}`}>{l}</button>)}
       </div>
-      {projets === null ? <p className="text-sm text-muted-foreground">Chargement…</p> : visibles.length === 0 ? (
+      {projets === null ? <LoadingState /> : visibles.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground"><FolderKanban className="mx-auto mb-2 h-8 w-8" />Aucun projet. Créez le premier avec « Nouveau projet ».</div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-border bg-card">

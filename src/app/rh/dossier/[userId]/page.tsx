@@ -4,6 +4,7 @@ import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Circle, FileText, Trash2, Upload } from "lucide-react";
 import { appel, bouton, boutonSec, champ, dateFr, EnteteRH, fcfa, Message } from "@/components/rh/ui";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Doc = { id: string; categorie: string; titre: string; nomFichier: string; taille: number; dateDocument: string | null; dateExpiration: string | null; visibleCollaborateur: boolean; createdAt: string };
 type Formation = { id: string; intitule: string; organisme: string | null; categorie: string | null; debut: string | null; fin: string | null; heures: number; cout: number; statut: string; competences: string[] };
@@ -67,7 +68,7 @@ export default function DossierCollaborateurPage({ params }: { params: Promise<{
     const x = await r.json().catch(() => ({}));
     if (r.ok) { ok("Document ajouté."); setFichier(null); setUp({ ...up, titre: "", dateDocument: "", dateExpiration: "" }); void charger(); } else ko(x.error);
   };
-  const retirer = async (id: string) => { if (!window.confirm("Retirer définitivement ce document du dossier ?")) return; const r = await appel(`/api/rh/documents/${id}`, "DELETE"); if (r.ok) { ok("Document retiré."); void charger(); } else ko(r.data.error); };
+  const retirer = async (id: string) => { if (!(await confirmer("Retirer définitivement ce document du dossier ?"))) return; const r = await appel(`/api/rh/documents/${id}`, "DELETE"); if (r.ok) { ok("Document retiré."); void charger(); } else ko(r.data.error); };
   const ajouterFormation = async () => {
     const r = await appel("/api/rh/formations", "POST", { userIds: [userId], intitule: nf.intitule, organisme: nf.organisme || null, debut: nf.debut || null, fin: nf.fin || null, heures: Number(nf.heures) || 0, cout: Number(nf.cout) || 0, statut: g ? nf.statut : "DEMANDEE" });
     if (r.ok) { ok(g ? "Formation ajoutée." : "Demande de formation envoyée."); setNf({ intitule: "", organisme: "", debut: "", fin: "", heures: "", cout: "", statut: "PLANIFIEE" }); void charger(); } else ko(r.data.error);

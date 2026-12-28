@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { appelApi, champ, fmt, type Message } from "./commun";
 import { LIBELLE_ENGAGEMENT, LIBELLE_NATURE } from "@/lib/compta/cloture-avancee";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type Provision = { id: string; libelle: string; nature: string; typeCharge: string; compte: string; justification: string | null; dateOrigine: string; statut: string; comptabilise: number; estimationExercice: number | null; ajustement: number | null; ajustementPasse: boolean };
 type Engagement = { id: string; sens: string; nature: string; beneficiaire: string; montant: number; dateDebut: string; echeance: string | null; description: string | null; actif: boolean };
@@ -23,7 +24,7 @@ export default function OngletRisques({ clientId, exercice, signaler, surChangem
   useEffect(() => { void charger(); }, [charger]);
   const poster = async (corps: object, ok?: string) => { const r = await appelApi("/api/compta/risques", signaler, { method: "POST", body: JSON.stringify({ clientId, ...corps }) }); if (r) { if (ok) signaler({ ok: true, texte: ok }); void charger(); } return r; };
 
-  if (!d) return <p className="text-sm text-slate-500">Chargement…</p>;
+  if (!d) return <LoadingState />;
   const i = d.impot;
   return (
     <div className="space-y-5 text-sm">

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, FileText, Library, Scale, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Bibliothèque OHADA.
@@ -255,7 +256,7 @@ export default function LibraryPage() {
             )}
 
             {chargement ? (
-                <p className="text-sm text-slate-500 dark:text-slate-400">Chargement…</p>
+                <LoadingState />
             ) : onglet === "citations" ? (
                 citationsFiltrees.length === 0 ? (
                     <p className="text-sm text-slate-500 dark:text-slate-400">

@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { lignesGuidees, JOURNAL_GUIDE, appliquerModele, type TypeGuide, type LigneModele } from "@/lib/compta/saisie-guidee";
 import type { Ligne } from "@/lib/compta/journal";
 import { appelApi, champ, fmt, type Message } from "./commun";
+import { LoadingState } from "@/components/ui/LoadingState";
+import { confirmer } from "@/components/ui/Confirmation";
 
 export type Preparation = { journal: string; date?: string | null; piece?: string | null; libelle: string; lignes: Ligne[]; documentId?: string | null };
 type Tiers = { id: string; code: string; nom: string; compteCollectif: string; delaiPaiementJours: number; actif: boolean };
@@ -103,7 +105,7 @@ export default function SaisieRapide({ structure = "SOCIETE", clientId, comptes,
             <label>Modèle<br /><select className={champ} value={modeleId} onChange={(e) => setModeleId(e.target.value)}><option value="">—</option>{modeles.map((m) => <option key={m.id} value={m.id}>{m.nom}{m.clientId ? "" : " (cabinet)"}</option>)}</select></label>
             <label>Montant<br /><input type="number" className={`${champ} w-32`} value={montantModele || ""} onChange={(e) => setMontantModele(Number(e.target.value))} /></label>
             <button className="px-3 py-1.5 rounded bg-emerald-600 text-white" onClick={preparerModele}>Appliquer</button>
-            {modeleId && <button className="text-xs underline text-red-600" onClick={async () => { if (confirm("Supprimer ce modèle ?") && await appelApi(`/api/compta/modeles?id=${modeleId}`, signaler, { method: "DELETE" })) { setModeleId(""); void chargerModeles(); } }}>Supprimer</button>}
+            {modeleId && <button className="text-xs underline text-red-600" onClick={async () => { if ((await confirmer("Supprimer ce modèle ?")) && await appelApi(`/api/compta/modeles?id=${modeleId}`, signaler, { method: "DELETE" })) { setModeleId(""); void chargerModeles(); } }}>Supprimer</button>}
           </div>
           {modeleId && (
             <div className="flex flex-wrap gap-2 items-end">
@@ -130,7 +132,7 @@ export default function SaisieRapide({ structure = "SOCIETE", clientId, comptes,
 
       {mode === "pieces" && (
         <div className="text-sm">
-          {pieces === null ? <p className="text-slate-500">Chargement…</p> : !pieces.length ? <p className="text-slate-500">Aucune pièce lue en attente : déposez les factures dans les documents du dossier, la lecture automatique les prépare.</p> : (
+          {pieces === null ? <LoadingState /> : !pieces.length ? <p className="text-slate-500">Aucune pièce lue en attente : déposez les factures dans les documents du dossier, la lecture automatique les prépare.</p> : (
             <table className="w-full text-xs">
               <tbody>
                 {pieces.map((p) => (

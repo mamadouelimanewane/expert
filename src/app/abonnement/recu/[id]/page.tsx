@@ -1,6 +1,7 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type R = { recu: { numero: string; date: string; offre: string; periodicite: string; utilisateurs: number; montant: number; codePromo?: string | null; remise?: number | null; periodeDebut: string | null; periodeFin: string | null; reference: string; modeReglement?: string; annule?: { le: string | null; motif: string | null } | null }; client: { nom: string; raisonSociale: string | null; adresse: string | null; ville: string | null; pays: string | null; ninea: string | null; email: string | null } | null; emetteur: { nom: string; adresse: string; ninea: string | null } };
 const LIB: Record<string, string> = { PRO: "Pro", GOLD: "Gold" };
@@ -13,7 +14,7 @@ export default function Recu({ params }: { params: Promise<{ id: string }> }) {
   const [erreur, setErreur] = useState("");
   useEffect(() => { fetch(`/api/saas/recu/${id}`).then(async (x) => { const j = await x.json().catch(() => ({})); if (x.ok) setR(j); else setErreur(j.error ?? "Reçu introuvable."); }).catch(() => setErreur("Reçu introuvable.")); }, [id]);
   if (erreur) return <p className="p-8 text-sm text-red-700">{erreur}</p>;
-  if (!r) return <p className="p-8 text-sm">Chargement…</p>;
+  if (!r) return <LoadingState />;
   return (
     <div className="mx-auto max-w-2xl p-8 bg-white text-[#111] print:p-0">
       <div className="flex justify-between items-start">

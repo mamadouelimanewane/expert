@@ -109,7 +109,7 @@ export default function SmartGEDPage() {
                             <Sparkles className="w-3 h-3" /> OCR Actif
                         </span>
                     </div>
-                    <h2 className="page-title">GED <span className="text-primary">Intelligente</span></h2>
+                    <h2 className="page-title">Documents</h2>
                     <p className="page-subtitle">
                         Déposez vos documents : l'OCR les lit et en extrait les données automatiquement. L'alerte de pièces manquantes n'est pas encore implémentée.
                     </p>

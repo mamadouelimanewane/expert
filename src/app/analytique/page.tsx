@@ -5,6 +5,7 @@ import { Loader2, Plus, Save, Trash2, AlertTriangle, CheckCircle2, Download, Pie
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { Plan, Section } from "@/lib/analytique/moteur";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Resultat = {
   principales: (Section & { directes: number; reparties: number; primaire: number; recu: number; total: number; produits: number; resultat: number; coutUnite: number | null })[];
@@ -135,7 +136,7 @@ function EditeurPlan({ plan, setPlan, d, setD, periode, charger, enregistrer, en
     <div className="space-y-4">
       <div className="apix-card flex flex-wrap items-center gap-2 p-3 text-sm">
         <span className="text-muted-foreground">Partir d&apos;un modèle :</span>
-        {(["INDUSTRIE", "COMMERCE", "SERVICES"] as const).map((m) => <button key={m} onClick={() => { if (confirm("Remplacer le plan affiché par ce modèle ?")) charger(m, periode); }} className="rounded-lg border border-border px-2.5 py-1 text-xs font-semibold">{m === "INDUSTRIE" ? "Industrie" : m === "COMMERCE" ? "Commerce" : "Services"}</button>)}
+        {(["INDUSTRIE", "COMMERCE", "SERVICES"] as const).map((m) => <button key={m} onClick={async () => { if ((await confirmer("Remplacer le plan affiché par ce modèle ?"))) charger(m, periode); }} className="rounded-lg border border-border px-2.5 py-1 text-xs font-semibold">{m === "INDUSTRIE" ? "Industrie" : m === "COMMERCE" ? "Commerce" : "Services"}</button>)}
         <button disabled={envoi} onClick={enregistrer} className="apix-btn-primary ml-auto inline-flex items-center gap-2 disabled:opacity-50"><Save className="h-4 w-4" />Enregistrer le plan</button>
       </div>
 

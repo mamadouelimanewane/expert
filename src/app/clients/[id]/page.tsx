@@ -13,6 +13,7 @@ import { toast } from "@/lib/toast";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { cn } from "@/lib/utils";
+import { confirmer } from "@/components/ui/Confirmation";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Fiche client 360°. Avant cette page, un client ne pouvait ni être ouvert,
@@ -227,7 +228,7 @@ export default function ClientDetailPage() {
     };
     const archiver = async () => {
         if (!client) return;
-        if (!window.confirm(`Archiver « ${nomClient(client)} » ? Le dossier reste consultable mais n'apparaîtra plus dans les listes actives et son portail sera coupé.`)) return;
+        if (!(await confirmer(`Archiver « ${nomClient(client)} » ? Le dossier reste consultable mais n'apparaîtra plus dans les listes actives et son portail sera coupé.`))) return;
         const res = await fetch(`/api/clients/${id}`, { method: "DELETE" });
         if (res.ok) { toast.success("Client archivé"); router.push("/clients"); }
         else toast.error("Archivage impossible");
@@ -244,7 +245,7 @@ export default function ClientDetailPage() {
         } finally { setPortalBusy(false); }
     };
     const actionPortail = async (action: "regenerate" | "revoke") => {
-        if (action === "revoke" && !window.confirm("Révoquer l'accès portail ? Le lien transmis au client cessera de fonctionner immédiatement.")) return;
+        if (action === "revoke" && !(await confirmer("Révoquer l'accès portail ? Le lien transmis au client cessera de fonctionner immédiatement."))) return;
         setPortalBusy(true);
         try {
             const r = await fetch(`/api/clients/${id}/portal-link`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });

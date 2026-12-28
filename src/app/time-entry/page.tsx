@@ -20,6 +20,7 @@ import {
     BarChart3
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 interface MissionOption {
     id: string;
@@ -130,7 +131,7 @@ export default function TimeEntryPage() {
     };
 
     if (loading) {
-        return <div className="p-8 text-slate-400">Chargement…</div>;
+        return <LoadingState />;
     }
 
     return (

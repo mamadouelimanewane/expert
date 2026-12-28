@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { champ, dateFr, json } from "./outils";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 const SOURCES = { CAC: "Commissaire aux comptes", CONTROLEUR_FINANCIER: "Contrôleur financier", CONTROLEUR_ETAT: "Contrôleur d'État", AUDIT_INTERNE: "Audit interne", CONTROLE_GESTION: "Contrôle de gestion", COUR_DES_COMPTES: "Cour des comptes", IGE: "Inspection générale d'État", AUTRE: "Autre organe" } as const;
 const STATUTS = { OUVERTE: "Ouverte", EN_COURS: "En cours", MISE_EN_OEUVRE: "Mise en œuvre", ABANDONNEE: "Abandonnée" } as const;
@@ -18,7 +19,7 @@ export function Controles({ clientId, exercice }: { clientId: string; exercice: 
   useEffect(() => { charger(); }, [charger]);
   const ajouter = async () => { try { await json("/api/secteur-public/recommandations", { method: "POST", body: JSON.stringify({ clientId, exercice, ...n, responsable: n.responsable || null, echeance: n.echeance || null }) }); setN({ ...n, constat: "", recommandation: "", responsable: "", echeance: "" }); charger(); toast.success("Recommandation ajoutée"); } catch (e) { toast.error((e as Error).message); } };
   const maj = async (id: string, data: Partial<Reco>) => { try { await json(`/api/secteur-public/recommandations/${id}`, { method: "PATCH", body: JSON.stringify(data) }); charger(); } catch (e) { toast.error((e as Error).message); } };
-  if (!d) return <p className="apix-card p-6 text-sm text-muted-foreground">Chargement…</p>;
+  if (!d) return <LoadingState />;
   const auj = new Date();
   const liste = d.recommandations.filter((r) => !filtre || r.source === filtre);
   return (

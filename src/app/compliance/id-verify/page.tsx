@@ -12,6 +12,7 @@ import {
     XCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Identification et statut KYC des clients.
@@ -190,7 +191,7 @@ export default function NexusIDVerifyPage() {
             )}
 
             {chargement ? (
-                <p className="text-sm text-slate-500 dark:text-slate-400">Chargement…</p>
+                <LoadingState />
             ) : resultats.length === 0 ? (
                 <p className="text-sm text-slate-500 dark:text-slate-400">
                     {terme ? "Aucun client ne correspond." : "Aucun client actif enregistré."}

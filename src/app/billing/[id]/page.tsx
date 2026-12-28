@@ -12,6 +12,7 @@ import { PaiementVersusCard } from "@/components/fintech/PaiementVersusCard";
 import { cn } from "@/lib/utils";
 import { PanneauEfacture } from "@/components/facturation/PanneauEfacture";
 import { manquantsAvantEmission, DUREE_CONSERVATION_ANS } from "@/lib/facturation/conformite-dgid";
+import { confirmer } from "@/components/ui/Confirmation";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Facture d'honoraires : lecture, changement de statut, impression (window.print
@@ -59,7 +60,7 @@ export default function FacturePage() {
     useEffect(() => { charger(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [id]);
 
     const changerStatut = async (status: "SENT" | "PAID" | "CANCELLED") => {
-        if (status === "CANCELLED" && !window.confirm("Annuler cette facture ? Elle reste consultable avec son numéro.")) return;
+        if (status === "CANCELLED" && !(await confirmer("Annuler cette facture ? Elle reste consultable avec son numéro."))) return;
         setBusy(true);
         try {
             const r = await fetch("/api/invoices", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, status, ...(status === "PAID" ? { paidDate: new Date().toISOString() } : {}) }) });

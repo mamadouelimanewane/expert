@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { appelApi, champ, fmt, type Message } from "./commun";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type Etab = { id: string; code: string; libelle: string; adresse: string | null; actif: boolean };
 type Ligne = { id: string; libelle: string; produits: number; charges: number; hao: number; resultat: number; soldeLiaison: number; classes: { classe: string; debit: number; credit: number }[] };
@@ -14,7 +15,7 @@ export default function OngletEtablissements({ clientId, exercice, signaler, sur
   const charger = useCallback(async () => { const r = await appelApi(`/api/compta/etablissements?clientId=${clientId}&exercice=${exercice}`, signaler); if (r) setD(r); }, [clientId, exercice, signaler]);
   useEffect(() => { void charger(); }, [charger]);
   const poster = async (corps: object, ok: string) => { const r = await appelApi("/api/compta/etablissements", signaler, { method: "POST", body: JSON.stringify({ clientId, ...corps }) }); if (r) { signaler({ ok: true, texte: ok }); void charger(); surChangement?.(); } return r; };
-  if (!d) return <p className="text-sm text-slate-500">Chargement…</p>;
+  if (!d) return <LoadingState />;
   const edition = (etat: string, etab: string) => `/comptabilite/journal/editions?clientId=${clientId}&exercice=${exercice}&etat=${etat}&etablissement=${etab}`;
 
   return (

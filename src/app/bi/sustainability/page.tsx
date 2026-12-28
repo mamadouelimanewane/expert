@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Leaf, Save, Users, ShieldCheck, Droplets } from "lucide-react";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Reporting RSE/ESG.
@@ -182,7 +183,7 @@ export default function SustainabilityHubPage() {
           </p>
         </div>
       ) : chargement ? (
-        <p className="text-sm text-slate-500 text-center py-10">Chargement…</p>
+        <LoadingState />
       ) : (
         <>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { LiasseHeader, LiasseClientInfo } from '@/components/etats-financiers/print/LiasseHeader';
 import { clsx } from 'clsx';
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Cette page appelait l'API résultat sans clientId ni période : sans filtre,
@@ -43,7 +44,7 @@ function PrintResultatInner() {
     }
 
     if (loading) {
-        return <div className="p-8 text-sm">Chargement…</div>;
+        return <LoadingState />;
     }
 
     return (
@@ -109,7 +110,7 @@ function PrintResultatInner() {
 
 export default function PrintResultatPage() {
     return (
-        <Suspense fallback={<div className="p-8 text-sm">Chargement…</div>}>
+        <Suspense fallback={<LoadingState />}>
             <PrintResultatInner />
         </Suspense>
     );

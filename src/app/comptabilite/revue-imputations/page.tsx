@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Loader2, Check, X, Sparkles, Brain, Trash2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { confirmer } from "@/components/ui/Confirmation";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Revue des imputations : le collaborateur valide ou corrige chaque ligne en
@@ -101,7 +102,7 @@ export default function RevueImputations() {
   };
 
   const oublier = async (m: Memoire) => {
-    if (!confirm(`Oublier l'imputation apprise pour « ${m.libelleExemple} » ?`)) return;
+    if (!(await confirmer(`Oublier l'imputation apprise pour « ${m.libelleExemple} » ?`))) return;
     const r = await fetch(`/api/imputation/memoire?id=${m.id}`, { method: "DELETE" });
     if (r.ok) setMemoires((ms) => ms.filter((x) => x.id !== m.id)); else toast.error("Suppression impossible");
   };

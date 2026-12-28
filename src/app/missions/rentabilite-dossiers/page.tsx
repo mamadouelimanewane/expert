@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { EnTetePage } from "@/components/ui/EnTetePage";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type D = { clientId: string; nom: string; honorairesPrevus: number; heures: number; coutTemps: number; factureHT: number; avancement: number; aFacturer: number; marge: number; tauxRealisation: number | null; resteAEncaisser: number; alertes: string[] };
 const f = (n: number) => Math.round(n).toLocaleString("fr-FR");
@@ -15,7 +16,7 @@ export default function RentabiliteDossiersPage() {
     <div className="p-6 space-y-4">
       <EnTetePage titre="Rentabilité par dossier" description="Honoraires prévus aux lettres de mission signées, temps passé au coût horaire interne, honoraires facturés, avancement de la tenue (mois verrouillés et cycles de révision validés) et montant à facturer à l&apos;avancement." />
       <label className="text-sm">Année <input type="number" className="border border-slate-300 rounded px-2 py-1 w-24" value={annee} onChange={(e) => setAnnee(Number(e.target.value))} /></label>
-      {!d ? <p className="text-sm text-slate-500">Chargement…</p> : d.error ? <p className="text-sm text-red-700">{d.error}</p> : (
+      {!d ? <LoadingState /> : d.error ? <p className="text-sm text-red-700">{d.error}</p> : (
         <>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
             {[["Honoraires prévus", d.total.prevus], ["Facturé HT", d.total.facture], ["Coût du temps", d.total.cout], ["À facturer à l'avancement", d.total.aFacturer]].map(([l, v]) => <div key={l as string} className="rounded border p-2"><div className="text-xs text-slate-500">{l}</div><div className="font-semibold">{f(v as number)}</div></div>)}

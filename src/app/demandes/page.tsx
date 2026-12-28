@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BellRing, Check, ListChecks, Loader2, Plus, Send, Trash2, X } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { confirmer } from "@/components/ui/Confirmation";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Liste de demandes vivante : le cabinet envoie des demandes au client (seules
@@ -139,7 +140,7 @@ export default function DemandesPage() {
                     {["REPONSE_RECUE", "A_REVOIR"].includes(d.statut) && <button title="Valider" onClick={() => agir([d.id], "valider")} className="rounded p-1 text-emerald-600 hover:bg-muted"><Check className="h-4 w-4" /></button>}
                     {["REPONSE_RECUE", "A_REVOIR"].includes(d.statut) && <button title="Demander un complément" onClick={() => { const m = prompt("Que doit corriger ou compléter le client ?"); if (m) agir([d.id], "rejeter", m); }} className="rounded p-1 text-red-600 hover:bg-muted"><X className="h-4 w-4" /></button>}
                     {["ENVOYEE", "A_REVOIR"].includes(d.statut) && <button title="Relancer maintenant" onClick={() => agir([d.id], "relancer")} className="rounded p-1 hover:bg-muted"><BellRing className="h-4 w-4" /></button>}
-                    <button title="Supprimer" onClick={() => { if (confirm("Supprimer cette demande ?")) agir([d.id], "supprimer"); }} className="rounded p-1 text-muted-foreground hover:bg-muted"><Trash2 className="h-4 w-4" /></button>
+                    <button title="Supprimer" onClick={async () => { if ((await confirmer("Supprimer cette demande ?"))) agir([d.id], "supprimer"); }} className="rounded p-1 text-muted-foreground hover:bg-muted"><Trash2 className="h-4 w-4" /></button>
                   </td>
                 </tr>
               );

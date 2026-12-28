@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // Registre global imprimable des entites juridiques. Recharge la meme liste
 // reelle que /corporate/entity-hub (aucune donnee inventee : les champs non
@@ -33,7 +34,7 @@ export default function PrintEntityRegistry() {
     return () => clearTimeout(timer);
   }, [loading]);
 
-  if (loading) return <div className="p-8 text-sm">Chargement…</div>;
+  if (loading) return <LoadingState />;
 
   return (
     <div className="font-serif text-sm p-8 max-w-5xl mx-auto text-slate-900">

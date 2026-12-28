@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Plus, Trash2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { champ, dateFr, f, json } from "@/components/secteur-public/outils";
+import { LoadingState } from "@/components/ui/LoadingState";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Membre = { id: string; nom: string; qualite: string; ninea: string | null; quotePart: number; parts: number; valeurPart: number; partsLiberees: number; dateEntree: string | null; dateSortie: string | null };
 type Donnees = { membres: Membre[]; capital: { parts: number; souscrit: number; libere: number; nonLibere: number; membres: number }; quoteParts: { total: number; ok: boolean; message: string } };
@@ -18,8 +20,8 @@ export function Membres({ clientId, mode, libelle }: { clientId: string; mode: "
     try { await json("/api/formes/membres", { method: "POST", body: JSON.stringify({ clientId, nom: n.nom, qualite: n.qualite, ninea: n.ninea || null, quotePart: Number(n.quotePart) || 0, parts: Number(n.parts) || 0, valeurPart: Number(n.valeurPart) || 0, partsLiberees: Number(n.partsLiberees) || 0, dateEntree: n.dateEntree || null }) }); setN(vide); charger(); } catch (e) { toast.error((e as Error).message); }
   };
   const sortir = async (m: Membre) => { const d2 = prompt(`Date de sortie de ${m.nom} (AAAA-MM-JJ) :`, new Date().toISOString().slice(0, 10)); if (!d2) return; try { await json("/api/formes/membres", { method: "PATCH", body: JSON.stringify({ id: m.id, dateSortie: d2 }) }); charger(); } catch (e) { toast.error((e as Error).message); } };
-  const supprimer = async (m: Membre) => { if (!confirm(`Supprimer ${m.nom} du registre ? Préférez une date de sortie pour garder l'historique.`)) return; try { await json(`/api/formes/membres?id=${m.id}`, { method: "DELETE" }); charger(); } catch (e) { toast.error((e as Error).message); } };
-  if (!d) return <p className="apix-card p-6 text-sm text-muted-foreground">Chargement…</p>;
+  const supprimer = async (m: Membre) => { if (!(await confirmer(`Supprimer ${m.nom} du registre ? Préférez une date de sortie pour garder l'historique.`))) return; try { await json(`/api/formes/membres?id=${m.id}`, { method: "DELETE" }); charger(); } catch (e) { toast.error((e as Error).message); } };
+  if (!d) return <LoadingState />;
   const qp = mode === "QUOTE_PART";
   return (
     <div className="space-y-6">

@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, Lock, Printer } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { champ, dateFr, f, json } from "./outils";
+import { LoadingState } from "@/components/ui/LoadingState";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Dep = { code: string; libelle: string; previsions: number; engagements: number; mandats: number; resteAMandater: number; creditsNonEngages: number; taux: number };
 type Rec = { code: string; libelle: string; previsions: number; titres: number; ecart: number; taux: number };
@@ -22,7 +24,7 @@ export function Comptes({ clientId, exercice, nom, role }: { clientId: string; e
   const charger = useCallback(() => json(`/api/secteur-public/comptes?clientId=${clientId}&exercice=${exercice}`).then((x: D) => { setD(x); setTreso(String(x.tresorerieDebut || "")); }).catch((e) => toast.error(e.message)), [clientId, exercice]);
   useEffect(() => { charger(); }, [charger]);
   const put = async (b: object, ok: string) => { try { await json("/api/secteur-public/comptes", { method: "PUT", body: JSON.stringify({ clientId, exercice, ...b }) }); toast.success(ok); charger(); } catch (e) { toast.error((e as Error).message); } };
-  if (!d) return <p className="apix-card p-6 text-sm text-muted-foreground">Chargement…</p>;
+  if (!d) return <LoadingState />;
   const ca = d.compteAdministratif, cg = d.compteDeGestion;
   return (
     <div className="space-y-6">
@@ -30,7 +32,7 @@ export function Comptes({ clientId, exercice, nom, role }: { clientId: string; e
         <label className="text-sm">Trésorerie de l&apos;agent comptable au 1er janvier <input value={treso} onChange={(e) => setTreso(e.target.value)} onBlur={() => Number(treso) !== d.tresorerieDebut && put({ tresorerieDebut: Number(treso) || 0 }, "Trésorerie d'ouverture enregistrée")} disabled={!!d.arreteLe} className={`${champ} ml-1 w-40 text-right`} /> F</label>
         <button onClick={() => window.print()} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs"><Printer size={13} /> Imprimer</button>
         {d.arreteLe ? <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#15803D]"><Lock size={13} /> Comptes arrêtés le {dateFr(d.arreteLe)}</span>
-          : (role === "ADMIN" || role === "EXPERT") && <button onClick={() => confirm(d.concordance.concordant ? "Arrêter les comptes de l'exercice ?" : "Les deux comptes ne concordent pas. Arrêter quand même ?") && put({ arreter: true }, "Comptes arrêtés")} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs"><Lock size={13} /> Arrêter les comptes</button>}
+          : (role === "ADMIN" || role === "EXPERT") && <button onClick={async () => (await confirmer(d.concordance.concordant ? "Arrêter les comptes de l'exercice ?" : "Les deux comptes ne concordent pas. Arrêter quand même ?")) && put({ arreter: true }, "Comptes arrêtés")} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs"><Lock size={13} /> Arrêter les comptes</button>}
       </div>
 
       <div className={`apix-card p-4 text-sm ${d.concordance.concordant ? "" : "border-[#B45309]"}`}>

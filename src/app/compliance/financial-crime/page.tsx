@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, ExternalLink, ScanLine, Search, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Criblage LCB-FT (lutte contre le blanchiment et le financement du terrorisme).
@@ -187,7 +188,7 @@ export default function FinancialCrimePage() {
                 )}
 
                 {chargement ? (
-                    <p className="text-sm text-slate-500 dark:text-slate-400">Chargement…</p>
+                    <LoadingState />
                 ) : resultats.length === 0 ? (
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         {terme ? "Aucun client ne correspond." : "Aucun client actif enregistré."}

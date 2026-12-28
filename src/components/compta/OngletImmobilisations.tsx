@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import ImmobilisationsAvancees from "./ImmobilisationsAvancees";
 import { appelApi, champ, fmt, type Message } from "./commun";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type LigneImmo = { id: string; compte: string; libelle: string; debit: number; date: string };
 type Immo = { id: string; code: string; label: string; category: string; value: number; vnc: number; status: string; usefulLifeYears: number | null; disposalDate: string | null };
@@ -21,7 +22,7 @@ export default function OngletImmobilisations({ clientId, exercice, signaler, su
     const r = await appelApi("/api/compta/immobilisations", signaler, { method: "POST", body: JSON.stringify({ clientId, exercice, ...corps }) });
     if (r) { signaler({ ok: true, texte: ok(r) }); setFiche(null); setCession(null); void charger(); surChangement(); }
   };
-  if (!d) return <p className="text-sm text-slate-500">Chargement…</p>;
+  if (!d) return <LoadingState />;
   const carte = "rounded border border-slate-200 p-3 space-y-2 text-sm";
   return (
     <div className="space-y-4">

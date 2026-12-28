@@ -14,6 +14,7 @@ import {
     ShieldAlert,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Assistance contrôle fiscal.
@@ -323,7 +324,7 @@ Fait le ${date}`;
 
                     <div className="space-y-3">
                         {chargement ? (
-                            <p className="text-sm text-slate-500">Chargement…</p>
+                            <LoadingState />
                         ) : controles.length === 0 ? (
                             <p className="text-sm text-slate-500">Aucun contrôle fiscal enregistré.</p>
                         ) : (

@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { exporterXlsx, feuillesEdition } from "@/lib/compta/export-xlsx";
 import { useSearchParams } from "next/navigation";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // Éditions légales imprimables (Imprimer → Enregistrer au format PDF) : journaux, centralisateur,
 // grand livre, balance générale à six colonnes, balance auxiliaire des tiers.
@@ -21,7 +22,7 @@ function Editions() {
   const [d, setD] = useState<Record<string, unknown> & { entete?: Entete; error?: string } | null>(null);
   useEffect(() => { if (!q.get("clientId")) return; fetch(`/api/compta/editions?${q.toString()}`).then((r) => r.json()).then(setD).catch(() => setD({ error: "Chargement impossible." })); }, [q]);
   if (!q.get("clientId")) return <p className="p-6 text-sm">Choisissez un dossier dans le <a className="underline text-blue-700" href="/comptabilite/journal">journal comptable</a>, puis ouvrez l&apos;onglet Éditions : cette page imprime les éditions légales d&apos;un dossier précis.</p>;
-  if (!d) return <p className="p-6 text-sm">Chargement…</p>;
+  if (!d) return <LoadingState />;
   if (d.error || !d.entete) return <p className="p-6 text-sm text-red-700">{d.error ?? "Erreur."}</p>;
   const e = d.entete;
   return (
@@ -145,5 +146,5 @@ function Editions() {
 }
 
 export default function EditionsPage() {
-  return <Suspense fallback={<p className="p-6 text-sm">Chargement…</p>}><Editions /></Suspense>;
+  return <Suspense fallback={<LoadingState />}><Editions /></Suspense>;
 }

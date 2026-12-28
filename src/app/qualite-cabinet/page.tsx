@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, ClipboardCheck, Plus, RefreshCw } from "lucide-react";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Control = { id: string; kind: string; title: string; description: string | null; severity: string; status: string; missionId: string | null; ownerId: string | null; dueDate: string | null; reviewFrequencyDays: number | null; lastReviewedAt: string | null; effectivenessResult: string | null; effectivenessEvidence: string | null; rootCause: string | null; correctiveAction: string | null; createdAt: string };
 type Mission = { id: string; title: string };
@@ -34,7 +35,7 @@ export default function QualiteCabinetPage() {
     const data = await res.json(); if (!res.ok) { setError(data.error || "Mise à jour impossible"); return; } await load();
   }
   async function review(control: Control) {
-    const effective = window.confirm("Le contrôle ou la mesure est-il efficace ? OK = oui, Annuler = non.");
+    const effective = (await confirmer("Le contrôle ou la mesure est-il efficace ? OK = oui, Annuler = non."));
     const evidence = window.prompt("Preuve et travaux de revue (au moins 20 caractères) :") || "";
     if (!evidence.trim()) return;
     const res = await fetch("/api/qualite-cabinet", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: control.id, action: "REVIEW", effectivenessResult: effective ? "EFFECTIVE" : "INEFFECTIVE", effectivenessEvidence: evidence }) });

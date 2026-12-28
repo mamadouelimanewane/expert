@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { appelApi, champ, fmt, type Message } from "./commun";
+import { LoadingState } from "@/components/ui/LoadingState";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Paie = { id: string; periode: string; statut: string; payee: boolean; bulletins: number; totaux: { brut: number; netCalcule: number; patronales: number }; avertissement: string | null; faite: boolean; paiementFait: boolean };
 type Donnees = { dotations: { total: number; detail: { code: string; label: string; dotation: number; compte: string }[]; anomalies: string[]; faite: boolean; immobilisations: number }; paie: Paie[]; stocks: { initial: Record<string, number>; faite: boolean }; devises: { liste: { devise: string; lignes: number }[]; faite: boolean } };
@@ -21,7 +23,7 @@ export default function OngletModules({ clientId, exercice, signaler, surChangem
     if (r) { signaler({ ok: true, texte: ok(r) }); void charger(); surChangement(); }
   };
 
-  if (!d) return <p className="text-sm text-slate-500">Chargement…</p>;
+  if (!d) return <LoadingState />;
   const carte = "rounded border border-slate-200 p-3 space-y-2";
   return (
     <div className="space-y-4">
@@ -88,7 +90,7 @@ export default function OngletModules({ clientId, exercice, signaler, surChangem
         <div className="flex gap-2 items-end text-sm">
           <label>Du<br /><input type="date" className={champ} value={hono.du} onChange={(e) => setHono({ ...hono, du: e.target.value })} /></label>
           <label>Au<br /><input type="date" className={champ} value={hono.au} onChange={(e) => setHono({ ...hono, au: e.target.value })} /></label>
-          <button className="px-3 py-1.5 rounded bg-slate-800 text-white" onClick={() => { if (confirm("Comptabiliser les honoraires du cabinet dans CE dossier ?")) void generer({ action: "honoraires", ...hono }, (r) => `${r.creees} écriture(s) créée(s) en brouillon pour ${r.factures} facture(s).${(r.erreurs as string[]).length ? " " + (r.erreurs as string[]).join(" ; ") : ""}`); }}>Comptabiliser</button>
+          <button className="px-3 py-1.5 rounded bg-slate-800 text-white" onClick={async () => { if ((await confirmer("Comptabiliser les honoraires du cabinet dans CE dossier ?"))) void generer({ action: "honoraires", ...hono }, (r) => `${r.creees} écriture(s) créée(s) en brouillon pour ${r.factures} facture(s).${(r.erreurs as string[]).length ? " " + (r.erreurs as string[]).join(" ; ") : ""}`); }}>Comptabiliser</button>
         </div>
       </div>
     </div>

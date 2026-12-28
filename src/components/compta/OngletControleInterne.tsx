@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { appelApi, champ, type Message } from "./commun";
 import { LIBELLE_NIVEAU, type Cycle, type Reponse } from "@/lib/compta/controle-interne";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type Evaluation = { code: string; libelle: string; repondues: number; total: number; completes: boolean; niveau: keyof typeof LIBELLE_NIVEAU; faiblesses: { id: string; texte: string; risque: string; diligence: string; recommandation: string; commentaire: string }[] };
 type Donnees = { exercice: number; cycles: Cycle[]; reponses: Record<string, Record<string, Reponse>>; evaluations: Evaluation[]; lettre: { points: unknown[]; texte: string } };
@@ -16,7 +17,7 @@ export default function OngletControleInterne({ clientId, exercice, signaler }: 
   const charger = useCallback(async () => { const r = await appelApi(`/api/compta/controle-interne?clientId=${clientId}&exercice=${exercice}`, signaler); if (r) setD(r); }, [clientId, exercice, signaler]);
   useEffect(() => { void charger(); }, [charger]);
   useEffect(() => { if (d) setSaisie(d.reponses[cycle] ?? {}); }, [d, cycle]);
-  if (!d) return <p className="text-sm text-slate-500">Chargement…</p>;
+  if (!d) return <LoadingState />;
   const c = d.cycles.find((x) => x.code === cycle)!;
   const ev = d.evaluations.find((x) => x.code === cycle)!;
 

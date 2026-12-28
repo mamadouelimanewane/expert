@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ClipboardCheck, Plus } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { champ, dateFr, f, json } from "./outils";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type Ligne = { id: string; date: string; sens: string; quantite: number; valeurUnitaire: number; valeurSortie: number; soldeQuantite: number; soldeValeur: number; piece: string | null; affectation: string | null };
 type Article = { id: string; code: string; designation: string; categorie: string; unite: string; quantite: number; valeur: number; cmup: number; lignes: Ligne[] };
@@ -22,7 +23,7 @@ export function Matieres({ clientId, nom }: { clientId: string; nom: string }) {
   const ajouterArticle = async () => { if (await poster({ type: "article", clientId, ...a }, "Article créé")) setA({ ...a, code: "", designation: "" }); };
   const ajouterMvt = async () => { if (await poster({ type: "mouvement", ...m, quantite: Number(m.quantite), valeurUnitaire: Number(m.valeurUnitaire) || 0, piece: m.piece || null, affectation: m.affectation || null }, "Mouvement enregistré")) setM({ ...m, quantite: "", valeurUnitaire: "", piece: "", affectation: "" }); };
   const calculerInventaire = async () => { try { setInv(await json("/api/secteur-public/matieres/inventaire", { method: "POST", body: JSON.stringify({ clientId, comptages: Object.fromEntries(Object.entries(comptes).filter(([, v]) => v !== "").map(([k, v]) => [k, Number(v)])) }) })); } catch (e) { toast.error((e as Error).message); } };
-  if (!d) return <p className="apix-card p-6 text-sm text-muted-foreground">Chargement…</p>;
+  if (!d) return <LoadingState />;
   const ouverte = d.articles.find((x) => x.id === fiche);
   return (
     <div className="space-y-6">

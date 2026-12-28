@@ -6,6 +6,7 @@ import { Loader2, Receipt, AlertTriangle, CheckCircle2, Hourglass } from "lucide
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { AnalyseMission } from "@/lib/production/encours";
+import { confirmer } from "@/components/ui/Confirmation";
 
 const fcfa = (n: number | null) => (n == null ? "—" : `${Math.round(n).toLocaleString("fr-FR")} FCFA`);
 
@@ -17,7 +18,7 @@ export default function EncoursPage() {
   useEffect(() => { charger(); }, [charger]);
 
   const facturer = async (m: AnalyseMission) => {
-    if (!confirm(`Préparer une facture brouillon de ${fcfa(m.valeurEncours)} HT pour « ${m.titre} » ? Les ${m.heuresEncours} h concernées sortiront de l'encours.`)) return;
+    if (!(await confirmer(`Préparer une facture brouillon de ${fcfa(m.valeurEncours)} HT pour « ${m.titre} » ? Les ${m.heuresEncours} h concernées sortiront de l'encours.`))) return;
     setFacturation(m.missionId);
     try {
       const r = await fetch("/api/production/encours", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ missionId: m.missionId }) });

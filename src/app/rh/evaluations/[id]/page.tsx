@@ -4,6 +4,7 @@ import { use, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { appel, bouton, boutonSec, champ, dateFr, EnteteRH, isoJour, Message } from "@/components/rh/ui";
 import { atteinteObjectifs, noteGlobale, type NoteCritere, type ObjectifEval } from "@/lib/rh/dossier";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Ev = { id: string; userId: string; nom: string; evaluateur: string; libelle: string; periodeDebut: string; periodeFin: string; dateEntretien: string | null; criteres: NoteCritere[]; objectifs: ObjectifEval[]; objectifsSuivants: ObjectifEval[] | null; noteGlobale: number | null; pointsForts: string | null; axesProgres: string | null; souhaitsCollaborateur: string | null; commentaireCollaborateur: string | null; statut: string; partageeLe: string | null; accepteeLe: string | null };
 const STATUTS: Record<string, string> = { BROUILLON: "En préparation", PARTAGEE: "Partagé avec le collaborateur", ACCEPTEE: "Clos (pris connaissance)" };
@@ -87,10 +88,10 @@ export default function EntretienPage({ params }: { params: Promise<{ id: string
 
       <div className="flex flex-wrap gap-2 print:hidden">
         {editable && <button className={boutonSec} onClick={() => void envoyer("ENREGISTRER")}>Enregistrer</button>}
-        {editable && <button className={bouton} onClick={() => { if (window.confirm("Partager l'entretien avec le collaborateur ? Vous pourrez le rouvrir tant qu'il ne l'a pas validé.")) void envoyer("PARTAGER"); }}>Partager avec le collaborateur</button>}
+        {editable && <button className={bouton} onClick={async () => { if ((await confirmer("Partager l'entretien avec le collaborateur ? Vous pourrez le rouvrir tant qu'il ne l'a pas validé."))) void envoyer("PARTAGER"); }}>Partager avec le collaborateur</button>}
         {role.evaluateur && e.statut === "PARTAGEE" && <button className={boutonSec} onClick={() => void envoyer("ROUVRIR")}>Rouvrir pour modification</button>}
         {commentable && <button className={boutonSec} onClick={() => void envoyer("ENREGISTRER")}>Enregistrer mes commentaires</button>}
-        {commentable && <button className={bouton} onClick={() => { if (window.confirm("Attester avoir pris connaissance de cet entretien ? Il sera clos.")) void envoyer("ACCEPTER"); }}>J&apos;ai pris connaissance</button>}
+        {commentable && <button className={bouton} onClick={async () => { if ((await confirmer("Attester avoir pris connaissance de cet entretien ? Il sera clos."))) void envoyer("ACCEPTER"); }}>J&apos;ai pris connaissance</button>}
         <button className={boutonSec} onClick={() => window.print()}>Imprimer</button>
       </div>
     </main>

@@ -5,6 +5,7 @@ import { Banknote, CheckCircle2, FileSpreadsheet, FileText, History, Landmark, L
 import { MODES_PAIEMENT } from "@/lib/payroll/declarations";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { confirmer } from "@/components/ui/Confirmation";
 
 /**
  * Périodes de paie d'un dossier : bulletins, déclarations pré-remplies,
@@ -78,7 +79,7 @@ export function HistoriquePaie({ clientId, version = 0, onChange }: { clientId: 
   };
 
   const annulerPaiement = async (p: Periode) => {
-    if (!confirm(`Annuler le constat de paiement de « ${p.periodName} » ? La période redevient « validée ».`)) return;
+    if (!(await confirmer(`Annuler le constat de paiement de « ${p.periodName} » ? La période redevient « validée ».`))) return;
     setEnCours(p.id);
     try {
       const res = await fetch(`/api/payroll/periodes/${p.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "VALIDATED" }) });
@@ -94,7 +95,7 @@ export function HistoriquePaie({ clientId, version = 0, onChange }: { clientId: 
   };
 
   const annulerPeriode = async (p: Periode) => {
-    if (!confirm(`Annuler la paie « ${p.periodName} » (${p.bulletins} bulletins) ? Les bulletins seront supprimés ; vous pourrez revalider la période après correction.`)) return;
+    if (!(await confirmer(`Annuler la paie « ${p.periodName} » (${p.bulletins} bulletins) ? Les bulletins seront supprimés ; vous pourrez revalider la période après correction.`))) return;
     setEnCours(p.id);
     try {
       const res = await fetch(`/api/payroll/periodes/${p.id}`, { method: "DELETE" });

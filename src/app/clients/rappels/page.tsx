@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type Objet = { nature: "DECLARATION" | "FACTURE"; id: string; libelle: string; echeance: string; enRetard?: boolean; montant?: number };
 type Dossier = { clientId: string; nom: string; email: string | null; telephone: string | null; objets: Objet[]; sujet: string; texte: string; lienWhatsApp: string | null; portail: boolean; dernierRappel: string | null };
@@ -44,7 +45,7 @@ export default function RappelsClientsPage() {
       </div>
 
       {message && <div className={`text-sm rounded px-3 py-2 ${message.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800"}`}>{message.texte}</div>}
-      {dossiers === null && <p className="text-sm text-slate-500">Chargement…</p>}
+      {dossiers === null && <LoadingState />}
       {dossiers?.length === 0 && <p className="text-sm text-slate-500">Aucun rappel dû aujourd&apos;hui. Les échéances proviennent des déclarations du suivi fiscal et les impayés des factures d&apos;honoraires envoyées.</p>}
 
       {dossiers?.map((d) => (

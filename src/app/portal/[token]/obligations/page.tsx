@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { AlertCircle, Calendar, CheckCircle2, ChevronRight, Download } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Calendrier des obligations — portail client.
@@ -89,7 +90,7 @@ export default function ClientPortalObligationsPage() {
 
             <div className="space-y-4">
                 {chargement ? (
-                    <p className="text-sm text-slate-500">Chargement…</p>
+                    <LoadingState />
                 ) : (
                     obligations.map((ob, idx) => (
                         <motion.div

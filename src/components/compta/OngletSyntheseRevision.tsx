@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { appelApi, champ, fmt, type Message } from "./commun";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Alerte = { code: string; niveau: "CRITIQUE" | "ATTENTION" | "INFO"; titre: string; detail: string; reference?: string };
 type Cadrage = { code: string; titre: string; unite: "%" | "jours"; valeurN: number | null; valeurN1: number | null; reference: number | null; origineReference: "N-1" | "PARAMETRE" | null; base: number; montant: number; attendu: number | null; ecart: number | null; statut: "OK" | "ECART" | "INFO"; commentaire: string };
@@ -146,7 +147,7 @@ export default function OngletSyntheseRevision({ clientId, exercice, signaler, s
                   {a.statut !== "ACCEPTE" && <button type="button" className="rounded bg-emerald-700 px-2 py-0.5 text-white" onClick={() => poster({ action: "accepter", id: a.id }, "Ajustement accepté : écriture brouillon créée au journal des opérations diverses, à la date de clôture.")}>Accepter</button>}
                   {a.statut === "PROPOSE" && <button type="button" className="rounded border border-slate-300 px-2 py-0.5" onClick={() => { const motif = window.prompt("Motif du refus par la direction :"); if (motif && motif.trim().length >= 3) void poster({ action: "refuser", id: a.id, motif }, "Ajustement refusé : il entre dans les anomalies non corrigées."); }}>Refuser</button>}
                   {a.statut === "REFUSE" && <button type="button" className="rounded border border-slate-300 px-2 py-0.5" onClick={() => poster({ action: "rouvrir", id: a.id }, "Ajustement rouvert.")}>Rouvrir</button>}
-                  {a.statut !== "ACCEPTE" && <button type="button" className="text-red-700 underline" onClick={() => { if (window.confirm("Supprimer cet ajustement ?")) void poster({ action: "supprimer", id: a.id }, "Ajustement supprimé."); }}>Supprimer</button>}
+                  {a.statut !== "ACCEPTE" && <button type="button" className="text-red-700 underline" onClick={async () => { if ((await confirmer("Supprimer cet ajustement ?"))) void poster({ action: "supprimer", id: a.id }, "Ajustement supprimé."); }}>Supprimer</button>}
                 </td>
               </tr>))}</tbody></table>
         )}

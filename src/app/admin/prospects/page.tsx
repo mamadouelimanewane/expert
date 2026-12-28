@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Mail, MailCheck, UserPlus } from "lucide-react";
 import { toast } from "@/lib/toast";
+import { LoadingState } from "@/components/ui/LoadingState";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Demande = { id: string; name: string; email: string; cabinet: string; message: string; offer: string | null; createdAt: string; expiresAt: string; statut: string | null; notes: string | null; emailConfirmeLe: string | null; convertieLe: string | null; relanceeLe: string | null };
 const STATUTS: Record<string, string> = { NOUVELLE: "Nouvelle", CONTACTEE: "Contactée", CONVERTIE: "Convertie", ABANDONNEE: "Abandonnée" };
@@ -18,7 +20,7 @@ export default function ProspectsPage() {
   const [creation, setCreation] = useState(false);
   const creerDirect = async (e: React.FormEvent) => {
     e.preventDefault(); if (creation) return;
-    if (!confirm(`Créer le cabinet d'essai « ${nv.cabinet} » et inviter ${nv.email} comme administrateur ?`)) return;
+    if (!(await confirmer(`Créer le cabinet d'essai « ${nv.cabinet} » et inviter ${nv.email} comme administrateur ?`))) return;
     setCreation(true);
     const r = await fetch("/api/admin/prospects", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(nv) });
     const j = await r.json(); setCreation(false);
@@ -31,7 +33,7 @@ export default function ProspectsPage() {
   useEffect(() => { charger(); }, [charger]);
   const patch = async (id: string, data: object) => { const r = await fetch(`/api/admin/prospects/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); if (!r.ok) toast.error((await r.json()).error); charger(); };
   const convertir = async (x: Demande) => {
-    if (!confirm(`Créer le cabinet « ${x.cabinet} » (essai de 30 jours, avec dossiers de démonstration) et inviter ${x.email} comme administrateur ?`)) return;
+    if (!(await confirmer(`Créer le cabinet « ${x.cabinet} » (essai de 30 jours, avec dossiers de démonstration) et inviter ${x.email} comme administrateur ?`))) return;
     const r = await fetch(`/api/admin/prospects/${x.id}`, { method: "POST" }); const j = await r.json();
     if (!r.ok) return toast.error(j.error);
     toast.success(j.envoye ? "Cabinet créé, invitation envoyée" : "Cabinet créé : transmettez le lien d'invitation");
@@ -39,7 +41,7 @@ export default function ProspectsPage() {
     charger();
   };
   if (erreur) return <div className="p-6"><p className="apix-card p-6 text-sm text-[#B91C1C]">{erreur}</p></div>;
-  if (!d) return <div className="p-6 text-sm text-muted-foreground">Chargement…</div>;
+  if (!d) return <LoadingState />;
   const liste = d.demandes.filter((x) => !filtre || (x.statut ?? "NOUVELLE") === filtre);
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-6">

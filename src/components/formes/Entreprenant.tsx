@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Download, Plus, Trash2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { champ, dateFr, f, json } from "@/components/secteur-public/outils";
+import { LoadingState } from "@/components/ui/LoadingState";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Mvt = { id: string; date: string; sens: string; libelle: string; montant: number; mode: string; piece: string | null };
 type Donnees = {
@@ -20,8 +22,8 @@ export function Entreprenant({ clientId, exercice }: { clientId: string; exercic
   const charger = useCallback(() => json(`/api/formes/entreprenant?clientId=${clientId}&exercice=${exercice}`).then(setD).catch((e) => toast.error(e.message)), [clientId, exercice]);
   useEffect(() => { charger(); }, [charger]);
   const ajouter = async () => { try { await json("/api/formes/entreprenant", { method: "POST", body: JSON.stringify({ clientId, ...n, montant: Number(n.montant), piece: n.piece || null }) }); setN({ ...n, libelle: "", montant: "", piece: "" }); charger(); } catch (e) { toast.error((e as Error).message); } };
-  const supprimer = async (m: Mvt) => { if (!confirm("Supprimer cette ligne du registre ?")) return; try { await json(`/api/formes/entreprenant?id=${m.id}`, { method: "DELETE" }); charger(); } catch (e) { toast.error((e as Error).message); } };
-  if (!d) return <p className="apix-card p-6 text-sm text-muted-foreground">Chargement…</p>;
+  const supprimer = async (m: Mvt) => { if (!(await confirmer("Supprimer cette ligne du registre ?"))) return; try { await json(`/api/formes/entreprenant?id=${m.id}`, { method: "DELETE" }); charger(); } catch (e) { toast.error((e as Error).message); } };
+  if (!d) return <LoadingState />;
   const couleur = { DEPASSE: "text-[#B91C1C]", PROJECTION_DEPASSE: "text-[#B91C1C]", PROCHE: "text-[#B45309]", OK: "" }[d.cgu.alerte.niveau] ?? "";
   return (
     <div className="space-y-6">

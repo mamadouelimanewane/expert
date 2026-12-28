@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { appelApi, fmt, type Message } from "./commun";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type Feuille = { statut: string; travaux: string | null; conclusion: string | null; pointsOuverts: string[]; preparePar: string | null; prepareLe: string | null; revisePar: string | null; reviseLe: string | null; validePar: string | null; valideLe: string | null };
 type Cycle = { code: string; libelle: string; objectifs: string; soldes: { compte: string; intitule: string; n: number; n1: number; variation: number; pct: number | null }[]; anomalies: { titre: string; gravite: string; detail: string }[]; feuille: Feuille | null };
@@ -22,7 +23,7 @@ export default function OngletDossierRevision({ clientId, exercice, signaler }: 
     return !!d;
   };
   const enregistrer = (cycle: string) => poster({ action: "enregistrer", cycle, travaux: saisie.travaux, conclusion: saisie.conclusion, pointsOuverts: saisie.points.split("\n").map((x) => x.trim()).filter(Boolean) }, "Feuille enregistrée.");
-  if (!cycles) return <p className="text-sm text-slate-500">Chargement…</p>;
+  if (!cycles) return <LoadingState />;
   const valides = cycles.filter((c) => c.feuille?.statut === "VALIDE").length;
   return (
     <div className="space-y-2">

@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { ArrowLeft, Camera, CloudOff, Cloud, Loader2, ScanLine, Save, X, AlertTriangle, CheckCircle2, Printer, Download, Trash2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Ref = { code: string; libelle: string; site: string | null; categorie: string | null };
 type Cpt = { id: string; clientRef: string; code: string; libelle: string | null; quantite: number; site: string | null; emplacement: string | null; etat: string; equipe: string; commentaire: string | null; photoDocumentId: string | null; compteur: string; compteLe: string };
@@ -134,7 +135,7 @@ function Comptage({ d, file, ajouter, recharger, cloturee }: { d: Donnees; file:
   };
 
   const supprimer = async (cpt: Cpt) => {
-    if (!confirm(`Supprimer le comptage de ${cpt.code} ?`)) return;
+    if (!(await confirmer(`Supprimer le comptage de ${cpt.code} ?`))) return;
     const r = await fetch(`/api/inventaire/${c.id}/comptages?comptage=${cpt.id}`, { method: "DELETE" });
     if (r.ok) recharger(); else toast.error("Suppression impossible");
   };
@@ -261,7 +262,7 @@ function RapprochementImmos({ d, recharger }: { d: Donnees; recharger: () => voi
   const r = d.rapprochement as RapproImmo;
   const [application, setApplication] = useState(false);
   const appliquer = async () => {
-    if (!confirm(`Mettre à jour le fichier des immobilisations de ${d.campagne.client} : ${r.trouves.length} bien(s) marqué(s) trouvé(s) avec leur localisation constatée, ${r.manquants.length} marqué(s) manquant(s) ? La campagne sera clôturée.`)) return;
+    if (!(await confirmer(`Mettre à jour le fichier des immobilisations de ${d.campagne.client} : ${r.trouves.length} bien(s) marqué(s) trouvé(s) avec leur localisation constatée, ${r.manquants.length} marqué(s) manquant(s) ? La campagne sera clôturée.`))) return;
     setApplication(true);
     try {
       const res = await fetch(`/api/inventaire/${d.campagne.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "appliquer" }) });

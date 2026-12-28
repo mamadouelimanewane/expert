@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // Feuille d'etiquettes imprimables pour les immobilisations (code + libelle +
 // categorie), a coller sur le bien lors de l'inventaire physique. Recharge
@@ -37,7 +38,7 @@ export default function PrintFixedAssetLabels() {
     return () => clearTimeout(timer);
   }, [loading]);
 
-  if (loading) return <div className="p-8 text-sm">Chargement…</div>;
+  if (loading) return <LoadingState />;
 
   if (assets.length === 0) {
     return <div className="p-8 text-sm">Aucune immobilisation enregistrée — rien à étiqueter.</div>;

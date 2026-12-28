@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { appel, bouton, champ, dateFr, EnteteRH, Message } from "@/components/rh/ui";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type Plan = { id: string; nom: string; type: string; actif: boolean; updatedAt: string };
 type Modele = { cle: string; nom: string; type: string; description: string };
@@ -25,7 +26,7 @@ export default function RemunerationsPage() {
       {msg && <Message texte={msg} type="erreur" />}
       <section className="rounded-2xl border border-border bg-card">
         <h2 className="p-4 pb-2 font-bold">Régimes du cabinet</h2>
-        {plans === null ? <p className="p-4 text-sm text-muted-foreground">Chargement…</p> : !plans.length ? <p className="p-4 text-sm text-muted-foreground">Aucun régime. Partez d&apos;un modèle ci-dessous ou d&apos;un régime vierge.</p> : (
+        {plans === null ? <LoadingState /> : !plans.length ? <p className="p-4 text-sm text-muted-foreground">Aucun régime. Partez d&apos;un modèle ci-dessous ou d&apos;un régime vierge.</p> : (
           <table className="w-full text-sm"><tbody>{plans.map((p) => (
             <tr key={p.id} className="border-t border-border"><td className="p-3 font-semibold"><Link href={`/rh/remuneration/${p.id}`} className="hover:underline">{p.nom}</Link></td><td className="p-3">{p.type === "PRIMES" ? "Primes" : "Répartition entre associés"}</td><td className="p-3">{p.actif ? "Actif" : "Inactif"}</td><td className="p-3 text-muted-foreground">{dateFr(p.updatedAt)}</td></tr>
           ))}</tbody></table>

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { appelApi, champ, fmt, type Message } from "./commun";
+import { LoadingState } from "@/components/ui/LoadingState";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Suivi = { coutsTotauxEstimes: number; coutsEngagesCumul: number; avancementManuel?: number | null; factureCumul: number };
 type Situation = { avancement: number; caCumul: number; caExercice: number; margePrevue: number; margeCumul: number; ecartFacturation: number; perteTerminaison: number; alerte: string | null };
@@ -21,7 +23,7 @@ export default function OngletContrats({ clientId, exercice, signaler, surChange
   }, [clientId, exercice, signaler]);
   useEffect(() => { void charger(); }, [charger]);
   const poster = async (corps: object, ok: string) => { const r = await appelApi("/api/compta/contrats", signaler, { method: "POST", body: JSON.stringify({ clientId, ...corps }) }); if (r) { signaler({ ok: true, texte: typeof ok === "string" ? ok : "" }); void charger(); surChangement?.(); } return r; };
-  if (!d) return <p className="text-sm text-slate-500">Chargement…</p>;
+  if (!d) return <LoadingState />;
   const maj = (id: string, k: keyof Suivi, v: number | null) => setSaisies({ ...saisies, [id]: { ...saisies[id], [k]: v } });
 
   return (
@@ -41,7 +43,7 @@ export default function OngletContrats({ clientId, exercice, signaler, surChange
           <section key={c.id} className="rounded border border-slate-200 p-3 space-y-2">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h4 className="font-semibold">{c.libelle} <span className="font-normal text-slate-500">— prix {fmt(c.prixTotal)} · {c.methode === "COUTS" ? "avancement par les coûts" : "avancement physique"} · produit {c.compteProduit}{c.statut === "TERMINE" && " · terminé"}</span></h4>
-              {c.statut !== "TERMINE" && <button type="button" className="text-xs underline text-slate-500" onClick={() => { if (window.confirm("Marquer ce contrat comme terminé ?")) void poster({ action: "terminer", id: c.id }, "Contrat terminé."); }}>Marquer terminé</button>}
+              {c.statut !== "TERMINE" && <button type="button" className="text-xs underline text-slate-500" onClick={async () => { if ((await confirmer("Marquer ce contrat comme terminé ?"))) void poster({ action: "terminer", id: c.id }, "Contrat terminé."); }}>Marquer terminé</button>}
             </div>
             {s && (
               <div className="flex flex-wrap items-end gap-2 text-xs">

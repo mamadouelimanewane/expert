@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Demo = { id: string; offre: "GRATUIT" | "PRO" | "GOLD"; type: "CABINET" | "ENTREPRISE"; nom: string; installe: boolean; clients?: number; ecritures?: number; utilisateurs?: number; misAJour?: string; presentateur?: { email: string; isActive: boolean } | null };
 type Resultat = { lien?: string; email?: string; erreur?: string; ecritures?: number };
@@ -32,11 +33,11 @@ export function DemosOffres() {
     return r.ok ? { lien: x.lienPresentateur, email: x.presentateur, ecritures: x.ecrituresJournal } : { erreur: x.error ?? "Installation impossible." };
   };
   const installer = async (d: Demo) => {
-    if (d.installe && !confirm(`Remettre à zéro « ${d.nom} » ? Ses données (et seulement elles) seront effacées puis recréées.`)) return;
+    if (d.installe && !(await confirmer(`Remettre à zéro « ${d.nom} » ? Ses données (et seulement elles) seront effacées puis recréées.`))) return;
     setOccupe(d.id); const r = await installerUne(d); setRes((x) => ({ ...x, [d.id]: r })); setOccupe(null); void charger();
   };
   const toutInstaller = async () => {
-    if (!confirm("Installer (ou remettre à zéro) les six sociétés témoins ? Comptez 5 à 10 minutes.")) return;
+    if (!(await confirmer("Installer (ou remettre à zéro) les six sociétés témoins ? Comptez 5 à 10 minutes."))) return;
     for (const d of demos) { if (!adresse(d)) continue; setOccupe(d.id); const r = await installerUne(d); setRes((x) => ({ ...x, [d.id]: r })); }
     setOccupe(null); void charger();
   };

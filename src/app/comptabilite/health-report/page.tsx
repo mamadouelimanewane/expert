@@ -15,6 +15,7 @@ import {
     RefreshCw,
     Shield,
 } from "lucide-react";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rapport de santé financière — document imprimable pour le client.
@@ -265,7 +266,7 @@ export default function HealthReportPage() {
                     <Building2 className="w-4 h-4" /> Sélectionner un client
                 </p>
                 {chargementListe ? (
-                    <p className="text-sm text-slate-500">Chargement…</p>
+                    <LoadingState />
                 ) : clients.length === 0 ? (
                     <p className="text-sm text-slate-500">Aucun client actif.</p>
                 ) : (

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { appeler, dt, dth, xof } from "./outils";
+import { LoadingState } from "@/components/ui/LoadingState";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Config = { email: boolean; ia: boolean; sequence: boolean };
 type Compte = { id: string; nom: string; pays: string; creeLe: string; etape: string; mesures: { offre: string; essai: boolean; payant: boolean; utilisateurs: number; dossiers: number; ecritures: number; ecritures30: number; joursDepuisConnexion: number | null; joursAvantFinEssai: number | null; statut: string }; score: { score: number; niveau: string; manques: string[] } | null; risque: { niveau: string; raisons: string[] } | null; opportunite: string | null; desinscrit: boolean; parrain: string | null };
@@ -32,7 +34,7 @@ function Pipeline({ setMsg }: { setMsg: (m: string) => void }) {
   const [cible, setCible] = useState<Cible | null>(null);
   const charger = useCallback(async () => { const r = await appeler<NonNullable<typeof d>>("/api/backoffice/commercial?vue=pipeline"); if (r.ok) setD(r.d); else setMsg(r.d.error ?? "Erreur."); }, [setMsg]);
   useEffect(() => { void charger(); }, [charger]);
-  if (!d) return <p>Chargement…</p>;
+  if (!d) return <LoadingState />;
   const prospectsActifs = d.prospects.filter((p) => !p.desinscritLe);
   const colonnes = d.etapes.map((e) => ({ ...e, comptes: d.comptes.filter((c) => c.etape === e.id) }));
   return (
@@ -74,7 +76,7 @@ function Redaction({ cible, config, fermer, setMsg, apres }: { cible: Cible; con
   const [occupe, setOccupe] = useState(false);
   const c = { cabinetId: cible.cabinetId, demandeId: cible.demandeId };
   const rediger = async () => { setOccupe(true); const r = await appeler<{ objet: string; texte: string }>("/api/backoffice/commercial", { action: "rediger", cible: c, objectif, consigne: consigne || undefined }); setOccupe(false); if (r.ok) { setObjet(r.d.objet); setTexte(r.d.texte); } else setMsg(r.d.error ?? "Erreur."); };
-  const envoyer = async () => { if (!confirm(`Envoyer ce message à ${cible.nom} ?`)) return; setOccupe(true); const r = await appeler("/api/backoffice/commercial", { action: "envoyer", cible: c, objet, texte }); setOccupe(false); setMsg(r.d.message ?? r.d.error ?? ""); if (r.ok) { fermer(); apres(); } };
+  const envoyer = async () => { if (!(await confirmer(`Envoyer ce message à ${cible.nom} ?`))) return; setOccupe(true); const r = await appeler("/api/backoffice/commercial", { action: "envoyer", cible: c, objet, texte }); setOccupe(false); setMsg(r.d.message ?? r.d.error ?? ""); if (r.ok) { fermer(); apres(); } };
   return (
     <section className="space-y-2 rounded-xl border-2 border-slate-300 bg-white p-4">
       <div className="flex justify-between"><h3 className="font-semibold">Message pour {cible.nom}</h3><button className="underline" onClick={fermer}>Fermer</button></div>
@@ -95,7 +97,7 @@ function Tableau() {
   type T = { mois: { mois: string; encaisse: number; nouveaux: number; convertis: number; perdus: number; demandes: number }[]; totaux: Record<string, number | null>; sources: { source: string; demandes: number; converties: number }[] };
   const [d, setD] = useState<T | null>(null);
   useEffect(() => { void appeler<T>("/api/backoffice/commercial?vue=tableau").then((r) => r.ok && setD(r.d)); }, []);
-  if (!d) return <p>Chargement…</p>;
+  if (!d) return <LoadingState />;
   const t = d.totaux;
   const max = Math.max(1, ...d.mois.map((m) => m.encaisse));
   const pct = (v: number | null) => (v === null ? "—" : `${v} %`);
@@ -136,7 +138,7 @@ function Campagnes({ setMsg }: { setMsg: (m: string) => void }) {
   const charger = useCallback(async () => { const r = await appeler<C>("/api/backoffice/commercial?vue=campagnes"); if (r.ok) setD(r.d); }, []);
   useEffect(() => { void charger(); }, [charger]);
   const agir = async (corps: object) => { setOccupe(true); const r = await appeler<{ id?: string; nombre?: number; objet?: string; texte?: string; exemple?: string[]; plafond?: number }>("/api/backoffice/commercial", corps); setOccupe(false); if (r.d.message || r.d.error) setMsg(r.d.message ?? r.d.error ?? ""); void charger(); return r; };
-  if (!d) return <p>Chargement…</p>;
+  if (!d) return <LoadingState />;
   return (
     <div className="space-y-3">
       <section className="rounded border bg-white p-4 space-y-2">
@@ -171,7 +173,7 @@ function Campagnes({ setMsg }: { setMsg: (m: string) => void }) {
               const a = await agir({ action: "apercuCampagne", id: c.id });
               if (!a.ok || a.d.nombre === undefined) return;
               if (!a.d.nombre) { setMsg("Aucun destinataire dans ce segment."); return; }
-              if (confirm(`Envoyer « ${c.objet} » à ${a.d.nombre} destinataire(s)${a.d.nombre > (a.d.plafond ?? 300) ? ` (les ${a.d.plafond} premiers seulement)` : ""} ? Exemples : ${(a.d.exemple ?? []).join(", ")}`)) await agir({ action: "envoyerCampagne", id: c.id, confirmation: a.d.nombre });
+              if ((await confirmer(`Envoyer « ${c.objet} » à ${a.d.nombre} destinataire(s)${a.d.nombre > (a.d.plafond ?? 300) ? ` (les ${a.d.plafond} premiers seulement)` : ""} ? Exemples : ${(a.d.exemple ?? []).join(", ")}`))) await agir({ action: "envoyerCampagne", id: c.id, confirmation: a.d.nombre });
             }}>aperçu et envoi</button></>}</td></tr>)}{!d.campagnes.length && <tr><td className="text-slate-500">Aucune campagne.</td></tr>}</tbody></table>
       </section>
 
@@ -192,7 +194,7 @@ function Contenus({ setMsg }: { setMsg: (m: string) => void }) {
   const charger = useCallback(async () => { const r = await appeler<NonNullable<typeof d>>("/api/backoffice/commercial?vue=contenus"); if (r.ok) setD(r.d); }, []);
   useEffect(() => { void charger(); }, [charger]);
   const agir = async (corps: object) => { setOccupe(true); const r = await appeler<{ contenu?: Ct }>("/api/backoffice/commercial", corps); setOccupe(false); setMsg(r.d.message ?? r.d.error ?? ""); void charger(); return r; };
-  if (!d) return <p>Chargement…</p>;
+  if (!d) return <LoadingState />;
   return (
     <div className="space-y-3">
       <section className="rounded border bg-white p-4 space-y-2">
@@ -228,13 +230,13 @@ function Parrainage({ setMsg }: { setMsg: (m: string) => void }) {
   const charger = useCallback(async () => { const r = await appeler<{ parrainages: P[] }>("/api/backoffice/commercial?vue=parrainages"); if (r.ok) setD(r.d.parrainages); }, []);
   useEffect(() => { void charger(); }, [charger]);
   const agir = async (id: string, decision: "ACCORDER" | "REFUSER") => { const r = await appeler("/api/backoffice/commercial", { action: "recompense", id, decision }); setMsg(r.d.message ?? r.d.error ?? ""); void charger(); };
-  if (!d) return <p>Chargement…</p>;
+  if (!d) return <LoadingState />;
   return (
     <section className="rounded border bg-white p-4">
       <p className="mb-2 text-xs text-slate-600">Chaque administrateur trouve son lien de parrainage sur sa page Abonnement. Quand le cabinet parrainé paie son premier abonnement, le parrainage est « acquis » : accordez alors le mois offert (ajouté à l&apos;abonnement payé du parrain) ou refusez-le (abus, même cabinet…).</p>
       <table className="w-full text-xs"><thead><tr className="text-left text-slate-500"><th>Date</th><th>Parrain</th><th>Filleul</th><th>Statut</th><th /></tr></thead>
         <tbody>{d.map((p) => <tr key={p.id} className="border-t"><td className="py-1">{dt(p.createdAt)}</td><td>{p.parrain}</td><td>{p.filleul}</td><td>{p.statut === "EN_ATTENTE" ? "en attente du premier paiement" : p.statut === "ACQUIS" ? `acquis le ${dt(p.acquisLe)}` : p.statut === "RECOMPENSE" ? `mois offert le ${dt(p.recompenseLe)} (${p.recompensePar})` : "refusé"}</td>
-          <td className="space-x-2 whitespace-nowrap">{p.statut === "ACQUIS" && <><button disabled={!p.parrainPaye} title={p.parrainPaye ? "" : "Le parrain n'a pas d'abonnement payé en cours"} className="underline text-emerald-700 disabled:opacity-50" onClick={() => { if (confirm(`Ajouter un mois à l'abonnement de ${p.parrain} ?`)) void agir(p.id, "ACCORDER"); }}>accorder le mois offert</button><button className="underline text-red-700" onClick={() => void agir(p.id, "REFUSER")}>refuser</button></>}</td></tr>)}{!d.length && <tr><td className="text-slate-500">Aucun parrainage.</td></tr>}</tbody></table>
+          <td className="space-x-2 whitespace-nowrap">{p.statut === "ACQUIS" && <><button disabled={!p.parrainPaye} title={p.parrainPaye ? "" : "Le parrain n'a pas d'abonnement payé en cours"} className="underline text-emerald-700 disabled:opacity-50" onClick={async () => { if ((await confirmer(`Ajouter un mois à l'abonnement de ${p.parrain} ?`))) void agir(p.id, "ACCORDER"); }}>accorder le mois offert</button><button className="underline text-red-700" onClick={() => void agir(p.id, "REFUSER")}>refuser</button></>}</td></tr>)}{!d.length && <tr><td className="text-slate-500">Aucun parrainage.</td></tr>}</tbody></table>
     </section>
   );
 }

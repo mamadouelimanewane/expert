@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { MessageSquare, Paperclip, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Messagerie du portail client.
@@ -107,7 +108,7 @@ export default function ClientPortalMessagesPage() {
 
             <div className="flex-1 overflow-y-auto p-8 space-y-6 bg-slate-50/50">
                 {chargement ? (
-                    <p className="text-sm text-slate-500">Chargement…</p>
+                    <LoadingState />
                 ) : messages.length === 0 ? (
                     <p className="text-sm text-slate-500">
                         Aucun message pour le moment. Écrivez à votre cabinet ci-dessous.

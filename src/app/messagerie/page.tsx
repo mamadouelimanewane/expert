@@ -10,6 +10,7 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { EMOJIS_REACTION } from "@/lib/messagerie/regles";
 import { FenetreVisio, rejoindreVisio, type AccesVisio } from "@/components/visio/FenetreVisio";
+import { confirmer } from "@/components/ui/Confirmation";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Messagerie du cabinet : canaux d'équipe, messages directs et conversations
@@ -181,7 +182,7 @@ function LigneMessage({ m, precedent, moi, equipe, onFil, onMaj, dansFil, onVisi
     if (r.ok) { onMaj(j.message, m.id); setEdition(null); } else toast.error(j.error || "Modification impossible");
   };
   const supprimer = async () => {
-    if (!confirm("Supprimer ce message ?")) return;
+    if (!(await confirmer("Supprimer ce message ?"))) return;
     const r = await fetch(`/api/messagerie/messages/${m.id}`, { method: "DELETE" });
     if (r.ok) onMaj({ ...m, supprime: true, contenu: "", piecesJointes: [] }, m.id);
   };
@@ -345,7 +346,7 @@ function Messagerie() {
     if (fil?.id === id) setFil(m);
   };
   const archiver = async () => {
-    if (!actif || !confirm(`Archiver « ${actif.nom} » ? La conversation disparaîtra de la liste.`)) return;
+    if (!actif || !(await confirmer(`Archiver « ${actif.nom} » ? La conversation disparaîtra de la liste.`))) return;
     const r = await fetch(`/api/messagerie/canaux/${actif.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ archive: true }) });
     const j = await r.json();
     if (!r.ok) { toast.error(j.error || "Archivage impossible"); return; }

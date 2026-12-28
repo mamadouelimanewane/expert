@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Piece = { code: string; libelle: string };
 type Donnees = {
@@ -80,7 +81,7 @@ export default function ArreteEtats({ clientId, exercice }: { clientId: string; 
             </div>
             <p className="text-[11px] text-slate-500">Liste indicative, à adapter à la forme de la société et aux exigences du greffe et de l&apos;administration fiscale du pays.</p>
           </div>
-          <button type="button" className="text-xs text-red-700 underline" onClick={() => { if (window.confirm("Rouvrir l'arrêté ? Les signatures recueillies sont abandonnées et une demande en attente est annulée.")) void poster({ action: "rouvrir" }, "Arrêté rouvert."); }}>Rouvrir l&apos;arrêté</button>
+          <button type="button" className="text-xs text-red-700 underline" onClick={async () => { if ((await confirmer("Rouvrir l'arrêté ? Les signatures recueillies sont abandonnées et une demande en attente est annulée."))) void poster({ action: "rouvrir" }, "Arrêté rouvert."); }}>Rouvrir l&apos;arrêté</button>
         </div>
       )}
       {msg && <p className={`text-xs ${msg.ok ? "text-emerald-700" : "text-red-700"}`}>{msg.texte}</p>}

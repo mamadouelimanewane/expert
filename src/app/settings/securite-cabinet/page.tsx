@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { LifeBuoy, LogOut, Network, ShieldCheck } from "lucide-react";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Acces = { id: string; motif: string; debut: string; fin: string; revoqueLe: string | null; utiliseLe: string | null; actif: boolean };
 type D = { ipAutorisees: string[]; deuxFacteursObligatoire: boolean; monIp: string | null; acces: Acces[]; heures: number[] };
@@ -60,7 +61,7 @@ export default function SecuriteCabinetPage() {
         <section className="apix-card space-y-2 p-5">
           <h2 className="flex items-center gap-2 font-semibold"><LogOut size={18} /> Déconnecter tous les comptes</h2>
           <p className="text-sm text-muted-foreground">En cas de doute (ordinateur perdu, départ d&apos;un collaborateur), toutes les sessions ouvertes des autres comptes du cabinet sont fermées immédiatement ; chacun devra se reconnecter.</p>
-          <button className="apix-btn text-red-700" onClick={() => { if (confirm("Déconnecter tous les autres comptes du cabinet ?")) void agir({ action: "deconnecterTous" }); }}>Déconnecter tous les autres comptes</button>
+          <button className="apix-btn text-red-700" onClick={async () => { if ((await confirmer("Déconnecter tous les autres comptes du cabinet ?"))) void agir({ action: "deconnecterTous" }); }}>Déconnecter tous les autres comptes</button>
         </section>
       </>}
     </div>

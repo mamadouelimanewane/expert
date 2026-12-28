@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { appeler, dt, dth } from "./outils";
+import { confirmer } from "@/components/ui/Confirmation";
 
 type Alerte = { id: string; type: string; gravite: string; message: string; createdAt: string; traiteeLe: string | null; traiteePar: string | null; cabinet: string | null };
 type D = {
@@ -35,7 +36,7 @@ export function OngletSecurite() {
           <b>Votre compte opérateur</b>
           {!d.monCompte.isole && (
             <p className="mt-1">Il se trouve dans le cabinet « {d.monCompte.cabinet ?? "—"} ». Pendant la phase de test, n&apos;importe qui peut entrer dans le cabinet de démonstration et y gérer les comptes : placez le vôtre dans le cabinet Plateforme, réservé aux opérateurs. Vous devrez vous reconnecter.{" "}
-              <button disabled={occupe} className="ml-1 rounded border border-amber-400 bg-white px-2 py-1" onClick={() => { if (confirm("Déplacer votre compte dans le cabinet Plateforme ? Vous serez déconnecté et devrez vous reconnecter.")) void agir({ action: "isolerOperateur" }); }}>Déplacer mon compte dans le cabinet Plateforme</button>
+              <button disabled={occupe} className="ml-1 rounded border border-amber-400 bg-white px-2 py-1" onClick={async () => { if ((await confirmer("Déplacer votre compte dans le cabinet Plateforme ? Vous serez déconnecté et devrez vous reconnecter."))) void agir({ action: "isolerOperateur" }); }}>Déplacer mon compte dans le cabinet Plateforme</button>
             </p>
           )}
           {!d.monCompte.doubleAuth && <p className="mt-1">La double authentification n&apos;est pas activée sur votre compte : <a className="underline" href="/settings/double-authentification">l&apos;activer</a>.</p>}
@@ -77,7 +78,7 @@ export function OngletSecurite() {
       <section className="rounded border bg-white p-4">
         <h3 className="mb-1 font-semibold">Revue des accès : comptes sans connexion depuis 90 jours</h3>
         <p className="mb-2 text-xs text-slate-600">À vérifier avec le cabinet (ancien collaborateur, compte oublié). La désactivation ferme aussi ses sessions ; le cabinet peut réactiver le compte.</p>
-        <table className="w-full text-xs"><tbody>{d.inactifs.map((u) => <tr key={u.id} className="border-t"><td className="py-1">{u.firstName} {u.lastName}<div className="text-slate-500">{u.email}</div></td><td>{u.cabinet}</td><td>{u.role}</td><td>{u.lastLoginAt ? `dernière connexion le ${dt(u.lastLoginAt)}` : `jamais connecté (créé le ${dt(u.createdAt)})`}</td><td className="space-x-2 whitespace-nowrap"><button className="underline" onClick={() => void agir({ action: "deconnecter", userId: u.id })}>déconnecter</button><button className="underline text-red-700" onClick={() => { if (confirm(`Désactiver le compte ${u.email} ?`)) void agir({ action: "desactiver", userId: u.id }); }}>désactiver</button></td></tr>)}{!d.inactifs.length && <tr><td className="text-slate-500">Aucun compte inactif.</td></tr>}</tbody></table>
+        <table className="w-full text-xs"><tbody>{d.inactifs.map((u) => <tr key={u.id} className="border-t"><td className="py-1">{u.firstName} {u.lastName}<div className="text-slate-500">{u.email}</div></td><td>{u.cabinet}</td><td>{u.role}</td><td>{u.lastLoginAt ? `dernière connexion le ${dt(u.lastLoginAt)}` : `jamais connecté (créé le ${dt(u.createdAt)})`}</td><td className="space-x-2 whitespace-nowrap"><button className="underline" onClick={() => void agir({ action: "deconnecter", userId: u.id })}>déconnecter</button><button className="underline text-red-700" onClick={async () => { if ((await confirmer(`Désactiver le compte ${u.email} ?`))) void agir({ action: "desactiver", userId: u.id }); }}>désactiver</button></td></tr>)}{!d.inactifs.length && <tr><td className="text-slate-500">Aucun compte inactif.</td></tr>}</tbody></table>
       </section>
 
       {j && <section className="rounded border bg-white p-4">

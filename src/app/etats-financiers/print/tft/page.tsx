@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 // Rapport imprimable du Tableau des Flux de Trésorerie — méthode indirecte
 // simplifiée (src/lib/ohada/tft-engine.ts). Recharge le calcul réel depuis
@@ -63,7 +64,7 @@ function PrintTFTInner() {
     return () => clearTimeout(timer);
   }, [loading, tft]);
 
-  if (loading) return <div className="p-8 text-sm">Chargement…</div>;
+  if (loading) return <LoadingState />;
   if (erreur || !tft) return <div className="p-8 text-sm text-red-600">{erreur || "TFT indisponible."}</div>;
 
   return (
@@ -130,7 +131,7 @@ function PrintTFTInner() {
 
 export default function PrintTFTPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-sm">Chargement…</div>}>
+    <Suspense fallback={<LoadingState />}>
       <PrintTFTInner />
     </Suspense>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type Ev = { id: string; titre: string; message: string; type: string; statutIncident: string | null; debut: string; fin: string | null; suivi: { date: string; texte: string; statut?: string }[] | null };
 type D = { etat: "operationnel" | "incident" | "maintenance"; maintenance: { message: string; fin: string | null } | null; historique: Ev[] };
@@ -14,7 +15,7 @@ export default function StatutPage() {
   return (
     <main className="mx-auto max-w-3xl space-y-6 p-8">
       <h1 className="text-2xl font-bold">État du service Cabinet 360</h1>
-      {!d ? <p>Chargement…</p> : <>
+      {!d ? <LoadingState /> : <>
         <div className={`rounded-xl p-5 text-lg font-semibold text-white ${ETAT[d.etat][1]}`}>{ETAT[d.etat][0]}</div>
         {d.maintenance && <p className="rounded bg-blue-50 p-3">{d.maintenance.message || "Opération de maintenance : l'application est momentanément en lecture seule."}{d.maintenance.fin ? ` Fin prévue : ${dt(d.maintenance.fin)}.` : ""}</p>}
         <section className="space-y-3">
