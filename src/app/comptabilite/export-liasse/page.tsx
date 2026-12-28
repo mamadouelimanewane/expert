@@ -5,7 +5,7 @@ import { exporterXlsx } from "@/lib/compta/export-xlsx";
 import { feuillesLiasse, type Concordance } from "@/lib/ohada/liasse-dossier";
 import type { ReportLine } from "@/lib/ohada/types";
 import ArreteEtats from "@/components/compta/ArreteEtats";
-import { dossierParDefaut } from "@/lib/dossier-par-defaut";
+import { dossierParDefaut, useDossierSynchronise } from "@/lib/dossier-par-defaut";
 
 type Client = { id: string; companyName?: string | null; firstName?: string | null; lastName?: string | null };
 type LigneTFT = { code: string; label: string; montant: number };
@@ -44,6 +44,7 @@ function Tableau({ titre, lignes, brut, ex }: { titre: string; lignes: ReportLin
 export default function ExportLiassePage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [clientId, setClientId] = useState("");
+  useDossierSynchronise(clientId, setClientId);
   const [exercice, setExercice] = useState(new Date().getFullYear());
   const [d, setD] = useState<Donnees | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);

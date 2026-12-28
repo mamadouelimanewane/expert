@@ -11,7 +11,7 @@ import { clsx } from 'clsx';
 
 import { useCallback, useEffect, useState } from 'react';
 import ControlesBanner from '@/components/etats-financiers/ControlesBanner';
-import { dossierParDefaut } from "@/lib/dossier-par-defaut";
+import { dossierParDefaut, useDossierSynchronise } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Cette page appelait l'API bilan sans clientId ni période : sans filtre,
@@ -28,6 +28,7 @@ function BilanPageContenu() {
     // balance, la fiche client et la liasse.
     const params = useSearchParams();
     const [clientId, setClientId] = useState(params.get("clientId") ?? "");
+    useDossierSynchronise(clientId, setClientId);
     const [periode, setPeriode] = useState(params.get("periode") ?? new Date().toISOString().substring(0, 7));
 
     const [actifData, setActifData] = useState<any[]>([]);

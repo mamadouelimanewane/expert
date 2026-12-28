@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { intituleCompte } from "@/lib/compta/plan";
 import OngletTiers from "@/components/compta/OngletTiers";
@@ -37,7 +38,7 @@ import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide
 import { EnTetePage } from "@/components/ui/EnTetePage";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { confirmer } from "@/components/ui/Confirmation";
-import { dossierParDefaut } from "@/lib/dossier-par-defaut";
+import { dossierParDefaut, useDossierSynchronise } from "@/lib/dossier-par-defaut";
 
 type Client = { id: string; name: string };
 type Journal = { code: string; libelle: string };
@@ -68,6 +69,7 @@ export default function JournalComptablePage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [clientsCharges, setClientsCharges] = useState(false);
   const [clientId, setClientId] = useState("");
+  useDossierSynchronise(clientId, setClientId);
   const [exercice, setExercice] = useState(new Date().getFullYear());
   const [onglet, setOnglet] = useState<(typeof ONGLETS)[number]>("Saisie");
   const [journaux, setJournaux] = useState<Journal[]>([]);
@@ -342,7 +344,7 @@ export default function JournalComptablePage() {
       </div>
 
       {message && <div className={`text-sm rounded px-3 py-2 ${message.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800"}`}>{message.texte}</div>}
-      {!clientId && (clientsCharges ? <p className="text-sm text-slate-500">Aucun dossier pour le moment : <a href="/clients/new" className="font-semibold text-[#0b5e3c] underline">créer un dossier client</a>.</p> : <LoadingState label="Chargement des dossiers…" />)}
+      {!clientId && (clientsCharges ? <p className="text-sm text-slate-500">Aucun dossier pour le moment : <Link href="/clients/new" className="font-semibold text-[#0b5e3c] underline">créer un dossier client</Link>.</p> : <LoadingState label="Chargement des dossiers…" />)}
 
       {clientId && onglet === "Saisie" && (
         <div className="space-y-3">

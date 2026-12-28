@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { FileInput, Loader2 } from "lucide-react";
 import { toast } from "@/lib/toast";
-import { dossierParDefaut } from "@/lib/dossier-par-defaut";
+import { dossierParDefaut, useDossierSynchronise } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Réception de factures électroniques (UBL 2.1) : la facture structurée se lit
@@ -18,6 +18,7 @@ const f = (n: number) => Math.round(n).toLocaleString("fr-FR");
 export default function ReceptionEfacturePage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [clientId, setClientId] = useState("");
+  useDossierSynchronise(clientId, setClientId);
   const [sens, setSens] = useState("achat");
   const [compte, setCompte] = useState("604000");
   const [fichiers, setFichiers] = useState<{ nom: string; xml: string; lue?: Lue; erreur?: string; faite?: boolean }[]>([]);

@@ -5,7 +5,7 @@ import { Loader2, ShieldAlert } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { Risques } from "@/lib/agents/serveur-agents";
-import { dossierParDefaut } from "@/lib/dossier-par-defaut";
+import { dossierParDefaut, useDossierSynchronise } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Agent risques d'audit : à partir du score de 100 % des écritures, des ratios
@@ -21,6 +21,7 @@ const NIVEAUX = { ELEVE: ["Élevé", "bg-red-100 text-[#991B1B]"], MOYEN: ["Moye
 export default function RisquesPage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [clientId, setClientId] = useState("");
+  useDossierSynchronise(clientId, setClientId);
   const [exercice, setExercice] = useState(String(new Date().getFullYear() - 1));
   const [res, setRes] = useState<Reponse | null>(null);
   const [occupe, setOccupe] = useState(false);

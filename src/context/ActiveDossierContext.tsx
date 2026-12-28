@@ -51,6 +51,7 @@ const ActiveDossierContext = createContext<ActiveDossierContextValue>({
 });
 
 const STORAGE_KEY = "c360_active_dossier_id";
+export const EVENEMENT_DOSSIER = "c360:dossier-actif";
 
 export function ActiveDossierProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -108,7 +109,21 @@ export function ActiveDossierProvider({ children }: { children: React.ReactNode 
     } catch {
       // Ignorer
     }
+    // Les écrans ouverts suivent le dossier choisi en haut (voir useDossierSynchronise).
+    if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(EVENEMENT_DOSSIER, { detail: { id: dossier.id, source: "barre" } }));
   };
+
+  // Un écran a changé de dossier dans sa propre liste : la barre du haut suit.
+  useEffect(() => {
+    const suivre = (e: Event) => {
+      const d = (e as CustomEvent<{ id?: string; source?: string }>).detail;
+      if (!d?.id || d.source === "barre") return;
+      const found = dossiers.find((x) => x.id === d.id);
+      if (found) setDossierActifState(found);
+    };
+    window.addEventListener(EVENEMENT_DOSSIER, suivre);
+    return () => window.removeEventListener(EVENEMENT_DOSSIER, suivre);
+  }, [dossiers]);
 
   const setDossierActifById = (id: string) => {
     const found = dossiers.find((d) => d.id === id);

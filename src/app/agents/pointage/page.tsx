@@ -5,7 +5,7 @@ import { FileCheck2, Loader2, Send } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { Resultat } from "@/lib/agents/pointage";
-import { dossierParDefaut } from "@/lib/dossier-par-defaut";
+import { dossierParDefaut, useDossierSynchronise } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Agent de pointage : un échantillon d'écritures (clés au-dessus du seuil,
@@ -22,6 +22,7 @@ const STATUTS = { JUSTIFIEE: ["Justifiée", "bg-emerald-100 text-[#065F46]"], EC
 export default function PointagePage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [clientId, setClientId] = useState("");
+  useDossierSynchronise(clientId, setClientId);
   const [exercice, setExercice] = useState(String(new Date().getFullYear()));
   const [seuil, setSeuil] = useState("500000");
   const [taille, setTaille] = useState("40");

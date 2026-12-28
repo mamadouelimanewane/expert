@@ -6,7 +6,7 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { FREQUENCES, totauxProposition, type Frequence, type LigneProposition } from "@/lib/propositions/regles";
 import { confirmer } from "@/components/ui/Confirmation";
-import { dossierParDefaut } from "@/lib/dossier-par-defaut";
+import { dossierParDefaut, useDossierSynchronise } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Proposition en ligne → lettre de mission → facturation récurrente.
@@ -28,6 +28,7 @@ export default function PropositionsEnLignePage() {
   const [propositions, setPropositions] = useState<Proposition[]>([]);
   const [abonnements, setAbonnements] = useState<Abonnement[]>([]);
   const [clientId, setClientId] = useState("");
+  useDossierSynchronise(clientId, setClientId);
   const [titre, setTitre] = useState("Accompagnement comptable et fiscal");
   const [lignes, setLignes] = useState<LigneProposition[]>([]);
   const [conditions, setConditions] = useState("Honoraires payables à réception de facture. Engagement d'un an, renouvelable par tacite reconduction.");

@@ -5,7 +5,7 @@ import { Loader2, Radar, Upload } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { EcritureScoree } from "@/lib/audit/score-ecritures";
-import { dossierParDefaut } from "@/lib/dossier-par-defaut";
+import { dossierParDefaut, useDossierSynchronise } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Score de risque de 100 % des écritures : toutes les écritures sont notées,
@@ -25,6 +25,7 @@ const couleur = (t: (typeof TRANCHES)[number], n: number) => !n ? "bg-muted/40 t
 export default function ScoreRisquePage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [clientId, setClientId] = useState("");
+  useDossierSynchronise(clientId, setClientId);
   const [exercice, setExercice] = useState(String(new Date().getFullYear()));
   const [seuil, setSeuil] = useState("");
   const [fichier, setFichier] = useState<File | null>(null);

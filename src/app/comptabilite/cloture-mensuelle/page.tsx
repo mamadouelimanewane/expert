@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Circle, LockKeyhole, RefreshCw, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { dossierParDefaut } from "@/lib/dossier-par-defaut";
+import { dossierParDefaut, useDossierSynchronise } from "@/lib/dossier-par-defaut";
 
 type Client = { id: string; companyName?: string | null; firstName?: string | null; lastName?: string | null };
 type CloseItem = { key: string; title: string; status: "PENDING" | "DONE"; evidence: string | null; notes: string | null; completedById: string | null; completedAt: string | null };
@@ -18,6 +18,7 @@ const currentPeriod = () => { const now = new Date(); return `${now.getFullYear(
 export default function MonthlyClosePage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [clientId, setClientId] = useState("");
+  useDossierSynchronise(clientId, setClientId);
   const [period, setPeriod] = useState(currentPeriod());
   const [data, setData] = useState<CloseResponse | null>(null);
   const [reviewEvidence, setReviewEvidence] = useState("");

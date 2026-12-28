@@ -16,7 +16,7 @@ import {
     Shield,
 } from "lucide-react";
 import { LoadingState } from "@/components/ui/LoadingState";
-import { dossierParDefaut } from "@/lib/dossier-par-defaut";
+import { dossierParDefaut, useDossierSynchronise } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rapport de santé financière — document imprimable pour le client.
@@ -86,6 +86,7 @@ function valeurFacteur(facteurs: Facteurs, cle: string): number {
 export default function HealthReportPage() {
     const [clients, setClients] = useState<ClientListe[]>([]);
     const [clientId, setClientId] = useState<string | null>(null);
+    useDossierSynchronise(clientId, setClientId);
     const [detail, setDetail] = useState<ScoreDetail | null>(null);
 
     const [chargementListe, setChargementListe] = useState(true);

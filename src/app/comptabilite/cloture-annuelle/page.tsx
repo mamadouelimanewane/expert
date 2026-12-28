@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CalendarCheck2, CheckCircle2, Circle, LockKeyhole, RefreshCw, ShieldCheck } from "lucide-react";
-import { dossierParDefaut } from "@/lib/dossier-par-defaut";
+import { dossierParDefaut, useDossierSynchronise } from "@/lib/dossier-par-defaut";
 
 type Client = { id: string; companyName: string | null; firstName: string | null; lastName: string | null };
 type Item = { id: string; key: string; title: string; status: string; evidence: string | null; notes: string | null; assignedToId: string | null; assignedTo?: { id: string; firstName: string; lastName: string } | null; completedBy?: { firstName: string; lastName: string } | null; completedAt: string | null };
@@ -27,6 +27,7 @@ const mois = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", 
 export default function ClotureAnnuellePage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [clientId, setClientId] = useState("");
+  useDossierSynchronise(clientId, setClientId);
   const [fiscalYear, setFiscalYear] = useState(new Date().getFullYear() - 1);
   const [close, setClose] = useState<Close | null>(null);
   const [periods, setPeriods] = useState<Period[]>([]);

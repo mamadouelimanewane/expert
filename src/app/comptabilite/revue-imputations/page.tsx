@@ -5,7 +5,7 @@ import { Loader2, Check, X, Sparkles, Brain, Trash2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { confirmer } from "@/components/ui/Confirmation";
-import { dossierParDefaut } from "@/lib/dossier-par-defaut";
+import { dossierParDefaut, useDossierSynchronise } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Revue des imputations : le collaborateur valide ou corrige chaque ligne en
@@ -27,6 +27,7 @@ const attente = (c: string) => /^47[01]/.test(c);
 export default function RevueImputations() {
   const [clients, setClients] = useState<Client[]>([]);
   const [clientId, setClientId] = useState("");
+  useDossierSynchronise(clientId, setClientId);
   const [lignes, setLignes] = useState<Ligne[] | null>(null);
   const [edition, setEdition] = useState<Record<string, Edition>>({});
   const [suggestions, setSuggestions] = useState<Record<string, Suggestion>>({});

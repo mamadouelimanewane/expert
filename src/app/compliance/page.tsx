@@ -28,7 +28,7 @@ import {
     TrendingUp
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { dossierParDefaut } from "@/lib/dossier-par-defaut";
+import { dossierParDefaut, useDossierSynchronise } from "@/lib/dossier-par-defaut";
 
 interface LegalStatute {
     id: string;
@@ -54,6 +54,7 @@ export default function NexusComplianceHubPage() {
     const [activeTab, setActiveTab] = useState<"checkup" | "referentiel">("checkup");
     const [clients, setClients] = useState<ClientCheckup[]>([]);
     const [clientId, setClientId] = useState("");
+    useDossierSynchronise(clientId, setClientId);
     const [obligations, setObligations] = useState<LegalStatute[]>([]);
     const [chargement, setChargement] = useState(true);
     const [erreur, setErreur] = useState<string | null>(null);

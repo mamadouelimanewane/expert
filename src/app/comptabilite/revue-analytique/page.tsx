@@ -7,7 +7,7 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { Indicateurs, ResultatRevue } from "@/lib/revision/revue-analytique";
 import type { Redaction } from "@/lib/revision/redaction-revue";
-import { dossierParDefaut } from "@/lib/dossier-par-defaut";
+import { dossierParDefaut, useDossierSynchronise } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Revue analytique : les variations N / N-1 sont calculées par l'application ;
@@ -33,6 +33,7 @@ const MOTIFS: Record<string, string> = { hausse: "Hausse", baisse: "Baisse", nou
 export default function RevueAnalytiquePage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [clientId, setClientId] = useState("");
+  useDossierSynchronise(clientId, setClientId);
   const [balances, setBalances] = useState<{ periode: string; equilibree: boolean }[]>([]);
   const [revues, setRevues] = useState<Revue[]>([]);
   const [n, setN] = useState("");

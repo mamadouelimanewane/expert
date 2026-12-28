@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BarChart3, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Position, Ratios } from "@/lib/benchmark/portefeuille";
-import { dossierParDefaut } from "@/lib/dossier-par-defaut";
+import { dossierParDefaut, useDossierSynchronise } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Benchmark sectoriel du portefeuille : chaque dossier comparé aux autres
@@ -23,6 +23,7 @@ const APPRECIATIONS: Record<Position["appreciation"], [string, string]> = {
 export default function BenchmarkSectorielPage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [clientId, setClientId] = useState("");
+  useDossierSynchronise(clientId, setClientId);
   const [exercice, setExercice] = useState(String(new Date().getFullYear()));
   const [d, setD] = useState<Reponse | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);

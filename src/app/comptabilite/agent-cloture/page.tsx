@@ -7,7 +7,7 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { EcritureProposee } from "@/lib/agents/cloture";
 import type { ResultatAgentCloture } from "@/lib/agents/cloture-serveur";
-import { dossierParDefaut } from "@/lib/dossier-par-defaut";
+import { dossierParDefaut, useDossierSynchronise } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Agent de clôture mensuelle : il passe le dossier en revue, liste ce qui
@@ -24,6 +24,7 @@ const TYPES: Record<EcritureProposee["type"], string> = { CHARGE_A_PAYER: "Charg
 export default function AgentCloturePage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [clientId, setClientId] = useState("");
+  useDossierSynchronise(clientId, setClientId);
   const [periode, setPeriode] = useState(moisPrecedent());
   const [res, setRes] = useState<ResultatAgentCloture | null>(null);
   const [dateRun, setDateRun] = useState<string | null>(null);
