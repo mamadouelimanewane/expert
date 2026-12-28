@@ -182,7 +182,7 @@ export default function PayrollDashboard() {
         </div>
         <div className="flex-1">
           <h2 className="page-title">Paie & Social</h2>
-          <p className="page-subtitle">Calculs disponibles pour le Sénégal et la Côte d&apos;Ivoire. Les pays sans barème implémenté sont refusés.</p>
+          <p className="page-subtitle">Calculs disponibles pour le Sénégal et la Côte d&apos;Ivoire. Les autres pays ne sont pas encore pris en charge.</p>
         </div>
       </div>
 

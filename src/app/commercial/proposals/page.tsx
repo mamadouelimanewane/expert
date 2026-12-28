@@ -300,7 +300,7 @@ export default function ProposalsHub() {
                                     <p><strong>Objet :</strong> {builderTitle || "—"}</p>
                                     <p><strong>Montant :</strong> {builderAmount ? `${parseInt(builderAmount).toLocaleString()} FCFA` : "—"}</p>
                                 </div>
-                                <p className="text-[9px] text-slate-400 mt-6">Aperçu — la génération PDF complète n'est pas encore implémentée.</p>
+                                <p className="text-[9px] text-slate-400 mt-6">Aperçu de la proposition. Pour un PDF, utilisez Imprimer puis « Enregistrer en PDF ».</p>
                             </div>
                         </div>
                     </div>
