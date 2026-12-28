@@ -11,6 +11,7 @@ import { clsx } from 'clsx';
 
 import { useCallback, useEffect, useState } from 'react';
 import ControlesBanner from '@/components/etats-financiers/ControlesBanner';
+import { dossierParDefaut } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Cette page appelait l'API bilan sans clientId ni période : sans filtre,
@@ -44,7 +45,7 @@ function BilanPageContenu() {
                 }));
                 setClients(list);
                 if (!clientId && list.length > 0) {
-                    setClientId(list[0].id);
+                    setClientId(dossierParDefaut(list));
                 }
             })
             .catch((error) => console.error("Chargement du portefeuille :", error));

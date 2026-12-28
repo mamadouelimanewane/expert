@@ -16,6 +16,7 @@ import {
     Shield,
 } from "lucide-react";
 import { LoadingState } from "@/components/ui/LoadingState";
+import { dossierParDefaut } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rapport de santé financière — document imprimable pour le client.
@@ -116,7 +117,7 @@ export default function HealthReportPage() {
                     rating: (c.rating as string) ?? null,
                 }));
                 setClients(liste);
-                setClientId((prev) => prev ?? liste[0]?.id ?? null);
+                setClientId((prev) => prev ?? (dossierParDefaut(liste) || null));
             } catch (e) {
                 console.error("Chargement du portefeuille :", e);
                 setErreur("Impossible de charger le portefeuille clients.");

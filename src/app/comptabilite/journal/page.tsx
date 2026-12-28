@@ -36,6 +36,7 @@ import OngletAnalytique, { type Section } from "@/components/compta/OngletAnalyt
 import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
 import { EnTetePage } from "@/components/ui/EnTetePage";
 import { confirmer } from "@/components/ui/Confirmation";
+import { dossierParDefaut } from "@/lib/dossier-par-defaut";
 
 type Client = { id: string; name: string };
 type Journal = { code: string; libelle: string };
@@ -140,7 +141,7 @@ export default function JournalComptablePage() {
     if (Number(q.get("exercice"))) setExercice(Number(q.get("exercice")));
     const o = q.get("onglet"); const trouve = o ? ONGLETS.find((x) => x === o || slugOnglet(x) === o) : undefined;
     if (trouve) setOnglet(trouve);
-    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); const voulu = q.get("clientId"); setClientId(voulu && l.some((c) => c.id === voulu) ? voulu : l[0]?.id ?? ""); }).catch(() => {});
+    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); const voulu = q.get("clientId"); setClientId(voulu && l.some((c) => c.id === voulu) ? voulu : dossierParDefaut(l)); }).catch(() => {});
   }, []);
 
   const appel = useCallback(async (url: string, init?: RequestInit) => {

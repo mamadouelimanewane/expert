@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CalendarCheck2, CheckCircle2, Circle, LockKeyhole, RefreshCw, ShieldCheck } from "lucide-react";
+import { dossierParDefaut } from "@/lib/dossier-par-defaut";
 
 type Client = { id: string; companyName: string | null; firstName: string | null; lastName: string | null };
 type Item = { id: string; key: string; title: string; status: string; evidence: string | null; notes: string | null; assignedToId: string | null; assignedTo?: { id: string; firstName: string; lastName: string } | null; completedBy?: { firstName: string; lastName: string } | null; completedAt: string | null };
@@ -39,7 +40,7 @@ export default function ClotureAnnuellePage() {
 
   useEffect(() => {
     fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => {
-      const loaded = (d.clients ?? []) as Client[]; setClients(loaded); setClientId(loaded[0]?.id ?? "");
+      const loaded = (d.clients ?? []) as Client[]; setClients(loaded); setClientId(dossierParDefaut(loaded));
     }).catch(() => setError("Impossible de charger les clients."));
     fetch("/api/annuaire").then((r) => r.json()).then((d) => setTeam(d.membres ?? [])).catch(() => setTeam([]));
   }, []);

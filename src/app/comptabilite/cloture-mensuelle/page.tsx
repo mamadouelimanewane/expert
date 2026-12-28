@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Circle, LockKeyhole, RefreshCw, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { dossierParDefaut } from "@/lib/dossier-par-defaut";
 
 type Client = { id: string; companyName?: string | null; firstName?: string | null; lastName?: string | null };
 type CloseItem = { key: string; title: string; status: "PENDING" | "DONE"; evidence: string | null; notes: string | null; completedById: string | null; completedAt: string | null };
@@ -30,7 +31,7 @@ export default function MonthlyClosePage() {
     if (!response.ok) throw new Error(payload.error || "Impossible de charger les clients.");
     const list = (payload.clients ?? []) as Client[];
     setClients(list);
-    setClientId((current) => current || list[0]?.id || "");
+    setClientId((current) => current || dossierParDefaut(list));
   }, []);
 
   const loadClose = useCallback(async () => {

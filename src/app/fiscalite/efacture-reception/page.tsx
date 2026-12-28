@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { FileInput, Loader2 } from "lucide-react";
 import { toast } from "@/lib/toast";
+import { dossierParDefaut } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Réception de factures électroniques (UBL 2.1) : la facture structurée se lit
@@ -23,7 +24,7 @@ export default function ReceptionEfacturePage() {
   const [occupe, setOccupe] = useState(false);
 
   useEffect(() => {
-    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (l[0]) setClientId(l[0].id); }).catch(() => {});
+    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (l[0]) setClientId(dossierParDefaut(l)); }).catch(() => {});
   }, []);
 
   const appel = async (xml: string, creer: boolean) => {

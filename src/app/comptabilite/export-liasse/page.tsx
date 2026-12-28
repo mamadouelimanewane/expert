@@ -5,6 +5,7 @@ import { exporterXlsx } from "@/lib/compta/export-xlsx";
 import { feuillesLiasse, type Concordance } from "@/lib/ohada/liasse-dossier";
 import type { ReportLine } from "@/lib/ohada/types";
 import ArreteEtats from "@/components/compta/ArreteEtats";
+import { dossierParDefaut } from "@/lib/dossier-par-defaut";
 
 type Client = { id: string; companyName?: string | null; firstName?: string | null; lastName?: string | null };
 type LigneTFT = { code: string; label: string; montant: number };
@@ -57,7 +58,7 @@ export default function ExportLiassePage() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     if (q.get("exercice")) setExercice(Number(q.get("exercice")));
-    fetch("/api/clients?limit=200&isActive=true").then((r) => r.json()).then((x) => { const l: Client[] = x.clients ?? x.data ?? []; setClients(l); setClientId(q.get("clientId") || l[0]?.id || ""); }).catch(() => setErreur("Impossible de charger les dossiers."));
+    fetch("/api/clients?limit=200&isActive=true").then((r) => r.json()).then((x) => { const l: Client[] = x.clients ?? x.data ?? []; setClients(l); setClientId(q.get("clientId") || dossierParDefaut(l)); }).catch(() => setErreur("Impossible de charger les dossiers."));
   }, []);
 
   const charger = useCallback(async () => {

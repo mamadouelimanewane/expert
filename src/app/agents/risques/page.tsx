@@ -5,6 +5,7 @@ import { Loader2, ShieldAlert } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { Risques } from "@/lib/agents/serveur-agents";
+import { dossierParDefaut } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Agent risques d'audit : à partir du score de 100 % des écritures, des ratios
@@ -25,7 +26,7 @@ export default function RisquesPage() {
   const [occupe, setOccupe] = useState(false);
 
   useEffect(() => {
-    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (l[0]) setClientId(l[0].id); }).catch(() => {});
+    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (l[0]) setClientId(dossierParDefaut(l)); }).catch(() => {});
   }, []);
 
   const lancer = async () => {

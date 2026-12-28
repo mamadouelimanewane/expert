@@ -7,6 +7,7 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { Indicateurs, ResultatRevue } from "@/lib/revision/revue-analytique";
 import type { Redaction } from "@/lib/revision/redaction-revue";
+import { dossierParDefaut } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Revue analytique : les variations N / N-1 sont calculées par l'application ;
@@ -42,7 +43,7 @@ export default function RevueAnalytiquePage() {
   const [ouvert, setOuvert] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/clients").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (l[0]) setClientId(l[0].id); }).catch(() => {});
+    fetch("/api/clients").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (l[0]) setClientId(dossierParDefaut(l)); }).catch(() => {});
   }, []);
 
   const charger = useCallback(() => {

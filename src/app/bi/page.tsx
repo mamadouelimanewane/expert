@@ -8,9 +8,9 @@ import { fr } from "date-fns/locale";
 import { TaxDeclaration, Client } from "@prisma/client";
 import { AuditService } from "@/lib/audit";
 import { AuthService } from "@/lib/auth";
-import { CentreUnivers } from "@/components/univers/CentreUnivers";
 import { TodayWorkspace } from "@/components/dashboard/TodayWorkspace";
 import { LayoutGrid, ArrowRight } from "lucide-react";
+import { prismaSystem } from "@/lib/prisma";
 
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -29,143 +29,127 @@ const TZ = "Africa/Dakar";
 
 export default async function BusinessIntelligencePage() {
   const session = await AuthService.getSession();
+  const cid = session?.cabinetId && /^[0-9a-fA-F]{24}$/.test(session.cabinetId) ? session.cabinetId : null;
 
-  // Récupération sécurisée des données réelles (protégée contre les erreurs DB en phase test)
-  let recentDeclarations: TaxDeclarationWithClient[] = [];
+  // Chiffres du jour, tous filtrés sur le cabinet de la session.
+  let echeances: TaxDeclarationWithClient[] = [];
   let recentLogs: any[] = [];
-
-  try {
-    const cid = session?.cabinetId && /^[0-9a-fA-F]{24}$/.test(session.cabinetId)
-      ? session.cabinetId
-      : null;
-
-    if (cid) {
-      const [declarations, logs] = await Promise.all([
-        prisma.taxDeclaration.findMany({
-          where: { cabinetId: cid },
-          take: 4,
-          orderBy: { dueDate: 'asc' },
-          include: { client: true }
-        }).catch(() => []),
-        AuditService.getRecentLogs(4, cid).catch(() => []),
-      ]);
-      recentDeclarations = (declarations || []) as TaxDeclarationWithClient[];
-      recentLogs = logs || [];
-    }
-  } catch (err) {
-    console.error("Erreur récupération données BI:", err);
+  const k = { sous7: 0, demain: 0, pieces: 0, brouillons: 0, dossiersBrouillon: 0, retardMontant: 0, retardNombre: 0 };
+  if (cid) {
+    const maintenant = new Date();
+    const dans7 = new Date(maintenant.getTime() + 7 * 86_400_000);
+    const demain = new Date(maintenant.getTime() + 86_400_000);
+    const ouvertes = { cabinetId: cid, status: { in: ["DRAFT", "PENDING", "REJECTED"] as ("DRAFT" | "PENDING" | "REJECTED")[] } };
+    const [liste, sous7, demainN, pieces, brouillons, dossiersB, retard, logs] = await Promise.all([
+      prisma.taxDeclaration.findMany({ where: { ...ouvertes, dueDate: { gte: new Date(maintenant.getTime() - 30 * 86_400_000) } }, take: 6, orderBy: { dueDate: "asc" }, include: { client: true } }).catch(() => []),
+      prismaSystem.taxDeclaration.count({ where: { ...ouvertes, dueDate: { gte: maintenant, lte: dans7 } } }).catch(() => 0),
+      prismaSystem.taxDeclaration.count({ where: { ...ouvertes, dueDate: { gte: maintenant, lte: demain } } }).catch(() => 0),
+      prismaSystem.clientRequest.count({ where: { cabinetId: cid, statut: "REPONSE_RECUE" } }).catch(() => 0),
+      prismaSystem.ecritureComptable.count({ where: { cabinetId: cid, statut: "BROUILLON" } }).catch(() => 0),
+      prismaSystem.ecritureComptable.groupBy({ by: ["clientId"], where: { cabinetId: cid, statut: "BROUILLON" } }).then((g) => g.length).catch(() => 0),
+      prismaSystem.invoice.aggregate({ where: { cabinetId: cid, status: "OVERDUE" }, _sum: { total: true }, _count: { _all: true } }).catch(() => null),
+      AuditService.getRecentLogs(5, cid).catch(() => []),
+    ]);
+    echeances = (liste || []) as TaxDeclarationWithClient[];
+    Object.assign(k, { sous7, demain: demainN, pieces, brouillons, dossiersBrouillon: dossiersB, retardMontant: retard?._sum.total ?? 0, retardNombre: retard?._count._all ?? 0 });
+    recentLogs = logs || [];
   }
 
-  // Accueil personnalisé : prénom et date du jour. La date est formatée dans
-  // un fuseau fixe pour que le HTML serveur et le rendu client coïncident
-  // (sinon React signale une erreur d'hydratation dès que les fuseaux
-  // diffèrent).
   const prenom = session?.name?.split(" ")[0] || null;
   const heure = Number(new Intl.DateTimeFormat("fr-FR", { hour: "numeric", hour12: false, timeZone: TZ }).format(new Date()));
   const salutation = heure < 18 ? "Bonjour" : "Bonsoir";
   const dateDuJour = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: TZ }).format(new Date());
-
-
   const formatHeure = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
-  return (
-    <div className="p-3 sm:p-6 lg:p-8 space-y-8 sm:space-y-12 animate-in fade-in duration-700 max-w-[1400px] mx-auto">
+  const nombre = (n: number) => Math.round(n).toLocaleString("fr-FR");
+  const resume = k.sous7 === 0 ? "Aucune échéance fiscale dans les 7 prochains jours." : `${k.sous7} échéance${k.sous7 > 1 ? "s" : ""} fiscale${k.sous7 > 1 ? "s" : ""} dans les 7 prochains jours${k.demain ? `, dont ${k.demain} demain` : ""}.`;
+  const STATUT: Record<string, { libelle: string; ton: string }> = {
+    DRAFT: { libelle: "À préparer", ton: "bg-slate-100 text-slate-700" },
+    PENDING: { libelle: "En cours", ton: "bg-emerald-50 text-emerald-800" },
+    REJECTED: { libelle: "À reprendre", ton: "bg-red-50 text-red-800" },
+  };
+  const tuiles = [
+    { titre: "Échéances sous 7 jours", valeur: nombre(k.sous7), detail: k.demain ? `dont ${k.demain} demain` : "fiscales", alerte: k.demain > 0, href: "/fiscalite/calendrier-dossier" },
+    { titre: "Pièces reçues à traiter", valeur: nombre(k.pieces), detail: "réponses des clients", alerte: false, href: "/demandes" },
+    { titre: "Écritures à valider", valeur: nombre(k.brouillons), detail: k.dossiersBrouillon ? `sur ${k.dossiersBrouillon} dossier${k.dossiersBrouillon > 1 ? "s" : ""}` : "aucun brouillon", alerte: false, href: "/comptabilite/production" },
+    { titre: "Honoraires en retard", valeur: `${nombre(k.retardMontant)}`, unite: "FCFA", detail: `${k.retardNombre} facture${k.retardNombre > 1 ? "s" : ""}`, alerte: k.retardNombre > 0, href: "/billing/recouvrement" },
+  ];
+  const PARCOURS = [["Tenir la comptabilité d'un dossier", "/parcours#tenir-un-dossier"], ["Déclarer la TVA", "/parcours#declarer-la-tva"], ["Faire la paie du mois", "/parcours#faire-la-paie"], ["Clôturer l'exercice", "/parcours#cloturer-l-exercice"], ["Accueillir un nouveau client", "/parcours#nouveau-client"]];
 
+  return (
+    <div className="mx-auto max-w-[1240px] space-y-6 p-4 sm:p-6 lg:p-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-primary">Cabinet 360 · Accueil</p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">{salutation}{prenom ? ", " + prenom : ""}</h1>
-          <p className="mt-1 text-sm capitalize text-muted-foreground">{dateDuJour}</p>
+          <p className="text-sm font-medium capitalize text-muted-foreground">{dateDuJour}</p>
+          <h1 className="page-title !mb-0 mt-1">{salutation}{prenom ? " " + prenom : ""}</h1>
+          <p className="mt-1.5 text-[15px] text-slate-600 dark:text-slate-300">{resume}</p>
         </div>
-        <Link href="/plan" className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-bold hover:border-primary">
-          <LayoutGrid size={17} /> Plan de tous les écrans <ArrowRight size={16} />
+        <Link href="/univers" className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+          <LayoutGrid size={16} /> Tous les modules
         </Link>
       </header>
-      <CentreUnivers variante="accueil" />
 
-      <h2 className="text-xl font-bold">Ma journée</h2>
-      <div className="grid items-start gap-5 xl:grid-cols-[1.5fr_1fr]">
-        <TodayWorkspace />
-        <section className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
-          <h2 className="text-xl font-bold">Accès rapides</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Reprendre un travail métier.</p>
-          <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
-            {[["Dossiers clients", "/clients"], ["Missions", "/missions"], ["Production comptable", "/comptabilite/production"], ["Fiscalité", "/fiscalite"]].map(([label, href]) =>
-              <Link key={href} href={href} className="flex items-center justify-between gap-3 rounded-xl border border-border px-4 py-3 text-sm font-semibold hover:border-primary hover:bg-primary/5">{label}<ArrowRight size={16} className="text-primary" /></Link>
-            )}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {tuiles.map((t) => (
+          <Link key={t.titre} href={t.href} className="rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-[#0b5e3c]/40 dark:border-slate-700 dark:bg-slate-900">
+            <p className="text-[13px] font-medium text-slate-500">{t.titre}</p>
+            <p className="mt-1.5 text-[28px] font-extrabold leading-none tabular-nums text-slate-900 dark:text-slate-100">{t.valeur}{t.unite && <span className="ml-1.5 text-sm font-semibold text-slate-500">{t.unite}</span>}</p>
+            <p className={`mt-2 text-xs font-semibold ${t.alerte ? "text-amber-700" : "text-slate-500"}`}>{t.detail}</p>
+          </Link>
+        ))}
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Échéances fiscales à venir</h2>
+            <Link href="/fiscalite/calendrier-dossier" className="text-[13px] font-semibold text-[#0b5e3c]">Calendrier complet</Link>
           </div>
+          {echeances.length ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead><tr className="border-b border-slate-200 text-left text-xs text-slate-500 dark:border-slate-700"><th className="py-2 font-semibold">Dossier</th><th className="py-2 font-semibold">Déclaration</th><th className="py-2 font-semibold">Date limite</th><th className="py-2 text-right font-semibold">Statut</th></tr></thead>
+                <tbody>
+                  {echeances.map((d) => { const st = STATUT[d.status] ?? { libelle: d.status, ton: "bg-slate-100 text-slate-700" }; const passe = new Date(d.dueDate).getTime() < Date.now();
+                    return (
+                      <tr key={d.id} className="border-b border-slate-100 last:border-0 dark:border-slate-800">
+                        <td className="py-3 font-semibold text-slate-900 dark:text-slate-100">{d.client?.companyName || [d.client?.firstName, d.client?.lastName].filter(Boolean).join(" ") || "Dossier"}</td>
+                        <td className="py-3 text-slate-600 dark:text-slate-300">{d.type} · {d.period}</td>
+                        <td className={`py-3 tabular-nums ${passe ? "font-semibold text-red-700" : "text-slate-700 dark:text-slate-200"}`}>{format(new Date(d.dueDate), "d MMM yyyy", { locale: fr })}{passe ? " · dépassée" : ""}</td>
+                        <td className="py-3 text-right"><span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${st.ton}`}>{st.libelle}</span></td>
+                      </tr>
+                    ); })}
+                </tbody>
+              </table>
+            </div>
+          ) : <p className="py-8 text-center text-sm text-slate-500">Aucune déclaration à préparer pour le moment.</p>}
+        </section>
+
+        <section className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+          <h2 className="mb-1 text-base font-bold text-slate-900 dark:text-slate-100">Je veux…</h2>
+          {PARCOURS.map(([l, h]) => (
+            <Link key={h} href={h} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm font-semibold text-slate-800 hover:border-[#0b5e3c]/40 hover:bg-[#e8f2ed]/50 dark:border-slate-700 dark:text-slate-100">{l}<ArrowRight size={15} className="text-[#0b5e3c]" /></Link>
+          ))}
+          <Link href="/parcours" className="mt-1 text-[13px] font-semibold text-[#0b5e3c]">Tous les parcours guidés</Link>
         </section>
       </div>
 
-      {/* Live Data Insights & Feeds */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 pt-4 sm:pt-6">
-
-        {/* Left Column: Deadlines Fiscales */}
-        <div className="apix-card p-4 sm:p-6 rounded-2xl">
-          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-6">
-            <h3 className="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">Échéances Fiscales Récentes</h3>
-            <Link href="/declarations" className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-[#006B3F] hover:text-[#004b2c] transition-colors dark:text-primary">Voir le calendrier complet</Link>
-          </div>
-
-          <div className="space-y-3 sm:space-y-4">
-            {recentDeclarations.length > 0 ? recentDeclarations.map((task: TaxDeclarationWithClient, i: number) => (
-              <div key={i} className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 sm:p-4 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/30 dark:hover:bg-slate-800/60 rounded-xl sm:rounded-2xl transition-all border border-black/5 dark:border-white/5 hover:border-[#006B3F]/30 cursor-pointer group gap-3">
-                <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center font-black text-xs text-slate-500 dark:text-slate-400 group-hover:bg-[#006B3F]/10 group-hover:text-[#006B3F] transition-all shadow-inner uppercase shrink-0">
-                    {task.client?.country || "CI"}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-bold text-sm sm:text-base text-slate-800 dark:text-white group-hover:text-[#006B3F] dark:group-hover:text-primary transition-colors truncate">
-                      {task.client?.companyName || "Client inconnu"}
-                    </p>
-                    <p className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-widest truncate">{task.type} - {task.period}</p>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-black/5 dark:border-white/5">
-                  <div className="text-left sm:text-right">
-                    <p className="text-xs sm:text-sm font-black text-slate-800 dark:text-white">{format(new Date(task.dueDate), 'dd MMM', { locale: fr })}</p>
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Date limite</p>
-                  </div>
-                  <span className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-[10px] font-black uppercase tracking-widest border shadow-sm ${task.status === 'VALIDATED' ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400" :
-                    task.status === 'PENDING' ? "bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400" :
-                      "bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-white/10"
-                    }`}>
-                    {task.status}
-                  </span>
-                </div>
-              </div>
-            )) : (
-              <div className="py-10 text-center">
-                <p className="text-slate-500 font-medium text-sm">Aucune échéance fiscale à venir.</p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Right Column: Activity Feed */}
-        <div className="apix-card p-4 sm:p-6 rounded-2xl">
-          <h3 className="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight mb-6">Flux d&apos;Activité Système</h3>
-          <div className="pl-5 sm:pl-6 border-l-2 border-slate-300 dark:border-slate-800 space-y-6 sm:space-y-8">
-            {recentLogs.length > 0 ? recentLogs.map((act, i) => (
-              <div key={i} className="relative group">
-                <div className="absolute -left-[29px] sm:-left-[33px] top-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border-4 border-white dark:border-slate-900 bg-[#006B3F] shadow-[0_0_15px_rgba(0,107,63,0.5)] group-hover:scale-125 transition-all" />
-                <p className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-[#006B3F] dark:group-hover:text-white transition-colors leading-snug">{act.action}</p>
-                <p className="text-xs text-slate-500 mt-1 font-medium leading-relaxed">{act.details || "Action effectuée dans le système"}</p>
-                <p className="text-[10px] font-black text-slate-400 dark:text-slate-600 mt-2 sm:mt-3 uppercase tracking-widest flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 bg-slate-400 dark:bg-slate-700 rounded-full" />
-                  {formatHeure.format(new Date(act.createdAt))} • {act.user?.firstName || "Système"}
-                </p>
-              </div>
-            )) : (
-              <div className="relative group">
-                <div className="absolute -left-[29px] sm:-left-[33px] top-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border-4 border-white dark:border-slate-900 bg-slate-700" />
-                <p className="text-sm font-bold text-slate-500">En attente d&apos;activités...</p>
-              </div>
-            )}
-          </div>
-        </div>
-
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div><h2 className="mb-3 text-base font-bold text-slate-900 dark:text-slate-100">Ma journée</h2><TodayWorkspace /></div>
+        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+          <h2 className="mb-3 text-base font-bold text-slate-900 dark:text-slate-100">Activité récente</h2>
+          {recentLogs.length ? (
+            <ul className="space-y-3">
+              {recentLogs.map((a, i) => (
+                <li key={i} className="border-l-2 border-[#0b5e3c]/30 pl-3">
+                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{a.action}</p>
+                  {a.details && <p className="text-xs text-slate-500">{a.details}</p>}
+                  <p className="mt-0.5 text-xs text-slate-400">{formatHeure.format(new Date(a.createdAt))} · {a.user?.firstName || "Système"}</p>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="text-sm text-slate-500">Rien de nouveau aujourd&apos;hui.</p>}
+        </section>
       </div>
-
     </div>
   );
 }

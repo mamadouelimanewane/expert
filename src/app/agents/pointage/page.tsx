@@ -5,6 +5,7 @@ import { FileCheck2, Loader2, Send } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { Resultat } from "@/lib/agents/pointage";
+import { dossierParDefaut } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Agent de pointage : un échantillon d'écritures (clés au-dessus du seuil,
@@ -28,7 +29,7 @@ export default function PointagePage() {
   const [occupe, setOccupe] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (l[0]) setClientId(l[0].id); }).catch(() => {});
+    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (l[0]) setClientId(dossierParDefaut(l)); }).catch(() => {});
   }, []);
 
   const lancer = async () => {

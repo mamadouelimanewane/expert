@@ -5,6 +5,7 @@ import { Loader2, Radar, Upload } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { EcritureScoree } from "@/lib/audit/score-ecritures";
+import { dossierParDefaut } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Score de risque de 100 % des écritures : toutes les écritures sont notées,
@@ -32,7 +33,7 @@ export default function ScoreRisquePage() {
   const [occupe, setOccupe] = useState(false);
 
   useEffect(() => {
-    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (l[0]) setClientId(l[0].id); }).catch(() => {});
+    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (l[0]) setClientId(dossierParDefaut(l)); }).catch(() => {});
   }, []);
 
   const lancer = async () => {

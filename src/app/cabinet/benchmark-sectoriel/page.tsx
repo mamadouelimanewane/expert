@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BarChart3, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Position, Ratios } from "@/lib/benchmark/portefeuille";
+import { dossierParDefaut } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Benchmark sectoriel du portefeuille : chaque dossier comparé aux autres
@@ -28,7 +29,7 @@ export default function BenchmarkSectorielPage() {
   const [occupe, setOccupe] = useState(false);
 
   useEffect(() => {
-    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((j) => { const l: Client[] = j.clients ?? []; setClients(l); if (l[0]) setClientId(l[0].id); }).catch(() => {});
+    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((j) => { const l: Client[] = j.clients ?? []; setClients(l); if (l[0]) setClientId(dossierParDefaut(l)); }).catch(() => {});
   }, []);
   const charger = useCallback(() => {
     if (!clientId) return;

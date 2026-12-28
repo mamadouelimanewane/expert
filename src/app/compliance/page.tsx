@@ -28,6 +28,7 @@ import {
     TrendingUp
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { dossierParDefaut } from "@/lib/dossier-par-defaut";
 
 interface LegalStatute {
     id: string;
@@ -90,7 +91,7 @@ export default function NexusComplianceHubPage() {
                     pays: String(c.country ?? ""),
                 }));
                 setClients(liste);
-                setClientId(prev => (liste.some(c => c.id === prev) ? prev : (liste[0]?.id ?? "")));
+                setClientId(prev => (liste.some(c => c.id === prev) ? prev : (dossierParDefaut(liste))));
             } catch (e) {
                 console.error("Chargement du portefeuille :", e);
                 setErreur("Impossible de charger le portefeuille clients.");

@@ -6,6 +6,7 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { FREQUENCES, totauxProposition, type Frequence, type LigneProposition } from "@/lib/propositions/regles";
 import { confirmer } from "@/components/ui/Confirmation";
+import { dossierParDefaut } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Proposition en ligne → lettre de mission → facturation récurrente.
@@ -39,7 +40,7 @@ export default function PropositionsEnLignePage() {
   }, []);
   useEffect(() => {
     charger();
-    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (l[0]) setClientId(l[0].id); }).catch(() => {});
+    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (l[0]) setClientId(dossierParDefaut(l)); }).catch(() => {});
   }, [charger]);
 
   useEffect(() => {

@@ -93,38 +93,38 @@ const menuItemsBruts: MenuItem[] = [
     { header: "PILOTAGE DU CABINET" },
     { icon: Bell, label: "Boîte de réception", href: "/inbox" },
     { icon: Smartphone, label: "Ma journée (mobile)", href: "/mobile" },
-    { icon: LayoutGrid, label: "Hub des modules", href: "/bi" },
-    { icon: Globe, label: "Cockpit EMOA", href: "/regionalisation" },
+    { icon: LayoutGrid, label: "Tableau des modules", href: "/bi" },
+    { icon: Globe, label: "Vue régionale UEMOA", href: "/regionalisation" },
     { icon: Calendar, label: "Agenda partagé", href: "/agenda" },
-    { icon: Activity, label: "Supervision Live", href: "/supervision/timeline" },
+    { icon: Activity, label: "Supervision en direct", href: "/supervision/timeline" },
     { icon: ClipboardCheck, label: "Qualité du cabinet", href: "/qualite-cabinet" },
     { icon: FilePieChart, label: "Rapport mensuel", href: "/reporting/mensuel" },
-    { icon: Users, label: "Personnel & contrats", href: "/rh" },
-    { icon: ClipboardCheck, label: "Entretiens & formations", href: "/rh/evaluations" },
-    { icon: CalendarDays, label: "Congés & absences", href: "/rh/conges" },
-    { icon: Banknote, label: "Rémunérations & émoluments", href: "/rh/remuneration" },
+    { icon: Users, label: "Personnel et contrats", href: "/rh" },
+    { icon: ClipboardCheck, label: "Entretiens et formations", href: "/rh/evaluations" },
+    { icon: CalendarDays, label: "Congés et absences", href: "/rh/conges" },
+    { icon: Banknote, label: "Rémunérations et émoluments", href: "/rh/remuneration" },
     { icon: Clock, label: "Coûts horaires réels", href: "/rh/couts" },
     { icon: Receipt, label: "Paie du cabinet", href: "/rh/paie" },
     { icon: Settings, label: "Paramètres RH", href: "/rh/parametres" },
 
     { header: "CLIENTS & RELATION" },
-    { icon: Users, label: "Clients (CRM 360°)", href: "/clients" },
+    { icon: Users, label: "Dossiers clients", href: "/clients" },
     { icon: MessageSquare, label: "Messagerie", href: "/messagerie" },
     { icon: ListChecks, label: "Demandes aux clients", href: "/demandes" },
     { icon: Mail, label: "Boîte mail de l'équipe", href: "/emails" },
     { icon: Users, label: "Portails clients", href: "/portal/tpe-client" },
-    { icon: UserCheck, label: "Onboarding des clients", href: "/onboarding" },
+    { icon: UserCheck, label: "Accueil des nouveaux clients", href: "/onboarding" },
 
     { header: "MISSIONS & HONORAIRES" },
-    { icon: Briefcase, label: "Missions & Tâches", href: "/missions" },
+    { icon: Briefcase, label: "Missions et tâches", href: "/missions" },
     { icon: Briefcase, label: "Rentabilité par dossier", href: "/missions/rentabilite-dossiers" },
-    { icon: Clock, label: "Suivi des Temps & Rentabilité", href: "/timesheets" },
+    { icon: Clock, label: "Temps passés", href: "/timesheets" },
     { icon: Radar, label: "Opportunités de missions", href: "/cabinet/opportunites" },
     { icon: Gavel, label: "Appels d'offres", href: "/appels-offres" },
     { icon: FileSignature, label: "Propositions en ligne", href: "/commercial/propositions-en-ligne" },
-    { icon: FileText, label: "Lettres de Mission", href: "/lettres-mission" },
+    { icon: FileText, label: "Lettres de mission", href: "/lettres-mission" },
     { icon: PenLine, label: "Signature électronique", href: "/signatures" },
-    { icon: Receipt, label: "Facturation & Honoraires", href: "/billing" },
+    { icon: Receipt, label: "Facturation et honoraires", href: "/billing" },
     { icon: Receipt, label: "Recouvrement des honoraires", href: "/billing/recouvrement" },
     { icon: Coins, label: "Encours et budgets", href: "/cabinet/encours" },
 
@@ -137,13 +137,13 @@ const menuItemsBruts: MenuItem[] = [
     { icon: FileInput, label: "Agent de pointage", href: "/agents/pointage" },
     { icon: ShieldAlert, label: "Agent risques d'audit", href: "/agents/risques" },
     { icon: Wand2, label: "Agents personnalisés", href: "/agents/personnalises" },
-    { icon: Sparkles, label: "Assistant IA Expert", href: "/assistant" },
-    { icon: Mic, label: "Nexus-Go (Vocal IA)", href: "/nexus-go" },
+    { icon: Sparkles, label: "Assistant de l'expert", href: "/assistant" },
+    { icon: Mic, label: "Assistant vocal", href: "/nexus-go" },
     { icon: BrainCircuit, label: "IA : niveau et crédits", href: "/settings/ai" },
 
     { header: "PRODUCTION COMPTABLE" },
-    { icon: LayoutGrid, label: "Cockpit 360 Client", href: "/cockpit" },
-    { icon: RefreshCw, label: "Production & Révision", href: "/comptabilite/production" },
+    { icon: LayoutGrid, label: "Vue d'ensemble du dossier", href: "/cockpit" },
+    { icon: RefreshCw, label: "Production et révision", href: "/comptabilite/production" },
     { icon: BookOpen, label: "Journal comptable", href: "/comptabilite/journal" },
     { icon: BookOpen, label: "Production des dossiers", href: "/comptabilite/journal/dossiers" },
     { icon: RefreshCw, label: "Écritures récurrentes", href: "/comptabilite/ecritures-recurrentes" },
@@ -151,78 +151,78 @@ const menuItemsBruts: MenuItem[] = [
     { icon: LayoutGrid, label: "Multisociété (groupes)", href: "/comptabilite/journal/groupes" },
     { icon: BrainCircuit, label: "Revue des imputations", href: "/comptabilite/revue-imputations" },
     { icon: Sparkles, label: "Revue analytique IA", href: "/comptabilite/revue-analytique" },
-    { icon: ArrowRightLeft, label: "Banque & Lettrage", href: "/banking" },
+    { icon: ArrowRightLeft, label: "Banque et lettrage", href: "/banking" },
     { icon: Banknote, label: "Relevés bancaires des dossiers", href: "/comptabilite/releves-bancaires" },
-    { icon: HeartHandshake, label: "Associations & ONG (SYCEBNL)", href: "/ebnl" },
-    { icon: Landmark, label: "Secteur public & entreprises publiques", href: "/secteur-public" },
-    { icon: Building2, label: "Formes juridiques, GIE & coopératives", href: "/formes-juridiques" },
-    { icon: FolderPlus, label: "GED Intelligente", href: "/documents" },
-    { icon: Gauge, label: "Rapport Santé PDF", href: "/comptabilite/health-report" },
+    { icon: HeartHandshake, label: "Associations et ONG (SYCEBNL)", href: "/ebnl" },
+    { icon: Landmark, label: "Secteur public", href: "/secteur-public" },
+    { icon: Building2, label: "GIE, coopératives et formes juridiques", href: "/formes-juridiques" },
+    { icon: FolderPlus, label: "Documents", href: "/documents" },
+    { icon: Gauge, label: "Rapport de santé du dossier", href: "/comptabilite/health-report" },
 
     { header: "CLÔTURE & ÉTATS FINANCIERS" },
     { icon: CalendarDays, label: "Clôture mensuelle", href: "/comptabilite/cloture-mensuelle" },
     { icon: ClipboardCheck, label: "Clôture annuelle", href: "/comptabilite/cloture-annuelle" },
-    { icon: FileSpreadsheet, label: "Liasse Fiscale Auto", href: "/comptabilite/liasse-fiscale" },
-    { icon: FilePieChart, label: "États Financiers SYSCOHADA", href: "/etats-financiers" },
+    { icon: FileSpreadsheet, label: "Liasse fiscale", href: "/comptabilite/liasse-fiscale" },
+    { icon: FilePieChart, label: "États financiers SYSCOHADA", href: "/etats-financiers" },
 
     { header: "FISCALITÉ, PAIE & SOCIAL" },
-    { icon: CalendarDays, label: "Fiscalité & Simulateur", href: "/fiscalite" },
+    { icon: CalendarDays, label: "Fiscalité et simulations", href: "/fiscalite" },
     { icon: FileSpreadsheet, label: "Déclaration de TVA / IS", href: "/fiscalite/declaration-tva" },
     { icon: CalendarDays, label: "Calendrier fiscal du dossier", href: "/fiscalite/calendrier-dossier" },
     { icon: ShieldAlert, label: "Sentinelle fiscale", href: "/fiscalite/sentinelle" },
     { icon: BookOpenCheck, label: "Assistant fiscal sourcé", href: "/fiscalite/assistant-source" },
     { icon: FileInput, label: "Factures électroniques reçues", href: "/fiscalite/efacture-reception" },
-    { icon: Radar, label: "Radar Fiscal IA", href: "/strategy/radar" },
-    { icon: Calculator, label: "Paie & Social (SN)", href: "/payroll" },
+    { icon: Radar, label: "Radar fiscal", href: "/strategy/radar" },
+    { icon: Calculator, label: "Paie et social", href: "/payroll" },
     { icon: UserCircle, label: "Espace salarié", href: "/payroll/espace-salaries" },
     { icon: Library, label: "Bibliothèque OHADA", href: "/library" },
 
     { header: "AUDIT & COMMISSARIAT AUX COMPTES" },
-    { icon: ShieldAlert, label: "Audit & CAC (FEC)", href: "/audit" },
+    { icon: ShieldAlert, label: "Audit du fichier des écritures", href: "/audit" },
     { icon: ShieldCheck, label: "Commissariat aux comptes", href: "/cac" },
-    { icon: ShieldCheck, label: "Audit Légal IA", href: "/audit-legal" },
+    { icon: ShieldCheck, label: "Audit légal assisté", href: "/audit-legal" },
     { icon: Radar, label: "Score de risque des écritures", href: "/audit/score-risque" },
     { icon: MailCheck, label: "Confirmations externes", href: "/audit/circularisation" },
     { icon: Link2, label: "Pièces liées aux écritures", href: "/audit/snip-to-source" },
     { icon: ClipboardCheck, label: "Contrôle des états et annexes", href: "/audit/controle-etats" },
     { icon: ScanLine, label: "Inventaires physiques", href: "/inventaire" },
-    { icon: UserCheck, label: "KYC & LCB-FT", href: "/compliance/kyc-screening" },
-    { icon: Gavel, label: "Gouvernance & AG", href: "/governance" },
+    { icon: UserCheck, label: "Connaissance client et LCB-FT", href: "/compliance/kyc-screening" },
+    { icon: Gavel, label: "Gouvernance et assemblées", href: "/governance" },
 
     { header: "GRANDES ENTREPRISES & GROUPES" },
     { icon: Layers, label: "Consolidation SYSCOHADA", href: "/corporate/consolidation" },
     { icon: Layers, label: "Audit de groupe (ISA 600)", href: "/audit/groupe" },
     { icon: Network, label: "Comptabilité analytique", href: "/analytique" },
-    { icon: Globe, label: "Hub Multi-Devises", href: "/strategy/devises" },
+    { icon: Globe, label: "Multidevise", href: "/strategy/devises" },
 
     { header: "CONSEIL & STRATÉGIE" },
     { icon: BarChart3, label: "Benchmark sectoriel", href: "/cabinet/benchmark-sectoriel" },
-    { icon: Rocket, label: "Études & Business plans", href: "/conseil/projets" },
+    { icon: Rocket, label: "Études et business plans", href: "/conseil/projets" },
     { icon: Landmark, label: "Dossiers de crédit", href: "/conseil/credits" },
     { icon: LineChart, label: "Prévisions à trois états", href: "/conseil/previsions" },
     { icon: Rocket, label: "Simulateur de business plan", href: "/strategy/business-plan" },
-    { icon: TrendingUp, label: "Valorisation & M&A", href: "/investment" },
-    { icon: Scale, label: "Simulateur Zone Franche", href: "/strategy/zone-franche" },
+    { icon: TrendingUp, label: "Valorisation et cessions", href: "/investment" },
+    { icon: Scale, label: "Simulateur zone franche", href: "/strategy/zone-franche" },
 
     { header: "TPE, MOBILE MONEY & FINTECH" },
     { icon: Users, label: "Abonnés TPE", href: "/comptabilite/tpe-dashboard" },
-    { icon: Building, label: "Statut Entreprenant", href: "/accompagnement/entreprenant" },
-    { icon: FileDigit, label: "Usine Traitement IA", href: "/comptabilite/tpe-processing" },
-    { icon: MessageSquare, label: "Hub WhatsApp Bot", href: "/dashboard/whatsapp-bot" },
+    { icon: Building, label: "Statut de l'entreprenant", href: "/accompagnement/entreprenant" },
+    { icon: FileDigit, label: "Traitement des pièces TPE", href: "/comptabilite/tpe-processing" },
+    { icon: MessageSquare, label: "Assistant WhatsApp", href: "/dashboard/whatsapp-bot" },
     { icon: Smartphone, label: "Mobile Money", href: "/mobile-money" },
-    { icon: Smartphone, label: "Import relevé Wave / OM", href: "/mobile-money/import-releve" },
+    { icon: Smartphone, label: "Import des relevés Wave et Orange Money", href: "/mobile-money/import-releve" },
     { icon: MessageSquare, label: "Pièces à réclamer", href: "/comptabilite/pieces-a-reclamer" },
     { icon: MessageSquare, label: "Rappels aux clients", href: "/clients/rappels" },
     { icon: MessageSquare, label: "Tableau de bord mensuel des clients", href: "/clients/synthese-mensuelle" },
-    { icon: CreditCard, label: "Hub Paiements (Wave/OM)", href: "/fintech/payments" },
-    { icon: Landmark, label: "Dossier Crédit Auto", href: "/fintech/credit" },
-    { icon: Coins, label: "Score Solvabilité IA", href: "/fintech/scoring" },
-    { icon: Ship, label: "Simulateur Douanier", href: "/douanes/simulateur" },
+    { icon: CreditCard, label: "Paiements Wave et Orange Money", href: "/fintech/payments" },
+    { icon: Landmark, label: "Dossier de crédit automobile", href: "/fintech/credit" },
+    { icon: Coins, label: "Score de solvabilité", href: "/fintech/scoring" },
+    { icon: Ship, label: "Simulateur douanier", href: "/douanes/simulateur" },
 
     { header: "PLATEFORME, SÉCURITÉ & MIGRATION" },
-    { icon: RefreshCw, label: "Migration (azô, Sage, Odoo)", href: "/comptabilite/migration" },
-    { icon: FileDigit, label: "Developer Hub & API", href: "/settings/api-keys" },
-    { icon: LayoutGrid, label: "Back-office de la plateforme (opérateurs)", href: "/backoffice" },
+    { icon: RefreshCw, label: "Reprise depuis un autre logiciel", href: "/comptabilite/migration" },
+    { icon: FileDigit, label: "API et intégrations", href: "/settings/api-keys" },
+    { icon: LayoutGrid, label: "Back-office de la plateforme", href: "/backoffice" },
     { icon: GraduationCap, label: "Académie Cabinet 360", href: "/academie" },
     { icon: ShieldCheck, label: "Sécurité et confidentialité", href: "/securite" },
     { icon: Coins, label: "Tarifs", href: "/tarifs" },
@@ -232,6 +232,23 @@ const menuItemsBruts: MenuItem[] = [
 // Cœur de métier en tête (tenue, clôture, fiscalité, audit), puis le cabinet, puis le reste.
 const menuItems: MenuItem[] = ordonnerSections(menuItemsBruts);
 
+
+// Menu court par métier : ce qu'un cabinet ouvre chaque jour. Tout le reste (les 393 écrans) reste à un clic dans
+// « Tous les modules », et à deux secondes par la recherche (Ctrl+K).
+const ESSENTIELS: { icon: React.ComponentType<{ className?: string }>; label: string; href: string }[] = [
+    { icon: LayoutGrid, label: "Aujourd'hui", href: "/bi" },
+    { icon: Users, label: "Dossiers clients", href: "/clients" },
+    { icon: BookOpen, label: "Saisie et journal", href: "/comptabilite/journal" },
+    { icon: ArrowRightLeft, label: "Banque", href: "/banking" },
+    { icon: RefreshCw, label: "Production et révision", href: "/comptabilite/production" },
+    { icon: ClipboardCheck, label: "Clôture", href: "/comptabilite/cloture-mensuelle" },
+    { icon: FileSpreadsheet, label: "Fiscalité et TVA", href: "/fiscalite/declaration-tva" },
+    { icon: Calculator, label: "Paie", href: "/payroll" },
+    { icon: Briefcase, label: "Missions", href: "/missions" },
+    { icon: Receipt, label: "Honoraires", href: "/billing" },
+    { icon: MessageSquare, label: "Messagerie", href: "/messagerie" },
+    { icon: Calendar, label: "Agenda", href: "/agenda" },
+];
 
 export function Sidebar() {
     const pathname = usePathname();
@@ -372,8 +389,8 @@ export function Sidebar() {
                 {/* Logo Section */}
                 <div className="p-4 sm:p-5 flex items-center gap-2.5 pt-safe border-b border-border/20">
                     <div className="min-w-0">
-                        <Link href="/bi" className="block leading-tight"><Logo taille="sm" clair /></Link>
-                        <span className="mt-1 block text-[10px] font-semibold text-white/75">Expertise comptable · OHADA</span>
+                        <Link href="/bi" className="block leading-tight"><Logo taille="sm" /></Link>
+                        <span className="mt-1 block text-[11px] font-medium text-muted-foreground">Expertise comptable · OHADA</span>
                     </div>
                     {/* Close button inside sidebar for mobile */}
                     <button
@@ -424,23 +441,25 @@ export function Sidebar() {
                     {visibleItems.length === 0 && (
                         <p className="px-4 py-6 text-xs text-muted-foreground text-center">Aucune entrée ne correspond à « {filter} ».</p>
                     )}
-                    <Link href="/bi" className="sidebar-link mb-3 font-bold" aria-current={pathname === "/bi" ? "page" : undefined}>
-                        <LayoutGrid className="h-4 w-4 opacity-90" /> Accueil du cabinet
-                    </Link>
-                    <Link href="/univers" className={cn("sidebar-link font-semibold", pathname.startsWith("/univers") && "active")} aria-current={pathname === "/univers" ? "page" : undefined}>
-                        <Layers className="h-4 w-4 opacity-90" /> Univers et modules
-                    </Link>
-                    <Link href="/parcours" className={cn("sidebar-link font-semibold", pathname === "/parcours" && "active")} aria-current={pathname === "/parcours" ? "page" : undefined}>
-                        <ListChecks className="h-4 w-4 opacity-90" /> Parcours guidés
-                    </Link>
-                    <Link href="/aide" className={cn("sidebar-link mb-3 font-semibold", pathname === "/aide" && "active")} aria-current={pathname === "/aide" ? "page" : undefined}>
-                        <BookOpen className="h-4 w-4 opacity-90" /> Comment faire… ?
-                    </Link>
-                    {sectionsRole && <label className="mb-2 flex cursor-pointer items-center gap-2 px-3 text-xs text-muted-foreground"><input type="checkbox" className="accent-white" checked={modeRole} onChange={(e) => { setModeRole(e.target.checked); ecrireModeRole(e.target.checked); }} /> Menu de mon rôle</label>}
+                    {!filter.trim() && <div className="mb-3 space-y-0.5" aria-label="Menu essentiel">
+                        {ESSENTIELS.map((e) => { const Icon = e.icon; const actif = e.href === "/bi" ? pathname === "/bi" : pathname === e.href || pathname.startsWith(e.href + "/");
+                            return <Link key={e.href} href={e.href} aria-current={actif ? "page" : undefined} className={cn("sidebar-link", actif && "active")}><Icon className="h-4 w-4 shrink-0" /><span>{e.label}</span></Link>; })}
+                    </div>}
+                    {sectionsRole && <label className="mb-2 flex cursor-pointer items-center gap-2 px-3 text-xs text-muted-foreground"><input type="checkbox" className="accent-[#0b5e3c]" checked={modeRole} onChange={(e) => { setModeRole(e.target.checked); ecrireModeRole(e.target.checked); }} /> Menu de mon rôle</label>}
                     {entreesFavoris.length > 0 && !filter.trim() && <div className="mb-2 rounded-xl" aria-label="Favoris">
                         <p className="px-3 py-1.5 text-xs font-bold text-muted-foreground">Favoris</p>
-                        {entreesFavoris.map((item) => { const Icon = item.icon!; return <Link key={item.href} href={item.href!} aria-current={item.href === activeHref ? "page" : undefined} className={cn("sidebar-link", item.href === activeHref && "active")}><Icon className="h-4 w-4 shrink-0" /><span className="text-xs font-medium">{item.label}</span></Link>; })}
+                        {entreesFavoris.map((item) => { const Icon = item.icon!; return <Link key={item.href} href={item.href!} aria-current={item.href === activeHref ? "page" : undefined} className={cn("sidebar-link", item.href === activeHref && "active")}><Icon className="h-4 w-4 shrink-0" /><span className="text-[13px] font-medium">{item.label}</span></Link>; })}
                     </div>}
+                    <details open={Boolean(filter.trim()) || (!ESSENTIELS.some((e) => e.href !== "/bi" && (pathname === e.href || pathname.startsWith(e.href + "/"))) && pathname !== "/bi")} className="group/tous border-t border-border/20 pt-2">
+                    <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2 text-xs font-bold text-muted-foreground hover:bg-muted/50">
+                        Tous les modules
+                        <span aria-hidden="true" className="text-base leading-none transition-transform group-open/tous:rotate-90">›</span>
+                    </summary>
+                    <div className="space-y-0.5 pb-2">
+                        <Link href="/univers" className={cn("sidebar-link", pathname.startsWith("/univers") && "active")}><Layers className="h-4 w-4 shrink-0" /><span>Univers et modules</span></Link>
+                        <Link href="/parcours" className={cn("sidebar-link", pathname === "/parcours" && "active")}><ListChecks className="h-4 w-4 shrink-0" /><span>Parcours guidés</span></Link>
+                        <Link href="/aide" className={cn("sidebar-link", pathname === "/aide" && "active")}><BookOpen className="h-4 w-4 shrink-0" /><span>Comment faire… ?</span></Link>
+                    </div>
                     {sections.map(([header, ...items]) => (
                         <details key={header.header} open={Boolean(filter.trim()) || header === enTeteActif} className="group rounded-xl">
                             <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2.5 text-xs font-bold text-muted-foreground hover:bg-muted/50 hover:text-foreground">
@@ -457,7 +476,7 @@ export function Sidebar() {
                                         <Link href={item.href!} aria-current={isActive && !sousActif ? "page" : undefined}
                                             className={cn("sidebar-link pr-8", isActive && "active")}>
                                             <Icon className="h-4 w-4 shrink-0" />
-                                            <span className="text-xs font-medium">{item.label}</span>
+                                            <span className="text-[13px] font-medium">{item.label}</span>
                                         </Link>
                                         <button type="button" onClick={() => setFavoris(basculerFavori(favoris, item.href!))} aria-label={favoris.includes(item.href!) ? `Retirer ${item.label} des favoris` : `Ajouter ${item.label} aux favoris`} aria-pressed={favoris.includes(item.href!)}
                                             className={cn("absolute right-1 top-1/2 -translate-y-1/2 rounded p-1 text-xs", favoris.includes(item.href!) ? "text-amber-500" : "text-muted-foreground opacity-0 group-hover/fav:opacity-100 focus:opacity-100")}>★</button>
@@ -468,6 +487,7 @@ export function Sidebar() {
                             </div>
                         </details>
                     ))}
+                    </details>
                     </>}
                 </nav>
 

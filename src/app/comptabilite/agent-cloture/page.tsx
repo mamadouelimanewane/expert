@@ -7,6 +7,7 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { EcritureProposee } from "@/lib/agents/cloture";
 import type { ResultatAgentCloture } from "@/lib/agents/cloture-serveur";
+import { dossierParDefaut } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Agent de clôture mensuelle : il passe le dossier en revue, liste ce qui
@@ -30,7 +31,7 @@ export default function AgentCloturePage() {
   const [occupe, setOccupe] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (l[0]) setClientId(l[0].id); }).catch(() => {});
+    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); if (l[0]) setClientId(dossierParDefaut(l)); }).catch(() => {});
   }, []);
 
   const charger = useCallback(() => {

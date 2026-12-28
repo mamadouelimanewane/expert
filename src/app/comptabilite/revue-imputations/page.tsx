@@ -5,6 +5,7 @@ import { Loader2, Check, X, Sparkles, Brain, Trash2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { confirmer } from "@/components/ui/Confirmation";
+import { dossierParDefaut } from "@/lib/dossier-par-defaut";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Revue des imputations : le collaborateur valide ou corrige chaque ligne en
@@ -37,7 +38,7 @@ export default function RevueImputations() {
     fetch("/api/clients").then((r) => r.json()).then((d) => {
       const liste: Client[] = d.clients ?? [];
       setClients(liste);
-      if (liste[0]) setClientId(liste[0].id);
+      if (liste[0]) setClientId(dossierParDefaut(liste));
     }).catch(() => {});
   }, []);
 
