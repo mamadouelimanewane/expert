@@ -144,7 +144,7 @@ export default function ProposalsHub() {
                         <PropStat icon={Zap} label="Taux de Conversion" value={`${tauxConversion}%`} color="text-primary" />
                         <PropStat icon={Clock} label="En attente signature" value={String(pendingCount)} color="text-amber-400" />
                         <PropStat icon={CheckCircle2} label="Signées" value={String(signedCount)} color="text-emerald-400" />
-                        <PropStat icon={CreditCard} label="Pipeline Commercial" value={`${(pipelineValue / 1000000).toFixed(1)}M`} unit=" F" color="text-cyan-400" />
+                        <PropStat icon={CreditCard} label="Pipeline Commercial" value={`${Math.round(pipelineValue).toLocaleString("fr-FR")} FCFA`} color="text-cyan-400" />
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

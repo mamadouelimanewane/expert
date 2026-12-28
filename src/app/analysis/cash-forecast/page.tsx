@@ -91,7 +91,7 @@ export default function CashForecastPage() {
               <div>
                 <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Trésorerie Actuelle</p>
                 <div className="flex items-end gap-4">
-                  <p className="text-3xl sm:text-4xl font-black text-white">{(data.baseCash / 1000000).toFixed(1)}M <span className="text-lg text-slate-400">FCFA</span></p>
+                  <p className="text-3xl sm:text-4xl font-black text-white">{Math.round(data.baseCash).toLocaleString("fr-FR")} <span className="text-lg text-slate-400">FCFA</span></p>
                   <span className="px-3 py-1 bg-emerald-500/10 text-emerald-400 text-xs font-bold uppercase tracking-widest rounded-full mb-1">Sain</span>
                 </div>
               </div>
@@ -122,9 +122,9 @@ export default function CashForecastPage() {
             <div className="h-64 mt-8 flex items-end gap-2 border-b border-white/5 pb-4 relative">
               {/* Y-axis labels */}
               <div className="absolute -left-2 top-0 bottom-4 w-12 flex flex-col justify-between text-[10px] text-slate-500 text-right pr-2">
-                <span>{(maxValue / 1000000).toFixed(1)}M</span>
+                <span>{Math.round(maxValue).toLocaleString("fr-FR")} FCFA</span>
                 <span>{((maxValue + minValue) / 2000000).toFixed(1)}M</span>
-                <span>{(minValue / 1000000).toFixed(1)}M</span>
+                <span>{Math.round(minValue).toLocaleString("fr-FR")} FCFA</span>
               </div>
               
               <div className="flex-1 flex items-end gap-2 ml-10 h-full relative">
@@ -132,7 +132,7 @@ export default function CashForecastPage() {
                   <div key={i} className="flex-1 flex flex-col items-center group relative h-full justify-end">
                     {/* Tooltip */}
                     <div className="absolute bottom-full mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-800 text-white text-xs p-2 rounded-lg whitespace-nowrap z-10 pointer-events-none">
-                      {pt.date} : {(pt.cash / 1000000).toFixed(2)}M
+                      {pt.date} : {Math.round(pt.cash).toLocaleString("fr-FR")} FCFA
                     </div>
                     {/* Bar */}
                     <motion.div 
@@ -205,7 +205,7 @@ export default function CashForecastPage() {
               <div>
                 <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Point le plus bas prévu (scénario pessimiste)</p>
                 <p className={cn("text-2xl font-black", data.criticals.minCash < 0 ? "text-red-400" : "text-white")}>
-                  {(data.criticals.minCash / 1000000).toFixed(1)}M FCFA
+                  {Math.round(data.criticals.minCash).toLocaleString("fr-FR")} FCFA
                 </p>
               </div>
 
@@ -230,7 +230,7 @@ export default function CashForecastPage() {
                     <div>
                       <p className="text-sm font-bold text-white mb-1">Relancer créances clients</p>
                       <p className="text-xs text-slate-400">
-                        {(data.creancesEnRetard / 1_000_000).toFixed(1)}M FCFA de factures en retard peuvent être recouvrés pour consolider la trésorerie.
+                        {Math.round(data.creancesEnRetard).toLocaleString("fr-FR")} FCFA de factures en retard peuvent être recouvrés pour consolider la trésorerie.
                       </p>
                     </div>
                   </li>

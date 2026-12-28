@@ -309,9 +309,9 @@ Le Cabinet s'engage à respecter les normes professionnelles de l'Ordre...`);
                 fixee a 0) : la VNC affichee est donc egale a la valeur d'acquisition. */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <StatCard icon={Boxes} label="Total Immobilisations" value={String(fixedAssets.length)} color="cyan" />
-                <StatCard icon={DollarSign} label="Valeur Brute" value={`${(fixedAssets.reduce((s, a) => s + a.acquisitionValue, 0) / 1000000).toFixed(1)}M FCFA`} color="emerald" />
-                <StatCard icon={TrendingUp} label="Amortissements" value={`${(fixedAssets.reduce((s, a) => s + a.amortization, 0) / 1000000).toFixed(1)}M FCFA`} color="amber" />
-                <StatCard icon={Target} label="Valeur Nette Comptable" value={`${(fixedAssets.reduce((s, a) => s + a.netValue, 0) / 1000000).toFixed(1)}M FCFA`} color="indigo" />
+                <StatCard icon={DollarSign} label="Valeur Brute" value={`${Math.round(fixedAssets.reduce((s, a) => s + a.acquisitionValue, 0)).toLocaleString("fr-FR")} FCFA`} color="emerald" />
+                <StatCard icon={TrendingUp} label="Amortissements" value={`${Math.round(fixedAssets.reduce((s, a) => s + a.amortization, 0)).toLocaleString("fr-FR")} FCFA`} color="amber" />
+                <StatCard icon={Target} label="Valeur Nette Comptable" value={`${Math.round(fixedAssets.reduce((s, a) => s + a.netValue, 0)).toLocaleString("fr-FR")} FCFA`} color="indigo" />
             </div>
 
             {/* Filters & Search */}
@@ -365,9 +365,9 @@ Le Cabinet s'engage à respecter les normes professionnelles de l'Ordre...`);
                                     <td className="p-4 text-sm font-mono text-cyan-400">{asset.code}</td>
                                     <td className="p-4 text-sm text-white font-medium">{asset.designation}</td>
                                     <td className="p-4 text-sm text-slate-400">{asset.category}</td>
-                                    <td className="p-4 text-sm text-right font-mono text-slate-300">{(asset.acquisitionValue / 1000000).toFixed(1)}M</td>
-                                    <td className="p-4 text-sm text-right font-mono text-amber-400">{(asset.amortization / 1000000).toFixed(1)}M</td>
-                                    <td className="p-4 text-sm text-right font-mono text-emerald-400 font-bold">{(asset.netValue / 1000000).toFixed(1)}M</td>
+                                    <td className="p-4 text-sm text-right font-mono text-slate-300">{Math.round(asset.acquisitionValue).toLocaleString("fr-FR")} FCFA</td>
+                                    <td className="p-4 text-sm text-right font-mono text-amber-400">{Math.round(asset.amortization).toLocaleString("fr-FR")} FCFA</td>
+                                    <td className="p-4 text-sm text-right font-mono text-emerald-400 font-bold">{Math.round(asset.netValue).toLocaleString("fr-FR")} FCFA</td>
                                     <td className="p-4 text-sm text-slate-400">{asset.location}</td>
                                     <td className="p-4 text-center">
                                         <span className={cn(
@@ -571,9 +571,9 @@ Le Cabinet s'engage à respecter les normes professionnelles de l'Ordre...`);
                 manuelle par centre analytique n'est pas disponible (voir note plus haut). */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <StatCard icon={Layers} label="Centres Actifs" value={String(MOCK_CENTERS.length)} color="indigo" />
-                <StatCard icon={DollarSign} label="Chiffre d'Affaires" value={MOCK_CENTERS.length > 0 ? `${(MOCK_CENTERS.reduce((s, c) => s + c.revenue, 0) / 1000000).toFixed(0)}M FCFA` : "—"} color="emerald" />
-                <StatCard icon={TrendingUp} label="Charges Totales" value={MOCK_CENTERS.length > 0 ? `${(MOCK_CENTERS.reduce((s, c) => s + c.costs, 0) / 1000000).toFixed(0)}M FCFA` : "—"} color="rose" />
-                <StatCard icon={Target} label="Résultat Global" value={MOCK_CENTERS.length > 0 ? `${(MOCK_CENTERS.reduce((s, c) => s + c.result, 0) / 1000000).toFixed(0)}M FCFA` : "—"} color="cyan" />
+                <StatCard icon={DollarSign} label="Chiffre d'Affaires" value={MOCK_CENTERS.length > 0 ? `${Math.round(MOCK_CENTERS.reduce((s, c) => s + c.revenue, 0)).toLocaleString("fr-FR")} FCFA` : "—"} color="emerald" />
+                <StatCard icon={TrendingUp} label="Charges Totales" value={MOCK_CENTERS.length > 0 ? `${Math.round(MOCK_CENTERS.reduce((s, c) => s + c.costs, 0)).toLocaleString("fr-FR")} FCFA` : "—"} color="rose" />
+                <StatCard icon={Target} label="Résultat Global" value={MOCK_CENTERS.length > 0 ? `${Math.round(MOCK_CENTERS.reduce((s, c) => s + c.result, 0)).toLocaleString("fr-FR")} FCFA` : "—"} color="cyan" />
             </div>
 
             {/* Centers Table */}
@@ -616,11 +616,11 @@ Le Cabinet s'engage à respecter les normes professionnelles de l'Ordre...`);
                                             {center.type === "production" ? "Production" : center.type === "distribution" ? "Distribution" : "Admin"}
                                         </span>
                                     </td>
-                                    <td className="p-4 text-sm text-right font-mono text-emerald-400">{(center.revenue / 1000000).toFixed(0)}M</td>
-                                    <td className="p-4 text-sm text-right font-mono text-rose-400">{(center.costs / 1000000).toFixed(0)}M</td>
+                                    <td className="p-4 text-sm text-right font-mono text-emerald-400">{Math.round(center.revenue).toLocaleString("fr-FR")} FCFA</td>
+                                    <td className="p-4 text-sm text-right font-mono text-rose-400">{Math.round(center.costs).toLocaleString("fr-FR")} FCFA</td>
                                     <td className="p-4 text-sm text-right font-mono font-bold">
                                         <span className={center.result >= 0 ? "text-emerald-400" : "text-rose-400"}>
-                                            {(center.result / 1000000).toFixed(0)}M
+                                            {Math.round(center.result).toLocaleString("fr-FR")} FCFA
                                         </span>
                                     </td>
                                     <td className="p-4 text-sm text-right font-mono">

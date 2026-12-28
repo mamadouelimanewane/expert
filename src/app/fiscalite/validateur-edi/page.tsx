@@ -148,7 +148,7 @@ export default function ValidateurEdiPage() {
                         <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3.5 border border-white/10">
                             <span className="text-xs text-emerald-100/70 font-medium">Total Bilan Net</span>
                             <div className="text-xl font-bold text-white mt-0.5" style={{ color: "#ffffff" }}>
-                                {(liasse.totalActifNet / 1_000_000).toFixed(1)} M FCFA
+                                {Math.round(liasse.totalActifNet).toLocaleString("fr-FR")} FCFA
                             </div>
                             <span className="text-[11px] text-emerald-200 mt-1 block">Exercice {liasse.exercice}</span>
                         </div>

@@ -116,10 +116,10 @@ export default function CockpitSimplifiePage() {
               {synthese.tresorerieGlobaleDisponibleXOF.toLocaleString("fr-FR")} <span className="text-xs font-normal text-slate-400">{client.devise}</span>
             </div>
             <div className="text-[11px] text-slate-400 mt-1 flex items-center gap-2">
-              <span>Banque : {(client.soldeBanqueXOF / 1_000_000).toFixed(1)}M</span>
+              <span>Banque : {Math.round(client.soldeBanqueXOF).toLocaleString("fr-FR")} FCFA</span>
               <span>•</span>
               <span className="text-emerald-400 flex items-center gap-1">
-                <Smartphone className="w-3 h-3" /> MoMo : {(client.soldeMobileMoneyXOF / 1_000_000).toFixed(1)}M
+                <Smartphone className="w-3 h-3" /> MoMo : {Math.round(client.soldeMobileMoneyXOF).toLocaleString("fr-FR")} FCFA
               </span>
             </div>
           </div>
@@ -165,7 +165,7 @@ export default function CockpitSimplifiePage() {
               {client.creancesClientsTotalXOF.toLocaleString("fr-FR")} <span className="text-xs font-normal text-slate-400">{client.devise}</span>
             </div>
             <div className="text-[11px] text-amber-400 mt-1 font-medium">
-              dont {(client.creancesClientsEnRetardXOF / 1_000_000).toFixed(1)}M en retard ({synthese.tauxCreancesEnRetardPct}%)
+              dont {Math.round(client.creancesClientsEnRetardXOF).toLocaleString("fr-FR")} FCFA en retard ({synthese.tauxCreancesEnRetardPct}%)
             </div>
           </div>
           <Link
@@ -187,7 +187,7 @@ export default function CockpitSimplifiePage() {
               {client.dettesFournisseursTotalXOF.toLocaleString("fr-FR")} <span className="text-xs font-normal text-slate-400">{client.devise}</span>
             </div>
             <div className="text-[11px] text-slate-400 mt-1">
-              dont {(client.dettesFournisseursEchuesXOF / 1_000_000).toFixed(1)}M échus à payer
+              dont {Math.round(client.dettesFournisseursEchuesXOF).toLocaleString("fr-FR")} FCFA échus à payer
             </div>
           </div>
           <Link

@@ -174,7 +174,7 @@ export default function LettresMissionPage() {
                 <StatCard label="Total Actives" value={String(totalActives)} color="text-white" />
                 <StatCard label="En Attente Signature" value={String(enAttenteSignature)} trend={enAttenteSignature > 0 ? "Suivi requis" : undefined} color="text-amber-400" />
                 <StatCard label={`Signées (${currentYear})`} value={String(signeesCetteAnnee)} color="text-emerald-400" />
-                <StatCard label="CA Contractualisé" value={(caContractualise / 1000000).toFixed(1)} unit="M FCFA" color="text-primary" />
+                <StatCard label="CA Contractualisé" value={Math.round(caContractualise).toLocaleString("fr-FR")} unit="FCFA" color="text-primary" />
             </div>
 
             {/* Templates Quick Access */}

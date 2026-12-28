@@ -168,7 +168,7 @@ export default function FixedAssetsAuditPage() {
 
                         <div className="apix-card">
                             <div className="text-xs font-bold text-slate-500 uppercase mb-4">Valeur d'Acquisition</div>
-                            <div className="text-xl sm:text-2xl lg:text-3xl font-bold text-white">{(totalValue / 1000000).toFixed(1)}M</div>
+                            <div className="text-xl sm:text-2xl lg:text-3xl font-bold text-white">{Math.round(totalValue).toLocaleString("fr-FR")} FCFA</div>
                             <p className="text-[10px] text-slate-500 mt-2 uppercase">FCFA • Toutes immobilisations</p>
                         </div>
 

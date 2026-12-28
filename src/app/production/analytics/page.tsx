@@ -104,7 +104,7 @@ export default function MissionBudgetPage() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                 <AnalyticStat icon={Briefcase} label="Missions Budgétées" value={totalMissions} color="text-primary" />
                 <AnalyticStat icon={Clock} label="Consommation Moyenne" value={avgConsumption !== null ? `${avgConsumption}%` : "—"} color="text-amber-400" />
-                <AnalyticStat icon={DollarSign} label="Budget Total Missions" value={`${(data.stats.totalBudget / 1_000_000).toFixed(1)}M FCFA`} color="text-emerald-400" />
+                <AnalyticStat icon={DollarSign} label="Budget Total Missions" value={`${Math.round(data.stats.totalBudget).toLocaleString("fr-FR")} FCFA`} color="text-emerald-400" />
                 <AnalyticStat icon={AlertTriangle} label="Missions en Alerte" value={data.stats.alertes} color="text-rose-400" />
             </div>
 
@@ -171,7 +171,7 @@ export default function MissionBudgetPage() {
                                             <div>
                                                 <p className="text-[10px] text-slate-500 font-black uppercase mb-1">Budget</p>
                                                 <p className="text-lg font-black text-white">
-                                                    {budget.budget > 0 ? `${(budget.budget / 1000).toFixed(0)}k F` : "—"}
+                                                    {budget.budget > 0 ? `${Math.round(budget.budget).toLocaleString("fr-FR")} FCFA` : "—"}
                                                 </p>
                                             </div>
                                             <ChevronRight className="w-5 h-5 text-slate-700 group-hover:text-primary transition-all translate-x-0 group-hover:translate-x-1" />

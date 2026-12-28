@@ -91,7 +91,7 @@ export default function PartnerDashboard() {
                 <div className="flex flex-col items-end relative z-10">
                     <p className="text-[10px] text-slate-500 font-black uppercase tracking-[0.3em] mb-2">CA Facturé (90 derniers jours)</p>
                     <div className="flex items-baseline gap-3">
-                        <span className="text-2xl sm:text-3xl lg:text-5xl font-black text-white">{(data.cabinet.caCurrent / 1000000).toFixed(1)}M</span>
+                        <span className="text-2xl sm:text-3xl lg:text-5xl font-black text-white">{Math.round(data.cabinet.caCurrent).toLocaleString("fr-FR")} FCFA</span>
                         {data.cabinet.caTrendPct !== null && (
                             <span className={cn("text-xs font-bold flex items-center gap-1 px-2 py-1 rounded-lg", data.cabinet.caTrendPct >= 0 ? "text-emerald-400 bg-emerald-500/10" : "text-rose-400 bg-rose-500/10")}>
                                 {data.cabinet.caTrendPct >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />} {data.cabinet.caTrendPct >= 0 ? "+" : ""}{data.cabinet.caTrendPct}%
@@ -164,7 +164,7 @@ export default function PartnerDashboard() {
                                         <td className="px-6 py-6 text-right">
                                             <div className="flex flex-col items-end">
                                                 <span className="font-mono font-black text-white">{m.hours}h</span>
-                                                <span className="text-[10px] text-slate-600 font-medium">{m.valorizedAmount > 0 ? `≈ ${(m.valorizedAmount / 1000000).toFixed(2)}M FCFA` : "—"}</span>
+                                                <span className="text-[10px] text-slate-600 font-medium">{m.valorizedAmount > 0 ? `≈ ${Math.round(m.valorizedAmount).toLocaleString("fr-FR")} FCFA` : "—"}</span>
                                             </div>
                                         </td>
                                         <td className="px-6 py-6">
@@ -201,7 +201,7 @@ export default function PartnerDashboard() {
                                 <p className="text-xs text-slate-500 text-center py-4">Aucune donnée valorisable.</p>
                             )}
                             {data.revenueMix.map((item, i) => (
-                                <DistributionRow key={item.label} label={item.label} value={`${(item.amount / 1000000).toFixed(2)}M`} color={MIX_COLORS[i % MIX_COLORS.length]} percentage={item.percentage} />
+                                <DistributionRow key={item.label} label={item.label} value={`${Math.round(item.amount).toLocaleString("fr-FR")} FCFA`} color={MIX_COLORS[i % MIX_COLORS.length]} percentage={item.percentage} />
                             ))}
                         </div>
                     </div>

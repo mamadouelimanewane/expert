@@ -134,7 +134,7 @@ export default function ClientProfitabilityPage() {
                                             </div>
                                         </td>
                                         <td className="px-4 py-6 text-right font-mono font-bold text-slate-300">
-                                            {(client.invoicedRevenue / 1000000).toFixed(2)}M
+                                            {Math.round(client.invoicedRevenue).toLocaleString("fr-FR")} FCFA
                                         </td>
                                         <td className="px-4 py-6 text-right font-mono font-bold">
                                             {client.effectiveHourlyRate !== null ? (

@@ -52,7 +52,7 @@ export default function MissionsBudgetPage() {
             <p className="text-[10px] font-black text-primary uppercase tracking-widest">Budget Total Engagé</p>
             <div className="p-2 bg-primary/10 rounded-lg text-primary"><PieChart className="w-4 h-4" /></div>
           </div>
-          <p className="text-3xl font-black text-white">{(data.stats.totalBudget / 1000000).toFixed(1)}M <span className="text-sm text-slate-400">FCFA</span></p>
+          <p className="text-3xl font-black text-white">{Math.round(data.stats.totalBudget).toLocaleString("fr-FR")} <span className="text-sm text-slate-400">FCFA</span></p>
         </motion.div>
       </div>
 

@@ -207,7 +207,7 @@ export default function FraudDetectionPage() {
                 <div className="apix-card">
                     <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest mb-1">Montant Exposé</p>
                     <div className="flex items-baseline gap-2">
-                        <span className="text-2xl font-black text-white">{(totalAmount / 1000000).toFixed(1)}M</span>
+                        <span className="text-2xl font-black text-white">{Math.round(totalAmount).toLocaleString("fr-FR")} FCFA</span>
                         <span className="text-xs text-slate-500 font-bold">FCFA</span>
                     </div>
                 </div>

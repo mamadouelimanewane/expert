@@ -42,7 +42,7 @@ export default function ExecutiveDashboardPage() {
             <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">CA du Mois</p>
             <div className="p-2 bg-primary/10 rounded-lg text-primary"><DollarSign className="w-4 h-4" /></div>
           </div>
-          <p className="text-3xl font-black text-white">{(data.kpis.caMois / 1000000).toFixed(1)}M <span className="text-sm text-slate-400">FCFA</span></p>
+          <p className="text-3xl font-black text-white">{Math.round(data.kpis.caMois).toLocaleString("fr-FR")} <span className="text-sm text-slate-400">FCFA</span></p>
           <p className={cn("text-xs mt-1", data.kpis.croissance >= 0 ? "text-emerald-400" : "text-red-400")}>{data.kpis.croissance >= 0 ? "+" : ""}{data.kpis.croissance}% vs mois dernier</p>
         </motion.div>
 
@@ -144,7 +144,7 @@ export default function ExecutiveDashboardPage() {
                         </div>
                       </td>
                       <td className="py-4 text-sm font-bold text-primary text-right">
-                        {(collab.ca / 1000000).toFixed(1)}M FCFA
+                        {Math.round(collab.ca).toLocaleString("fr-FR")} FCFA
                       </td>
                     </tr>
                   ))}

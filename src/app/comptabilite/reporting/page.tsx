@@ -176,7 +176,7 @@ export default function ReportingAutomationPage() {
         }
     };
 
-    const fcfa = (n: number) => `${(n / 1_000_000).toFixed(1)} M`;
+    const fcfa = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} FCFA`;
 
     return (
         <div className="space-y-8 animate-in fade-in duration-700 pb-20">

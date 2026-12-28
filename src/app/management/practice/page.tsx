@@ -142,7 +142,7 @@ export default function PracticeManagementPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <MetricCard
                     label="Chiffre d'affaires du mois"
-                    value={executive ? `${(executive.kpis.caMois / 1_000_000).toFixed(1)}M FCFA` : "—"}
+                    value={executive ? `${Math.round(executive.kpis.caMois).toLocaleString("fr-FR")} FCFA` : "—"}
                     trend={executive ? `${executive.kpis.croissance >= 0 ? "+" : ""}${executive.kpis.croissance}%` : null}
                     trendUp={(executive?.kpis.croissance ?? 0) >= 0}
                     color="text-primary"

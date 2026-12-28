@@ -147,7 +147,7 @@ export default function DeclarationsPage() {
                     <div className="h-10 w-px bg-slate-700" />
                     <div className="px-6 py-3 rounded-xl text-center min-w-[100px]">
                         <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">TOTAL À RÉGLER</p>
-                        <p className="text-xl font-black text-orange-400">{(kpis.totalToPay / 1000000).toFixed(1)}M <span className="text-[10px]">FCFA</span></p>
+                        <p className="text-xl font-black text-orange-400">{Math.round(kpis.totalToPay).toLocaleString("fr-FR")} <span className="text-[10px]">FCFA</span></p>
                     </div>
                 </div>
             </div>

@@ -66,7 +66,7 @@ export default function PrevisionnelTresoreriePage() {
     const soldeFinal13 = semainesCalculees[12].soldeFin;
 
     const f = (n: number) => {
-        return (n / 1_000_000).toFixed(1) + " M";
+        return Math.round(n).toLocaleString("fr-FR") + " FCFA";
     };
 
     return (

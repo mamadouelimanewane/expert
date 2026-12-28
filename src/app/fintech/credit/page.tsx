@@ -160,11 +160,11 @@ export default function DossierCreditAuto() {
                   </h3>
                   <div className="space-y-3">
                     {[
-                      { label: "Chiffre d'Affaires Annuel", val: `${(financialData.ca / 1000000).toFixed(1)} M FCFA` },
-                      { label: "EBITDA", val: `${(financialData.ebitda / 1000000).toFixed(1)} M FCFA` },
-                      { label: "Résultat Net", val: `${(financialData.netResult / 1000000).toFixed(1)} M FCFA` },
-                      { label: "Capitaux Propres", val: `${(financialData.equity / 1000000).toFixed(1)} M FCFA` },
-                      { label: "Trésorerie Nette", val: `${(financialData.netCash / 1000000).toFixed(1)} M FCFA` },
+                      { label: "Chiffre d'Affaires Annuel", val: `${Math.round(financialData.ca).toLocaleString("fr-FR")} FCFA` },
+                      { label: "EBITDA", val: `${Math.round(financialData.ebitda).toLocaleString("fr-FR")} FCFA` },
+                      { label: "Résultat Net", val: `${Math.round(financialData.netResult).toLocaleString("fr-FR")} FCFA` },
+                      { label: "Capitaux Propres", val: `${Math.round(financialData.equity).toLocaleString("fr-FR")} FCFA` },
+                      { label: "Trésorerie Nette", val: `${Math.round(financialData.netCash).toLocaleString("fr-FR")} FCFA` },
                       { label: "RCCM", val: client.rccm || "Non renseigné" },
                       { label: "Identifiant Fiscal (IFU)", val: client.ifu || "Non renseigné" },
                     ].map(item => (
@@ -198,7 +198,7 @@ export default function DossierCreditAuto() {
                 <div>
                   <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Montant sollicité</p>
                   <p className="text-2xl sm:text-3xl lg:text-5xl font-black text-white tabular-nums">
-                    {(montantDemande / 1000000).toFixed(1)} <span className="text-2xl text-slate-400">M FCFA</span>
+                    {Math.round(montantDemande).toLocaleString("fr-FR")} <span className="text-2xl text-slate-400">FCFA</span>
                   </p>
                 </div>
 
@@ -212,7 +212,7 @@ export default function DossierCreditAuto() {
 
                 <div className="flex justify-between text-[10px] text-slate-600 font-bold">
                   <span>500 K</span>
-                  <span>{(maxMontant / 1000000).toFixed(0)} M (max, 80% du CA)</span>
+                  <span>{Math.round(maxMontant).toLocaleString("fr-FR")} FCFA (max, 80% du CA)</span>
                 </div>
 
                 <div className="p-3 bg-amber-500/5 border border-amber-500/20 rounded-xl text-xs text-amber-400 flex items-center gap-2">
@@ -273,7 +273,7 @@ export default function DossierCreditAuto() {
                   {[
                     { icon: Building, label: "Demandeur", val: client.name },
                     { icon: Award, label: "Score Cabinet 360", val: rating ? `${rating} (${creditScore.score}/1000)` : "—" },
-                    { icon: TrendingUp, label: "Montant sollicité", val: `${(montantDemande / 1000000).toFixed(1)} M FCFA` },
+                    { icon: TrendingUp, label: "Montant sollicité", val: `${Math.round(montantDemande).toLocaleString("fr-FR")} FCFA` },
                     { icon: Clock, label: "Destinataire", val: bankName || "Non renseigné" },
                   ].map(item => (
                     <div key={item.label} className="flex items-start gap-3 p-3 bg-slate-800/40 rounded-xl border border-white/5">

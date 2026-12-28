@@ -43,7 +43,7 @@ export default function ControllingPage() {
 
               <div className="mb-8">
                 <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">CA Facturé (YTD)</p>
-                <p className="text-3xl sm:text-4xl font-black text-white">{(data.general.caRealise / 1000000).toFixed(1)}M <span className="text-lg text-slate-400">FCFA</span></p>
+                <p className="text-3xl sm:text-4xl font-black text-white">{Math.round(data.general.caRealise).toLocaleString("fr-FR")} <span className="text-lg text-slate-400">FCFA</span></p>
               </div>
 
               <div className="flex items-start gap-3 p-4 bg-amber-500/5 border border-amber-500/20 rounded-2xl">
@@ -68,7 +68,7 @@ export default function ControllingPage() {
                 <div className="space-y-4">
                   <div className="flex justify-between items-end border-b border-white/5 pb-2">
                     <span className="text-sm font-medium text-slate-400">Valeur du portefeuille de missions</span>
-                    <span className="text-lg font-bold text-white">{(dept.valeur / 1000000).toFixed(1)}M F</span>
+                    <span className="text-lg font-bold text-white">{Math.round(dept.valeur).toLocaleString("fr-FR")} FCFA</span>
                   </div>
                   <div className="flex justify-between items-end pt-2">
                     <span className="text-sm font-medium text-slate-400">Nombre de missions</span>
@@ -104,7 +104,7 @@ export default function ControllingPage() {
                         <span className="text-sm font-bold text-white">{collab.name}</span>
                       </td>
                       <td className="py-4 text-right">
-                        <span className="text-sm font-bold text-primary">{(collab.valeur / 1000000).toFixed(1)}M F</span>
+                        <span className="text-sm font-bold text-primary">{Math.round(collab.valeur).toLocaleString("fr-FR")} FCFA</span>
                       </td>
                       <td className="py-4 text-right">
                         <span className="text-sm text-slate-300">{collab.hours}h</span>
@@ -142,7 +142,7 @@ export default function ControllingPage() {
                   <div key={i} className="flex-1 flex flex-col items-center group relative h-full justify-end">
                     {p.reel !== null && (
                       <div className="absolute bottom-full mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-800 text-white text-xs p-2 rounded-lg whitespace-nowrap z-10 pointer-events-none">
-                        {p.mois}: {(p.reel / 1000000).toFixed(1)}M
+                        {p.mois}: {Math.round(p.reel).toLocaleString("fr-FR")} FCFA
                       </div>
                     )}
                     <motion.div

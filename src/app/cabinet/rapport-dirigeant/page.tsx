@@ -141,7 +141,7 @@ export default function RapportDirigeantPage() {
             : clientBase;
 
     const formatFCFA = (val: number) => {
-        return (val / 1_000_000).toFixed(1) + " M FCFA";
+        return Math.round(val).toLocaleString("fr-FR") + " FCFA";
     };
 
     return (
