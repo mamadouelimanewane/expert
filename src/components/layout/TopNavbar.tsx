@@ -1,5 +1,6 @@
 "use client";
 
+import { TOUS_LES_ECRANS } from "@/lib/navigation/routes";
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -32,9 +33,10 @@ export function TopNavbar({ onOpenCommandPalette }: TopNavbarProps) {
   const sectionParente = sectionParChemin(pathname);
   const morceauxChemin = pathname.split("/").filter(Boolean);
   const pageTitre = morceauxChemin.length > 0 ? morceauxChemin[morceauxChemin.length - 1] : "";
-  const pageTitreFormatte = pageTitre
-    .replace(/-/g, " ")
-    .replace(/\b\w/g, (l) => l.toUpperCase());
+  // Le nom de l'écran tel que le menu le donne ; à défaut, le dernier morceau du chemin, lisible.
+  const pageTitreFormatte = pathname === "/bi" ? "Aujourd'hui"
+    : TOUS_LES_ECRANS.find((e) => e.href === pathname)?.label
+    ?? decodeURIComponent(pageTitre).replace(/-/g, " ").replace(/^\w/, (l) => l.toUpperCase());
 
   return (
     <header className="relative z-40 h-14 bg-card border-b border-border px-4 sm:px-6 flex items-center justify-between gap-4 transition-all lg:sticky lg:top-0 print:hidden">
@@ -116,13 +118,13 @@ export function TopNavbar({ onOpenCommandPalette }: TopNavbarProps) {
         {/* Fil d'Ariane (Breadcrumb) masqué sur petit écran */}
         <div className="hidden md:flex items-center gap-1.5 text-xs text-slate-400">
           <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-          <span className="font-semibold text-muted-foreground uppercase tracking-wider text-[10px]">
+          <span className="font-semibold text-muted-foreground text-xs">
             {sectionParente}
           </span>
           {pageTitre && (
             <>
               <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-              <span className="font-medium text-white truncate max-w-[180px]">
+              <span className="font-medium text-foreground truncate max-w-[220px]">
                 {pageTitreFormatte}
               </span>
             </>

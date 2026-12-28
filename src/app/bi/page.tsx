@@ -73,6 +73,10 @@ export default async function BusinessIntelligencePage() {
     { titre: "Écritures à valider", valeur: nombre(k.brouillons), detail: k.dossiersBrouillon ? `sur ${k.dossiersBrouillon} dossier${k.dossiersBrouillon > 1 ? "s" : ""}` : "aucun brouillon", alerte: false, href: "/comptabilite/production" },
     { titre: "Honoraires en retard", valeur: `${nombre(k.retardMontant)}`, unite: "FCFA", detail: `${k.retardNombre} facture${k.retardNombre > 1 ? "s" : ""}`, alerte: k.retardNombre > 0, href: "/billing/recouvrement" },
   ];
+  // Le journal enregistre des codes techniques : on les traduit pour l'affichage.
+  const ACTIONS: Record<string, string> = { CREATE: "Création", UPDATE: "Modification", DELETE: "Suppression", LOGIN: "Connexion", EXPORT: "Export", VALIDATE: "Validation", SEND: "Envoi" };
+  const CHAMPS: Record<string, string> = { companyName: "raison sociale", firstName: "prénom", lastName: "nom", email: "e-mail", phone: "téléphone", address: "adresse", city: "ville", portalEnabled: "portail", isActive: "statut", fiscalRegime: "régime fiscal", sector: "secteur" };
+  const lisible = (t: string) => t.replace(/\b(companyName|firstName|lastName|email|phone|address|city|portalEnabled|isActive|fiscalRegime|sector)\b/g, (m) => CHAMPS[m] ?? m);
   const PARCOURS = [["Tenir la comptabilité d'un dossier", "/parcours#tenir-un-dossier"], ["Déclarer la TVA", "/parcours#declarer-la-tva"], ["Faire la paie du mois", "/parcours#faire-la-paie"], ["Clôturer l'exercice", "/parcours#cloturer-l-exercice"], ["Accueillir un nouveau client", "/parcours#nouveau-client"]];
 
   return (
@@ -98,7 +102,7 @@ export default async function BusinessIntelligencePage() {
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Échéances fiscales à venir</h2>
@@ -141,8 +145,8 @@ export default async function BusinessIntelligencePage() {
             <ul className="space-y-3">
               {recentLogs.map((a, i) => (
                 <li key={i} className="border-l-2 border-[#0b5e3c]/30 pl-3">
-                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{a.action}</p>
-                  {a.details && <p className="text-xs text-slate-500">{a.details}</p>}
+                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{ACTIONS[a.action] ?? a.action}</p>
+                  {a.details && <p className="text-xs text-slate-500">{lisible(a.details)}</p>}
                   <p className="mt-0.5 text-xs text-slate-400">{formatHeure.format(new Date(a.createdAt))} · {a.user?.firstName || "Système"}</p>
                 </li>
               ))}
