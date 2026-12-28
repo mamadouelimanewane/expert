@@ -25,9 +25,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }, []);
 
     // Routes that should NOT have the sidebar (Marketing, Login, Landing, Client Portal, Hub)
-    // /bi reprend la presentation du hub de reference (apix-pap.vercel.app),
-    // qui n'a pas de barre laterale sur cette vue.
-    const isPublicRoute = pathname === "/" || pathname === "/login" || pathname === "/tarifs" || pathname === "/partenaires" || pathname === "/securite" || pathname === "/outils" || pathname === "/developpeurs" || pathname === "/decouvrir" || pathname === "/abonnement" || pathname === "/mes-espaces" || pathname === "/tableau-de-bord-essai" || pathname.startsWith("/espace/") || estPagePubliqueCompte(pathname) || pathname.startsWith("/externe/") || pathname === "/bi" || pathname.startsWith("/portal");
+    // /bi est l'accueil « Aujourd'hui » du cabinet : il garde le menu, comme tous les écrans de travail.
+    const isPublicRoute = pathname === "/" || pathname === "/login" || pathname === "/tarifs" || pathname === "/partenaires" || pathname === "/securite" || pathname === "/outils" || pathname === "/developpeurs" || pathname === "/decouvrir" || pathname === "/abonnement" || pathname === "/mes-espaces" || pathname === "/tableau-de-bord-essai" || pathname.startsWith("/espace/") || estPagePubliqueCompte(pathname) || pathname.startsWith("/externe/") || pathname.startsWith("/portal");
 
     // If we're on a public route, just render children
     if (isPublicRoute) {
