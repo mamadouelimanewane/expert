@@ -1,7 +1,7 @@
 import { TELEPHONE_AFFICHE } from "@/lib/contact";
 
 const QUESTIONS = [
-  { q: "Puis-je essayer avant de m'engager ?", r: "Oui : l'essai gratuit dure 7 jours, avec les droits de l'offre Pro. L'offre Gratuit reste ensuite disponible sans limite de durée (1 utilisateur, 3 dossiers), et les cabinets inscrits à l'Ordre ont des dossiers illimités." },
+  { q: "Puis-je essayer avant de m'engager ?", r: "Oui : l'essai gratuit dure 30 jours, avec toutes les fonctions, dans votre propre cabinet déjà rempli de dossiers d'exemple. L'offre Gratuit reste ensuite disponible sans limite de durée (1 utilisateur, 3 dossiers), et les cabinets inscrits à l'Ordre ont des dossiers illimités." },
   { q: "Comment reprendre mes dossiers depuis un autre logiciel ?", r: "L'écran de reprise importe vos balances, grands livres et fichiers d'écritures. L'agent de paramétrage propose ensuite les comptes manquants et les règles d'imputation, que vous validez." },
   { q: "Qui a accès aux données du cabinet ?", r: "Chaque cabinet ne voit que ses propres données. Les accès se règlent par rôle (administrateur, expert, collaborateur), la double authentification est disponible et chaque connexion est inscrite dans un journal consultable." },
   { q: "Que fait exactement l'intelligence artificielle ?", r: "Elle lit les pièces, propose des imputations, rédige des notes d'analyse et des scénarios. Elle ne valide aucune écriture, ne dépose aucune déclaration et ne paie rien : l'expert relit et décide. Les chiffres de ses notes sont revérifiés dans les écritures." },

@@ -39,7 +39,7 @@ export default function HomePage() {
           </nav>
           <div className="flex items-center gap-2">
             <Link href="/login" className="hidden rounded-xl px-3 py-2.5 text-sm font-bold text-[#006b42] hover:bg-[#e8f3eb] sm:inline-flex">Se connecter</Link>
-            <Link href={ESSAI} className="rounded-xl bg-[#006b42] px-3.5 py-2.5 text-sm font-extrabold text-white shadow-sm hover:bg-[#005535]">Essai gratuit<span className="hidden sm:inline"> 7 jours</span></Link>
+            <Link href={ESSAI} className="rounded-xl bg-[#006b42] px-3.5 py-2.5 text-sm font-extrabold text-white shadow-sm hover:bg-[#005535]">Essai gratuit<span className="hidden sm:inline"> 30 jours</span></Link>
             <details className="relative lg:hidden">
               <summary className="cursor-pointer list-none rounded-lg border border-[#dce4de] p-2" aria-label="Menu"><Menu size={20} /></summary>
               <nav className="absolute right-0 z-10 mt-2 grid w-48 gap-3 rounded-xl border border-[#dce4de] bg-white p-4 text-sm font-semibold shadow-lg">
@@ -65,7 +65,7 @@ export default function HomePage() {
               <Link href={ESSAI} className="inline-flex items-center gap-2 rounded-xl bg-[#a8e5b8] px-5 py-3.5 font-extrabold text-[#123321] shadow-lg hover:bg-[#c3f2ce]">Démarrer l&apos;essai gratuit <ArrowRight size={18} /></Link>
               <a href="#apercu" className="inline-flex items-center gap-2 rounded-xl border border-white/55 bg-[#183a2b]/80 px-5 py-3.5 font-bold text-white hover:bg-[#24543c]">Voir l&apos;application <ChevronDown size={18} /></a>
             </div>
-            <p className="mt-3 text-sm text-white/75">7 jours avec les droits de l&apos;offre Pro, sans moyen de paiement. Déjà client ? <Link href="/login" className="font-bold text-white underline underline-offset-2">Se connecter</Link></p>
+            <p className="mt-3 text-sm text-white/75">30 jours, toutes les fonctions, dans votre propre cabinet déjà rempli de dossiers d&apos;exemple. Sans moyen de paiement. Déjà client ? <Link href="/login" className="font-bold text-white underline underline-offset-2">Se connecter</Link></p>
           </div>
           <dl className="mt-10 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
             {[

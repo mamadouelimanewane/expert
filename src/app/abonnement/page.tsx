@@ -30,7 +30,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
         <section>
           <p className="text-xs font-bold uppercase tracking-widest text-[#006b42]">Abonnements</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Votre demande{offer ? " · " + offer.name : ""}</h1>
-          <p className="mt-3 leading-7 text-[#506359]">Renseignez vos informations : vous accédez tout de suite à un espace de découverte pendant {TRIAL_DAYS} jours, puis l&apos;équipe ouvre votre cabinet avec {ESSAI_CABINET_JOURS} jours d&apos;essai complet de l&apos;offre Pro. Ensuite, sans abonnement, le cabinet continue en offre Gratuit, sans perte de données. Aucun paiement ne sera demandé sur cette page.</p>
+          <p className="mt-3 leading-7 text-[#506359]">Renseignez vos informations et confirmez votre adresse : votre propre cabinet de démonstration, déjà rempli de dossiers d&apos;exemple, est ouvert pour {ESSAI_CABINET_JOURS} jours, avec toutes les fonctions. Ensuite, sans abonnement, le cabinet continue en offre Gratuit, sans perte de données. Aucun paiement ne sera demandé sur cette page.</p>
         </section>
         <section className="rounded-2xl border border-[#dce4de] bg-white p-5 shadow-sm sm:p-7">
           <h2 className="text-xl font-bold">Démarrer l’essai gratuit de {TRIAL_DAYS} jours</h2>

@@ -16,10 +16,11 @@ const EMPREINTE_LEURRE = "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL
 
 /**
  * Phase de test : toute adresse ouvre une session sur le cabinet de démonstration.
- * À la bascule, passer à false ici ET dans src/proxy.ts (IS_TEST_PHASE). Hors phase de test,
+ * À la bascule, passer à false dans src/lib/phase-test.ts (un seul interrupteur). Hors phase de test,
  * aucune session de repli n'est jamais fabriquée : sans session réelle, l'accès est refusé.
  */
-export const PHASE_TEST = true;
+export { PHASE_TEST } from "./phase-test";
+import { PHASE_TEST } from "./phase-test";
 const CABINET_DEMO = "6b0c47e2a15805b0c7c69809";
 
 

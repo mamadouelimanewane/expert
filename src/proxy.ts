@@ -1,3 +1,4 @@
+import { PHASE_TEST } from "@/lib/phase-test";
 import { redirectionDoubleAuth } from "@/lib/securite/regles";
 import { API_PUBLIQUES_COMPTE, estPagePubliqueCompte } from "@/lib/pages-publiques";
 import { withAuth } from "next-auth/middleware";
@@ -171,7 +172,7 @@ export default withAuth(
     // les testeurs puissent naviguer librement sur toutes les interfaces.
     // Après la phase de test : basculer IS_TEST_PHASE à false pour réactiver
     // l'étanchéité multi-tenant complète.
-    const IS_TEST_PHASE = true;
+    const IS_TEST_PHASE = PHASE_TEST;
     if (IS_TEST_PHASE || process.env.TEST_MODE === "true") {
       // Même en phase de test, une API métier exige une session : un appel anonyme n'est jamais servi.
       if (pathname.startsWith("/api/") && !token && !isNoSessionApiRoute(pathname) && !isTenantPublicPath(pathname)) {

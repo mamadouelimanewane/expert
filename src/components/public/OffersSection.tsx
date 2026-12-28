@@ -25,7 +25,7 @@ export function OffersSection({ subscriptionPage = false, accueil = false }: { s
       <p className="mt-4 text-sm text-[#405449]">Grands groupes et réseaux de cabinets · Offre sur devis : appelez le <a href={TELEPHONE_LIEN} className="font-bold text-[#006b42]">{TELEPHONE_AFFICHE}</a> ou <a href={WHATSAPP_LIEN} target="_blank" rel="noopener noreferrer" className="font-bold text-[#006b42]">écrivez-nous sur WhatsApp</a>.</p>
       {!accueil && <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#dcefe2] p-6">
         <div><h3 className="flex items-center gap-2 text-2xl font-extrabold"><Sparkles size={22} className="text-[#006b42]" /> Essai gratuit · {TRIAL_DAYS} jours</h3>
-          <p className="mt-2 text-sm text-[#405449]">Explorez les espaces métier en présentation. Une connexion cabinet est nécessaire pour consulter les données.</p></div>
+          <p className="mt-2 text-sm text-[#405449]">Votre propre cabinet, rempli de dossiers d'exemple, avec toutes les fonctions. Sans moyen de paiement.</p></div>
         <StartTrial />
       </div>}
     </div>

@@ -1,4 +1,3 @@
-export const TRIAL_DAYS = 7;
-
-/** Essai complet d'un cabinet ouvert par l'équipe (droits de l'offre Pro), après l'espace de découverte de TRIAL_DAYS jours. */
+/** Une seule promesse d'essai, partout : 30 jours, toutes les fonctions, dans son propre cabinet de démonstration. */
 export const ESSAI_CABINET_JOURS = 30;
+export const TRIAL_DAYS = ESSAI_CABINET_JOURS;

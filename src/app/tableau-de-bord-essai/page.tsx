@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { Logo } from "@/components/marque/Logo";
 import { redirect } from "next/navigation";
-import { ArrowRight, CalendarDays, ClipboardList, Landmark, MessageSquare, ShieldCheck } from "lucide-react";
+import { ArrowRight, CalendarDays, ClipboardList, MessageSquare, ShieldCheck } from "lucide-react";
 import { getRegisteredTrial, confirmationExigee } from "@/lib/trial-requests";
 import { workspaces } from "@/lib/workspaces";
 import { publicCatalogue } from "@/lib/public-catalogue";
@@ -25,7 +26,7 @@ export default async function TrialDashboard() {
   ];
   return <main className="min-h-screen bg-[#f3f6f4] text-[#172b24] lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
     <aside className="bg-[#123d34] px-4 py-5 text-[#e0eee8] lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
-      <Link href="/" className="flex items-center gap-2 px-2 text-xl font-extrabold text-white"><Landmark size={23} /> Cabinet 360</Link>
+      <Link href="/" className="px-2"><Logo taille="sm" clair /></Link>
       <p className="mb-2 mt-6 px-2 text-xs font-bold tracking-widest text-[#b5d2c4]">ESPACE DE TRAVAIL</p>
       <nav aria-label="Métiers du collaborateur" className="flex flex-wrap gap-1 lg:grid">
         <Link href="/tableau-de-bord-essai" aria-current="page" className="rounded-lg bg-[#285d50] px-3 py-2.5 font-bold text-white">Aujourd’hui</Link>

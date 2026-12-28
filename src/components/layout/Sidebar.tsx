@@ -1,5 +1,6 @@
 "use client";
 
+import { Logo } from "@/components/marque/Logo";
 import { ecrirePresentation, filtrerPresentation, lirePresentation } from "@/lib/presentation";
 import React from "react";
 import Link from "next/link";
@@ -74,7 +75,6 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { hrefActif, libelleSection, ordonnerMenu, ordonnerSections, sousMenuPour, entreeSousMenuActive } from "@/lib/menu-sections";
-import { TOUS_LES_ECRANS } from "@/lib/navigation/routes";
 
 import { useTheme } from "@/context/ThemeContext";
 import { Moon, Sun, Menu, X, Search, Command } from "lucide-react";
@@ -346,10 +346,7 @@ export function Sidebar() {
             {/* Mobile Header / Toggle */}
             <div className="lg:hidden fixed top-0 left-0 right-0 h-16 glass-card border-b border-border/50 flex items-center justify-between px-4 sm:px-6 z-[60] pt-safe">
                 <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-md">
-                        <span className="font-bold text-white text-base">C</span>
-                    </div>
-                    <span className="text-base sm:text-lg font-bold tracking-tight">CABINET 360</span>
+                    <Logo taille="sm" />
                 </div>
                 <button
                     onClick={() => setIsOpen(!isOpen)}
@@ -374,17 +371,9 @@ export function Sidebar() {
             )}>
                 {/* Logo Section */}
                 <div className="p-4 sm:p-5 flex items-center gap-2.5 pt-safe border-b border-border/20">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center shadow-md shadow-primary/20 shrink-0">
-                        <span className="font-bold text-white text-base">C</span>
-                    </div>
                     <div className="min-w-0">
-                        <span className="text-base sm:text-lg font-black bg-clip-text text-transparent bg-gradient-to-r from-foreground to-slate-400 block leading-tight">
-                            CABINET 360
-                        </span>
-                        <span className="text-[10px] font-semibold text-emerald-400 flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                            {TOUS_LES_ECRANS.length} écrans • OHADA
-                        </span>
+                        <Link href="/bi" className="block leading-tight"><Logo taille="sm" clair /></Link>
+                        <span className="mt-1 block text-[10px] font-semibold text-white/75">Expertise comptable · OHADA</span>
                     </div>
                     {/* Close button inside sidebar for mobile */}
                     <button
