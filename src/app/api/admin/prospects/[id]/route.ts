@@ -6,6 +6,8 @@ import { requireOperateur } from "@/lib/securite/operateur";
 import { creerCabinetEssai } from "@/lib/saas/cabinet-essai";
 import { journaliser } from "@/lib/securite/connexion";
 
+export const maxDuration = 300;
+
 const maj = z.object({ statut: z.enum(["NOUVELLE", "CONTACTEE", "ABANDONNEE"]).optional(), notes: z.string().max(4000).nullable().optional(), relancee: z.boolean().optional() });
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -31,7 +33,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   if (!d) return NextResponse.json({ error: "Demande introuvable." }, { status: 404 });
   if (d.statut === "CONVERTIE") return NextResponse.json({ error: "Demande déjà convertie." }, { status: 409 });
   const [prenom, ...reste] = d.name.trim().split(/\s+/);
-  const r = await creerCabinetEssai({ cabinet: d.cabinet, prenom: prenom || d.name, nom: reste.join(" "), email: d.email });
+  const r = await creerCabinetEssai({ cabinet: d.cabinet, prenom: prenom || d.name, nom: reste.join(" "), email: d.email, avecDemo: "GOLD" });
   if ("erreur" in r) return NextResponse.json({ error: r.erreur }, { status: 409 });
   const { cabinet, envoye, lien } = r;
   const email = d.email.toLowerCase();

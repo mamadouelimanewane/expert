@@ -35,12 +35,19 @@ export const installerDemo = (presentateur: { email: string; firstName: string; 
 
 // Installe (ou remet à zéro) le cabinet de démonstration d'une offre, isolé de tous les autres.
 // Seuls les cabinets portant un slug de démonstration peuvent être vidés par cette fonction.
-export async function installerDemoOffre(id: IdDemo, presentateur: { email: string; firstName: string; lastName: string }) {
+export async function installerDemoOffre(id: IdDemo, presentateur: { email: string; firstName: string; lastName: string }, cible?: { cabinetId: string }) {
   const profil = PROFILS_DEMO[id];
   const offre = profil.offre;
   const annee = new Date().getFullYear() - (new Date().getMonth() < 2 ? 1 : 0);
-  let cabinet = await prismaSystem.cabinet.findUnique({ where: { slug: profil.slug } });
-  if (cabinet) {
+  // Cabinet cible (espace d'un prospect, tout juste créé et vide) : on le remplit sans le vider ni changer son nom
+  // ni son statut d'essai. Sinon, cabinet de démonstration de l'offre, identifié par son slug.
+  let cabinet = cible ? await prismaSystem.cabinet.findUnique({ where: { id: cible.cabinetId } }) : await prismaSystem.cabinet.findUnique({ where: { slug: profil.slug } });
+  if (cible && !cabinet) throw new Error("Cabinet cible introuvable.");
+  if (cible && cabinet) {
+    if (SLUGS_DEMO.has(cabinet.slug)) throw new Error("Garde-fou : cabinet de démonstration inattendu.");
+    if (await prismaSystem.client.count({ where: { cabinetId: cabinet.id } })) throw new Error("Garde-fou : le cabinet cible contient déjà des dossiers.");
+    cabinet = await prismaSystem.cabinet.update({ where: { id: cabinet.id }, data: { plan: profil.plan, maxCollaborateurs: Math.max(5, profil.equipe + 2), maxDossiers: 100000 } });
+  } else if (cabinet) {
     if (!SLUGS_DEMO.has(cabinet.slug) || cabinet.slug !== profil.slug) throw new Error("Garde-fou : cabinet inattendu.");
     // Les relations sont vérifiées par Prisma : on repasse tant qu'une table
     // refuse d'être vidée parce qu'une autre y fait encore référence.
@@ -60,7 +67,7 @@ export async function installerDemoOffre(id: IdDemo, presentateur: { email: stri
     cabinet = await prismaSystem.cabinet.create({ data: { slug: profil.slug, nom: profil.nom, plan: profil.plan, statut: "ACTIVE", pays: "SN", raisonSociale: profil.raisonSociale, ville: profil.ville, adresse: `Adresse fictive, ${profil.ville}`, maxDossiers: profil.plan === "STARTER" ? 3 : 100000, maxCollaborateurs: Math.max(1, profil.equipe + 1) } });
   }
   // Abonnement fictif en cours pour Pro et Gold (sans paiement), offre Gratuit sans échéance.
-  cabinet = await prismaSystem.cabinet.update({ where: { id: cabinet.id }, data: { nom: profil.nom, plan: profil.plan, statut: "ACTIVE", trialExpiresAt: null, abonnementFin: profil.plan === "STARTER" ? null : new Date(Date.UTC(new Date().getUTCFullYear() + 1, 0, 31)), periodicite: profil.plan === "STARTER" ? null : "ANNUEL", maxCollaborateurs: Math.max(1, profil.equipe + 1), maxDossiers: profil.plan === "STARTER" ? 3 : 100000 } });
+  if (!cible) cabinet = await prismaSystem.cabinet.update({ where: { id: cabinet.id }, data: { nom: profil.nom, plan: profil.plan, statut: "ACTIVE", trialExpiresAt: null, abonnementFin: profil.plan === "STARTER" ? null : new Date(Date.UTC(new Date().getUTCFullYear() + 1, 0, 31)), periodicite: profil.plan === "STARTER" ? null : "ANNUEL", maxCollaborateurs: Math.max(1, profil.equipe + 1), maxDossiers: profil.plan === "STARTER" ? 3 : 100000 } });
   const cabinetId = cabinet.id;
   const r = hasard();
   const mdp = await bcrypt.hash(randomBytes(24).toString("base64url"), 10);
@@ -68,7 +75,8 @@ export async function installerDemoOffre(id: IdDemo, presentateur: { email: stri
   // Équipe fictive : comptes sans mot de passe connu (personne ne s'y connecte).
   const equipe: Awaited<ReturnType<typeof prismaSystem.user.create>>[] = [];
   for (const p of EQUIPE.slice(0, profil.equipe)) {
-    const email = `${p.firstName}.${p.lastName}`.toLowerCase().normalize("NFD").replace(/[^a-z.]/g, "") + `@${DOMAINE_DEMO}`;
+    // Dans l'espace d'un prospect, l'adresse porte le cabinet : chaque espace a sa propre équipe fictive.
+    const email = `${p.firstName}.${p.lastName}`.toLowerCase().normalize("NFD").replace(/[^a-z.]/g, "") + (cible ? `.${cabinet.slug}` : "") + `@${DOMAINE_DEMO}`;
     equipe.push(await prismaSystem.user.create({ data: { email, firstName: p.firstName, lastName: p.lastName, role: p.role, password: mdp, cabinetId, isActive: true, costRate: p.role === "COLLABORATOR" ? 9000 : 20000 } }));
   }
   // Compte du présentateur, rattaché au cabinet de démonstration : mot de passe choisi via un lien.

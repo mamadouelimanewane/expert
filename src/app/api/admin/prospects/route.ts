@@ -20,7 +20,11 @@ const nouveau = z.object({
   nom: z.string().trim().max(60).default(""),
   email: z.string().trim().email().max(200),
   pays: z.string().trim().length(2).optional(),
+  avecDemo: z.boolean().default(true),
 });
+
+// Le remplissage des dossiers de démonstration peut prendre une à deux minutes.
+export const maxDuration = 300;
 
 // Création directe d'un cabinet d'essai pour un confrère (sans demande déposée) : son propre cabinet, ses propres
 // données, et une invitation par e-mail pour choisir son mot de passe.
@@ -29,7 +33,7 @@ export async function POST(req: Request) {
   if (denied) return denied;
   const p = nouveau.safeParse(await req.json().catch(() => ({})));
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message ?? "Requête invalide." }, { status: 400 });
-  const r = await creerCabinetEssai({ ...p.data, pays: p.data.pays?.toUpperCase() });
+  const r = await creerCabinetEssai({ ...p.data, pays: p.data.pays?.toUpperCase(), avecDemo: p.data.avecDemo ? "GOLD" : undefined });
   if ("erreur" in r) return NextResponse.json({ error: r.erreur }, { status: 409 });
   await journaliser("CABINET_ESSAI_CREE", p.data.email.toLowerCase(), { cabinetId: r.cabinet.id, userId: session.id });
   return NextResponse.json({ ok: true, ...r });

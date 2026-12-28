@@ -14,7 +14,7 @@ export default function ProspectsPage() {
   const [erreur, setErreur] = useState("");
   const [filtre, setFiltre] = useState("");
   const [lien, setLien] = useState("");
-  const [nv, setNv] = useState({ cabinet: "", prenom: "", nom: "", email: "", pays: "SN" });
+  const [nv, setNv] = useState({ cabinet: "", prenom: "", nom: "", email: "", pays: "SN", avecDemo: true });
   const [creation, setCreation] = useState(false);
   const creerDirect = async (e: React.FormEvent) => {
     e.preventDefault(); if (creation) return;
@@ -25,13 +25,13 @@ export default function ProspectsPage() {
     if (!r.ok) return toast.error(j.error);
     toast.success(j.envoye ? "Cabinet créé, invitation envoyée" : "Cabinet créé : transmettez le lien d'invitation");
     if (j.lien) setLien(j.lien);
-    setNv({ cabinet: "", prenom: "", nom: "", email: "", pays: "SN" });
+    setNv({ cabinet: "", prenom: "", nom: "", email: "", pays: "SN", avecDemo: true });
   };
   const charger = useCallback(() => fetch("/api/admin/prospects").then(async (r) => { const j = await r.json(); if (r.ok) setD(j); else setErreur(j.error); }).catch(() => setErreur("Erreur de chargement")), []);
   useEffect(() => { charger(); }, [charger]);
   const patch = async (id: string, data: object) => { const r = await fetch(`/api/admin/prospects/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); if (!r.ok) toast.error((await r.json()).error); charger(); };
   const convertir = async (x: Demande) => {
-    if (!confirm(`Créer le cabinet « ${x.cabinet} » (essai de 30 jours) et inviter ${x.email} comme administrateur ?`)) return;
+    if (!confirm(`Créer le cabinet « ${x.cabinet} » (essai de 30 jours, avec dossiers de démonstration) et inviter ${x.email} comme administrateur ?`)) return;
     const r = await fetch(`/api/admin/prospects/${x.id}`, { method: "POST" }); const j = await r.json();
     if (!r.ok) return toast.error(j.error);
     toast.success(j.envoye ? "Cabinet créé, invitation envoyée" : "Cabinet créé : transmettez le lien d'invitation");
@@ -49,14 +49,15 @@ export default function ProspectsPage() {
         {Object.entries(STATUTS).map(([k, l]) => <button key={k} onClick={() => setFiltre(k)} className={`rounded-full border px-3 py-1 ${filtre === k ? "bg-primary text-[#FFFFFF]" : "border-border"}`}>{l} · {d.compteurs[k] ?? 0}</button>)}
       </div>
       <form onSubmit={creerDirect} className="apix-card space-y-3 p-5 text-sm">
-        <div><p className="font-semibold">Créer un cabinet d&apos;essai pour un confrère</p><p className="text-muted-foreground">Chaque confrère reçoit son propre cabinet, vide, et une invitation par e-mail pour choisir son mot de passe. Il ne voit ni la démonstration ni les données des autres testeurs.</p></div>
+        <div><p className="font-semibold">Créer un cabinet de démonstration pour un prospect</p><p className="text-muted-foreground">Chaque prospect reçoit son propre cabinet et une invitation par e-mail pour choisir son mot de passe. Il ne voit ni la démonstration partagée ni les données des autres. Les prospects qui remplissent la demande d&apos;essai sur la page Abonnement reçoivent le même espace automatiquement, dès qu&apos;ils confirment leur adresse.</p></div>
         <div className="grid gap-2 md:grid-cols-5">
           <input required minLength={2} placeholder="Nom du cabinet" value={nv.cabinet} onChange={(e) => setNv({ ...nv, cabinet: e.target.value })} className="rounded-lg border border-border bg-background px-3 py-2 md:col-span-2" />
           <input required placeholder="Prénom" value={nv.prenom} onChange={(e) => setNv({ ...nv, prenom: e.target.value })} className="rounded-lg border border-border bg-background px-3 py-2" />
           <input placeholder="Nom" value={nv.nom} onChange={(e) => setNv({ ...nv, nom: e.target.value })} className="rounded-lg border border-border bg-background px-3 py-2" />
           <select value={nv.pays} onChange={(e) => setNv({ ...nv, pays: e.target.value })} className="rounded-lg border border-border bg-background px-3 py-2">{[["SN", "Sénégal"], ["CI", "Côte d'Ivoire"], ["ML", "Mali"], ["BF", "Burkina Faso"], ["BJ", "Bénin"], ["TG", "Togo"], ["NE", "Niger"], ["GW", "Guinée-Bissau"]].map(([c, l]) => <option key={c} value={c}>{l}</option>)}</select>
-          <input required type="email" placeholder="Adresse e-mail du confrère" value={nv.email} onChange={(e) => setNv({ ...nv, email: e.target.value })} className="rounded-lg border border-border bg-background px-3 py-2 md:col-span-3" />
-          <button disabled={creation} className="rounded-lg bg-primary px-3 py-2 font-semibold text-[#FFFFFF] md:col-span-2">{creation ? "Création…" : "Créer le cabinet et inviter"}</button>
+          <input required type="email" placeholder="Adresse e-mail du prospect" value={nv.email} onChange={(e) => setNv({ ...nv, email: e.target.value })} className="rounded-lg border border-border bg-background px-3 py-2 md:col-span-3" />
+          <button disabled={creation} className="rounded-lg bg-primary px-3 py-2 font-semibold text-[#FFFFFF] md:col-span-2">{creation ? "Création… (jusqu'à deux minutes)" : "Créer le cabinet et inviter"}</button>
+          <label className="flex items-center gap-2 md:col-span-5"><input type="checkbox" checked={nv.avecDemo} onChange={(e) => setNv({ ...nv, avecDemo: e.target.checked })} /> Remplir le cabinet de dossiers fictifs complets (comptabilité validée, paie, missions, factures) pour qu&apos;il puisse travailler tout de suite</label>
         </div>
       </form>
       {lien && <div className="apix-card space-y-2 p-4 text-sm"><p className="font-semibold">Lien d&apos;invitation à transmettre (valable 7 jours, messagerie non configurée)</p><input readOnly value={lien} onFocus={(e) => e.target.select()} className="w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs" /></div>}

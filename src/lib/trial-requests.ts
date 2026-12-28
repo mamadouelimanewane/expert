@@ -47,6 +47,10 @@ async function notifier(d: Entree, confirmation: string) {
 /** Confirme l'adresse à partir du lien reçu par e-mail et renvoie un jeton d'accès pour l'appareil qui l'a ouvert
  *  (le lien est souvent ouvert sur le téléphone, dans un autre navigateur que celui de la demande). */
 export async function confirmerEssai(jeton: string): Promise<string | null> {
+  return (await confirmerEssaiDetail(jeton))?.acces ?? null;
+}
+
+export async function confirmerEssaiDetail(jeton: string): Promise<{ acces: string; id: string } | null> {
   if (!jeton || jeton.length < 20) return null;
   const d = await prismaSystem.demandeEssai.findFirst({ where: { jetonConfirmation: sha(jeton) }, select: { id: true, expiresAt: true } });
   if (!d || d.expiresAt.getTime() <= Date.now()) return null;
@@ -54,7 +58,7 @@ export async function confirmerEssai(jeton: string): Promise<string | null> {
   const restant = Math.max(60, Math.floor((d.expiresAt.getTime() - Date.now()) / 1000));
   const acces = await encode({ secret: secret(), token: { purpose: "registered-trial", id: d.id, tokenId }, maxAge: restant });
   await prismaSystem.demandeEssai.update({ where: { id: d.id }, data: { emailConfirmeLe: new Date(), jetonConfirmation: null, tokenHashConfirmation: sha(tokenId) } });
-  return acces;
+  return { acces, id: d.id };
 }
 
 /** La confirmation n'est exigée que si la messagerie est configurée (sinon le prospect ne pourrait jamais la recevoir). */

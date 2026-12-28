@@ -38,6 +38,11 @@ export default async function TrialDashboard() {
         <span className="font-semibold">{trial.cabinet} · Espace d’essai</span><span className="rounded-full bg-[#dcefe2] px-3 py-1.5 font-bold text-[#006b42]">Essai {TRIAL_DAYS} jours</span>
       </header>
       <h1 className="mt-6 text-3xl font-extrabold tracking-tight sm:text-4xl">Bienvenue, {trial.name}</h1>
+      {trial.emailConfirmeLe && <div className="mt-4 rounded-2xl border border-[#9fd3b5] bg-[#e9f7ef] p-4 text-sm text-[#14432f]">
+        <b>{trial.statut === "CONVERTIE" ? "Votre cabinet de démonstration est prêt." : "Votre cabinet de démonstration est en préparation."}</b>{" "}
+        Vous recevrez à <b>{trial.email}</b> un e-mail « Invitation à rejoindre » pour choisir votre mot de passe (comptez une à deux minutes, et regardez les indésirables). Vous y trouverez des dossiers fictifs complets — comptabilité, paie, missions, factures — sur lesquels travailler librement, et que personne d&apos;autre ne voit.{" "}
+        <Link href="/login" className="font-bold text-[#006b42] underline">Se connecter</Link>
+      </div>}
       <p className="mt-2 text-[#52665e]">Votre poste du collaborateur, organisé par métier.</p>
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
         {[["Statut", "Essai actif"], ["Fin de l’essai", expiration], ["Modules métier", String(publicCatalogue.length)]].map(([label, value]) => <div key={label} className="rounded-xl border border-[#d5e1d9] bg-white p-4 shadow-sm">
