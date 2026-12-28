@@ -425,18 +425,18 @@ export function Sidebar() {
                         <p className="px-4 py-6 text-xs text-muted-foreground text-center">Aucune entrée ne correspond à « {filter} ».</p>
                     )}
                     <Link href="/bi" className="sidebar-link mb-3 font-bold" aria-current={pathname === "/bi" ? "page" : undefined}>
-                        <LayoutGrid className="h-4 w-4 text-primary" /> Accueil du cabinet
+                        <LayoutGrid className="h-4 w-4 opacity-90" /> Accueil du cabinet
                     </Link>
                     <Link href="/univers" className={cn("sidebar-link font-semibold", pathname.startsWith("/univers") && "active")} aria-current={pathname === "/univers" ? "page" : undefined}>
-                        <Layers className="h-4 w-4 text-primary" /> Univers et modules
+                        <Layers className="h-4 w-4 opacity-90" /> Univers et modules
                     </Link>
                     <Link href="/parcours" className={cn("sidebar-link font-semibold", pathname === "/parcours" && "active")} aria-current={pathname === "/parcours" ? "page" : undefined}>
-                        <ListChecks className="h-4 w-4 text-primary" /> Parcours guidés
+                        <ListChecks className="h-4 w-4 opacity-90" /> Parcours guidés
                     </Link>
                     <Link href="/aide" className={cn("sidebar-link mb-3 font-semibold", pathname === "/aide" && "active")} aria-current={pathname === "/aide" ? "page" : undefined}>
-                        <BookOpen className="h-4 w-4 text-primary" /> Comment faire… ?
+                        <BookOpen className="h-4 w-4 opacity-90" /> Comment faire… ?
                     </Link>
-                    {sectionsRole && <label className="mb-2 flex items-center gap-2 px-3 text-[11px] text-muted-foreground"><input type="checkbox" checked={modeRole} onChange={(e) => { setModeRole(e.target.checked); ecrireModeRole(e.target.checked); }} /> Menu de mon rôle</label>}
+                    {sectionsRole && <label className="mb-2 flex cursor-pointer items-center gap-2 px-3 text-xs text-muted-foreground"><input type="checkbox" className="accent-white" checked={modeRole} onChange={(e) => { setModeRole(e.target.checked); ecrireModeRole(e.target.checked); }} /> Menu de mon rôle</label>}
                     {entreesFavoris.length > 0 && !filter.trim() && <div className="mb-2 rounded-xl" aria-label="Favoris">
                         <p className="px-3 py-1.5 text-xs font-bold text-muted-foreground">Favoris</p>
                         {entreesFavoris.map((item) => { const Icon = item.icon!; return <Link key={item.href} href={item.href!} aria-current={item.href === activeHref ? "page" : undefined} className={cn("sidebar-link", item.href === activeHref && "active")}><Icon className="h-4 w-4 shrink-0" /><span className="text-xs font-medium">{item.label}</span></Link>; })}
