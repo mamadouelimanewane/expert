@@ -181,7 +181,7 @@ export default function PayrollDashboard() {
           <Calculator className="w-8 h-8 text-blue-400" />
         </div>
         <div className="flex-1">
-          <h2 className="page-title">Paie & Social</h2>
+          <h2 className="page-title">Paie et social</h2>
           <p className="page-subtitle">Calculs disponibles pour le Sénégal et la Côte d&apos;Ivoire. Les autres pays ne sont pas encore pris en charge.</p>
         </div>
       </div>
@@ -194,7 +194,7 @@ export default function PayrollDashboard() {
           <div className="bg-slate-900/40 border border-white/5 rounded-[28px] p-6 space-y-4">
             <h3 className="font-black text-white text-sm uppercase tracking-widest flex items-center gap-2">
               <span className="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center text-xs">1</span> 
-              Sélectionner la PMI
+              Choisir l'entreprise
             </h3>
             
             <div className="space-y-2 max-h-[250px] overflow-y-auto custom-scrollbar">
@@ -228,7 +228,7 @@ export default function PayrollDashboard() {
           )}>
             <h3 className="font-black text-white text-sm uppercase tracking-widest flex items-center gap-2">
               <span className="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center text-xs">2</span> 
-              Pointage Vocal IA
+              Variables du mois
             </h3>
             <p className="text-xs text-slate-400">Dictez les absences, heures supplémentaires ou primes exceptionnelles.</p>
             
@@ -259,7 +259,7 @@ export default function PayrollDashboard() {
               className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-black text-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {isProcessingVoice ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-              Lancer le Moteur {countryCode && `(${countryCode})`}
+              Calculer la paie {countryCode && `(${countryCode})`}
             </button>
             {voiceError && <p className="text-xs text-red-400 font-medium">{voiceError}</p>}
             <p className="text-[11px] text-slate-500">Sans dictée, le moteur calcule les bulletins à zéro variable ; absences, heures et primes se corrigent ensuite dans le tableau.</p>
@@ -445,7 +445,7 @@ export default function PayrollDashboard() {
             ) : (
               <div className="text-center py-16 opacity-50">
                 <Globe className="w-12 h-12 text-slate-500 mx-auto mb-4" />
-                <p className="text-slate-400 text-sm">Le moteur chargera les règles du pays correspondant.</p>
+                <p className="text-slate-400 text-sm">Choisissez une entreprise : les règles de paie de son pays s'appliquent automatiquement.</p>
               </div>
             )}
           </div>

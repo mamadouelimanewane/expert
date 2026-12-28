@@ -136,12 +136,12 @@ export function TopNavbar({ onOpenCommandPalette }: TopNavbarProps) {
         {/* Bouton de Recherche Universelle (Omnibar / Command Palette) */}
         <button
           onClick={onOpenCommandPalette}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted hover:bg-primary/10 border border-border text-muted-foreground hover:text-foreground text-xs transition"
-          title="Rechercher partout (Ctrl+K)"
+          className="flex items-center gap-2 whitespace-nowrap px-3 py-1.5 rounded-lg bg-muted hover:bg-primary/10 border border-border text-muted-foreground hover:text-foreground text-xs transition"
+          title="Rechercher un écran, un dossier (Ctrl+K)"
         >
           <Search className="w-3.5 h-3.5 text-emerald-400" />
-          <span className="hidden sm:inline">Rechercher un écran, un dossier…</span>
-          <span className="inline sm:hidden">Chercher…</span>
+          <span className="hidden xl:inline">Rechercher un écran, un dossier…</span>
+          <span className="inline xl:hidden">Rechercher…</span>
           <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-slate-950 text-slate-400 rounded border border-slate-700">
             ⌘K
           </kbd>
