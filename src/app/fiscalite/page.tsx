@@ -195,31 +195,30 @@ export default function FiscaliteOhada() {
       {/* KPIs */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { icon: AlertTriangle, label: "Échéances proches", val: nbImminentes, sub: "Selon dates indicatives", color: "text-rose-400 bg-rose-500/10 border-rose-500/20" },
-          { icon: Clock, label: "Montant total à déclarer", val: (totalADeclarer / 1_000_000).toFixed(1) + " M FCFA", sub: "Sur le mois", color: "text-amber-400 bg-amber-500/10 border-amber-500/20" },
-          { icon: FileText, label: "Dossiers impactés", val: dossiersCibles, sub: "à traiter", color: "text-blue-400 bg-blue-500/10 border-blue-500/20" },
-          { icon: CheckCircle2, label: "Déclarations validées", val: obligations.filter(o => o.statut === "VALIDE").length, sub: "Ce mois", color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20" },
+          { icon: AlertTriangle, label: "Échéances proches", val: nbImminentes, sub: "Selon dates indicatives", color: "text-red-700" },
+          { icon: Clock, label: "Montant total à déclarer", val: Math.round(totalADeclarer).toLocaleString("fr-FR") + " FCFA", sub: "Sur le mois", color: "text-amber-700" },
+          { icon: FileText, label: "Dossiers impactés", val: dossiersCibles, sub: "à traiter", color: "text-sky-700" },
+          { icon: CheckCircle2, label: "Déclarations validées", val: obligations.filter(o => o.statut === "VALIDE").length, sub: "Ce mois", color: "text-emerald-700" },
         ].map((k, i) => (
-          <div key={i} className={cn("rounded-[24px] border p-5", k.color)}>
-            <k.icon className="w-5 h-5 mb-4" />
-            <p className="text-2xl font-black tabular-nums">{k.val}</p>
-            <p className="text-xs font-bold mt-1 opacity-70">{k.label}</p>
-            <p className="text-[10px] mt-1 opacity-50">{k.sub}</p>
+          <div key={i} className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+            <div className="flex items-center justify-between gap-2"><p className="text-[13px] font-medium text-slate-500">{k.label}</p><k.icon className={cn("w-4 h-4", k.color)} /></div>
+            <p className="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900 dark:text-slate-100">{k.val}</p>
+            <p className="mt-1 text-xs text-slate-500">{k.sub}</p>
           </div>
         ))}
       </div>
 
       {/* Tabs */}
-      <div className="tabs-scroll flex gap-2 p-1.5 bg-slate-900/40 border border-white/5 rounded-2xl w-fit">
+      <div className="tabs-scroll flex gap-1 border-b border-slate-200 dark:border-slate-700">
         {([
-          { key: "obligations", label: "Obligations du Mois", icon: Bell },
+          { key: "obligations", label: "Obligations du mois", icon: Bell },
           { key: "simulation", label: "Simulateur IS / TVA", icon: Sparkles },
-          { key: "calendrier", label: "Calendrier Fiscal", icon: Calendar },
+          { key: "calendrier", label: "Calendrier fiscal", icon: Calendar },
         ] as const).map(t => (
           <button key={t.key} onClick={() => setActiveTab(t.key)}
             className={cn(
-              "flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all",
-              activeTab === t.key ? "bg-rose-600 text-white shadow-lg" : "text-slate-400 hover:text-white"
+              "-mb-px flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors",
+              activeTab === t.key ? "border-[#0b5e3c] text-[#0b5e3c]" : "border-transparent text-slate-500 hover:text-slate-900"
             )}>
             <t.icon className="w-3.5 h-3.5" /> {t.label}
           </button>

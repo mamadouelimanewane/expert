@@ -56,7 +56,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <div className="print:hidden">
                     <Suspense fallback={null}><Sidebar /></Suspense>
                 </div>
-                <main className="lg:pl-64 flex-1 min-h-dvh flex flex-col relative pt-16 lg:pt-0 overflow-x-hidden print:pl-0 print:pt-0 print:min-h-0">
+                <main id="contenu-app" className="lg:pl-64 flex-1 min-h-dvh flex flex-col relative pt-16 lg:pt-0 overflow-x-hidden print:pl-0 print:pt-0 print:min-h-0">
                     {/* Top Navigation Bar avec Sélecteur Client & Quick Actions */}
                     <TopNavbar onOpenCommandPalette={() => setIsCommandPaletteOpen(true)} />
                     <BandeauExemple />

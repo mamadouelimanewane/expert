@@ -1848,3 +1848,15 @@ html.mode-presentation { font-size: 112.5%; }
 /* Boutons dont la fonction n'est pas encore branchée : visiblement inactifs, jamais un clic sans effet. */
 button[data-bientot]:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: auto; }
 button[data-bientot]:disabled:hover { filter: none; }
+
+/* Direction « sobre et précis » : les libellés en capitales grasses espacées (1 495 endroits) criaient tous en
+   même temps. Dans l'application, ils passent en casse normale et en gras simple ; les petits surtitres
+   (moins de 12 px, sans graisse noire) gardent leurs capitales discrètes. Le site public n'est pas concerné. */
+#contenu-app .uppercase.font-black,
+#contenu-app .uppercase.tracking-widest:not([class*="text-[10px]"]):not([class*="text-[11px]"]),
+#contenu-app .uppercase.tracking-wider.font-bold:not([class*="text-[10px]"]):not([class*="text-[11px]"]):not(.text-xs) {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  font-weight: 700 !important;
+}
+#contenu-app .font-black { font-weight: 800; }
