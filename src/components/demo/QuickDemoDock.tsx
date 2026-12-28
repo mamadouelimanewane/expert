@@ -139,7 +139,7 @@ export function QuickDemoDock() {
   }
 
   return (
-    <div className="fixed bottom-4 left-4 z-50 max-w-[calc(100vw-6rem)] print:hidden font-sans lg:left-auto lg:right-4 lg:max-w-none">
+    <div className="fixed bottom-4 left-4 z-50 max-w-[calc(100vw-6rem)] print:hidden font-sans lg:left-[17rem] lg:max-w-none">
       {isOpen ? (
         <div className="bg-[#003d3d] border-2 border-[#00f872]/40 text-white rounded-3xl p-5 shadow-2xl max-w-sm w-[90vw] sm:w-80 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
           <div className="flex items-center justify-between pb-3 border-b border-white/10">

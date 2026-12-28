@@ -24,25 +24,25 @@ interface Step {
 const STEPS: Step[] = [
     {
         title: "Bienvenue sur Cabinet 360",
-        desc: "Votre nouvelle plateforme de pilotage. Une interface repensée pour l'Excellence.",
+        desc: "Tout le travail du cabinet au même endroit : tenue, clôture, fiscalité, paie, audit et conseil, rangés par métier.",
         icon: Sparkles,
         color: "text-amber-400 bg-amber-500/10 border-amber-500/20"
     },
     {
-        title: "Intelligence & Stratégie",
-        desc: "Nouveau module BI et M&A : visualisez vos KPIs financiers et simulez des valorisations en temps réel.",
+        title: "Des parcours guidés",
+        desc: "Tenir un dossier, clôturer le mois, déposer la TVA, faire la paie : chaque parcours ouvre le bon écran, étape par étape.",
         icon: BarChart3,
         color: "text-primary bg-primary/10 border-primary/20"
     },
     {
-        title: "Gouvernance & Juridique",
-        desc: "Gérez mandats et AG (OHADA). Signez électroniquement vos actes avec une valeur probante certifiée.",
+        title: "Trouver un écran en deux secondes",
+        desc: "Ctrl+K (ou ⌘K) ouvre la recherche : tapez « TVA », « balance » ou le nom d'un client.",
         icon: Gavel,
         color: "text-rose-400 bg-rose-500/10 border-rose-500/20"
     },
     {
-        title: "Production Sociale",
-        desc: "Paie multi-juridiction et audit social. Détectez automatiquement les risques de conformité.",
+        title: "L'IA prépare, vous décidez",
+        desc: "Les assistants proposent imputations, contrôles et brouillons ; rien n'est validé sans vous.",
         icon: Calculator,
         color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
     }

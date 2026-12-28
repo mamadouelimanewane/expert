@@ -70,7 +70,7 @@ export default async function MissionsPage({ searchParams }: { searchParams?: Pr
                 <div>
                     <h2 className="page-title flex items-center gap-3 text-xl sm:text-2xl font-bold">
                         <Briefcase className="w-8 h-8 sm:w-10 sm:h-10 text-primary" />
-                        Management des Missions
+                        Missions
                     </h2>
                     <p className="page-subtitle text-sm text-muted-foreground mt-1">Pilotage de la production comptable et suivi des échéances légales.</p>
                 </div>

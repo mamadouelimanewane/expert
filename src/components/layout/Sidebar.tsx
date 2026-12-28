@@ -77,7 +77,7 @@ import { cn } from "@/lib/utils";
 import { hrefActif, libelleSection, ordonnerMenu, ordonnerSections, sousMenuPour, entreeSousMenuActive } from "@/lib/menu-sections";
 
 import { useTheme } from "@/context/ThemeContext";
-import { Moon, Sun, Menu, X, Search, Command } from "lucide-react";
+import { Moon, Sun, Menu, X, Search } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { basculerFavori, ecrireModeRole, lireFavoris, lireModeRole, sectionsDuRole } from "@/lib/menu-role";
@@ -387,19 +387,6 @@ export function Sidebar() {
 
                 {/* Filtre rapide & Bouton Command Palette */}
                 {!workspace && <div className="px-3 pt-3 pb-1 space-y-1.5">
-                    <button
-                        onClick={() => {
-                            setIsOpen(false);
-                            window.dispatchEvent(new CustomEvent("open-command-palette"));
-                        }}
-                        className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/20 transition shadow-sm"
-                        title="Ouvrir la Command Palette (Ctrl+K)"
-                    >
-                        <span className="flex items-center gap-2 font-semibold text-[11px]">
-                            <Command className="w-3.5 h-3.5" /> Command Palette
-                        </span>
-                        <kbd className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">⌘K</kbd>
-                    </button>
                     {/* Dual-Context Toggle : Dossier Client vs Pilotage Cabinet */}
                     <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
