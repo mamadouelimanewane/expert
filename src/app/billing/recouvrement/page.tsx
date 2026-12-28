@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { EnTetePage } from "@/components/ui/EnTetePage";
 
 type Tranches = { aEchoir: number; j0_30: number; j31_60: number; j61_90: number; plus90: number; total: number };
 type Facture = { id: string; invoiceNumber: string; dueDate: string; total: number; jours: number; echue: boolean; niveauAtteint: number; derniereRelance: string | null; promesseLe: string | null; note: string | null; aFaire: number | null };
@@ -35,10 +36,7 @@ export default function RecouvrementPage() {
   const echu = data.global.total - data.global.aEchoir;
   return (
     <div className="p-6 space-y-4 max-w-6xl">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Recouvrement des honoraires</h1>
-        <p className="text-sm text-slate-600">Balance âgée des factures ouvertes, relances graduées (rappel, second rappel, relance ferme, mise en demeure), promesses de paiement et lien de paiement en ligne par le portail du client.</p>
-      </div>
+      <EnTetePage titre="Recouvrement des honoraires" description="Balance âgée des factures ouvertes, relances graduées (rappel, second rappel, relance ferme, mise en demeure), promesses de paiement et lien de paiement en ligne par le portail du client." />
 
       <div className="grid grid-cols-2 md:grid-cols-7 gap-2 text-sm">
         <div className="rounded border p-2"><div className="text-xs text-slate-500">Encours total</div><div className="font-semibold">{f(data.global.total)}</div></div>

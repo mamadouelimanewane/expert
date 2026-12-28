@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { EnTetePage } from "@/components/ui/EnTetePage";
 
 type Dossier = { clientId: string; nom: string; validees: number; brouillons: number; derniereEcriture: string | null; derniereActivite: string | null; resultat: number; tresorerie: number; moisVerrouilles: number; cloture: boolean };
 const f = (n: number) => Math.round(n).toLocaleString("fr-FR");
@@ -12,10 +13,7 @@ export default function DossiersProductionPage() {
   useEffect(() => { fetch(`/api/compta/dossiers?exercice=${exercice}`).then((r) => r.json()).then(setD).catch(() => setD({ moisEcoules: 0, dossiers: [], sansJournal: 0, error: "Chargement impossible." })); }, [exercice]);
   return (
     <div className="p-6 space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Production comptable des dossiers</h1>
-        <p className="text-sm text-slate-600">Avancement de la tenue de chaque dossier dans le journal comptable : écritures, brouillons à valider, mois verrouillés, résultat et trésorerie provisoires.</p>
-      </div>
+      <EnTetePage titre="Production comptable des dossiers" description="Avancement de la tenue de chaque dossier dans le journal comptable : écritures, brouillons à valider, mois verrouillés, résultat et trésorerie provisoires." />
       <label className="text-sm">Exercice <input type="number" className="border border-slate-300 rounded px-2 py-1 w-24" value={exercice} onChange={(e) => setExercice(Number(e.target.value))} /></label>
       {!d ? <p className="text-sm text-slate-500">Chargement…</p> : d.error ? <p className="text-sm text-red-700">{d.error}</p> : (
         <>

@@ -34,6 +34,7 @@ import OngletContrats from "@/components/compta/OngletContrats";
 import OngletControleInterne from "@/components/compta/OngletControleInterne";
 import OngletAnalytique, { type Section } from "@/components/compta/OngletAnalytique";
 import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
+import { EnTetePage } from "@/components/ui/EnTetePage";
 
 type Client = { id: string; name: string };
 type Journal = { code: string; libelle: string };
@@ -316,10 +317,7 @@ export default function JournalComptablePage() {
 
   return (
     <div className="p-6 space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Journal comptable</h1>
-        <p className="text-sm text-slate-600">Saisie en partie double, validation numérotée et intangible, contrepassation, lettrage, balance, verrouillage des périodes, clôture avec à-nouveaux et fichier des écritures.</p>
-      </div>
+      <EnTetePage titre="Journal comptable" description="Saisie en partie double, validation numérotée et intangible, contrepassation, lettrage, balance, verrouillage des périodes, clôture avec à-nouveaux et fichier des écritures." />
 
       <div className="flex flex-wrap gap-3 items-end">
         <label className="text-sm">Dossier<br />

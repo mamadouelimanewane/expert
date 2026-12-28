@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useState } from "react";
+import { EnTetePage } from "@/components/ui/EnTetePage";
 
 type S = { duMois: { ca: number; charges: number; resultat: number }; cumul: { ca: number; resultat: number }; tresorerie: number; creancesClients: number; dettesFournisseurs: number; ecritures: number };
 type Dossier = { clientId: string; nom: string; email: string | null; synthese: S; sujet: string; texte: string; envoyeeLe: string | null };
@@ -27,10 +28,7 @@ export default function SyntheseMensuellePage() {
 
   return (
     <div className="p-6 space-y-4 max-w-6xl">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Tableau de bord mensuel des clients</h1>
-        <p className="text-sm text-slate-600">Pour chaque dossier tenu dans le journal comptable : activité du mois, cumul de l&apos;année, trésorerie, créances et dettes, envoyés au client par e-mail.</p>
-      </div>
+      <EnTetePage titre="Tableau de bord mensuel des clients" description="Pour chaque dossier tenu dans le journal comptable : activité du mois, cumul de l&apos;année, trésorerie, créances et dettes, envoyés au client par e-mail." />
       <div className="flex flex-wrap gap-4 items-end text-sm">
         <label>Mois<br /><input type="month" className="border border-slate-300 rounded px-2 py-1" value={mois} onChange={(e) => setMois(e.target.value)} /></label>
         {data && <label className="flex items-center gap-2"><input type="checkbox" checked={data.actif} disabled={!data.email} onChange={(e) => poster({ action: "reglage", actif: e.target.checked }, e.target.checked ? "Envoi automatique activé : le 5 de chaque mois." : "Envoi automatique désactivé.")} /> Envoyer automatiquement le 5 de chaque mois{!data.email && " (e-mail non configuré)"}</label>}

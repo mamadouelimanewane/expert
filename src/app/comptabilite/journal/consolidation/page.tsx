@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { EnTetePage } from "@/components/ui/EnTetePage";
 
 type Client = { id: string; companyName?: string; firstName?: string; lastName?: string };
 type R = { dossiers: string[]; balance: { compte: string; intitule: string; debit: number; credit: number; solde: number }[]; eliminations: { dossier: string; compte: string; montant: number; motif: string }[]; resultat: number; ecartEliminations: number };
@@ -25,10 +26,7 @@ export default function ConsolidationPage() {
   const nom = (c: Client) => c.companyName || `${c.firstName ?? ""} ${c.lastName ?? ""}`.trim();
   return (
     <div className="p-6 space-y-4 max-w-6xl">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Consolidation de dossiers</h1>
-        <p className="text-sm text-slate-600">Balance cumulée de plusieurs sociétés d&apos;un même groupe tenues dans le journal comptable. Les comptes de liaison et les opérations avec les autres sociétés du groupe (tiers portant leur nom) sont éliminés.</p>
-      </div>
+      <EnTetePage titre="Consolidation de dossiers" description="Balance cumulée de plusieurs sociétés d&apos;un même groupe tenues dans le journal comptable. Les comptes de liaison et les opérations avec les autres sociétés du groupe (tiers portant leur nom) sont éliminés." />
       <div className="flex flex-wrap gap-2 text-sm">{clients.map((c) => <label key={c.id} className={`px-2 py-1 rounded border ${choix.includes(c.id) ? "border-emerald-600 bg-emerald-50" : "border-slate-300"}`}><input type="checkbox" className="mr-1" checked={choix.includes(c.id)} onChange={(e) => setChoix(e.target.checked ? [...choix, c.id] : choix.filter((x) => x !== c.id))} />{nom(c)}</label>)}</div>
       <div className="flex flex-wrap gap-3 items-end text-sm">
         <label>Exercice<br /><input type="number" className="border border-slate-300 rounded px-2 py-1 w-24" value={exercice} onChange={(e) => setExercice(Number(e.target.value))} /></label>

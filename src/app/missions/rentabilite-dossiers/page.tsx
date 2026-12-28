@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { EnTetePage } from "@/components/ui/EnTetePage";
 
 type D = { clientId: string; nom: string; honorairesPrevus: number; heures: number; coutTemps: number; factureHT: number; avancement: number; aFacturer: number; marge: number; tauxRealisation: number | null; resteAEncaisser: number; alertes: string[] };
 const f = (n: number) => Math.round(n).toLocaleString("fr-FR");
@@ -12,10 +13,7 @@ export default function RentabiliteDossiersPage() {
   useEffect(() => { fetch(`/api/cabinet/rentabilite-dossiers?annee=${annee}`).then((r) => r.json()).then(setD).catch(() => setD(null)); }, [annee]);
   return (
     <div className="p-6 space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Rentabilité par dossier</h1>
-        <p className="text-sm text-slate-600">Honoraires prévus aux lettres de mission signées, temps passé au coût horaire interne, honoraires facturés, avancement de la tenue (mois verrouillés et cycles de révision validés) et montant à facturer à l&apos;avancement.</p>
-      </div>
+      <EnTetePage titre="Rentabilité par dossier" description="Honoraires prévus aux lettres de mission signées, temps passé au coût horaire interne, honoraires facturés, avancement de la tenue (mois verrouillés et cycles de révision validés) et montant à facturer à l&apos;avancement." />
       <label className="text-sm">Année <input type="number" className="border border-slate-300 rounded px-2 py-1 w-24" value={annee} onChange={(e) => setAnnee(Number(e.target.value))} /></label>
       {!d ? <p className="text-sm text-slate-500">Chargement…</p> : d.error ? <p className="text-sm text-red-700">{d.error}</p> : (
         <>
