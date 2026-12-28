@@ -16,7 +16,7 @@ import {
   Briefcase,
   FileSpreadsheet,
 } from "lucide-react";
-import { sectionParChemin } from "@/lib/menu-sections";
+import { libelleSection, sectionParChemin } from "@/lib/menu-sections";
 import { useActiveDossier } from "@/context/ActiveDossierContext";
 
 interface TopNavbarProps {
@@ -119,7 +119,7 @@ export function TopNavbar({ onOpenCommandPalette }: TopNavbarProps) {
         <div className="hidden md:flex items-center gap-1.5 text-xs text-slate-400">
           <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
           <span className="font-semibold text-muted-foreground text-xs">
-            {sectionParente}
+            {sectionParente ? libelleSection(sectionParente) : null}
           </span>
           {pageTitre && (
             <>
