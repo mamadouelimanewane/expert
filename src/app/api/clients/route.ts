@@ -62,8 +62,11 @@ export async function GET(request: NextRequest) {
             prisma.client.count({ where }),
         ]);
 
+        // `name` : libellé d'affichage attendu par les listes déroulantes de nombreux écrans (journal, agenda,
+        // numérisation…). La fiche n'a que companyName ou prénom et nom : sans lui, ces listes restaient vides.
+        const avecNom = clients.map((c) => ({ ...c, name: c.companyName || [c.firstName, c.lastName].filter(Boolean).join(" ") || "Dossier sans nom" }));
         return NextResponse.json({
-            clients,
+            clients: avecNom,
             pagination: reponsePaginee(clients, total, pagination),
         });
     } catch (error) {

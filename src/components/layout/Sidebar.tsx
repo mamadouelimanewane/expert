@@ -394,7 +394,7 @@ export function Sidebar() {
                             type="search"
                             value={filter}
                             onChange={(e) => setFilter(e.target.value)}
-                            placeholder="Chercher modules, clients, missions…"
+                            placeholder="Filtrer le menu…"
                             aria-label="Filtrer les modules ou chercher des dossiers"
                             className="w-full pl-8 pr-3 py-2 rounded-lg text-xs bg-muted/40 border border-border/60 text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-background outline-none transition-colors"
                         />
