@@ -35,6 +35,7 @@ import OngletControleInterne from "@/components/compta/OngletControleInterne";
 import OngletAnalytique, { type Section } from "@/components/compta/OngletAnalytique";
 import SaisieRapide, { type Preparation } from "@/components/compta/SaisieRapide";
 import { EnTetePage } from "@/components/ui/EnTetePage";
+import { LoadingState } from "@/components/ui/LoadingState";
 import { confirmer } from "@/components/ui/Confirmation";
 import { dossierParDefaut } from "@/lib/dossier-par-defaut";
 
@@ -65,6 +66,7 @@ const vide = (): Ligne => ({ compte: "", libelle: "", debit: 0, credit: 0 });
 
 export default function JournalComptablePage() {
   const [clients, setClients] = useState<Client[]>([]);
+  const [clientsCharges, setClientsCharges] = useState(false);
   const [clientId, setClientId] = useState("");
   const [exercice, setExercice] = useState(new Date().getFullYear());
   const [onglet, setOnglet] = useState<(typeof ONGLETS)[number]>("Saisie");
@@ -141,7 +143,7 @@ export default function JournalComptablePage() {
     if (Number(q.get("exercice"))) setExercice(Number(q.get("exercice")));
     const o = q.get("onglet"); const trouve = o ? ONGLETS.find((x) => x === o || slugOnglet(x) === o) : undefined;
     if (trouve) setOnglet(trouve);
-    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); const voulu = q.get("clientId"); setClientId(voulu && l.some((c) => c.id === voulu) ? voulu : dossierParDefaut(l)); }).catch(() => {});
+    fetch("/api/clients?limit=500&isActive=true").then((r) => r.json()).then((d) => { const l: Client[] = d.clients ?? []; setClients(l); setClientsCharges(true); const voulu = q.get("clientId"); setClientId(voulu && l.some((c) => c.id === voulu) ? voulu : dossierParDefaut(l)); }).catch(() => setClientsCharges(true));
   }, []);
 
   const appel = useCallback(async (url: string, init?: RequestInit) => {
@@ -340,7 +342,7 @@ export default function JournalComptablePage() {
       </div>
 
       {message && <div className={`text-sm rounded px-3 py-2 ${message.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800"}`}>{message.texte}</div>}
-      {!clientId && <p className="text-sm text-slate-500">Créez d&apos;abord un dossier client.</p>}
+      {!clientId && (clientsCharges ? <p className="text-sm text-slate-500">Aucun dossier pour le moment : <a href="/clients/new" className="font-semibold text-[#0b5e3c] underline">créer un dossier client</a>.</p> : <LoadingState label="Chargement des dossiers…" />)}
 
       {clientId && onglet === "Saisie" && (
         <div className="space-y-3">
