@@ -284,7 +284,7 @@ export default function CollaborativeProductionPage() {
                                         </div>
                                     </td>
                                     <td className="px-8 py-6 text-right">
-                                        <button className="px-6 py-2.5 bg-white/5 hover:bg-white/10 text-white rounded-xl text-[10px] font-black uppercase tracking-widest border border-white/5 transition-all">
+                                        <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-6 py-2.5 bg-white/5 hover:bg-white/10 text-white rounded-xl text-[10px] font-black uppercase tracking-widest border border-white/5 transition-all">
                                             Saisir <ArrowRight className="w-3 h-3 inline ml-2" />
                                         </button>
                                     </td>

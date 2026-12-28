@@ -289,10 +289,10 @@ export default function OhadaCitePage() {
                                     </div>
                                 </div>
                                 <div className="flex gap-2">
-                                    <button className="p-2 hover:bg-white/5 rounded-xl text-slate-500 hover:text-white transition-all">
+                                    <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-2 hover:bg-white/5 rounded-xl text-slate-500 hover:text-white transition-all">
                                         <Copy className="w-4 h-4" />
                                     </button>
-                                    <button className="p-2 hover:bg-white/5 rounded-xl text-slate-500 hover:text-white transition-all">
+                                    <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-2 hover:bg-white/5 rounded-xl text-slate-500 hover:text-white transition-all">
                                         <ExternalLink className="w-4 h-4" />
                                     </button>
                                 </div>

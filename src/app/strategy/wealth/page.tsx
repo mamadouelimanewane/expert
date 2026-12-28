@@ -340,7 +340,7 @@ export default function WealthOptimizerPage() {
                                     <p className="text-xs text-slate-500">Contactez votre consultant en gestion privée.</p>
                                 </div>
                             </div>
-                            <button className="p-3 bg-white/5 hover:bg-white/10 rounded-xl transition-all">
+                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-3 bg-white/5 hover:bg-white/10 rounded-xl transition-all">
                                 <ChevronRight className="w-5 h-5 text-amber-500" />
                             </button>
                         </div>

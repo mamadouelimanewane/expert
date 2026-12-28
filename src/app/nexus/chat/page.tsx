@@ -154,7 +154,7 @@ export default function NexusChatPage() {
               </p>
             </div>
           </div>
-          <button className="p-2 text-slate-400 hover:text-white transition-colors">
+          <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-2 text-slate-400 hover:text-white transition-colors">
             <MoreVertical className="w-5 h-5" />
           </button>
         </div>
@@ -230,8 +230,8 @@ export default function NexusChatPage() {
 
           <div className="flex items-end gap-3 relative">
             <div className="absolute left-4 bottom-4 flex gap-2">
-              <button className="text-slate-400 hover:text-white transition-colors"><Paperclip className="w-5 h-5" /></button>
-              <button className="text-slate-400 cursor-not-allowed transition-colors" title="Bientôt disponible"><Mic className="w-5 h-5" /></button>
+              <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="text-slate-400 hover:text-white transition-colors"><Paperclip className="w-5 h-5" /></button>
+              <button type="button" disabled data-bientot className="text-slate-400 cursor-not-allowed transition-colors" title="Bientôt disponible"><Mic className="w-5 h-5" /></button>
             </div>
             
             <textarea 

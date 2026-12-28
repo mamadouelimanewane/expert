@@ -166,7 +166,7 @@ export default function SignaturePage() {
                 </div>
                 <h4 className="text-xl font-black text-white mb-2">Document Signé</h4>
                 <p className="text-slate-400 text-sm mb-8 text-center max-w-md">Ce document a déjà été signé. Une empreinte SHA-256 et un horodatage garantissent son intégrité.</p>
-                <button className="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] transition-colors border border-white/5 flex items-center gap-2">
+                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] transition-colors border border-white/5 flex items-center gap-2">
                   <Download className="w-4 h-4" /> Télécharger le PDF
                 </button>
               </div>
@@ -192,7 +192,7 @@ export default function SignaturePage() {
                   </div>
                 </div>
                 <div className="flex justify-end">
-                  <button className="px-6 py-3 bg-primary hover:brightness-110 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] transition-colors flex items-center gap-2">
+                  <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-6 py-3 bg-primary hover:brightness-110 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] transition-colors flex items-center gap-2">
                     <Download className="w-4 h-4" /> Télécharger Copie
                   </button>
                 </div>

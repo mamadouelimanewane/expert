@@ -154,8 +154,8 @@ export default function MobileMoneyPage() {
                 <div className="p-6 border-b border-border/50 flex justify-between items-center bg-muted/20">
                     <h2 className="font-bold text-lg">Flux Récents (Base de données)</h2>
                     <div className="flex gap-2">
-                        <button className="p-2 hover:bg-white/10 rounded-lg transition-colors"><Filter className="w-4 h-4 text-muted-foreground" /></button>
-                        <button className="p-2 hover:bg-white/10 rounded-lg transition-colors"><Download className="w-4 h-4 text-muted-foreground" /></button>
+                        <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-2 hover:bg-white/10 rounded-lg transition-colors"><Filter className="w-4 h-4 text-muted-foreground" /></button>
+                        <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-2 hover:bg-white/10 rounded-lg transition-colors"><Download className="w-4 h-4 text-muted-foreground" /></button>
                     </div>
                 </div>
                 <div className="p-0">

@@ -1851,3 +1851,7 @@ html.mode-presentation { font-size: 112.5%; }
   .public-module-card { animation: none; transition: none; }
   .public-module-card:hover { transform: none; }
 }
+
+/* Boutons dont la fonction n'est pas encore branchée : visiblement inactifs, jamais un clic sans effet. */
+button[data-bientot]:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: auto; }
+button[data-bientot]:disabled:hover { filter: none; }

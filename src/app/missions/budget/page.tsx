@@ -173,7 +173,7 @@ export default function MissionsBudgetPage() {
                   {selectedMission.status === 'DÉPASSEMENT' && (
                     <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-2xl">
                       <p className="text-xs text-red-400 font-medium">Cette mission a dépassé son budget horaire de {selectedMission.consumedHours - selectedMission.estimatedHours}h. Envisagez un avenant.</p>
-                      <button className="w-full mt-3 py-2 bg-red-500 hover:bg-red-400 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-colors flex items-center justify-center gap-2">
+                      <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="w-full mt-3 py-2 bg-red-500 hover:bg-red-400 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-colors flex items-center justify-center gap-2">
                         <FileText className="w-4 h-4" /> Générer Avenant
                       </button>
                     </div>

@@ -113,7 +113,7 @@ export default function HealthScoreDashboard() {
               <Bell className="w-4 h-4" /> {alerts} score{alerts > 1 ? "s" : ""} en baisse
             </div>
           )}
-          <button className="flex items-center gap-2 px-5 py-3 bg-slate-800 border border-white/10 text-slate-300 hover:text-white rounded-2xl font-bold text-xs transition-colors">
+          <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="flex items-center gap-2 px-5 py-3 bg-slate-800 border border-white/10 text-slate-300 hover:text-white rounded-2xl font-bold text-xs transition-colors">
             <Download className="w-4 h-4" /> Rapport PDF
           </button>
         </div>

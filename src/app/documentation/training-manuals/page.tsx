@@ -201,7 +201,7 @@ export default function TrainingManualsPage() {
                         <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-white uppercase tracking-tight mb-2">Besoin d'une formation sur site ?</h2>
                         <p className="text-primary-foreground/70 font-medium opacity-80">Nos experts se déplacent dans vos bureaux pour des sessions de masterclass immersives.</p>
                     </div>
-                    <button className="px-10 py-5 bg-white text-primary rounded-2xl font-black uppercase tracking-widest text-[12px] hover:shadow-2xl transition-all h-fit whitespace-nowrap">
+                    <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-10 py-5 bg-white text-primary rounded-2xl font-black uppercase tracking-widest text-[12px] hover:shadow-2xl transition-all h-fit whitespace-nowrap">
                         Réserver un Expert
                     </button>
                 </div>

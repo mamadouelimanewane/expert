@@ -4,7 +4,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Receipt, Plus, Filter, Download, CreditCard, ArrowUpRight, ArrowDownRight, Clock, CheckCircle2, AlertCircle, MoreVertical, Mail, Smartphone } from "lucide-react";
+import { Receipt, Plus, CreditCard, ArrowUpRight, ArrowDownRight, Clock, CheckCircle2, AlertCircle, MoreVertical, Mail, Smartphone } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PaymentModal } from "@/components/fintech/PaymentModal";
 
@@ -49,7 +49,7 @@ export default function BillingPage() {
                 <div>
                     <h2 className="page-title flex items-center gap-3">
                         <Receipt className="w-7 h-7 sm:w-8 sm:h-8 text-primary" />
-                        Facturation & Honoraires
+                        Facturation et honoraires
                     </h2>
                     <p className="page-subtitle">Gérez vos factures et encaissements.</p>
                 </div>
@@ -75,7 +75,7 @@ export default function BillingPage() {
                     <div className="flex justify-between items-start">
                         <div>
                             <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">Encaissé</p>
-                            <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white mt-1">{(kpis.paid / 1000000).toFixed(1)}M <span className="text-sm text-slate-500 italic">FCFA</span></h3>
+                            <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white mt-1">{Math.round(kpis.paid).toLocaleString("fr-FR")} <span className="text-sm font-semibold text-slate-500">FCFA</span></h3>
                         </div>
                         <div className="p-2 bg-emerald-500/10 rounded-lg text-emerald-400">
                             <ArrowDownRight className="w-6 h-6" />
@@ -87,7 +87,7 @@ export default function BillingPage() {
                     <div className="flex justify-between items-start">
                         <div>
                             <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">En attente / Retard</p>
-                            <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-rose-400 mt-1">{(kpis.pending / 1000000).toFixed(1)}M <span className="text-sm text-slate-500 italic">FCFA</span></h3>
+                            <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-rose-400 mt-1">{Math.round(kpis.pending).toLocaleString("fr-FR")} <span className="text-sm font-semibold text-slate-500">FCFA</span></h3>
                         </div>
                         <div className="p-2 bg-rose-500/10 rounded-lg text-rose-400">
                             <ArrowUpRight className="w-6 h-6" />
@@ -105,11 +105,9 @@ export default function BillingPage() {
                     <CreditCard className="w-6 h-6 text-emerald-400" />
                 </div>
                 <div className="space-y-2">
-                    <h4 className="text-lg font-black text-white uppercase tracking-tighter">Paiement à l&apos;unité</h4>
+                    <h4 className="text-base font-bold text-white">Règlement par le client</h4>
                     <p className="text-xs text-slate-500 leading-relaxed">
-                        Chaque facture en retard peut être réglée via Wave, Orange Money ou MTN MoMo (bouton
-                        &quot;Payer&quot; ci-dessous). Aucun prélèvement automatique récurrent (mandat SEPA ou Mobile
-                        Money) n&apos;est implémenté à ce jour.
+                        Chaque facture peut être réglée par Wave, Orange Money ou MTN MoMo, avec le bouton « Payer » de la liste. Le règlement se fait facture par facture.
                     </p>
                 </div>
             </div>
@@ -118,22 +116,18 @@ export default function BillingPage() {
             <div className="glass-card rounded-2xl border border-slate-700/50 overflow-hidden text-white">
                 <div className="p-4 bg-slate-900/50 border-b border-slate-700/50 flex flex-col sm:flex-row justify-between items-center gap-4">
                     <div className="flex gap-2">
-                        {["tous", "payee", "retard", "brouillon"].map(s => (
+                        {([["tous", "Toutes"], ["payee", "Payées"], ["retard", "En retard"], ["brouillon", "Brouillons"]] as const).map(([s, libelle]) => (
                             <button
                                 key={s}
                                 onClick={() => setFilter(s)}
                                 className={cn(
-                                    "px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition-all",
+                                    "px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
                                     filter === s ? "bg-slate-800 text-white" : "text-slate-500 hover:text-white"
                                 )}
                             >
-                                {s}
+                                {libelle}
                             </button>
                         ))}
-                    </div>
-                    <div className="flex gap-2">
-                        <button className="p-2 hover:bg-slate-700 rounded-lg text-slate-400"><Filter className="w-4 h-4" /></button>
-                        <button className="p-2 hover:bg-slate-700 rounded-lg text-slate-400"><Download className="w-4 h-4" /></button>
                     </div>
                 </div>
 
@@ -201,7 +195,7 @@ export default function BillingPage() {
                                         <td className="px-6 py-4 text-right">
                                             <div className="flex justify-end gap-1">
                                                 {item.status === "OVERDUE" && (
-                                                    <button className="p-2 hover:bg-rose-500/10 text-rose-400 rounded-lg transition-colors" title="Relancer client">
+                                                    <button type="button" disabled data-bientot className="p-2 hover:bg-rose-500/10 text-rose-400 rounded-lg transition-colors" title="Relancer client">
                                                         <Mail className="w-4 h-4" />
                                                     </button>
                                                 )}
@@ -213,7 +207,7 @@ export default function BillingPage() {
                                                         <Smartphone className="w-4 h-4" />
                                                     </button>
                                                 )}
-                                                <button className="p-2 hover:bg-slate-700 text-slate-400 rounded-lg transition-colors">
+                                                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-2 hover:bg-slate-700 text-slate-400 rounded-lg transition-colors">
                                                     <MoreVertical className="w-4 h-4" />
                                                 </button>
                                             </div>

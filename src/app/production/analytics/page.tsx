@@ -123,7 +123,7 @@ export default function MissionBudgetPage() {
                                     className="bg-slate-800/80 border border-white/5 rounded-2xl pl-11 pr-4 py-3 text-xs text-white focus:ring-1 focus:ring-primary/50 outline-none w-64"
                                 />
                             </div>
-                            <button className="p-3 bg-slate-800 hover:bg-slate-700 rounded-2xl text-slate-400 transition-all border border-white/5">
+                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-3 bg-slate-800 hover:bg-slate-700 rounded-2xl text-slate-400 transition-all border border-white/5">
                                 <Filter className="w-5 h-5" />
                             </button>
                         </div>

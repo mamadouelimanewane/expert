@@ -385,7 +385,7 @@ function PitchSimulatorSection() {
 
 function FilterButton({ label }: { label: string }) {
     return (
-        <button className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded-lg text-[10px] font-bold border border-slate-700 flex items-center gap-2 transition-all">
+        <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded-lg text-[10px] font-bold border border-slate-700 flex items-center gap-2 transition-all">
             {label} <ChevronDown className="w-3 h-3 opacity-50" />
         </button>
     );

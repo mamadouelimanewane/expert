@@ -166,7 +166,7 @@ function BriefItem({ type, title, desc, action, color }: any) {
                 <span className={cn("px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border", colors[color])}>
                     {type}
                 </span>
-                <button className="text-[10px] font-black text-slate-600 group-hover:text-white flex items-center gap-1 transition-colors uppercase tracking-widest">
+                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="text-[10px] font-black text-slate-600 group-hover:text-white flex items-center gap-1 transition-colors uppercase tracking-widest">
                     {action} <ArrowRight className="w-3 h-3" />
                 </button>
             </div>

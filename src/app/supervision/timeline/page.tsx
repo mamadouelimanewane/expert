@@ -132,7 +132,7 @@ export default function SupervisionTimelinePage() {
                                                         </span>
                                                     </div>
                                                 </div>
-                                                <button className="text-slate-500 hover:text-white p-1 rounded hover:bg-white/5">
+                                                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="text-slate-500 hover:text-white p-1 rounded hover:bg-white/5">
                                                     <MoreHorizontal className="w-4 h-4" />
                                                 </button>
                                             </div>
@@ -143,7 +143,7 @@ export default function SupervisionTimelinePage() {
                                                 </p>
 
                                                 <div className="flex items-center gap-2 mt-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                    <button className="text-[10px] font-bold uppercase tracking-widest text-sky-400 hover:underline flex items-center gap-1">
+                                                    <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="text-[10px] font-bold uppercase tracking-widest text-sky-400 hover:underline flex items-center gap-1">
                                                         <Eye className="w-3 h-3" /> Inspecter
                                                     </button>
                                                     <span className="text-[10px] font-mono text-slate-600 ml-auto">

@@ -168,7 +168,7 @@ export default function DataCenterPage() {
                                                             data.status === "Erreur" ? "bg-rose-500/10 text-rose-400 border-rose-500/20" :
                                                                 "bg-primary/10 text-primary border-primary/20"
                                                     )}>{data.status}</span>
-                                                    <button className="p-2 text-slate-700 hover:text-rose-500 transition-colors"><Trash2 className="w-4 h-4" /></button>
+                                                    <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-2 text-slate-700 hover:text-rose-500 transition-colors"><Trash2 className="w-4 h-4" /></button>
                                                 </div>
                                             </td>
                                         </tr>

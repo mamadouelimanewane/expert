@@ -269,8 +269,8 @@ export default function NexusAuditAssurancePage() {
                             <p className="text-[10px] text-slate-500 font-bold uppercase mt-1 tracking-widest">{missionCourante ? `${nomClient(missionCourante)} • ${missionCourante.title}` : "Aucune mission selectionnee"}</p>
                         </div>
                         <div className="flex gap-2">
-                            <button className="p-3 bg-white/5 border border-white/5 rounded-xl text-slate-500 hover:text-white transition-all"><BarChart3 className="w-5 h-5" /></button>
-                            <button className="p-3 bg-white/5 border border-white/5 rounded-xl text-slate-500 hover:text-white transition-all"><SearchCode className="w-5 h-5" /></button>
+                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-3 bg-white/5 border border-white/5 rounded-xl text-slate-500 hover:text-white transition-all"><BarChart3 className="w-5 h-5" /></button>
+                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-3 bg-white/5 border border-white/5 rounded-xl text-slate-500 hover:text-white transition-all"><SearchCode className="w-5 h-5" /></button>
                         </div>
                     </div>
 
@@ -352,10 +352,10 @@ export default function NexusAuditAssurancePage() {
                             </div>
                         </div>
                         <div className="flex gap-4">
-                            <button className="px-8 py-4 bg-white/5 hover:bg-white/10 text-white rounded-2xl font-black uppercase text-[10px] tracking-widest border border-white/10 transition-all">
+                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-8 py-4 bg-white/5 hover:bg-white/10 text-white rounded-2xl font-black uppercase text-[10px] tracking-widest border border-white/10 transition-all">
                                 <History className="w-4 h-4 inline mr-2" /> Dossier N-1
                             </button>
-                            <button className="px-10 py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-emerald-600/30 transition-all active:scale-95">
+                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-10 py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-emerald-600/30 transition-all active:scale-95">
                                 Générer Rapport Final
                             </button>
                         </div>

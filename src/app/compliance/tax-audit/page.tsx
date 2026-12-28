@@ -533,10 +533,10 @@ Fait le ${date}`;
                                     <div className="flex items-center justify-between">
                                         <h3 className="text-xl font-bold text-white">Lettre d&apos;accueil de l&apos;inspecteur</h3>
                                         <div className="flex gap-2">
-                                            <button className="px-4 py-2 bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-2 hover:bg-slate-700">
+                                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-4 py-2 bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-2 hover:bg-slate-700">
                                                 <Printer className="w-4 h-4" /> Imprimer
                                             </button>
-                                            <button className="px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-bold flex items-center gap-2 hover:bg-rose-500">
+                                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-bold flex items-center gap-2 hover:bg-rose-500">
                                                 <Download className="w-4 h-4" /> Télécharger
                                             </button>
                                         </div>

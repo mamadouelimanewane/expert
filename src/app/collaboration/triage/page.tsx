@@ -121,8 +121,8 @@ export default function TriagePage() {
                             <input type="text" placeholder="Rechercher dans Triage..." className="w-full bg-transparent border-none text-sm text-white pl-10 focus:ring-0" />
                         </div>
                         <div className="h-6 w-[1px] bg-white/10" />
-                        <button className="p-2 text-slate-400 hover:text-white"><Filter className="w-4 h-4" /></button>
-                        <button className="p-2 text-slate-400 hover:text-white"><CheckCircle2 className="w-4 h-4" /></button>
+                        <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-2 text-slate-400 hover:text-white"><Filter className="w-4 h-4" /></button>
+                        <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-2 text-slate-400 hover:text-white"><CheckCircle2 className="w-4 h-4" /></button>
                     </div>
 
                     {/* Timeline Items */}
@@ -177,9 +177,9 @@ function TriageItem({ item }: { item: ElementTriage }) {
                 {item.assignee && (
                     <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-[8px] font-bold text-white" title={`Assigné à ${item.assignee}`}>EP</div>
                 )}
-                <button className="p-1.5 hover:bg-white/10 rounded text-slate-400 hover:text-white"><Star className="w-4 h-4" /></button>
-                <button className="p-1.5 hover:bg-white/10 rounded text-slate-400 hover:text-white"><Clock className="w-4 h-4" /></button>
-                <button className="p-1.5 hover:bg-white/10 rounded text-slate-400 hover:text-white"><ArrowRight className="w-4 h-4" /></button>
+                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-1.5 hover:bg-white/10 rounded text-slate-400 hover:text-white"><Star className="w-4 h-4" /></button>
+                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-1.5 hover:bg-white/10 rounded text-slate-400 hover:text-white"><Clock className="w-4 h-4" /></button>
+                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-1.5 hover:bg-white/10 rounded text-slate-400 hover:text-white"><ArrowRight className="w-4 h-4" /></button>
             </div>
         </div>
     );

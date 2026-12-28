@@ -73,7 +73,7 @@ export default function CommunicationPage() {
                     <Rocket className="w-6 h-6 text-white" />
                 </button>
                 <div className="mt-auto">
-                    <button className="p-3 rounded-2xl hover:bg-slate-800 text-slate-500">
+                    <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-3 rounded-2xl hover:bg-slate-800 text-slate-500">
                         <Plus className="w-6 h-6" />
                     </button>
                 </div>
@@ -162,14 +162,14 @@ export default function CommunicationPage() {
                             </div>
                             <div className="flex gap-2">
                                 {selectedMessage.type === "teams" && (
-                                    <button className="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-lg shadow-primary/20">
+                                    <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-lg shadow-primary/20">
                                         <Video className="w-4 h-4" /> Rejoindre Réunion
                                     </button>
                                 )}
-                                <button className="p-2 hover:bg-slate-800 rounded-xl text-slate-400 transition-colors border border-slate-800">
+                                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-2 hover:bg-slate-800 rounded-xl text-slate-400 transition-colors border border-slate-800">
                                     <Star className="w-5 h-5" />
                                 </button>
-                                <button className="p-2 hover:bg-slate-800 rounded-xl text-slate-400 transition-colors border border-slate-800">
+                                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-2 hover:bg-slate-800 rounded-xl text-slate-400 transition-colors border border-slate-800">
                                     <Archive className="w-5 h-5" />
                                 </button>
                             </div>
@@ -203,10 +203,10 @@ export default function CommunicationPage() {
                                 />
                                 <div className="flex justify-between items-center p-3">
                                     <div className="flex items-center gap-1">
-                                        <button className="p-2.5 text-slate-500 hover:text-white hover:bg-slate-700 rounded-xl transition-all">
+                                        <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-2.5 text-slate-500 hover:text-white hover:bg-slate-700 rounded-xl transition-all">
                                             <Paperclip className="w-4 h-4" />
                                         </button>
-                                        <button className="p-2.5 text-slate-500 hover:text-white hover:bg-slate-700 rounded-xl transition-all">
+                                        <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-2.5 text-slate-500 hover:text-white hover:bg-slate-700 rounded-xl transition-all">
                                             <MessageCircle className="w-4 h-4" />
                                         </button>
                                     </div>

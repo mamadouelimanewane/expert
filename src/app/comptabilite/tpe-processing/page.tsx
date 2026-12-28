@@ -162,7 +162,7 @@ export default function TpeProcessing() {
                 Écritures en attente ({pendingFlows.length})
               </h3>
               <div className="flex gap-2">
-                <button className="px-3 py-1.5 rounded-lg bg-slate-800/50 hover:bg-slate-800 text-xs font-bold text-slate-300 transition-colors flex items-center gap-2">
+                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-3 py-1.5 rounded-lg bg-slate-800/50 hover:bg-slate-800 text-xs font-bold text-slate-300 transition-colors flex items-center gap-2">
                   <Filter className="w-3 h-3" /> Filtrer
                 </button>
               </div>

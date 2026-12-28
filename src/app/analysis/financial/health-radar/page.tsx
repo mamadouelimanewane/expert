@@ -219,7 +219,7 @@ export default function FinancialHealthRadarPage() {
                             {selectedClient.score > 80 && <OpportunityItem text="Capacité d'endettement confirmée pour expansion." />}
                             {selectedClient.score < 60 && <OpportunityItem text="Alerte : Besoin de fonds de roulement imminent." />}
                         </div>
-                        <button className="mt-8 w-full py-4 bg-white/5 hover:bg-white/10 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest border border-white/10 transition-all">
+                        <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="mt-8 w-full py-4 bg-white/5 hover:bg-white/10 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest border border-white/10 transition-all">
                             Voir Simulation Financement
                         </button>
                     </div>

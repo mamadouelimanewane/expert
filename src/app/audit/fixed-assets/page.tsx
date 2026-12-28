@@ -223,7 +223,7 @@ export default function FixedAssetsAuditPage() {
                                             </span>
                                         </td>
                                         <td className="px-6 py-4 text-right">
-                                            <button className="text-slate-500 hover:text-white transition-colors">
+                                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="text-slate-500 hover:text-white transition-colors">
                                                 <ArrowRight className="w-4 h-4" />
                                             </button>
                                         </td>

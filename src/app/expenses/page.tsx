@@ -328,8 +328,8 @@ export default function ExpensesPage() {
                             />
                         </div>
                         <div className="flex gap-2">
-                            <button className="p-3 bg-slate-800 rounded-xl text-slate-400 hover:text-white border border-white/5"><Filter className="w-4 h-4" /></button>
-                            <button className="p-3 bg-slate-800 rounded-xl text-slate-400 hover:text-white border border-white/5"><Download className="w-4 h-4" /></button>
+                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-3 bg-slate-800 rounded-xl text-slate-400 hover:text-white border border-white/5"><Filter className="w-4 h-4" /></button>
+                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-3 bg-slate-800 rounded-xl text-slate-400 hover:text-white border border-white/5"><Download className="w-4 h-4" /></button>
                         </div>
                     </div>
 
@@ -422,7 +422,7 @@ export default function ExpensesPage() {
                                                     Marquer remboursé
                                                 </button>
                                             ) : (
-                                                <button className="p-2 hover:bg-slate-800 rounded-xl text-slate-500 hover:text-white transition-all">
+                                                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-2 hover:bg-slate-800 rounded-xl text-slate-500 hover:text-white transition-all">
                                                     <MoreVertical className="w-4 h-4" />
                                                 </button>
                                             )}

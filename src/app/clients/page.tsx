@@ -224,7 +224,7 @@ export default function ClientsPage() {
                                             </div>
                                         </div>
                                     </div>
-                                    <button className="p-2.5 bg-white/5 rounded-xl text-white">
+                                    <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-2.5 bg-white/5 rounded-xl text-white">
                                         <ArrowUpRight className="w-4 h-4" />
                                     </button>
                                 </div>

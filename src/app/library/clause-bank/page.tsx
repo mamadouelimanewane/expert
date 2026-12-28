@@ -271,7 +271,7 @@ export default function ClauseBankPage() {
                                             </div>
                                             <p className="text-sm text-slate-400 line-clamp-2">{clause.content}</p>
                                         </div>
-                                        <button className="p-3 hover:bg-white/5 rounded-xl text-slate-500 hover:text-white transition-all">
+                                        <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-3 hover:bg-white/5 rounded-xl text-slate-500 hover:text-white transition-all">
                                             <Eye className="w-5 h-5" />
                                         </button>
                                     </div>

@@ -122,7 +122,7 @@ export default function RevisionPage() {
                         <Link href="/comptabilite/revision/print" target="_blank" className="px-8 py-4 bg-slate-800 hover:bg-slate-700 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] border border-white/5 flex items-center gap-3 transition-all">
                             <Download className="w-4 h-4" /> Rapport de Révision
                         </Link>
-                        <button className="px-8 py-4 bg-primary hover:brightness-110 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] flex items-center gap-3 transition-all shadow-xl shadow-primary/30 active:scale-95">
+                        <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-8 py-4 bg-primary hover:brightness-110 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] flex items-center gap-3 transition-all shadow-xl shadow-primary/30 active:scale-95">
                             <ShieldCheck className="w-5 h-5" /> Certifier les Comptes
                         </button>
                     </div>
@@ -272,7 +272,7 @@ export default function RevisionPage() {
                                             <MoreVertical className="w-4 h-4 text-slate-600 opacity-0 group-hover:opacity-100 transition-opacity" />
                                         </div>
                                     ))}
-                                    <button className="p-5 border-2 border-dashed border-slate-800 rounded-2xl flex items-center justify-center gap-2 text-[10px] font-black text-slate-600 uppercase tracking-widest hover:border-primary/30 hover:text-primary transition-all">
+                                    <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-5 border-2 border-dashed border-slate-800 rounded-2xl flex items-center justify-center gap-2 text-[10px] font-black text-slate-600 uppercase tracking-widest hover:border-primary/30 hover:text-primary transition-all">
                                         + Ajouter un contrôle
                                     </button>
                                 </div>

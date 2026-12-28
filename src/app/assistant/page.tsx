@@ -102,7 +102,7 @@ export default function AssistantPage() {
                         </div>
                     </div>
                     <div className="flex gap-2">
-                        <button className="p-3 hover:bg-white/5 rounded-xl text-slate-500 transition-all border border-white/5">
+                        <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-3 hover:bg-white/5 rounded-xl text-slate-500 transition-all border border-white/5">
                             <History className="w-5 h-5" />
                         </button>
                     </div>
@@ -163,10 +163,10 @@ export default function AssistantPage() {
                                 rows={1}
                             />
                             <div className="flex gap-1 mb-2">
-                                <button className="p-2.5 text-slate-500 hover:text-white hover:bg-white/5 rounded-xl transition-all">
+                                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-2.5 text-slate-500 hover:text-white hover:bg-white/5 rounded-xl transition-all">
                                     <Paperclip className="w-5 h-5" />
                                 </button>
-                                <button className="p-2.5 text-slate-500 hover:text-white hover:bg-white/5 rounded-xl transition-all">
+                                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-2.5 text-slate-500 hover:text-white hover:bg-white/5 rounded-xl transition-all">
                                     <Mic className="w-5 h-5" />
                                 </button>
                                 <button
@@ -203,7 +203,7 @@ export default function AssistantPage() {
 
 function AssistantAction({ icon: Icon, label }: any) {
     return (
-        <button className="w-full flex items-center gap-3 p-3 bg-white/[0.02] hover:bg-white/[0.05] rounded-2xl border border-white/5 group transition-all text-left">
+        <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="w-full flex items-center gap-3 p-3 bg-white/[0.02] hover:bg-white/[0.05] rounded-2xl border border-white/5 group transition-all text-left">
             <div className="p-2 bg-slate-800 rounded-lg group-hover:brightness-110 transition-colors">
                 <Icon className="w-4 h-4 text-slate-400 group-hover:text-white" />
             </div>

@@ -510,10 +510,10 @@ Fait à ${pays.city}, le ${date}`;
                                     <div className="flex justify-between items-center">
                                         <h3 className="text-xl font-black text-white">Modèle de recours</h3>
                                         <div className="flex gap-2">
-                                            <button className="p-3 bg-slate-800 text-slate-400 rounded-xl hover:text-white">
+                                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-3 bg-slate-800 text-slate-400 rounded-xl hover:text-white">
                                                 <Printer className="w-4 h-4" />
                                             </button>
-                                            <button className="px-6 py-3 bg-blue-600 text-white rounded-2xl text-xs font-black uppercase flex items-center gap-2 hover:bg-blue-500">
+                                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-6 py-3 bg-blue-600 text-white rounded-2xl text-xs font-black uppercase flex items-center gap-2 hover:bg-blue-500">
                                                 <Download className="w-4 h-4" /> Télécharger
                                             </button>
                                         </div>

@@ -526,12 +526,12 @@ export default function DiagnosticPage() {
                             </h4>
                             <p className="text-xs text-slate-500">Rapport narratif rédigé par IA à partir des données ci-dessus (éditable)</p>
                         </button>
-                        <button className="p-6 glass-card rounded-2xl border border-slate-700/50 hover:border-emerald-500/50 transition-all group text-left">
+                        <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-6 glass-card rounded-2xl border border-slate-700/50 hover:border-emerald-500/50 transition-all group text-left">
                             <Share className="w-8 h-8 text-emerald-400 mb-3 group-hover:scale-110 transition-transform" />
                             <h4 className="font-bold text-white mb-1">Envoyer sur Portail Client</h4>
                             <p className="text-xs text-slate-500">Accès sécurisé en ligne</p>
                         </button>
-                        <button className="p-6 glass-card rounded-2xl border border-slate-700/50 hover:border-rose-500/50 transition-all group text-left">
+                        <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-6 glass-card rounded-2xl border border-slate-700/50 hover:border-rose-500/50 transition-all group text-left">
                             <FileSpreadsheet className="w-8 h-8 text-rose-400 mb-3 group-hover:scale-110 transition-transform" />
                             <h4 className="font-bold text-white mb-1">Exporter Données Brutes</h4>
                             <p className="text-xs text-slate-500">Excel avec tous les calculs</p>

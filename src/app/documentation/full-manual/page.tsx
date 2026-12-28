@@ -75,7 +75,7 @@ export default function HandbookPage() {
                         <Link href="/documentation/full-manual/pdf-export" className="px-8 py-4 bg-white/5 hover:bg-white/10 text-white rounded-2xl font-black uppercase text-[10px] tracking-widest border border-white/10 transition-all flex items-center gap-2">
                             <Printer className="w-4 h-4" /> Imprimer PDF Premium
                         </Link>
-                        <button className="px-8 py-4 bg-primary hover:brightness-110 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-primary/30 transition-all">
+                        <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-8 py-4 bg-primary hover:brightness-110 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-primary/30 transition-all">
                             Mode Sombre Intégral
                         </button>
                     </div>

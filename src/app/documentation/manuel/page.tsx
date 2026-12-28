@@ -53,7 +53,7 @@ const SECTIONS = [
                         <PlayCircle className="w-4 h-4" /> Tutoriel Vidéo
                     </h4>
                     <p className="text-white font-bold text-xl">Découvrez l'interface en moins de 3 minutes.</p>
-                    <button className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg font-bold hover:brightness-110 transition-all">
+                    <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg font-bold hover:brightness-110 transition-all">
                         Regarder la vidéo <ArrowRight className="w-4 h-4" />
                     </button>
                 </div>
@@ -212,7 +212,7 @@ export default function UserManualPage() {
                     <p className="text-[10px] text-primary-foreground/70 uppercase font-bold tracking-widest leading-relaxed">
                         Besoin d'aide immédiate pour une déclaration ?
                     </p>
-                    <button className="w-full py-3 bg-white text-primary rounded-xl font-bold text-xs uppercase tracking-widest shadow-lg">
+                    <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="w-full py-3 bg-white text-primary rounded-xl font-bold text-xs uppercase tracking-widest shadow-lg">
                         Chat avec un Expert
                     </button>
                 </div>

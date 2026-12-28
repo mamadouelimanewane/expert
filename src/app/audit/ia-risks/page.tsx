@@ -222,7 +222,7 @@ export default function IARiskAuditPage() {
                                             </div>
                                             <p className="text-xs text-slate-500">{risk.observations}</p>
                                         </div>
-                                        <button className="self-center p-2 text-slate-700 group-hover:text-white transition-colors">
+                                        <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="self-center p-2 text-slate-700 group-hover:text-white transition-colors">
                                             <ArrowRight className="w-5 h-5" />
                                         </button>
                                     </div>

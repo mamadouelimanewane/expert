@@ -70,7 +70,7 @@ export default function ClientPortalObligationsPage() {
                     </h2>
                     <p className="page-subtitle mb-0">Vos échéances fiscales et sociales</p>
                 </div>
-                <button className="px-6 py-3 bg-primary hover:brightness-110 text-white rounded-xl font-black uppercase tracking-widest text-[10px] transition-all flex items-center gap-2 shadow-sm">
+                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-6 py-3 bg-primary hover:brightness-110 text-white rounded-xl font-black uppercase tracking-widest text-[10px] transition-all flex items-center gap-2 shadow-sm">
                     Contacter l&apos;Expert
                 </button>
             </div>
@@ -156,11 +156,11 @@ export default function ClientPortalObligationsPage() {
                                 </div>
 
                                 {ob.status !== "RÉGLÉ" ? (
-                                    <button className="w-10 h-10 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-400 hover:text-primary flex items-center justify-center transition-colors">
+                                    <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="w-10 h-10 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-400 hover:text-primary flex items-center justify-center transition-colors">
                                         <ChevronRight className="w-5 h-5" />
                                     </button>
                                 ) : (
-                                    <button className="w-10 h-10 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-600 flex items-center justify-center transition-colors">
+                                    <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="w-10 h-10 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-600 flex items-center justify-center transition-colors">
                                         <Download className="w-4 h-4" />
                                     </button>
                                 )}

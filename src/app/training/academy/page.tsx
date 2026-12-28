@@ -138,7 +138,7 @@ export default function TrainingAcademyPage() {
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                             />
-                            <button className="p-2 text-slate-400 hover:text-white"><Filter className="w-4 h-4" /></button>
+                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-2 text-slate-400 hover:text-white"><Filter className="w-4 h-4" /></button>
                         </div>
 
                         {filteredEnrolled.length === 0 ? (

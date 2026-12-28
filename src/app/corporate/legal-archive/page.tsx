@@ -199,7 +199,7 @@ export default function LegalArchivePage() {
                         </div>
                       </td>
                       <td className="py-4 text-right">
-                        <button className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors flex items-center gap-2 justify-end w-fit ml-auto border border-white/5">
+                        <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors flex items-center gap-2 justify-end w-fit ml-auto border border-white/5">
                           <LinkIcon className="w-3 h-3" /> Certificat
                         </button>
                       </td>

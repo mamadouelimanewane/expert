@@ -291,11 +291,11 @@ Le Cabinet s'engage à respecter les normes professionnelles de l'Ordre...`);
                     <p className="page-subtitle">Recensement physique, rapprochement comptable et valorisation</p>
                 </div>
                 <div className="flex gap-3">
-                    <button className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-bold border border-slate-700 flex items-center gap-2">
+                    <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-bold border border-slate-700 flex items-center gap-2">
                         <Upload className="w-4 h-4" />
                         Importer Excel
                     </button>
-                    <button className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg font-bold shadow-lg shadow-cyan-500/25 flex items-center gap-2">
+                    <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg font-bold shadow-lg shadow-cyan-500/25 flex items-center gap-2">
                         <Plus className="w-4 h-4" />
                         Nouvelle Immobilisation
                     </button>
@@ -381,13 +381,13 @@ Le Cabinet s'engage à respecter les normes professionnelles de l'Ordre...`);
                                     </td>
                                     <td className="p-4">
                                         <div className="flex items-center justify-center gap-2">
-                                            <button className="p-1.5 hover:bg-slate-700 rounded transition-colors">
+                                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-1.5 hover:bg-slate-700 rounded transition-colors">
                                                 <Eye className="w-4 h-4 text-slate-400" />
                                             </button>
-                                            <button className="p-1.5 hover:bg-slate-700 rounded transition-colors">
+                                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-1.5 hover:bg-slate-700 rounded transition-colors">
                                                 <Edit3 className="w-4 h-4 text-slate-400" />
                                             </button>
-                                            <button className="p-1.5 hover:bg-slate-700 rounded transition-colors">
+                                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-1.5 hover:bg-slate-700 rounded transition-colors">
                                                 <Trash2 className="w-4 h-4 text-rose-400" />
                                             </button>
                                         </div>
@@ -401,7 +401,7 @@ Le Cabinet s'engage à respecter les normes professionnelles de l'Ordre...`);
 
             {/* Actions Footer */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <button className="p-4 glass-card rounded-xl border border-slate-700/50 hover:border-cyan-500/50 transition-all text-left group">
+                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-4 glass-card rounded-xl border border-slate-700/50 hover:border-cyan-500/50 transition-all text-left group">
                     <Download className="w-6 h-6 text-cyan-400 mb-2 group-hover:scale-110 transition-transform" />
                     <h4 className="font-bold text-white text-sm">Exporter Inventaire</h4>
                     <p className="text-xs text-slate-500 mt-1">Format Excel avec photos</p>
@@ -415,7 +415,7 @@ Le Cabinet s'engage à respecter les normes professionnelles de l'Ordre...`);
                     <h4 className="font-bold text-white text-sm">{isGeneratingMissionReport ? "Génération..." : "Rapport de Mission"}</h4>
                     <p className="text-xs text-slate-500 mt-1">Générer rapport final IA</p>
                 </button>
-                <button className="p-4 glass-card rounded-xl border border-slate-700/50 hover:border-primary/50 transition-all text-left group">
+                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-4 glass-card rounded-xl border border-slate-700/50 hover:border-primary/50 transition-all text-left group">
                     <Zap className="w-6 h-6 text-primary mb-2 group-hover:scale-110 transition-transform" />
                     <h4 className="font-bold text-white text-sm">Rapprochement Auto</h4>
                     <p className="text-xs text-slate-500 mt-1">IA vs Comptabilité</p>
@@ -436,11 +436,11 @@ Le Cabinet s'engage à respecter les normes professionnelles de l'Ordre...`);
                     <p className="page-subtitle">Méthode des coûts complets (Matières + MOD + Charges indirectes)</p>
                 </div>
                 <div className="flex gap-3">
-                    <button className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-bold border border-slate-700 flex items-center gap-2">
+                    <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-bold border border-slate-700 flex items-center gap-2">
                         <Factory className="w-4 h-4" />
                         Paramètres Clés
                     </button>
-                    <button className="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-lg font-bold shadow-lg shadow-amber-500/25 flex items-center gap-2">
+                    <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-lg font-bold shadow-lg shadow-amber-500/25 flex items-center gap-2">
                         <Plus className="w-4 h-4" />
                         Nouveau Produit
                     </button>
@@ -504,10 +504,10 @@ Le Cabinet s'engage à respecter les normes professionnelles de l'Ordre...`);
                                     </td>
                                     <td className="p-4">
                                         <div className="flex items-center justify-center gap-2">
-                                            <button className="p-1.5 hover:bg-slate-700 rounded transition-colors">
+                                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-1.5 hover:bg-slate-700 rounded transition-colors">
                                                 <Eye className="w-4 h-4 text-slate-400" />
                                             </button>
-                                            <button className="p-1.5 hover:bg-slate-700 rounded transition-colors">
+                                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-1.5 hover:bg-slate-700 rounded transition-colors">
                                                 <Edit3 className="w-4 h-4 text-slate-400" />
                                             </button>
                                         </div>
@@ -521,7 +521,7 @@ Le Cabinet s'engage à respecter les normes professionnelles de l'Ordre...`);
 
             {/* Actions Footer */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <button className="p-4 glass-card rounded-xl border border-slate-700/50 hover:border-amber-500/50 transition-all text-left group">
+                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-4 glass-card rounded-xl border border-slate-700/50 hover:border-amber-500/50 transition-all text-left group">
                     <BarChart3 className="w-6 h-6 text-amber-400 mb-2 group-hover:scale-110 transition-transform" />
                     <h4 className="font-bold text-white text-sm">Analyse Comparative</h4>
                     <p className="text-xs text-slate-500 mt-1">Comparer aux standards OHADA</p>
@@ -535,7 +535,7 @@ Le Cabinet s'engage à respecter les normes professionnelles de l'Ordre...`);
                     <h4 className="font-bold text-white text-sm">{isGeneratingMissionReport ? "Génération..." : "Rapport de Coûts IA"}</h4>
                     <p className="text-xs text-slate-500 mt-1">Générer rapport de rentabilité</p>
                 </button>
-                <button className="p-4 glass-card rounded-xl border border-slate-700/50 hover:border-primary/50 transition-all text-left group">
+                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-4 glass-card rounded-xl border border-slate-700/50 hover:border-primary/50 transition-all text-left group">
                     <Download className="w-6 h-6 text-primary mb-2 group-hover:scale-110 transition-transform" />
                     <h4 className="font-bold text-white text-sm">Exporter Fiches Coûts</h4>
                     <p className="text-xs text-slate-500 mt-1">PDF individuel par produit</p>
@@ -556,11 +556,11 @@ Le Cabinet s'engage à respecter les normes professionnelles de l'Ordre...`);
                     <p className="page-subtitle">Analyse de rentabilité par centre de responsabilité</p>
                 </div>
                 <div className="flex gap-3">
-                    <button className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-bold border border-slate-700 flex items-center gap-2">
+                    <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-bold border border-slate-700 flex items-center gap-2">
                         <Wrench className="w-4 h-4" />
                         Clés de Répartition
                     </button>
-                    <button className="px-4 py-2 bg-primary hover:brightness-110 text-white rounded-lg font-bold shadow-lg shadow-primary/25 flex items-center gap-2">
+                    <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-4 py-2 bg-primary hover:brightness-110 text-white rounded-lg font-bold shadow-lg shadow-primary/25 flex items-center gap-2">
                         <Plus className="w-4 h-4" />
                         Nouveau Centre
                     </button>
@@ -639,10 +639,10 @@ Le Cabinet s'engage à respecter les normes professionnelles de l'Ordre...`);
                                     </td>
                                     <td className="p-4">
                                         <div className="flex items-center justify-center gap-2">
-                                            <button className="p-1.5 hover:bg-slate-700 rounded transition-colors">
+                                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-1.5 hover:bg-slate-700 rounded transition-colors">
                                                 <Eye className="w-4 h-4 text-slate-400" />
                                             </button>
-                                            <button className="p-1.5 hover:bg-slate-700 rounded transition-colors">
+                                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-1.5 hover:bg-slate-700 rounded transition-colors">
                                                 <Edit3 className="w-4 h-4 text-slate-400" />
                                             </button>
                                         </div>
@@ -656,7 +656,7 @@ Le Cabinet s'engage à respecter les normes professionnelles de l'Ordre...`);
 
             {/* Actions Footer */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <button className="p-4 glass-card rounded-xl border border-slate-700/50 hover:border-primary/50 transition-all text-left group">
+                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-4 glass-card rounded-xl border border-slate-700/50 hover:border-primary/50 transition-all text-left group">
                     <TrendingUp className="w-6 h-6 text-primary mb-2 group-hover:scale-110 transition-transform" />
                     <h4 className="font-bold text-white text-sm">Simulation Seuil</h4>
                     <p className="text-xs text-slate-500 mt-1">Calculer point mort par centre</p>
@@ -670,7 +670,7 @@ Le Cabinet s'engage à respecter les normes professionnelles de l'Ordre...`);
                     <h4 className="font-bold text-white text-sm">{isGeneratingMissionReport ? "Génération..." : "Rapport Analytique IA"}</h4>
                     <p className="text-xs text-slate-500 mt-1">Générer synthèse de performance</p>
                 </button>
-                <button className="p-4 glass-card rounded-xl border border-slate-700/50 hover:border-primary/50 transition-all text-left group">
+                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-4 glass-card rounded-xl border border-slate-700/50 hover:border-primary/50 transition-all text-left group">
                     <Save className="w-6 h-6 text-primary mb-2 group-hover:scale-110 transition-transform" />
                     <h4 className="font-bold text-white text-sm">Clôtures Périodiques</h4>
                     <p className="text-xs text-slate-500 mt-1">Figer les résultats du mois</p>
@@ -814,7 +814,7 @@ Le Cabinet s'engage à respecter les normes professionnelles de l'Ordre...`);
                                 Brouillon rédigé manuellement — aucune signature numérique n&apos;a été appliquée.
                             </p>
                             <div className="flex gap-3">
-                                <button className="px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg text-sm font-bold hover:bg-slate-100 transition-colors">
+                                <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg text-sm font-bold hover:bg-slate-100 transition-colors">
                                     Imprimer
                                 </button>
                                 <button disabled title="Export PDF non implémenté" className="px-6 py-2 bg-slate-200 text-slate-400 rounded-lg text-sm font-bold flex items-center gap-2 cursor-not-allowed">

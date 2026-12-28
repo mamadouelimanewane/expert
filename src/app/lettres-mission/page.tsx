@@ -293,7 +293,7 @@ export default function LettresMissionPage() {
                                                     <RefreshCw className="w-4 h-4" />
                                                 </button>
                                             )}
-                                            <button className="p-2.5 hover:bg-slate-800 rounded-xl text-slate-500 hover:text-white transition-all">
+                                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-2.5 hover:bg-slate-800 rounded-xl text-slate-500 hover:text-white transition-all">
                                                 <MoreVertical className="w-4 h-4" />
                                             </button>
                                         </div>

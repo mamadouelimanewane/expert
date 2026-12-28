@@ -159,7 +159,7 @@ export default function TrainingCommunityPage() {
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />
                         </div>
-                        <button className="p-3 bg-slate-900/80 hover:bg-slate-800 text-slate-400 rounded-2xl border border-white/5">
+                        <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="p-3 bg-slate-900/80 hover:bg-slate-800 text-slate-400 rounded-2xl border border-white/5">
                             <Filter className="w-5 h-5" />
                         </button>
                     </div>

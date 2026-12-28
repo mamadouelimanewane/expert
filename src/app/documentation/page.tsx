@@ -223,10 +223,10 @@ export default function DocumentationHubPage() {
                             documents juridiques et marketing.
                         </p>
                         <div className="flex gap-4 pt-4">
-                            <button className="px-6 py-3 bg-white text-primary rounded-xl font-bold hover:shadow-lg transition-all shadow-md">
+                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-6 py-3 bg-white text-primary rounded-xl font-bold hover:shadow-lg transition-all shadow-md">
                                 Contacter le Support
                             </button>
-                            <button className="px-6 py-3 bg-transparent border border-white/30 text-white rounded-xl font-bold hover:bg-white/10 transition-all">
+                            <button type="button" disabled data-bientot title="Fonction bientôt disponible" className="px-6 py-3 bg-transparent border border-white/30 text-white rounded-xl font-bold hover:bg-white/10 transition-all">
                                 Base de Connaissances
                             </button>
                         </div>
