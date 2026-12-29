@@ -1866,3 +1866,8 @@ button[data-bientot]:disabled:hover { filter: none; }
 @media (max-width: 1023px) {
   #contenu-app { padding-bottom: 6.5rem; }
 }
+
+/* Champ « Libellé » des formulaires de saisie : occupe la place restante, et toute la ligne sur téléphone. */
+.champ-libelle { flex: 1 1 16rem; min-width: 0; }
+.champ-libelle input { width: 100%; }
+@media (max-width: 639px) { .champ-libelle { flex-basis: 100%; } }

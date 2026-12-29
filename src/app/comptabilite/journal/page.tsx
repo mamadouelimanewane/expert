@@ -356,7 +356,7 @@ export default function JournalComptablePage() {
             {etablissementsListe.some((x) => x.actif) && <label className="text-sm">Établissement<br /><select className={champ} value={etablissementSaisie} onChange={(e) => setEtablissementSaisie(e.target.value)}><option value="">Siège / non ventilé</option>{etablissementsListe.filter((x) => x.actif).map((x) => <option key={x.id} value={x.id}>{x.code} — {x.libelle}</option>)}</select></label>}
             <label className="text-sm">Date<br /><input type="date" className={champ} value={date} onChange={(e) => setDate(e.target.value)} /></label>
             <label className="text-sm">Pièce<br /><input className={champ} value={piece} onChange={(e) => setPiece(e.target.value)} placeholder="FA-0012" /></label>
-            <label className="text-sm flex-1 min-w-full sm:min-w-64">Libellé<br /><input className={`${champ} w-full`} value={libelle} onChange={(e) => setLibelle(e.target.value)} /></label>
+            <label className="text-sm champ-libelle">Libellé<br /><input className={`${champ} w-full`} value={libelle} onChange={(e) => setLibelle(e.target.value)} /></label>
           </div>
           <datalist id="plan-dossier">{planDossier.filter((c) => c.actif).map((c) => <option key={c.numero} value={c.numero}>{c.intitule}</option>)}</datalist>
           <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-sm">
