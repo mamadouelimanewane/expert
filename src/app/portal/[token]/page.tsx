@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import {
   Camera, FileText, Loader2, XCircle, Send, CheckCircle2, Clock, Calendar, MessageCircle,
-  TrendingUp, TrendingDown, Inbox, Briefcase, Shield, PenLine, Home, Paperclip, Video, ListChecks, Receipt,
+  TrendingUp, TrendingDown, Inbox, Briefcase, Shield, PenLine, Home, Paperclip, Video, ListChecks, Receipt, CalendarCheck,
 } from "lucide-react";
 import { FenetreVisio, rejoindreVisio, type AccesVisio } from "@/components/visio/FenetreVisio";
 import { DemandesPortail } from "@/components/portail/DemandesPortail";
@@ -12,6 +12,7 @@ import { FacturesPortail } from "@/components/portail/FacturesPortail";
 import { AssistantPortail, InstallerPortail } from "@/components/portail/InstallerPortail";
 import { enAttente, envoyerPiece, viderFile } from "@/lib/portail/envoi-photo";
 import { TableauBordPortail } from "@/components/portail/TableauBordPortail";
+import { RendezVousPortail } from "@/components/portail/RendezVousPortail";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Portail client par segment (TPE, PME, grande entreprise).
@@ -44,7 +45,7 @@ const dateFr = (d: string) => new Date(d.length === 10 ? `${d}T00:00:00Z` : d).t
 const ACCENT: Record<Segment, string> = { TPE: "#C2410C", PME: "#006B3F", GRANDE_ENTREPRISE: "#1E3A5F" };
 const NOM_SEGMENT: Record<Segment, string> = { TPE: "Espace commerçant", PME: "Espace PME", GRANDE_ENTREPRISE: "Espace entreprise" };
 
-type Onglet = "accueil" | "chiffres" | "pieces" | "demandes" | "factures" | "saisie" | "echeances" | "documents" | "messagerie";
+type Onglet = "accueil" | "chiffres" | "pieces" | "demandes" | "factures" | "saisie" | "echeances" | "rdv" | "documents" | "messagerie";
 
 export default function PortailClient() {
   const token = String(useParams()?.token ?? "");
@@ -53,11 +54,13 @@ export default function PortailClient() {
   const [onglet, setOnglet] = useState<Onglet>("accueil");
   const [demandesAFaire, setDemandesAFaire] = useState(0);
   const [facturesAPayer, setFacturesAPayer] = useState(0);
+  const [rdvVisible, setRdvVisible] = useState(false);
 
   const charger = useCallback(() => {
     fetch(`/api/portal/${token}`).then((r) => r.json()).then((j) => (j.error ? setErreur(j.error) : setD(j))).catch(() => setErreur("Impossible de charger le portail."));
     fetch(`/api/portal/demandes?token=${encodeURIComponent(token)}`).then((r) => r.json()).then((j) => setDemandesAFaire((j.demandes ?? []).filter((x: { statut: string }) => x.statut === "ENVOYEE" || x.statut === "A_REVOIR").length)).catch(() => {});
     fetch(`/api/portal/factures?token=${encodeURIComponent(token)}`).then((r) => r.json()).then((j) => setFacturesAPayer((j.factures ?? []).filter((x: { status: string }) => x.status !== "PAID").length)).catch(() => {});
+    fetch(`/api/portal/rdv?token=${encodeURIComponent(token)}`).then((r) => r.json()).then((j) => setRdvVisible(Boolean(j.actif || j.aVenir?.length))).catch(() => {});
   }, [token]);
   useEffect(() => { if (token) charger(); }, [token, charger]);
 
@@ -92,6 +95,7 @@ export default function PortailClient() {
     { id: "factures", libelle: "Honoraires", icone: Receipt, visible: true, badge: facturesAPayer },
     { id: "saisie", libelle: tpe ? "Mon cahier" : "Saisie", icone: PenLine, visible: m.has("saisie") },
     { id: "echeances", libelle: "Échéances", icone: Calendar, visible: m.has("echeances") },
+    { id: "rdv", libelle: "Rendez-vous", icone: CalendarCheck, visible: rdvVisible },
     { id: "documents", libelle: L.documents, icone: FileText, visible: m.has("documents") },
     { id: "messagerie", libelle: "Messages", icone: MessageCircle, visible: m.has("messagerie") },
   ];
@@ -137,6 +141,7 @@ export default function PortailClient() {
         {onglet === "factures" && <FacturesPortail token={token} accent={accent} onChange={setFacturesAPayer} />}
         {onglet === "saisie" && <Saisie token={token} tpe={tpe} accent={accent} lignes={client.tpeJournals} rafraichir={charger} />}
         {onglet === "echeances" && <Echeances declarations={client.declarations} />}
+        {onglet === "rdv" && <RendezVousPortail token={token} accent={accent} />}
         {onglet === "documents" && <Documents documents={client.documents} />}
         {onglet === "messagerie" && <Messagerie token={token} accent={accent} />}
       </main>

@@ -57,7 +57,7 @@ export const libelleSection = (header: string) => LIBELLES_SECTIONS[header] ?? h
 
 export const SECTION_PAR_PREFIXE: [string, string][] = [
     // Pilotage du cabinet
-    ["/cabinet", "PILOTAGE DU CABINET"], ["/dashboard", "PILOTAGE DU CABINET"], ["/agenda", "PILOTAGE DU CABINET"], ["/supervision", "PILOTAGE DU CABINET"],
+    ["/cabinet", "PILOTAGE DU CABINET"], ["/secretariat", "PILOTAGE DU CABINET"], ["/dashboard", "PILOTAGE DU CABINET"], ["/agenda", "PILOTAGE DU CABINET"], ["/supervision", "PILOTAGE DU CABINET"],
     ["/regionalisation", "PILOTAGE DU CABINET"], ["/inbox", "PILOTAGE DU CABINET"], ["/workflows", "PILOTAGE DU CABINET"], ["/procedures", "PILOTAGE DU CABINET"],
     ["/management", "PILOTAGE DU CABINET"], ["/expenses", "PILOTAGE DU CABINET"], ["/expense-notes", "PILOTAGE DU CABINET"], ["/writing", "PILOTAGE DU CABINET"],
     ["/presentation", "PILOTAGE DU CABINET"], ["/mobile", "PILOTAGE DU CABINET"], ["/preparation", "PILOTAGE DU CABINET"],

@@ -2167,5 +2167,58 @@
    "clientId"
   ],
   "unique": false
+ },
+ {
+  "collection": "courriers",
+  "champs": [
+   "cabinetId",
+   "statut"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "courriers",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "appels_messages",
+  "champs": [
+   "cabinetId",
+   "statut"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "reglages_rendez_vous",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "modeles_courrier",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "parcours_accueil",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "politiques_conservation",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
  }
 ]

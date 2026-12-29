@@ -736,6 +736,8 @@ model TaxDeclaration {
   ruleVersion      String?
   regulatoryRuleId String? @db.ObjectId
   regulatoryRule   RegulatoryObligationRule? @relation(fields: [regulatoryRuleId], references: [id], onDelete: SetNull)
+  /// Accusé de dépôt numérisé : { storageKey, nom, mimeType, empreinte, ajouteLe, parId }
+  accuseDepot Json?
 
   // Relations
   clientId String @db.ObjectId
@@ -841,6 +843,12 @@ model Meeting {
 
   notes           String?
   reportGenerated Boolean @default(false)
+  /// Compte rendu : { resume, decisions[], actions[{ action, responsable, echeance }], valideLe, consentement }
+  compteRendu     Json?
+  /// Origine de la réunion : CABINET | PORTAIL (réservée par le client)
+  origine         String? @default("CABINET")
+  /// Objet choisi lors d'une réservation en ligne (src/lib/secretariat/rdv.ts)
+  objetRdv        String?
 
   // Relations
   clientId String? @db.ObjectId
@@ -5362,4 +5370,137 @@ model RevelationFait {
 
   @@map("revelations_faits")
   @@index([cabinetId, clientId])
+}
+
+
+// ============================================
+// SECRÉTARIAT DU CABINET
+// ============================================
+
+/// Registre du courrier entrant et sortant, avec la lecture proposée par l'IA (type, client, échéance, priorité).
+model Courrier {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?   @db.ObjectId
+  /// ENTRANT | SORTANT
+  sens        String    @default("ENTRANT")
+  recuLe      DateTime  @default(now())
+  expediteur  String    @default("")
+  objet       String    @default("")
+  /// Voir src/lib/secretariat/courrier.ts
+  type        String    @default("AUTRE")
+  clientId    String?   @db.ObjectId
+  resume      String?
+  texte       String?
+  echeance    DateTime?
+  /// NORMALE | HAUTE | URGENTE
+  priorite    String    @default("NORMALE")
+  /// A_TRAITER | EN_COURS | TRAITE | CLASSE
+  statut      String    @default("A_TRAITER")
+  assigneId   String?   @db.ObjectId
+  storageKey  String?
+  nomFichier  String?
+  mimeType    String?
+  /// Proposition de l'IA, conservée telle quelle : { type, client, echeance, priorite, resume, confiance }
+  analyseIA   Json?
+  numero      Int?
+  creeParId   String?   @db.ObjectId
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("courriers")
+  @@index([cabinetId, statut])
+  @@index([cabinetId, clientId])
+}
+
+/// Appels et messages reçus par le secrétariat, à transmettre ou à rappeler.
+model AppelMessage {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId      String?   @db.ObjectId
+  recuLe         DateTime  @default(now())
+  nom            String
+  telephone      String?
+  clientId       String?   @db.ObjectId
+  objet          String    @default("")
+  message        String    @default("")
+  rappelerAvant  DateTime?
+  /// NORMALE | HAUTE | URGENTE
+  priorite       String    @default("NORMALE")
+  /// A_RAPPELER | TRANSMIS | RAPPELE | CLOS
+  statut         String    @default("A_RAPPELER")
+  destinataireId String?   @db.ObjectId
+  brouillon      String?
+  creeParId      String?   @db.ObjectId
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@map("appels_messages")
+  @@index([cabinetId, statut])
+}
+
+/// Réglages de la prise de rendez-vous en ligne (un enregistrement par cabinet).
+model ReglageRendezVous {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId     String?  @db.ObjectId
+  actif         Boolean  @default(false)
+  /// Personne qui reçoit les rendez-vous pris en ligne
+  organisateurId String? @db.ObjectId
+  dureeMinutes  Int      @default(45)
+  delaiMinHeures Int     @default(24)
+  horizonJours  Int      @default(21)
+  /// [{ jour: 1..6, debut: "09:00", fin: "12:30" }]
+  plages        Json?
+  /// [{ cle, libelle, documents: [] }] ; vide = objets proposés par défaut
+  objets        Json?
+  lieu          String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("reglages_rendez_vous")
+  @@index([cabinetId])
+}
+
+/// Modèle de courrier du cabinet (les modèles fournis par Cabinet 360 sont dans src/lib/secretariat/modeles.ts).
+model ModeleCourrier {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  titre     String
+  categorie String   @default("AUTRE")
+  corps     String
+  actif     Boolean  @default(true)
+  creeParId String?  @db.ObjectId
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("modeles_courrier")
+  @@index([cabinetId])
+}
+
+/// Parcours d'accueil d'un nouveau client : étapes faites, par qui, quand.
+model ParcoursAccueil {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String   @db.ObjectId
+  /// { cle: { faitLe, parId, note } }
+  etapes    Json?
+  /// EN_COURS | TERMINE
+  statut    String   @default("EN_COURS")
+  creeParId String?  @db.ObjectId
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("parcours_accueil")
+  @@index([cabinetId, clientId])
+}
+
+/// Politique de conservation des documents du cabinet (durées par catégorie, en années).
+model PolitiqueConservation {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  /// { CATEGORIE: annees }
+  durees    Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("politiques_conservation")
+  @@index([cabinetId])
 }

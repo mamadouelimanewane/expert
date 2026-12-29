@@ -4,7 +4,7 @@
 // FICHIER GÉNÉRÉ — ne pas modifier à la main.
 // Régénérer avec : npm run routes:generate
 //
-// La barre latérale ne peut pas exposer les 459 écrans sans devenir
+// La barre latérale ne peut pas exposer les 471 écrans sans devenir
 // illisible : elle en présente une sélection. Cet inventaire alimente la page
 // « Plan de l'application » (/plan), qui rend chacun d'eux atteignable.
 //
@@ -2279,6 +2279,59 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/time-entry",
                 "label": "Saisie des temps"
+            }
+        ]
+    },
+    {
+        "nom": "Secretariat",
+        "pages": [
+            {
+                "href": "/secretariat/accueil",
+                "label": "Accueil"
+            },
+            {
+                "href": "/secretariat/appels",
+                "label": "Appels"
+            },
+            {
+                "href": "/secretariat/archivage",
+                "label": "Archivage"
+            },
+            {
+                "href": "/secretariat/charge",
+                "label": "Charge"
+            },
+            {
+                "href": "/secretariat/controle",
+                "label": "Controle"
+            },
+            {
+                "href": "/secretariat/courrier",
+                "label": "Courrier"
+            },
+            {
+                "href": "/secretariat/depots",
+                "label": "Depots"
+            },
+            {
+                "href": "/secretariat/forfaits",
+                "label": "Forfaits"
+            },
+            {
+                "href": "/secretariat/modeles",
+                "label": "Modeles"
+            },
+            {
+                "href": "/secretariat/questions",
+                "label": "Questions"
+            },
+            {
+                "href": "/secretariat/rendez-vous",
+                "label": "Rendez Vous"
+            },
+            {
+                "href": "/secretariat",
+                "label": "Secretariat"
             }
         ]
     },

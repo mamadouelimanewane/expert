@@ -507,8 +507,25 @@ export const UNIVERS: Univers[] = [
     famille: "cabinet",
     icone: "Gauge",
     couleur: "#334155",
-    essentiels: ["/inbox", "/agenda", "/dashboard/partner", "/reporting/mensuel", "/supervision/timeline"],
+    essentiels: ["/inbox", "/secretariat", "/agenda", "/dashboard/partner", "/reporting/mensuel", "/supervision/timeline"],
     groupes: [
+      {
+        titre: "Secrétariat et assistanat",
+        ecrans: [
+          e("/secretariat", "Secrétariat : ce qui attend aujourd'hui", "Courrier, appels, rendez-vous, dépôts, pièces, impayés et questions de clients."),
+          e("/secretariat/courrier", "Registre du courrier", "Courrier reçu et envoyé, lu par l'IA, affecté et suivi."),
+          e("/secretariat/appels", "Appels et messages", "Prise de message, rappels, réponse WhatsApp préparée."),
+          e("/secretariat/rendez-vous", "Rendez-vous en ligne et comptes rendus", "Créneaux réservés par les clients, comptes rendus rédigés par l'IA."),
+          e("/secretariat/modeles", "Modèles de courriers", "Attestations, demandes de délai, réponses à l'administration."),
+          e("/secretariat/accueil", "Accueil des nouveaux clients", "Parcours d'entrée en relation étape par étape."),
+          e("/secretariat/depots", "Registre des dépôts", "Déclarations à déposer et accusés conservés."),
+          e("/secretariat/forfaits", "Forfaits d'honoraires", "Factures périodiques préparées en brouillon."),
+          e("/secretariat/questions", "Questions des clients", "Réponses préparées à partir du dossier."),
+          e("/secretariat/charge", "Tableau de charge", "Charge de chaque collaborateur et réaffectations proposées."),
+          e("/secretariat/controle", "Préparation d'un contrôle fiscal", "Déclarations, preuves de dépôt et pièces de la période."),
+          e("/secretariat/archivage", "Archivage et durées de conservation", "Politique de conservation et documents arrivés à échéance."),
+        ],
+      },
       {
         titre: "Ma journée",
         ecrans: [

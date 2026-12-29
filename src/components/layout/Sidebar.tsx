@@ -8,6 +8,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { findWorkspace, workspaceHref } from "@/lib/workspaces";
 import {
     Users,
+    Inbox,
     Briefcase,
     FileText,
     Settings,
@@ -95,6 +96,7 @@ const menuItemsBruts: MenuItem[] = [
     { header: "PILOTAGE DU CABINET" },
     { icon: Bell, label: "Boîte de réception", href: "/inbox" },
     { icon: Smartphone, label: "Ma journée (mobile)", href: "/mobile" },
+    { icon: Inbox, label: "Secrétariat", href: "/secretariat" },
     { icon: LayoutGrid, label: "Tableau des modules", href: "/bi" },
     { icon: Globe, label: "Vue régionale UEMOA", href: "/regionalisation" },
     { icon: Calendar, label: "Agenda partagé", href: "/agenda" },
