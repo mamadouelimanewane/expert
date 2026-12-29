@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { PanneauBic } from "@/components/financement/PanneauBic";
 import { ArrowLeft, ExternalLink, FileText, Plus, Save, ShieldCheck, Sparkles, Trash2, Upload } from "lucide-react";
 import { agregerParMois, natureParLibelle, type Garantie } from "@/lib/conseil/dossier-credit";
 import type { CalculDossier } from "@/lib/conseil/dossier-credit-serveur";
@@ -168,6 +169,7 @@ export default function DossierCreditPage() {
           <ul className="space-y-2 text-sm">{c.fonds.map((f) => (
             <li key={f.sigle}><span className="font-semibold">{f.sigle}</span>{f.pays === "REGION" ? " (régional)" : ""} — {f.nom}. <span className="text-muted-foreground">{f.resume}</span>{f.statut && <span className="text-amber-700"> {f.statut}</span>} <a href={f.source} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-xs text-primary underline">source<ExternalLink className="h-3 w-3" /></a></li>))}</ul>
           <p className="mt-2 text-xs text-muted-foreground">Repères relevés le {new Date(c.fondsReleveLe).toLocaleDateString("fr-FR")} dans des sources publiques : conditions, quotités et frais à vérifier auprès du fonds ou de la banque. La plupart passent par la banque, qui doit disposer d&apos;une convention avec le fonds.</p>
+          <Link href="/financement/guichets" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary underline">Voir tous les guichets adaptés (lignes dédiées, fonds propres, garanties pour les dirigeantes)…</Link>
         </div>
       </Bloc>
 
@@ -176,6 +178,10 @@ export default function DossierCreditPage() {
           <div key={p.cle} className="flex items-center justify-between gap-2 border-b border-border py-1 text-sm"><span>{p.libelle}</span>
             <select className="rounded border border-border bg-background px-1 py-0.5 text-xs" value={pieces[p.cle] ?? "MANQUANT"} onChange={(e) => maj({ pieces: { ...pieces, [p.cle]: e.target.value as "MANQUANT" | "RECU" | "SANS_OBJET" } })}><option value="MANQUANT">Manquante</option><option value="RECU">Reçue</option><option value="SANS_OBJET">Sans objet</option></select></div>))}</div>
         <p className="text-xs text-muted-foreground">{c.pieces.filter((p) => pieces[p.cle] === "RECU" || pieces[p.cle] === "SANS_OBJET").length} / {c.pieces.length} pièces réunies.</p>
+      </Bloc>
+
+      <Bloc titre="5 bis. Rapport de solvabilité (BIC)" aide="La banque consultera le bureau d'information sur le crédit : mieux vaut connaître le rapport avant elle, expliquer les incidents et rapprocher l'encours déclaré de la comptabilité.">
+        <PanneauBic dossierId={id} />
       </Bloc>
 
       <Bloc titre="6. Les documents" aide="L'assistant n'utilise que les chiffres du dossier, sans embellir, et marque ce qui manque par [à compléter]. Vous relisez avant tout envoi.">

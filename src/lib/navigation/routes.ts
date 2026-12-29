@@ -4,7 +4,7 @@
 // FICHIER GÉNÉRÉ — ne pas modifier à la main.
 // Régénérer avec : npm run routes:generate
 //
-// La barre latérale ne peut pas exposer les 445 écrans sans devenir
+// La barre latérale ne peut pas exposer les 453 écrans sans devenir
 // illisible : elle en présente une sélection. Cet inventaire alimente la page
 // « Plan de l'application » (/plan), qui rend chacun d'eux atteignable.
 //
@@ -1360,6 +1360,31 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
         ]
     },
     {
+        "nom": "Financement",
+        "pages": [
+            {
+                "href": "/financement/affacturage",
+                "label": "Affacturage"
+            },
+            {
+                "href": "/financement/demandes",
+                "label": "Demandes"
+            },
+            {
+                "href": "/financement",
+                "label": "Financement"
+            },
+            {
+                "href": "/financement/guichets",
+                "label": "Guichets"
+            },
+            {
+                "href": "/financement/investisseurs",
+                "label": "Investisseurs"
+            }
+        ]
+    },
+    {
         "nom": "Fintech",
         "pages": [
             {
@@ -1404,6 +1429,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
         "nom": "Fiscalité",
         "pages": [
             {
+                "href": "/fiscalite/alertes-loi-finances",
+                "label": "Alertes Loi Finances"
+            },
+            {
                 "href": "/fiscalite/assistant-source",
                 "label": "Assistant Source"
             },
@@ -1418,6 +1447,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/fiscalite/calendrier-dossier",
                 "label": "Calendrier Dossier"
+            },
+            {
+                "href": "/fiscalite/code-investissements",
+                "label": "Code Investissements"
             },
             {
                 "href": "/fiscalite/comparateur-regional",
@@ -1518,6 +1551,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/fiscalite/validateur-edi",
                 "label": "Validateur Edi"
+            },
+            {
+                "href": "/fiscalite/visa-etats-financiers",
+                "label": "Visa Etats Financiers"
             }
         ]
     },

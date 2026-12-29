@@ -2043,5 +2043,79 @@
    "prochainLancementAt"
   ],
   "unique": false
+ },
+ {
+  "collection": "demandes_financement",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "demandes_financement",
+  "champs": [
+   "cabinetId",
+   "statut"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "contrats_affacturage",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "evaluations_client",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "type"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "evaluations_client",
+  "champs": [
+   "cabinetId",
+   "type",
+   "cle"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "missions_visa",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "exercice"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "salles_donnees",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "liens_salle_donnees",
+  "champs": [
+   "jetonEmpreinte"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "liens_salle_donnees",
+  "champs": [
+   "cabinetId",
+   "salleId"
+  ],
+  "unique": false
  }
 ]

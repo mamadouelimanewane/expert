@@ -94,7 +94,7 @@ export const SECTION_PAR_PREFIXE: [string, string][] = [
     ["/corporate", "GRANDES ENTREPRISES & GROUPES"], ["/comptabilite/consolidation", "GRANDES ENTREPRISES & GROUPES"], ["/consolidation", "GRANDES ENTREPRISES & GROUPES"],
     // Conseil & stratégie
     ["/benchmarking", "CONSEIL & STRATÉGIE"], ["/strategy", "CONSEIL & STRATÉGIE"], ["/analysis", "CONSEIL & STRATÉGIE"], ["/valorisation", "CONSEIL & STRATÉGIE"],
-    ["/advisory", "CONSEIL & STRATÉGIE"], ["/conseil", "CONSEIL & STRATÉGIE"], ["/credit-insights", "CONSEIL & STRATÉGIE"],
+    ["/advisory", "CONSEIL & STRATÉGIE"], ["/conseil", "CONSEIL & STRATÉGIE"], ["/financement", "CONSEIL & STRATÉGIE"], ["/credit-insights", "CONSEIL & STRATÉGIE"],
     // Personnel du cabinet
     ["/rh", "PILOTAGE DU CABINET"],
     // Tpe, mobile money & fintech

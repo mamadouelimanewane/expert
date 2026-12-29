@@ -4609,6 +4609,9 @@ model DossierCredit {
   redaction     Json?
   /// BROUILLON | PRET | DEPOSE | ACCORDE | REFUSE
   statut        String   @default("BROUILLON")
+  /// Rapport de solvabilité du bureau d'information sur le crédit (BIC) : consentement, demande, réception, analyse.
+  /// Structure : src/lib/financement/bic.ts
+  rapportBic    Json?
   creeParId     String?  @db.ObjectId
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -5094,4 +5097,159 @@ model ProcedureCabinet {
   @@index([cabinetId])
   @@index([actif, prochainLancementAt])
   @@map("procedures_cabinet")
+}
+
+
+// ============================================
+// FINANCEMENT DES ENTREPRISES ET MISSIONS RÉGLEMENTAIRES
+// ============================================
+
+/// Demande de financement suivie par le cabinet pour un client : banque, garantie, ligne, fonds propres, subvention,
+/// affacturage. Les demandes « fonds propres » forment le suivi de la levée de fonds.
+model DemandeFinancement {
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId       String?   @db.ObjectId
+  clientId        String    @db.ObjectId
+  dossierCreditId String?   @db.ObjectId
+  /// Code du guichet du catalogue (src/lib/financement/guichets.ts) ; vide = guichet saisi librement
+  guichet         String?
+  /// BANQUE | GARANTIE | LIGNE | FONDS_PROPRES | SUBVENTION | AFFACTURAGE | CREDIT_BAIL | AUTRE
+  nature          String    @default("BANQUE")
+  organisme       String
+  objet           String    @default("")
+  montant         Float     @default(0)
+  /// A_PREPARER | DEPOSEE | EN_ETUDE | COMPLEMENT | ACCORDEE | REFUSEE | ABANDONNEE
+  statut          String    @default("A_PREPARER")
+  deposeeLe       DateTime?
+  decisionLe      DateTime?
+  montantAccorde  Float?
+  prochaineRelance DateTime?
+  contact         String?
+  notes           String?
+  /// [{ le, statut, note, parId }]
+  historique      Json?
+  creeParId       String?   @db.ObjectId
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@map("demandes_financement")
+  @@index([cabinetId, clientId])
+  @@index([cabinetId, statut])
+}
+
+/// Contrat d'affacturage d'un client et cessions de créances effectuées. Structure : src/lib/financement/affacturage.ts
+model ContratAffacturage {
+  id                 String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId          String?   @db.ObjectId
+  clientId           String    @db.ObjectId
+  affactureur        String
+  reference          String?
+  dateContrat        DateTime?
+  /// AVEC_RECOURS | SANS_RECOURS
+  recours            String    @default("AVEC_RECOURS")
+  plafond            Float     @default(0)
+  /// Part du montant cédé avancée par l'affactureur (%)
+  tauxAvance         Float     @default(80)
+  /// Commission d'affacturage (% du montant cédé, hors taxes)
+  commissionPct      Float     @default(0)
+  /// Taux annuel de la commission de financement (%)
+  tauxFinancement    Float     @default(0)
+  /// Retenue de garantie (% du montant cédé)
+  retenuePct         Float     @default(0)
+  /// Inscription du contrat au RCCM : A_FAIRE | FAITE | SANS_OBJET
+  inscriptionRccm    String    @default("A_FAIRE")
+  inscriptionRccmLe  DateTime?
+  /// [{ id, date, debiteur, piece, montant, echeance, statut }]
+  cessions           Json?
+  /// Comptes retenus par l'expert (sinon comptes proposés)
+  comptes            Json?
+  actif              Boolean   @default(true)
+  creeParId          String?   @db.ObjectId
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@map("contrats_affacturage")
+  @@index([cabinetId, clientId])
+}
+
+/// Questionnaire rempli pour un client : éligibilité au Code des investissements (Sénégal), préparation aux
+/// investisseurs, suivi d'une alerte de loi de finances. Les réponses et le résultat sont conservés tels quels.
+model EvaluationClient {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String   @db.ObjectId
+  /// CODE_INVESTISSEMENTS_SN | PRET_INVESTISSEUR | ALERTE_LF
+  type      String
+  /// Pour ALERTE_LF : identifiant de la mesure
+  cle       String?
+  reponses  Json
+  resultat  Json?
+  creeParId String?  @db.ObjectId
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("evaluations_client")
+  @@index([cabinetId, clientId, type])
+  @@index([cabinetId, type, cle])
+}
+
+/// Mission de visa des états financiers (Côte d'Ivoire) : programme de contrôles, points relevés, attestation.
+model MissionVisa {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?   @db.ObjectId
+  clientId    String    @db.ObjectId
+  exercice    Int
+  /// { cle: { etat: A_FAIRE | OK | ANOMALIE | SANS_OBJET, note } }
+  controles   Json?
+  /// [{ id, texte, gravite: MINEUR | SIGNIFICATIF | BLOQUANT, resolu, reponse }]
+  points      Json?
+  /// EN_COURS | PRET | VISE | REFUSE
+  statut      String    @default("EN_COURS")
+  conclusion  String?
+  viseLe      DateTime?
+  viseParId   String?   @db.ObjectId
+  /// Empreinte SHA-256 de l'attestation émise
+  empreinte   String?
+  creeParId   String?   @db.ObjectId
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("missions_visa")
+  @@index([cabinetId, clientId, exercice])
+}
+
+/// Salle de données : documents d'un client partagés avec une banque ou un investisseur par lien nominatif.
+model SalleDonnees {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?  @db.ObjectId
+  clientId    String   @db.ObjectId
+  nom         String
+  documentIds String[] @db.ObjectId
+  creeParId   String?  @db.ObjectId
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("salles_donnees")
+  @@index([cabinetId, clientId])
+}
+
+/// Lien d'accès à une salle de données : jeton conservé sous forme d'empreinte, expiration, révocation, journal.
+model LienSalleDonnees {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId        String?   @db.ObjectId
+  salleId          String    @db.ObjectId
+  destinataire     String
+  email            String?
+  jetonEmpreinte   String    @unique
+  expireLe         DateTime
+  revoqueLe        DateTime?
+  telechargement   Boolean   @default(true)
+  /// [{ le, action: OUVERTURE | TELECHARGEMENT, documentId, ip }] (200 derniers)
+  journal          Json?
+  derniereVisiteLe DateTime?
+  creeParId        String?   @db.ObjectId
+  createdAt        DateTime  @default(now())
+
+  @@map("liens_salle_donnees")
+  @@index([cabinetId, salleId])
 }

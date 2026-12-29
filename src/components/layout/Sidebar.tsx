@@ -72,7 +72,8 @@ import {
     GraduationCap,
     MonitorPlay,
     HeartHandshake,
-    Building2
+    Building2,
+    BellRing,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { hrefActif, libelleSection, ordonnerMenu, ordonnerSections, sousMenuPour, entreeSousMenuActive } from "@/lib/menu-sections";
@@ -170,6 +171,7 @@ const menuItemsBruts: MenuItem[] = [
 
     { header: "FISCALITÉ, PAIE & SOCIAL" },
     { icon: CalendarDays, label: "Fiscalité et simulations", href: "/fiscalite" },
+    { icon: BellRing, label: "Alertes loi de finances", href: "/fiscalite/alertes-loi-finances" },
     { icon: FileSpreadsheet, label: "Déclaration de TVA / IS", href: "/fiscalite/declaration-tva" },
     { icon: CalendarDays, label: "Calendrier fiscal du dossier", href: "/fiscalite/calendrier-dossier" },
     { icon: ShieldAlert, label: "Sentinelle fiscale", href: "/fiscalite/sentinelle" },
@@ -202,6 +204,7 @@ const menuItemsBruts: MenuItem[] = [
     { icon: BarChart3, label: "Benchmark sectoriel", href: "/cabinet/benchmark-sectoriel" },
     { icon: Rocket, label: "Études et business plans", href: "/conseil/projets" },
     { icon: Landmark, label: "Dossiers de crédit", href: "/conseil/credits" },
+    { icon: Landmark, label: "Accompagnement au financement", href: "/financement" },
     { icon: LineChart, label: "Prévisions à trois états", href: "/conseil/previsions" },
     { icon: Rocket, label: "Simulateur de business plan", href: "/strategy/business-plan" },
     { icon: TrendingUp, label: "Valorisation et cessions", href: "/investment" },

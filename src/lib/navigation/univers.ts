@@ -240,6 +240,9 @@ export const UNIVERS: Univers[] = [
           e("/fiscalite/optimization", "Pistes d'optimisation"),
           e("/analysis/tax-simulator", "Simulateur d'impôt"),
           e("/fiscalite/loi-finances", "Loi de finances", "Nouveautés fiscales et leur impact."),
+          e("/fiscalite/alertes-loi-finances", "Alertes loi de finances par dossier", "Les mesures nouvelles qui concernent chaque client."),
+          e("/fiscalite/code-investissements", "Code des investissements (Sénégal)", "Éligibilité d'un projet à l'agrément et pièces de la demande."),
+          e("/fiscalite/visa-etats-financiers", "Visa des états financiers (Côte d'Ivoire)", "Programme de contrôles, points relevés et attestation."),
           e("/fiscalite/comparateur-regional", "Comparaison entre pays", "Pression fiscale dans la région."),
           e("/strategy/fiscal-mirror", "Comparateur de régimes"),
         ],
@@ -612,6 +615,11 @@ export const UNIVERS: Univers[] = [
       {
         titre: "Financement",
         ecrans: [
+          e("/financement", "Accompagnement au financement", "Du bon guichet à la décision, et la préparation aux investisseurs."),
+          e("/financement/guichets", "Où déposer ce dossier ?", "Guichets adaptés au besoin du client, sourcés et datés."),
+          e("/financement/demandes", "Suivi des demandes de financement", "Banques, garanties, fonds : relances, décisions et levée de fonds."),
+          e("/financement/affacturage", "Affacturage", "Factures clients cessibles, contrats, cessions et écritures proposées."),
+          e("/financement/investisseurs", "Préparation aux investisseurs", "Diagnostic, salle de données partagée par lien, suivi de la levée."),
           e("/accompagnement", "Accompagnement des entreprises"),
           e("/accompagnement/financement-bancaire", "Dossier de crédit bancaire"),
           e("/accompagnement/comparateur-financement", "Comparateur de financements"),
