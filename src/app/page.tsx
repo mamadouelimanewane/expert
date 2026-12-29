@@ -7,6 +7,9 @@ import { UniversAccueil } from "@/components/home/UniversAccueil";
 import { AgentsAccueil } from "@/components/home/AgentsAccueil";
 import { ClientsOnglets } from "@/components/home/ClientsOnglets";
 import { FaqAccueil } from "@/components/home/FaqAccueil";
+import { BoutonDemonstration } from "@/components/home/BoutonDemonstration";
+import { FactureElectroniqueAccueil } from "@/components/home/FactureElectroniqueAccueil";
+import { TemoignagesAccueil } from "@/components/home/TemoignagesAccueil";
 import { NOMBRE_ECRANS_UNIVERS, PARCOURS, UNIVERS } from "@/lib/navigation/univers";
 import { TELEPHONE_AFFICHE, TELEPHONE_LIEN, WHATSAPP_LIEN } from "@/lib/contact";
 
@@ -19,6 +22,7 @@ const ecransArrondis = Math.floor(NOMBRE_ECRANS_UNIVERS / 10) * 10;
 
 const NAV = [
   { href: "#univers", label: "L'application" },
+  { href: "#facture-electronique", label: "Facture électronique" },
   { href: "#agents", label: "Agents IA" },
   { href: "#clients", label: "Vos clients" },
   { href: "#tarifs", label: "Tarifs" },
@@ -63,9 +67,10 @@ export default function HomePage() {
             <p className="mt-5 max-w-xl text-base leading-7 text-white/90 sm:text-lg">Tenue, clôture, fiscalité, paie, audit et conseil : tous vos dossiers, rangés par métier, avec des agents IA qui préparent le travail et vous laissent décider.</p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link href={ESSAI} className="inline-flex items-center gap-2 rounded-xl bg-[#a8e5b8] px-5 py-3.5 font-extrabold text-[#123321] shadow-lg hover:bg-[#c3f2ce]">Démarrer l&apos;essai gratuit <ArrowRight size={18} /></Link>
-              <a href="#apercu" className="inline-flex items-center gap-2 rounded-xl border border-white/55 bg-[#183a2b]/80 px-5 py-3.5 font-bold text-white hover:bg-[#24543c]">Voir l&apos;application <ChevronDown size={18} /></a>
+              <BoutonDemonstration className="inline-flex items-center gap-2 rounded-xl border border-white/55 bg-[#183a2b]/80 px-5 py-3.5 font-bold text-white hover:bg-[#24543c] disabled:opacity-70" libelle="Visiter la démonstration" />
+              <a href="#apercu" className="inline-flex items-center gap-1.5 px-2 py-3.5 text-sm font-bold text-white/90 underline-offset-4 hover:underline">Voir l&apos;application <ChevronDown size={16} /></a>
             </div>
-            <p className="mt-3 text-sm text-white/75">30 jours, toutes les fonctions, dans votre propre cabinet déjà rempli de dossiers d&apos;exemple. Sans moyen de paiement. Déjà client ? <Link href="/login" className="font-bold text-white underline underline-offset-2">Se connecter</Link></p>
+            <p className="mt-3 text-sm text-white/75">30 jours, toutes les fonctions, dans votre propre cabinet déjà rempli de dossiers d&apos;exemple. Sans moyen de paiement. Ou visitez tout de suite la démonstration, sans compte. Déjà client ? <Link href="/login" className="font-bold text-white underline underline-offset-2">Se connecter</Link></p>
           </div>
           <dl className="mt-10 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
             {[
@@ -106,8 +111,10 @@ export default function HomePage() {
       </section>
 
       <UniversAccueil />
+      <FactureElectroniqueAccueil />
       <AgentsAccueil />
       <ClientsOnglets />
+      <TemoignagesAccueil />
       <OffersSection accueil />
       <FaqAccueil />
 
@@ -115,7 +122,7 @@ export default function HomePage() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-5 py-12 sm:px-8">
           <div className="max-w-2xl">
             <h2 id="final-titre" className="text-2xl font-extrabold text-white sm:text-3xl">Essayez Cabinet 360 sur vos propres dossiers</h2>
-            <p className="mt-2 text-white/85">Sept jours pour découvrir les univers, les parcours guidés et les agents, avec l&apos;accompagnement de l&apos;Académie.</p>
+            <p className="mt-2 text-white/85">Trente jours pour découvrir les univers, les parcours guidés et les agents, avec l&apos;accompagnement de l&apos;Académie.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link href={ESSAI} className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3.5 font-extrabold text-[#006b42] hover:bg-[#e8f3eb]">Démarrer l&apos;essai gratuit <ArrowRight size={18} /></Link>

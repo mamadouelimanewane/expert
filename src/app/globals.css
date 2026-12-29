@@ -1860,3 +1860,9 @@ button[data-bientot]:disabled:hover { filter: none; }
   font-weight: 700 !important;
 }
 #contenu-app .font-black { font-weight: 800; }
+
+/* Mobile : les boutons flottants (démonstration, assistant, « + ») ne doivent rien masquer
+   en bas de page ; on réserve leur hauteur sous le contenu. */
+@media (max-width: 1023px) {
+  #contenu-app { padding-bottom: 6.5rem; }
+}

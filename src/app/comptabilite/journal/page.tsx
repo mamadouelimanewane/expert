@@ -356,10 +356,10 @@ export default function JournalComptablePage() {
             {etablissementsListe.some((x) => x.actif) && <label className="text-sm">Établissement<br /><select className={champ} value={etablissementSaisie} onChange={(e) => setEtablissementSaisie(e.target.value)}><option value="">Siège / non ventilé</option>{etablissementsListe.filter((x) => x.actif).map((x) => <option key={x.id} value={x.id}>{x.code} — {x.libelle}</option>)}</select></label>}
             <label className="text-sm">Date<br /><input type="date" className={champ} value={date} onChange={(e) => setDate(e.target.value)} /></label>
             <label className="text-sm">Pièce<br /><input className={champ} value={piece} onChange={(e) => setPiece(e.target.value)} placeholder="FA-0012" /></label>
-            <label className="text-sm flex-1 min-w-64">Libellé<br /><input className={`${champ} w-full`} value={libelle} onChange={(e) => setLibelle(e.target.value)} /></label>
+            <label className="text-sm flex-1 min-w-full sm:min-w-64">Libellé<br /><input className={`${champ} w-full`} value={libelle} onChange={(e) => setLibelle(e.target.value)} /></label>
           </div>
           <datalist id="plan-dossier">{planDossier.filter((c) => c.actif).map((c) => <option key={c.numero} value={c.numero}>{c.intitule}</option>)}</datalist>
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-sm">
             <thead><tr className="text-left text-slate-500"><th>Compte</th><th>Intitulé / tiers</th><th>Libellé de ligne</th><th className="text-right">Débit</th><th className="text-right">Crédit</th><th /></tr></thead>
             <tbody>
               {lignes.map((l, i) => (
@@ -413,7 +413,7 @@ export default function JournalComptablePage() {
               ))}
               <tr className="font-semibold"><td colSpan={3}><button className="text-emerald-700 text-xs" onClick={() => setLignes([...lignes, { ...vide(), debit: ecart < 0 ? -ecart : 0, credit: ecart > 0 ? ecart : 0 }])}>+ Ajouter une ligne (solde proposé)</button></td><td className="text-right">{fmt(totD)}</td><td className="text-right">{fmt(totC)}</td><td /></tr>
             </tbody>
-          </table>
+          </table></div>
           <p className={`text-sm ${ecart ? "text-red-700" : "text-emerald-700"}`}>{ecart ? `Écart débit − crédit : ${fmt(ecart)}` : "Écriture équilibrée."}</p>
           <div className="flex gap-2">
             <button className="px-3 py-2 rounded border border-slate-300 text-sm" onClick={() => enregistrer(false)}>Enregistrer en brouillon</button>
@@ -440,7 +440,7 @@ export default function JournalComptablePage() {
         </div>
       )}
       {clientId && onglet === "Écritures" && (
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-sm">
           <thead><tr className="text-left text-slate-500"><th>N°</th><th>Date</th><th>Pièce</th><th>Libellé</th><th>Comptes</th><th className="text-right">Montant</th><th>Statut</th><th /></tr></thead>
           <tbody>
             {ecritures.map((e) => (
@@ -465,7 +465,7 @@ export default function JournalComptablePage() {
               </td></tr>
             )}
           </tbody>
-        </table>
+        </table></div>
       )}
 
       {clientId && onglet === "Annexe & capitaux propres" && <OngletAnnexe clientId={clientId} exercice={exercice} signaler={setMessage} />}
@@ -506,7 +506,7 @@ export default function JournalComptablePage() {
             {selection.length >= 2 && <button className="px-3 py-1.5 rounded border border-amber-500 text-amber-700 text-sm" title="Lignes soldées en devise mais pas en FCFA : passe l'écart en 676 ou 776" onClick={() => lettrer("ecartChange")}>Écart de change au règlement</button>}
           </div>
           {grandLivre && (
-            <table className="w-full text-sm">
+            <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-sm">
               <thead><tr className="text-left text-slate-500"><th /><th>Date</th><th>Pièce</th><th>Compte</th><th>Libellé</th><th className="text-right">Débit</th><th className="text-right">Crédit</th><th className="text-right">Solde</th><th>Lettrage</th></tr></thead>
               <tbody>
                 {grandLivre.lignes.map((l) => (
@@ -519,7 +519,7 @@ export default function JournalComptablePage() {
                 ))}
                 {!grandLivre.lignes.length && <tr><td colSpan={9} className="text-slate-500 py-4">Aucun mouvement.</td></tr>}
               </tbody>
-            </table>
+            </table></div>
           )}
           <p className="text-xs text-slate-500">Le lettrage porte sur des lignes validées d&apos;un même compte dont le total débit égale le total crédit. Le lettrage partiel (code en minuscules) rapproche un règlement partiel de sa facture sans les solder.</p>
         </div>
@@ -528,13 +528,13 @@ export default function JournalComptablePage() {
       {clientId && onglet === "Balance" && bal && (
         <div className="space-y-2">
           <label className="text-sm"><input type="checkbox" checked={brouillard} onChange={(e) => setBrouillard(e.target.checked)} /> Inclure les brouillons (balance provisoire)</label>
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-sm">
             <thead><tr className="text-left text-slate-500"><th>Compte</th><th>Intitulé</th><th className="text-right">Débit</th><th className="text-right">Crédit</th><th className="text-right">Solde débiteur</th><th className="text-right">Solde créditeur</th></tr></thead>
             <tbody>
               {bal.lignes.map((l) => <tr key={l.compte} className="border-t border-slate-100"><td><button className="underline" onClick={() => { setCompteGL(l.compte); setOnglet("Grand livre & lettrage"); void chargerEtats(l.compte); }}>{l.compte}</button></td><td>{l.intitule}</td><td className="text-right">{fmt(l.debit)}</td><td className="text-right">{fmt(l.credit)}</td><td className="text-right">{fmt(l.soldeDebiteur)}</td><td className="text-right">{fmt(l.soldeCrediteur)}</td></tr>)}
               <tr className="font-semibold border-t-2 border-slate-300"><td colSpan={2}>Totaux</td><td className="text-right">{fmt(bal.totaux.debit)}</td><td className="text-right">{fmt(bal.totaux.credit)}</td><td className="text-right">{fmt(bal.totaux.soldeDebiteur)}</td><td className="text-right">{fmt(bal.totaux.soldeCrediteur)}</td></tr>
             </tbody>
-          </table>
+          </table></div>
           <a className="inline-block text-sm underline text-emerald-700" href={`/comptabilite/liasse-fiscale?clientId=${clientId}&periode=${exercice}-12`}>Produire le bilan, le compte de résultat et la liasse SYSCOHADA de l&apos;exercice {exercice}</a>
           <a className="ml-4 inline-block text-sm underline text-emerald-700" href={`/comptabilite/export-liasse?clientId=${clientId}&exercice=${exercice}`}>Exporter la liasse contrôlée (Excel, PDF)</a>
           {resultat !== null && <p className="text-sm">Résultat de l&apos;exercice (classes 6 à 8) : <strong>{fmt(resultat) || "0"} FCFA</strong> {resultat >= 0 ? "(bénéfice)" : "(perte)"}</p>}

@@ -245,7 +245,7 @@ const ESSENTIELS: { icon: React.ComponentType<{ className?: string }>; label: st
     { icon: ArrowRightLeft, label: "Banque", href: "/banking" },
     { icon: RefreshCw, label: "Production et révision", href: "/comptabilite/production" },
     { icon: ClipboardCheck, label: "Clôture", href: "/comptabilite/cloture-mensuelle" },
-    { icon: FileSpreadsheet, label: "Fiscalité et TVA", href: "/fiscalite/declaration-tva" },
+    { icon: FileSpreadsheet, label: "Fiscalité et TVA", href: "/fiscalite" },
     { icon: Calculator, label: "Paie", href: "/payroll" },
     { icon: Briefcase, label: "Missions", href: "/missions" },
     { icon: Receipt, label: "Honoraires", href: "/billing" },
