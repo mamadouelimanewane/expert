@@ -1417,6 +1417,16 @@ html, body {
      colonne au-delà de l'écran (dashboard TPE, barre de saisie Nexus-Go). */
   .grid > :where(*),
   .flex > :where(:not(.shrink-0, .flex-none, .flex-shrink-0, .whitespace-nowrap)) { min-width: 0; }
+  /* …sauf quand une largeur minimale est demandée explicitement (min-w-40, min-w-64…) : c'est ce qui fait
+     passer un champ à la ligne au lieu de l'écraser. Plafonnée à la largeur disponible pour ne rien déborder. */
+  .flex > .min-w-36 { min-width: min(9rem, 100%); }
+  .flex > .min-w-40 { min-width: min(10rem, 100%); }
+  .flex > .min-w-48 { min-width: min(12rem, 100%); }
+  .flex > .min-w-56 { min-width: min(14rem, 100%); }
+  .flex > .min-w-60 { min-width: min(15rem, 100%); }
+  .flex > .min-w-64 { min-width: min(16rem, 100%); }
+  .flex > .min-w-72 { min-width: min(18rem, 100%); }
+  .flex > .min-w-full { min-width: 100%; }
   /* En colonne (flex-col), un enfant non étiré prend sa largeur de contenu :
      une barre d'onglets défilante débordait de l'en-tête (Paramètres admin,
      planning de production). */
