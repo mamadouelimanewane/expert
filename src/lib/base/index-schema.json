@@ -2117,5 +2117,55 @@
    "salleId"
   ],
   "unique": false
+ },
+ {
+  "collection": "dossiers_cac",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "exercice"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "systemes_qualite",
+  "champs": [
+   "cabinetId",
+   "annee"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "declarations_independance",
+  "champs": [
+   "cabinetId",
+   "annee"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "declarations_independance",
+  "champs": [
+   "cabinetId",
+   "userId",
+   "annee"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "procedures_alerte",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "revelations_faits",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
  }
 ]

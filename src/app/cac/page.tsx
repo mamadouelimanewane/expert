@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Loader2, Plus, ShieldCheck, Radar, Calculator, AlertTriangle, Download, X, CalendarClock } from "lucide-react";
 import { toast } from "@/lib/toast";
@@ -21,6 +22,9 @@ export default function CacPage() {
       <div>
         <h2 className="page-title">Commissariat aux comptes</h2>
         <p className="page-subtitle">Mandats et échéances, sociétés tenues de nommer un commissaire aux comptes, seuils de signification et échantillonnage.</p>
+        <nav aria-label="Outils du commissariat aux comptes" className="mt-3 flex flex-wrap gap-2 text-sm">
+          {([["/cac/dossiers", "Dossiers annuels"], ["/cac/qualite", "Gestion de la qualité (ISQM 1)"], ["/cac/independance", "Indépendance"], ["/cac/calendrier", "Calendrier légal"], ["/cac/alerte", "Procédure d'alerte"], ["/cac/revelations", "Faits délictueux"]] as const).map(([href, l]) => <Link key={href} href={href} className="rounded-full border border-border px-3 py-1 hover:border-primary hover:text-primary">{l}</Link>)}
+        </nav>
       </div>
       <div className="flex gap-1 border-b border-border">
         {([["portefeuille", "Portefeuille de mandats", ShieldCheck], ["detecteur", "Détecteur de mandats", Radar], ["outils", "Seuils et échantillonnage", Calculator]] as const).map(([k, l, I]) => (

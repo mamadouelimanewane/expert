@@ -90,7 +90,9 @@ export function echeancesMandat(m: Mandat, aujourdHui: Date) {
   const exercices = Array.from({ length: Math.max(1, Math.min(m.nbExercices, 12)) }, (_, i) => {
     const annee = m.premierExercice + i;
     const cloture = new Date(Date.UTC(annee, m.moisCloture - 1, m.jourCloture));
-    const ag = new Date(Date.UTC(annee, m.moisCloture - 1 + 6, m.jourCloture));
+    // Six mois après la clôture, borné à la fin du mois (31 décembre → 30 juin, et non 1er juillet).
+    const ag = new Date(Date.UTC(annee, m.moisCloture - 1 + 6, 1));
+    ag.setUTCDate(Math.min(m.jourCloture, new Date(Date.UTC(annee, m.moisCloture - 1 + 7, 0)).getUTCDate()));
     const rapports = new Date(ag.getTime() - 15 * 86_400_000);
     const statut = aujourdHui > ag ? "PASSE" : aujourdHui > cloture ? "EN_COURS" : "A_VENIR";
     return { exercice: annee, cloture, rapports, ag, statut, dernier: i === m.nbExercices - 1 };

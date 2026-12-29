@@ -185,6 +185,8 @@ const menuItemsBruts: MenuItem[] = [
     { header: "AUDIT & COMMISSARIAT AUX COMPTES" },
     { icon: ShieldAlert, label: "Audit du fichier des écritures", href: "/audit" },
     { icon: ShieldCheck, label: "Commissariat aux comptes", href: "/cac" },
+    { icon: ShieldCheck, label: "Dossiers annuels CAC", href: "/cac/dossiers" },
+    { icon: ShieldCheck, label: "Gestion de la qualité", href: "/cac/qualite" },
     { icon: ShieldCheck, label: "Audit légal assisté", href: "/audit-legal" },
     { icon: Radar, label: "Score de risque des écritures", href: "/audit/score-risque" },
     { icon: MailCheck, label: "Confirmations externes", href: "/audit/circularisation" },

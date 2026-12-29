@@ -5253,3 +5253,113 @@ model LienSalleDonnees {
   @@map("liens_salle_donnees")
   @@index([cabinetId, salleId])
 }
+
+// ============================================
+// COMMISSARIAT AUX COMPTES : DOSSIER ANNUEL, QUALITÉ, INDÉPENDANCE, OBLIGATIONS LÉGALES
+// ============================================
+
+/// Dossier annuel d'un mandat de commissariat aux comptes : sections ISA (continuité, fraude, risques, estimations,
+/// parties liées, procédures analytiques, événements postérieurs, déclarations écrites, lettre de recommandations,
+/// revue de qualité de la mission). Structure des sections : src/lib/cac/dossier-config.ts
+model DossierCac {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String   @db.ObjectId
+  mandatId  String?  @db.ObjectId
+  exercice  Int
+  /// { CLE_SECTION: { etats: { cle: { etat, note } }, lignes: [...], champs: { ... } } }
+  sections  Json?
+  /// EN_COURS | REVUE | TERMINE
+  statut    String   @default("EN_COURS")
+  creeParId String?  @db.ObjectId
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("dossiers_cac")
+  @@index([cabinetId, clientId, exercice])
+}
+
+/// Système de gestion de la qualité du cabinet (ISQM 1) pour une année : risques et réponses par composante,
+/// surveillance, déficiences et évaluation annuelle. Structure : src/lib/cac/qualite.ts
+model SystemeQualite {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId    String?  @db.ObjectId
+  annee        Int
+  composantes  Json?
+  surveillance Json?
+  deficiences  Json?
+  evaluation   Json?
+  majParId     String?  @db.ObjectId
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("systemes_qualite")
+  @@index([cabinetId, annee])
+}
+
+/// Déclaration annuelle d'indépendance d'un membre du cabinet.
+model DeclarationIndependance {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?   @db.ObjectId
+  userId    String    @db.ObjectId
+  annee     Int
+  /// { cle: { reponse: "OUI" | "NON", precision } }
+  reponses  Json
+  /// Clients pour lesquels un lien est déclaré : [{ clientId, nature }]
+  liens     Json?
+  signeeLe  DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("declarations_independance")
+  @@index([cabinetId, annee])
+  @@index([cabinetId, userId, annee])
+}
+
+/// Procédure d'alerte du commissaire aux comptes (AUSCGIE, art. 150 et suivants) : étapes, courriers, délais.
+model ProcedureAlerte {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?   @db.ObjectId
+  clientId    String    @db.ObjectId
+  mandatId    String?   @db.ObjectId
+  /// SA (sociétés anonymes et SAS) | AUTRE (SARL et autres sociétés)
+  regime      String
+  motif       String
+  /// [{ cle, faiteLe, note }]
+  etapes      Json?
+  /// EN_COURS | INTERROMPUE | CLOTUREE
+  statut      String    @default("EN_COURS")
+  ouverteLe   DateTime  @default(now())
+  clotureeLe  DateTime?
+  creeParId   String?   @db.ObjectId
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("procedures_alerte")
+  @@index([cabinetId, clientId])
+}
+
+/// Registre confidentiel des faits susceptibles d'être révélés au ministère public (AUSCGIE, art. 716).
+model RevelationFait {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId    String?   @db.ObjectId
+  clientId     String    @db.ObjectId
+  mandatId     String?   @db.ObjectId
+  decouvertLe  DateTime
+  faits        String
+  qualification String?
+  /// Analyse : { cle: "OUI" | "NON" }
+  analyse      Json?
+  /// A_ANALYSER | A_REVELER | NON_REVELE | REVELE
+  statut       String    @default("A_ANALYSER")
+  motifDecision String?
+  destinataire String?
+  revelLe      DateTime?
+  reference    String?
+  creeParId    String?   @db.ObjectId
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@map("revelations_faits")
+  @@index([cabinetId, clientId])
+}

@@ -33,8 +33,8 @@ describe("CAC — mandats et seuils", () => {
   it("échéances : AG à 6 mois, rapports 15 jours avant, renouvellement", () => {
     const e = echeancesMandat({ premierExercice: 2025, nbExercices: 3, moisCloture: 12, jourCloture: 31 }, new Date("2026-12-17T00:00:00Z"));
     expect(e.exercices.map((x) => x.statut)).toEqual(["PASSE", "A_VENIR", "A_VENIR"]);
-    expect(e.exercices[0].ag.toISOString().slice(0, 10)).toBe("2026-07-01");
-    expect(e.exercices[0].rapports.toISOString().slice(0, 10)).toBe("2026-06-16");
+    expect(e.exercices[0].ag.toISOString().slice(0, 10)).toBe("2026-06-30");
+    expect(e.exercices[0].rapports.toISOString().slice(0, 10)).toBe("2026-06-15");
     expect(e.renouvellementAPreparer).toBe(false);
     expect(echeancesMandat({ premierExercice: 2021, nbExercices: 6, moisCloture: 12, jourCloture: 31 }, new Date("2026-12-17T00:00:00Z")).renouvellementAPreparer).toBe(true);
   });
