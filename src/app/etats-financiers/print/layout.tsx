@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { Suspense } from 'react';
+import { ChoixLangueEtats } from '@/components/etats-financiers/print/ChoixLangueEtats';
 
 export default function PrintLayout({
     children,
@@ -24,6 +25,7 @@ export default function PrintLayout({
         }
       `}</style>
             <div className="mx-auto max-w-[210mm] min-h-[297mm] p-[5mm] print:p-0">
+                <Suspense fallback={null}><ChoixLangueEtats /></Suspense>
                 {children}
             </div>
         </div>

@@ -2,6 +2,7 @@
 
 import { Logo } from "@/components/marque/Logo";
 import { ecrirePresentation, filtrerPresentation, lirePresentation } from "@/lib/presentation";
+import { SelecteurLangue, useLangue } from "@/components/i18n/useLangue";
 import React from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -265,6 +266,7 @@ const ESSENTIELS: { icon: React.ComponentType<{ className?: string }>; label: st
 
 export function Sidebar() {
     const pathname = usePathname();
+    const { t } = useLangue();
     const searchParams = useSearchParams();
     const requestedWorkspace = searchParams.get("espace");
     const [rememberedWorkspace, setRememberedWorkspace] = useState<string | null>(null);
@@ -351,7 +353,7 @@ export function Sidebar() {
             {sousMenu.entrees.map((e) => (
                 <Link key={e.href} href={e.href} role="listitem" aria-current={e.href === sousActif ? "page" : undefined}
                     className={cn("sidebar-sublink block px-3 py-1.5 rounded-md text-[11px] transition-colors", e.href === sousActif && "active")}>
-                    {e.label}
+                    {t(e.label)}
                 </Link>
             ))}
         </div>
@@ -424,7 +426,7 @@ export function Sidebar() {
                             type="search"
                             value={filter}
                             onChange={(e) => setFilter(e.target.value)}
-                            placeholder="Filtrer le menu…"
+                            placeholder={t("Filtrer le menu…")}
                             aria-label="Filtrer les modules ou chercher des dossiers"
                             className="w-full pl-8 pr-3 py-2 rounded-lg text-xs bg-muted/40 border border-border/60 text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-background outline-none transition-colors"
                         />
@@ -456,27 +458,27 @@ export function Sidebar() {
                     )}
                     {!filter.trim() && <div className="mb-3 space-y-0.5" aria-label="Menu essentiel">
                         {ESSENTIELS.map((e) => { const Icon = e.icon; const actif = e.href === "/bi" ? pathname === "/bi" : pathname === e.href || pathname.startsWith(e.href + "/");
-                            return <Link key={e.href} href={e.href} aria-current={actif ? "page" : undefined} className={cn("sidebar-link", actif && "active")}><Icon className="h-4 w-4 shrink-0" /><span>{e.label}</span></Link>; })}
+                            return <Link key={e.href} href={e.href} aria-current={actif ? "page" : undefined} className={cn("sidebar-link", actif && "active")}><Icon className="h-4 w-4 shrink-0" /><span>{t(e.label)}</span></Link>; })}
                     </div>}
-                    {sectionsRole && <label className="mb-2 flex cursor-pointer items-center gap-2 px-3 text-xs text-muted-foreground"><input type="checkbox" className="accent-[#0b5e3c]" checked={modeRole} onChange={(e) => { setModeRole(e.target.checked); ecrireModeRole(e.target.checked); }} /> Menu de mon rôle</label>}
+                    {sectionsRole && <label className="mb-2 flex cursor-pointer items-center gap-2 px-3 text-xs text-muted-foreground"><input type="checkbox" className="accent-[#0b5e3c]" checked={modeRole} onChange={(e) => { setModeRole(e.target.checked); ecrireModeRole(e.target.checked); }} /> {t("Menu de mon rôle")}</label>}
                     {entreesFavoris.length > 0 && !filter.trim() && <div className="mb-2 rounded-xl" aria-label="Favoris">
-                        <p className="px-3 py-1.5 text-xs font-bold text-muted-foreground">Favoris</p>
-                        {entreesFavoris.map((item) => { const Icon = item.icon!; return <Link key={item.href} href={item.href!} aria-current={item.href === activeHref ? "page" : undefined} className={cn("sidebar-link", item.href === activeHref && "active")}><Icon className="h-4 w-4 shrink-0" /><span className="text-[13px] font-medium">{item.label}</span></Link>; })}
+                        <p className="px-3 py-1.5 text-xs font-bold text-muted-foreground">{t("Favoris")}</p>
+                        {entreesFavoris.map((item) => { const Icon = item.icon!; return <Link key={item.href} href={item.href!} aria-current={item.href === activeHref ? "page" : undefined} className={cn("sidebar-link", item.href === activeHref && "active")}><Icon className="h-4 w-4 shrink-0" /><span className="text-[13px] font-medium">{t(item.label!)}</span></Link>; })}
                     </div>}
                     <details open={Boolean(filter.trim()) || (!ESSENTIELS.some((e) => e.href !== "/bi" && (pathname === e.href || pathname.startsWith(e.href + "/"))) && pathname !== "/bi")} className="group/tous border-t border-border/20 pt-2">
                     <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2 text-xs font-bold text-muted-foreground hover:bg-muted/50">
-                        Tous les modules
+                        {t("Tous les modules")}
                         <span aria-hidden="true" className="text-base leading-none transition-transform group-open/tous:rotate-90">›</span>
                     </summary>
                     <div className="space-y-0.5 pb-2">
-                        <Link href="/univers" className={cn("sidebar-link", pathname.startsWith("/univers") && "active")}><Layers className="h-4 w-4 shrink-0" /><span>Univers et modules</span></Link>
-                        <Link href="/parcours" className={cn("sidebar-link", pathname === "/parcours" && "active")}><ListChecks className="h-4 w-4 shrink-0" /><span>Parcours guidés</span></Link>
-                        <Link href="/aide" className={cn("sidebar-link", pathname === "/aide" && "active")}><BookOpen className="h-4 w-4 shrink-0" /><span>Comment faire… ?</span></Link>
+                        <Link href="/univers" className={cn("sidebar-link", pathname.startsWith("/univers") && "active")}><Layers className="h-4 w-4 shrink-0" /><span>{t("Univers et modules")}</span></Link>
+                        <Link href="/parcours" className={cn("sidebar-link", pathname === "/parcours" && "active")}><ListChecks className="h-4 w-4 shrink-0" /><span>{t("Parcours guidés")}</span></Link>
+                        <Link href="/aide" className={cn("sidebar-link", pathname === "/aide" && "active")}><BookOpen className="h-4 w-4 shrink-0" /><span>{t("Comment faire… ?")}</span></Link>
                     </div>
                     {sections.map(([header, ...items]) => (
                         <details key={header.header} open={Boolean(filter.trim()) || header === enTeteActif} className="group rounded-xl">
                             <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2.5 text-xs font-bold text-muted-foreground hover:bg-muted/50 hover:text-foreground">
-                                {libelleSection(header.header ?? "")}
+                                {t(libelleSection(header.header ?? ""))}
                                 <span aria-hidden="true" className="text-base leading-none transition-transform group-open:rotate-90">›</span>
                             </summary>
                             <div className="space-y-1 pb-2 pl-2">
@@ -489,7 +491,7 @@ export function Sidebar() {
                                         <Link href={item.href!} aria-current={isActive && !sousActif ? "page" : undefined}
                                             className={cn("sidebar-link pr-8", isActive && "active")}>
                                             <Icon className="h-4 w-4 shrink-0" />
-                                            <span className="text-[13px] font-medium">{item.label}</span>
+                                            <span className="text-[13px] font-medium">{t(item.label!)}</span>
                                         </Link>
                                         <button type="button" onClick={() => setFavoris(basculerFavori(favoris, item.href!))} aria-label={favoris.includes(item.href!) ? `Retirer ${item.label} des favoris` : `Ajouter ${item.label} aux favoris`} aria-pressed={favoris.includes(item.href!)}
                                             className={cn("absolute right-1 top-1/2 -translate-y-1/2 rounded p-1 text-xs", favoris.includes(item.href!) ? "text-amber-500" : "text-muted-foreground opacity-0 group-hover/fav:opacity-100 focus:opacity-100")}>★</button>
@@ -562,12 +564,13 @@ export function Sidebar() {
                             <button
                                 onClick={() => signOut({ callbackUrl: "/login" })}
                                 className="p-1.5 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors"
-                                title="Déconnexion"
+                                title={t("Déconnexion")}
                             >
                                 <LogOut className="w-4 h-4" />
                             </button>
                         </div>
                     </div>
+                    <SelecteurLangue className="mt-2 px-1" />
                 </div>
             </aside>
 

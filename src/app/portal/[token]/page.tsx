@@ -14,6 +14,8 @@ import { enAttente, envoyerPiece, viderFile } from "@/lib/portail/envoi-photo";
 import { TableauBordPortail } from "@/components/portail/TableauBordPortail";
 import { RendezVousPortail } from "@/components/portail/RendezVousPortail";
 import { PlanActionsPortail } from "@/components/portail/PlanActionsPortail";
+import { SelecteurLangue } from "@/components/i18n/useLangue";
+import { langueDuCookie, traduire, type Langue } from "@/lib/i18n/langues";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Portail client par segment (TPE, PME, grande entreprise).
@@ -56,6 +58,8 @@ export default function PortailClient() {
   const [demandesAFaire, setDemandesAFaire] = useState(0);
   const [facturesAPayer, setFacturesAPayer] = useState(0);
   const [rdvVisible, setRdvVisible] = useState(false);
+  const [langue, setLangue] = useState<Langue>("fr");
+  useEffect(() => { setLangue(langueDuCookie(document.cookie)); }, []);
   const [actionsVisibles, setActionsVisibles] = useState(0);
 
   const charger = useCallback(() => {
@@ -86,6 +90,7 @@ export default function PortailClient() {
   const { client, portail, piecesDemandees } = d;
   const m = new Set(portail.modules);
   const L = portail.libelles;
+  const t = (x: string) => traduire(x, langue);
   const accent = ACCENT[portail.segment];
   const nom = client.companyName || `${client.firstName ?? ""} ${client.lastName ?? ""}`.trim() || "Client";
   const tpe = portail.segment === "TPE";
@@ -128,7 +133,7 @@ export default function PortailClient() {
           <button key={o.id} onClick={() => setOnglet(o.id)}
             className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold border ${onglet === o.id ? "text-[#FFFFFF] border-transparent" : "bg-[#FFFFFF] text-[#334155] border-[#E2E8F0]"}`}
             style={onglet === o.id ? { background: accent } : undefined}>
-            <o.icone className="w-4 h-4" />{o.libelle}
+            <o.icone className="w-4 h-4" />{t(o.libelle)}
             {!!o.badge && <span className="ml-1 rounded-full bg-[#F59E0B] px-1.5 text-[11px] font-bold text-[#FFFFFF]">{o.badge}</span>}
           </button>
         ))}
@@ -152,7 +157,7 @@ export default function PortailClient() {
       </main>
 
       <footer className="border-t border-[#E2E8F0] py-5 text-center text-[11px] text-[#64748B]">
-        <Shield className="inline w-3 h-3 mr-1" />Accès personnel et confidentiel — ne transmettez pas ce lien. Cabinet 360.
+        <Shield className="inline w-3 h-3 mr-1" />{t("Accès personnel et confidentiel — ne transmettez pas ce lien. Cabinet 360.")}<span className="ml-3 inline-block align-middle"><SelecteurLangue /></span>
       </footer>
     </div>
   );

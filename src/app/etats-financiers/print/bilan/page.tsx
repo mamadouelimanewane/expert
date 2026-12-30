@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { LiasseHeader, LiasseClientInfo } from '@/components/etats-financiers/print/LiasseHeader';
 import { clsx } from 'clsx';
+import { libelleAffiche } from '@/lib/i18n/etats-financiers';
 import { LoadingState } from "@/components/ui/LoadingState";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -71,7 +72,7 @@ function PrintBilanInner() {
                     {bilanActif.map((row, idx) => (
                         <tr key={idx} className={row.isTotal ? "font-bold bg-slate-50" : ""}>
                             <td className="border border-black px-1 py-1 text-center font-mono">{row.code}</td>
-                            <td className="border border-black px-2 py-1">{row.label.toUpperCase()}</td>
+                            <td className="border border-black px-2 py-1">{libelleAffiche(row.code, row.label, searchParams.get("langue"), searchParams.get("bilingue") === "1").toUpperCase()}</td>
                             <td className="border border-black px-2 py-1 text-right font-mono">{(row.brutN || 0).toLocaleString('fr-FR', { maximumFractionDigits: 0 })}</td>
                             <td className="border border-black px-2 py-1 text-right font-mono">{(row.amortN || 0).toLocaleString('fr-FR', { maximumFractionDigits: 0 })}</td>
                             <td className={clsx("border border-black px-2 py-1 text-right font-mono", row.isTotal ? "bg-slate-200" : "")}>{(row.netN || 0).toLocaleString('fr-FR', { maximumFractionDigits: 0 })}</td>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Route, Search, X } from "lucide-react";
 import { FAMILLES, NOMBRE_ECRANS_UNIVERS, PARCOURS, UNIVERS, chercherEcrans, ecranUnivers, nombreEcrans, universParId } from "@/lib/navigation/univers";
 import { IconeUnivers } from "./IconeUnivers";
+import { useLangue } from "@/components/i18n/useLangue";
 import { demarrerParcours } from "./parcours-actif";
 
 /**
@@ -14,6 +15,7 @@ import { demarrerParcours } from "./parcours-actif";
  * - les univers, du cœur de métier aux paramètres, avec leurs écrans essentiels.
  */
 export function CentreUnivers({ variante = "complet" }: { variante?: "accueil" | "complet" }) {
+  const { t } = useLangue();
   const [q, setQ] = useState("");
   const resultats = useMemo(() => chercherEcrans(q, 14), [q]);
   const parcoursAffiches = variante === "accueil" ? PARCOURS.slice(0, 6) : PARCOURS;
@@ -50,7 +52,7 @@ export function CentreUnivers({ variante = "complet" }: { variante?: "accueil" |
                         <IconeUnivers nom={u.icone} couleur={u.couleur} taille={16} />
                         <span className="min-w-0">
                           <span className="block text-sm font-semibold">{r.label}</span>
-                          <span className="block truncate text-xs text-muted-foreground">{u.titre} › {r.groupe}{r.desc ? ` — ${r.desc}` : ""}</span>
+                          <span className="block truncate text-xs text-muted-foreground">{t(u.titre)} › {t(r.groupe)}{r.desc ? ` — ${r.desc}` : ""}</span>
                         </span>
                       </Link>
                     </li>); })}
@@ -84,7 +86,7 @@ export function CentreUnivers({ variante = "complet" }: { variante?: "accueil" |
         const univers = UNIVERS.filter((u) => u.famille === f.id);
         return (
           <section key={f.id} aria-labelledby={`famille-${f.id}`}>
-            <h2 id={`famille-${f.id}`} className="text-xl font-bold">{f.titre}</h2>
+            <h2 id={`famille-${f.id}`} className="text-xl font-bold">{t(f.titre)}</h2>
             <p className="mb-3 text-sm text-muted-foreground">{f.sousTitre}</p>
             <div className={f.id === "coeur" ? "grid gap-4 md:grid-cols-2 xl:grid-cols-3" : "grid gap-4 md:grid-cols-2 xl:grid-cols-4"}>
               {univers.map((u) => (
@@ -92,13 +94,13 @@ export function CentreUnivers({ variante = "complet" }: { variante?: "accueil" |
                   <Link href={`/univers/${u.id}`} className="group flex items-start gap-3">
                     <IconeUnivers nom={u.icone} couleur={u.couleur} />
                     <span className="min-w-0">
-                      <span className="block text-base font-bold leading-snug group-hover:underline">{u.titre}</span>
+                      <span className="block text-base font-bold leading-snug group-hover:underline">{t(u.titre)}</span>
                       <span className="mt-0.5 block text-xs text-muted-foreground">{u.accroche}</span>
                     </span>
                   </Link>
                   <ul className="mt-3 flex-1 space-y-0.5">
                     {u.essentiels.slice(0, f.id === "coeur" ? 5 : 4).map((h) => { const x = ecranUnivers(h); return x && (
-                      <li key={h}><Link href={h} className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-muted/60"><span className="truncate">{x.label}</span><ArrowRight size={14} className="shrink-0 text-muted-foreground" /></Link></li>); })}
+                      <li key={h}><Link href={h} className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-muted/60"><span className="truncate">{t(x.label)}</span><ArrowRight size={14} className="shrink-0 text-muted-foreground" /></Link></li>); })}
                   </ul>
                   <Link href={`/univers/${u.id}`} className="mt-3 inline-flex items-center gap-1 text-sm font-bold" style={{ color: u.couleur }}>
                     Voir les {nombreEcrans(u)} écrans <ArrowRight size={15} />

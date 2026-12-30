@@ -1,4 +1,5 @@
 "use client";
+import { SelecteurLangue, useLangue } from "@/components/i18n/useLangue";
 
 import { useState, Suspense } from "react";
 import { signIn } from "next-auth/react";
@@ -9,6 +10,7 @@ import { Logo } from "@/components/marque/Logo";
 import { PHASE_TEST } from "@/lib/phase-test";
 
 function LoginContent() {
+    const { t } = useLangue();
     const router = useRouter();
     const searchParams = useSearchParams();
     const demoUnavailable = searchParams.get("demo") === "1";
@@ -107,7 +109,7 @@ function LoginContent() {
                 {/* En-tête marque */}
                 <div style={{ textAlign: "center", marginBottom: "2rem" }}>
                     <h1 style={{ margin: "0 0 0.5rem", display: "flex", justifyContent: "center" }}><Logo taille="lg" /></h1>
-                    <p style={{ color: "#64748b", margin: 0, fontSize: "0.9rem" }}>Le logiciel des cabinets d&apos;expertise comptable de l&apos;espace OHADA</p>
+                    <p style={{ color: "#64748b", margin: 0, fontSize: "0.9rem" }}>{t("Le logiciel des cabinets d'expertise comptable de l'espace OHADA")}</p>
                 </div>
 
                 {demoUnavailable && (
@@ -169,7 +171,7 @@ function LoginContent() {
                     <div style={{ marginBottom: "1.25rem" }}>
                         <label style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "0.5rem", fontWeight: 500, fontSize: "0.875rem" }}>
                             <Mail size={16} style={{ color: "#006B3F" }} />
-                            Adresse e-mail
+                            {t("Adresse e-mail")}
                         </label>
                         <input
                             type="email"
@@ -189,7 +191,7 @@ function LoginContent() {
                     <div style={{ marginBottom: "1.75rem" }}>
                         <label style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "0.5rem", fontWeight: 500, fontSize: "0.875rem" }}>
                             <Lock size={16} style={{ color: "#006B3F" }} />
-                            Mot de passe
+                            {t("Mot de passe")}
                         </label>
                         <div style={{ position: "relative" }}>
                             <input
@@ -260,25 +262,25 @@ function LoginContent() {
                         }}
                     >
                         {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                        {isLoading ? "Connexion…" : "Se connecter"}
+                        {isLoading ? "Connexion…" : t("Se connecter")}
                     </button>
                 </form>
 
                 <div style={{ marginTop: "1rem", textAlign: "center" }}>
                     <Link href="/mot-de-passe-oublie" style={{ fontSize: "0.875rem", color: "#006B3F", fontWeight: 600 }}>
-                        Mot de passe oublié ?
+                        {t("Mot de passe oublié ?")}
                     </Link>
                 </div>
 
                 {/* Pas encore de compte : son propre cabinet d'essai, ou la visite de la démonstration partagée */}
                 <div style={{ marginTop: "1.5rem", paddingTop: "1.25rem", borderTop: "1px solid #e2e8f0", textAlign: "center" }}>
-                    <p style={{ margin: "0 0 0.75rem", fontSize: "0.875rem", color: "#475569" }}>Pas encore de compte ?</p>
+                    <p style={{ margin: "0 0 0.75rem", fontSize: "0.875rem", color: "#475569" }}>{t("Pas encore de compte ?")}</p>
                     <Link href="/abonnement#demande" style={{ display: "block", padding: "0.7rem 1rem", borderRadius: "10px", border: "1px solid #006B3F", color: "#006B3F", fontWeight: 700, fontSize: "0.9rem", textDecoration: "none" }}>
-                        Ouvrir mon cabinet d&apos;essai gratuit, 30 jours
+                        {t("Ouvrir mon cabinet d'essai gratuit, 30 jours")}
                     </Link>
                     {PHASE_TEST && (
                         <button type="button" disabled={isLoading} onClick={visiterDemonstration} style={{ marginTop: "0.6rem", background: "none", border: "none", color: "#006B3F", fontWeight: 600, fontSize: "0.85rem", cursor: "pointer", textDecoration: "underline" }}>
-                            Visiter la démonstration sans compte
+                            {t("Visiter la démonstration sans compte")}
                         </button>
                     )}
                 </div>
@@ -286,8 +288,9 @@ function LoginContent() {
                 {/* Lien vers landing */}
                 <div style={{ marginTop: "1rem", textAlign: "center" }}>
                     <Link href="/" style={{ fontSize: "0.8rem", color: "#64748b", textDecoration: "none", fontWeight: 600 }}>
-                        ← Retour au site Cabinet 360
+                        {t("← Retour au site Cabinet 360")}
                     </Link>
+                    <div style={{ display: "flex", justifyContent: "center", marginTop: "0.5rem" }}><SelecteurLangue /></div>
                 </div>
 
                 {/* Badge sécurité */}

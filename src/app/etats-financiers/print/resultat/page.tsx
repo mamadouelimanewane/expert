@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { LiasseHeader, LiasseClientInfo } from '@/components/etats-financiers/print/LiasseHeader';
 import { clsx } from 'clsx';
+import { libelleAffiche } from '@/lib/i18n/etats-financiers';
 import { LoadingState } from "@/components/ui/LoadingState";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -75,7 +76,7 @@ function PrintResultatInner() {
                         )}>
                             <td className="border border-black px-1 py-1 text-center font-mono">{row.code}</td>
                             <td className="border border-black px-2 py-1">
-                                {row.isTotal ? row.label.toUpperCase() : row.label}
+                                {(row.isTotal ? (x: string) => x.toUpperCase() : (x: string) => x)(libelleAffiche(row.code, row.label, searchParams.get("langue"), searchParams.get("bilingue") === "1"))}
                             </td>
                             <td className="border border-black px-2 py-1 text-right font-mono">
                                 {Math.abs(row.netN || 0).toLocaleString('fr-FR', { maximumFractionDigits: 0 })}
