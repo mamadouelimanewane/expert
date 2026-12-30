@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { permissionsPolicy } from "./src/lib/csp";
+import { ECRANS_REMPLACES } from "./src/lib/navigation/ecrans-remplaces";
 
 const securityHeaders = [
   // Empêche l'indexation et le suivi par les moteurs
@@ -35,6 +36,9 @@ const nextConfig: NextConfig = {
   },
   turbopack: {
     root: __dirname,
+  },
+  async redirects() {
+    return Object.entries(ECRANS_REMPLACES).map(([source, destination]) => ({ source, destination, permanent: false }));
   },
   async headers() {
     return [

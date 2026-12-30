@@ -1,4 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
+import { ECRANS_REMPLACES } from "@/lib/navigation/ecrans-remplaces";
 // Univers métier de Cabinet 360 : la source unique de l'organisation des écrans.
 //
 // L'application exposait jusqu'ici plusieurs classements concurrents (barre
@@ -66,7 +67,7 @@ export const UNIVERS: Univers[] = [
     famille: "coeur",
     icone: "Calculator",
     couleur: "#006b42",
-    essentiels: ["/comptabilite/journal", "/comptabilite/production", "/banque/import-universel", "/comptabilite/rapprochement-bancaire", "/pieces/smart-ingestion"],
+    essentiels: ["/comptabilite/journal", "/comptabilite/production", "/comptabilite/releves-bancaires", "/comptabilite/rapprochement-bancaire", "/pieces/smart-ingestion"],
     groupes: [
       {
         titre: "Saisie et journal",
@@ -100,11 +101,9 @@ export const UNIVERS: Univers[] = [
       {
         titre: "Banque et rapprochement",
         ecrans: [
-          e("/banque/import-universel", "Import des relevés bancaires", "Relevés de toutes les banques, sans doublon."),
           e("/comptabilite/releves-bancaires", "Relevés bancaires des dossiers", "Relevés importés, par dossier."),
           e("/comptabilite/rapprochement-bancaire", "Rapprochement bancaire", "Pointer la banque avec la comptabilité."),
           e("/comptabilite/rapprochement-ia", "Rapprochement assisté", "Propositions automatiques de rapprochement."),
-          e("/banque/rapprochement-zero-touch", "Rapprochement automatique", "Banque et mobile money rapprochés sans saisie."),
           e("/banking", "Banque et lettrage", "Comptes bancaires et lettrage."),
         ],
       },
@@ -113,7 +112,6 @@ export const UNIVERS: Univers[] = [
         ecrans: [
           e("/comptabilite/revision", "Révision des comptes", "Révision par cycle et dossier de travail."),
           e("/comptabilite/revision/print", "Rapport de révision (impression)"),
-          e("/comptabilite/revision-ia", "Révision assistée", "Points d'attention détectés automatiquement."),
           e("/comptabilite/revue-analytique", "Revue analytique", "Variations à expliquer d'une période à l'autre."),
           e("/comptabilite/revue-imputations", "Revue des imputations", "Écritures mal imputées à corriger."),
           e("/comptabilite/health-scores", "Santé des dossiers", "Indicateur de qualité de chaque dossier."),
@@ -502,10 +500,7 @@ export const UNIVERS: Univers[] = [
           e("/billing", "Facturation des honoraires"),
           e("/billing/new", "Nouvelle facture"),
           e("/billing/recouvrement", "Recouvrement des honoraires"),
-          e("/cabinet/relances", "Relances d'honoraires"),
           e("/missions/rentabilite-dossiers", "Rentabilité par dossier"),
-          e("/cabinet/rentabilite", "Rentabilité des missions"),
-          e("/cabinet/rentabilite-missions", "Taux horaire effectif"),
           e("/analysis/profitability", "Analyse de rentabilité"),
         ],
       },
@@ -596,7 +591,7 @@ export const UNIVERS: Univers[] = [
     famille: "plus",
     icone: "TrendingUp",
     couleur: "#15803d",
-    essentiels: ["/cabinet/rapport-dirigeant", "/tresorerie/previsionnel", "/conseil/previsions", "/conseil/projets", "/cabinet/benchmark-sectoriel", "/accompagnement/financement-bancaire"],
+    essentiels: ["/cabinet/rapport-dirigeant", "/analysis/cash-forecast-13s", "/conseil/previsions", "/conseil/projets", "/cabinet/benchmark-sectoriel", "/accompagnement/financement-bancaire"],
     groupes: [
       {
         titre: "Analyse financière",
@@ -617,7 +612,6 @@ export const UNIVERS: Univers[] = [
       {
         titre: "Trésorerie et prévisions",
         ecrans: [
-          e("/tresorerie/previsionnel", "Prévisionnel de trésorerie", "Treize semaines glissantes."),
           e("/tresorerie/cfo-stress-test", "Résistance de la trésorerie"),
           e("/analysis/cash-forecast", "Prévision de trésorerie"),
           e("/analysis/cash-forecast-13s", "Trésorerie à 13 semaines"),
@@ -742,7 +736,6 @@ export const UNIVERS: Univers[] = [
           e("/comptabilite/informel", "Cahier de caisse", "Comptabilité simplifiée."),
           e("/accompagnement/entreprenant", "Statut de l'entreprenant"),
           e("/comptabilite/pieces-a-reclamer", "Pièces à réclamer"),
-          e("/dashboard/relance-whatsapp", "Relances de pièces par WhatsApp"),
           e("/dashboard/whatsapp-bot", "Assistant WhatsApp"),
           e("/agents/whatsapp-collector", "Collecte par WhatsApp"),
           e("/nexus/whatsapp", "WhatsApp et IA"),
@@ -757,8 +750,6 @@ export const UNIVERS: Univers[] = [
           e("/fintech/mobile-money", "Contrôle du mobile money"),
           e("/fintech/payments", "Paiements mobile money"),
           e("/fintech/encaissement-liens", "Liens et QR codes de paiement"),
-          e("/recouvrement/relances-mobile-money", "Relances avec lien de paiement"),
-          e("/accompagnement/recouvrement", "Recouvrement et lettrage mobile money"),
         ],
       },
     ],
@@ -862,6 +853,7 @@ export const UNIVERS: Univers[] = [
           e("/training/community", "Communauté"),
           e("/documentation", "Documentation"),
           e("/aide", "Comment faire… ?", "Posez une question, l'assistant indique l'écran et le parcours."),
+          e("/couverture", "Couverture par pays", "Ce que Cabinet 360 couvre dans chaque pays de l'espace OHADA."),
           e("/aide/support", "Assistance", "Écrire à l'équipe Cabinet 360 et suivre vos demandes."),
           e("/documentation/manuel", "Aide et support"),
           e("/documentation/full-manual", "Manuel complet"),
@@ -897,6 +889,8 @@ export const UNIVERS: Univers[] = [
  * alias qui redirigent vers un autre écran (déjà classé), accueil.
  */
 export const ECRANS_HORS_UNIVERS = new Set([
+  // Écrans fictifs redirigés vers leur équivalent réel.
+  ...Object.keys(ECRANS_REMPLACES),
   "/", "/bi", "/admin/saas", "/desinscription", "/statut", "/univers", "/parcours", "/login", "/deconnexion", "/mot-de-passe-oublie", "/cabinet-indisponible", "/tableau-de-bord-essai",
   "/mes-espaces", "/decouvrir", "/outils", "/conditions", "/confidentialite", "/mentions-legales", "/accord-traitement",
   "/preparation", "/presentation",
@@ -919,7 +913,7 @@ export const PARCOURS: Parcours[] = [
     etapes: [
       { titre: "Ouvrir le dossier du client", href: "/clients", aide: "Choisissez le client dans le portefeuille." },
       { titre: "Collecter les pièces", href: "/pieces/smart-ingestion", aide: "Les pièces reçues sont lues et classées automatiquement." },
-      { titre: "Importer les relevés bancaires", href: "/banque/import-universel", aide: "Déposez les relevés : les doublons sont écartés." },
+      { titre: "Importer les relevés bancaires", href: "/comptabilite/releves-bancaires", aide: "Déposez les relevés : les doublons sont écartés." },
       { titre: "Saisir et valider les écritures", href: "/comptabilite/journal", aide: "Saisie guidée par type d'opération, puis validation." },
       { titre: "Rapprocher la banque", href: "/comptabilite/rapprochement-bancaire", aide: "Pointez les mouvements bancaires avec la comptabilité." },
       { titre: "Contrôler les imputations", href: "/comptabilite/revue-imputations", aide: "Corrigez les écritures signalées avant la clôture." },
@@ -1056,7 +1050,7 @@ export const PARCOURS: Parcours[] = [
     etapes: [
       { titre: "Préparer le rapport au dirigeant", href: "/cabinet/rapport-dirigeant", aide: "La synthèse financière du dossier." },
       { titre: "Comparer au secteur", href: "/cabinet/benchmark-sectoriel", aide: "Le dossier face aux entreprises comparables." },
-      { titre: "Projeter la trésorerie", href: "/tresorerie/previsionnel", aide: "Les treize prochaines semaines." },
+      { titre: "Projeter la trésorerie", href: "/analysis/cash-forecast-13s", aide: "Les treize prochaines semaines." },
       { titre: "Bâtir les prévisions", href: "/conseil/previsions", aide: "Bilan, résultat et trésorerie prévisionnels." },
     ],
   },

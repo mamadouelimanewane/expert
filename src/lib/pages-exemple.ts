@@ -2,14 +2,14 @@
 // pour qu'aucun chiffre fictif ne soit pris pour une donnée du cabinet (démonstrations, Ordre, clients).
 // DONNEES : jeu de données fictif (factures, missions, balance…) ; SIMULATEUR : valeurs de départ à remplacer.
 export const PAGES_EXEMPLE: Record<string, "DONNEES" | "SIMULATEUR"> = {
-  "/banque/rapprochement-zero-touch": "DONNEES", "/cabinet/relances": "DONNEES", "/cabinet/rentabilite-missions": "DONNEES",
-  "/cabinet/rentabilite": "DONNEES", "/cockpit": "DONNEES", "/corporate/consolidation/audcif": "DONNEES",
-  "/dashboard/relance-whatsapp": "DONNEES", "/fiscalite/prix-transfert": "DONNEES", "/liasse/mapping": "DONNEES", "/pieces/smart-ingestion": "DONNEES",
-  "/recouvrement/relances-mobile-money": "DONNEES", "/reporting/plaquette-annuelle": "DONNEES", "/tresorerie/cfo-stress-test": "DONNEES",
-  "/tresorerie/previsionnel": "DONNEES", "/accompagnement/paie-multipayes": "DONNEES", "/agents/fiscal-defender": "DONNEES", "/agents/sentinel-cloture": "DONNEES",
-  "/audit/tie-out": "DONNEES", "/compliance/rbe": "DONNEES", "/comptabilite/indemnites-fin-carriere": "DONNEES", "/comptabilite/revision-ia": "DONNEES",
-  "/fintech/encaissement-liens": "DONNEES", "/accompagnement/recouvrement": "DONNEES", "/preparation": "DONNEES", "/comptabilite/informel": "DONNEES",
-  "/comptabilite/copilote-vocal": "DONNEES", "/banque/import-universel": "DONNEES",
+  
+  "/cockpit": "DONNEES", "/corporate/consolidation/audcif": "DONNEES",
+  "/fiscalite/prix-transfert": "DONNEES", "/liasse/mapping": "DONNEES", "/pieces/smart-ingestion": "DONNEES",
+  "/reporting/plaquette-annuelle": "DONNEES", "/tresorerie/cfo-stress-test": "DONNEES",
+  "/accompagnement/paie-multipayes": "DONNEES", "/agents/fiscal-defender": "DONNEES", "/agents/sentinel-cloture": "DONNEES",
+  "/audit/tie-out": "DONNEES", "/compliance/rbe": "DONNEES", "/comptabilite/indemnites-fin-carriere": "DONNEES", 
+  "/fintech/encaissement-liens": "DONNEES", "/preparation": "DONNEES", "/comptabilite/informel": "DONNEES",
+  "/comptabilite/copilote-vocal": "DONNEES", 
   "/cabinet/partner": "DONNEES", "/mobile-money/bulk-payout": "DONNEES", "/audit/scanner-benford": "DONNEES",
   "/accompagnement/financement-bancaire": "SIMULATEUR", "/advisory/scoring-esg-brvm": "SIMULATEUR", "/agents/cfo-storytelling": "SIMULATEUR",
   "/analysis/dupont-waterfall": "SIMULATEUR", "/audit/remunerations-dirigeants": "SIMULATEUR", "/comptabilite/cut-off": "SIMULATEUR", "/douanes/zlecaf": "SIMULATEUR",

@@ -247,7 +247,7 @@ export default function AccompagnementHubPage() {
             </p>
           </div>
           <Link
-            href="/accompagnement/recouvrement"
+            href="/billing/recouvrement"
             className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-amber-400 hover:text-amber-300"
           >
             Piloter le recouvrement →

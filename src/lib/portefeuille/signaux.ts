@@ -61,7 +61,7 @@ export function signauxDossier(p: {
   const treso2 = v(ref).treso + v(moisAvant(ref, 1)).treso;
   const encaissementsMoyens = [0, 1, 2, 3, 4, 5].reduce((s, i) => s + Math.max(0, v(moisAvant(ref, i)).ca), 0) / 6;
   if (treso2 < -1_000_000 && (encaissementsMoyens === 0 || -treso2 > 0.3 * encaissementsMoyens)) {
-    res.push({ ...base, code: "TRESORERIE_BAISSE", nature: "RISQUE", titre: "Trésorerie en baisse", detail: `${f(-treso2)} FCFA de sorties nettes sur les deux derniers mois.`, poids: 30, lien: "/tresorerie/previsionnel" });
+    res.push({ ...base, code: "TRESORERIE_BAISSE", nature: "RISQUE", titre: "Trésorerie en baisse", detail: `${f(-treso2)} FCFA de sorties nettes sur les deux derniers mois.`, poids: 30, lien: "/analysis/cash-forecast-13s" });
   }
 
   // TVA collectée du mois très différente de la moyenne des 5 mois précédents.

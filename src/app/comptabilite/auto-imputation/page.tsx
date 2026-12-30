@@ -166,7 +166,7 @@ export default function AutoImputationPage() {
                         </div>
                         <div className="flex flex-wrap items-center gap-3">
                             <Link
-                                href="/banque/import-universel"
+                                href="/comptabilite/releves-bancaires"
                                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm bg-white/10 hover:bg-white/20 text-white border border-white/25 transition-colors"
                                 style={{ color: "#ffffff" }}
                             >

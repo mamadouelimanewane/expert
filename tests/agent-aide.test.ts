@@ -9,7 +9,7 @@ describe("assistant d'aide", () => {
   });
   it("utilise les synonymes métier", () => {
     expect(chercherAide("payer les salaires").ecrans.some((e) => e.href.startsWith("/payroll") || e.href === "/mobile-money/bulk-payout")).toBe(true);
-    expect(chercherAide("importer mes relevés de banque").ecrans.some((e) => e.href === "/banque/import-universel")).toBe(true);
+    expect(chercherAide("importer mes relevés de banque").ecrans.some((e) => e.href === "/comptabilite/releves-bancaires")).toBe(true);
   });
   it("ne renvoie rien pour une question vide de sens", () => {
     expect(chercherAide("comment faire ?").ecrans).toEqual([]);

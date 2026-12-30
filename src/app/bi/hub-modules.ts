@@ -45,7 +45,7 @@ export const HUB_CATEGORIES: HubCategory[] = [
     items: [
       { href: "/comptabilite/production", icon: RefreshCw, label: "Production & Révision", desc: "Supervision des balances et états comptables", color: "#38bdf8" },
       { href: "/comptabilite/auto-imputation", icon: Sparkles, label: "Auto-Imputation IA", desc: "Imputation prédictive SYSCOHADA & lettrage automatique", color: "#10b981", badge: "IA" },
-      { href: "/banque/import-universel", icon: Upload, label: "Import Bancaire MT940", desc: "Sas multi-banques CBAO, SGBCI, Ecobank avec anti-doublon", color: "#06b6d4", badge: "New" },
+      { href: "/comptabilite/releves-bancaires", icon: Upload, label: "Import Bancaire MT940", desc: "Sas multi-banques CBAO, SGBCI, Ecobank avec anti-doublon", color: "#06b6d4", badge: "New" },
       { href: "/comptabilite/connecteurs-factures", icon: Zap, label: "Connecteurs Factures", desc: "Senelec, Sonatel, CIE & relances WhatsApp 1-clic", color: "#f59e0b" },
       { href: "/comptabilite/cloture-collaborative", icon: ClipboardCheck, label: "Clôture Collaborative", desc: "Checklist fin d'exercice Expert ⇄ Client par cycle OHADA", color: "#22c55e", badge: "New" },
       { href: "/comptabilite/liasse-fiscale", icon: FileSpreadsheet, label: "Liasse Fiscale Auto", desc: "Génération automatique des liasses SYSCOHADA", color: "#f43f5e" },
@@ -129,7 +129,7 @@ export const HUB_CATEGORIES: HubCategory[] = [
       { href: "/fintech/encaissement-liens", icon: QrCode, label: "Encaissement QR & Liens", desc: "Liens Wave/OM sur factures avec lettrage 582/411", color: "#10b981", badge: "New" },
       { href: "/mobile-money/bulk-payout", icon: Smartphone, label: "Virements Groupés Payout", desc: "Paiement de masse salaires & fournisseurs Wave / OM", color: "#22c55e", badge: "New" },
       { href: "/mobile-money/rapprochement", icon: ArrowRightLeft, label: "Rapprochement 582", desc: "Comptes d'attente Mobile Money & OD frais opérateurs 1%", color: "#f59e0b" },
-      { href: "/tresorerie/previsionnel", icon: TrendingUp, label: "Trésorerie 13 Semaines", desc: "Cash forecast intégrant TVA le 15, CNPS & stress-tests", color: "#38bdf8" },
+      { href: "/analysis/cash-forecast-13s", icon: TrendingUp, label: "Trésorerie 13 Semaines", desc: "Cash forecast intégrant TVA le 15, CNPS & stress-tests", color: "#38bdf8" },
       { href: "/fintech/scoring", icon: Coins, label: "Score Solvabilité IA", desc: "Modélisation du risque crédit client", color: "#f87171" },
     ]
   },

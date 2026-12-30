@@ -169,7 +169,7 @@ export default function CockpitSimplifiePage() {
             </div>
           </div>
           <Link
-            href="/accompagnement/recouvrement"
+            href="/billing/recouvrement"
             className="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 hover:text-amber-300 pt-1"
           >
             Relancer les clients <ArrowRight className="w-3.5 h-3.5" />

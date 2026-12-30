@@ -181,7 +181,7 @@ export function calculerSyntheseCockpit(
       description: "Déclencher la relance automatique WhatsApp / Email et le paiement Mobile Money Wave/Orange.",
       priorite: "HAUTE",
       pilier: "TRESORERIE",
-      urlRedirection: "/accompagnement/recouvrement",
+      urlRedirection: "/billing/recouvrement",
       texteBouton: "Ouvrir le cockpit de relance",
     });
   }

@@ -166,7 +166,6 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
         { label: "Clôture mensuelle", href: "/comptabilite/cloture-mensuelle" },
         { label: "Audit Cut-Off & Extournes", href: "/comptabilite/cut-off" },
         { label: "Révision", href: "/comptabilite/revision" },
-        { label: "Révision Comptable IA", href: "/comptabilite/revision-ia" },
         { label: "Revue analytique", href: "/comptabilite/revue-analytique" },
         { label: "Revue des imputations", href: "/comptabilite/revue-imputations" },
         { label: "Comptabilité auxiliaire", href: "/comptabilite/auxiliaire" },
@@ -212,11 +211,8 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
         { label: "Avenants & changements", href: "/missions/changements" },
         { label: "Budget", href: "/missions/budget" }, { label: "Boni / mali", href: "/missions/boni-mali" }, { label: "Feuilles de temps", href: "/missions/timesheets" },
         { label: "Sizing & Budget Prédictif", href: "/missions/budget-sentinel" },
-        { label: "Rentabilité des Missions", href: "/cabinet/rentabilite" },
     ],
     "/cabinet": [
-        { label: "Rentabilité des Missions", href: "/cabinet/rentabilite" },
-        { label: "Relances & Recouvrement", href: "/cabinet/relances" },
         { label: "Dashboard Associés", href: "/cabinet/partner" },
         { label: "KPIs Direction Cabinet", href: "/cabinet/kpi-direction" },
     ],
@@ -390,7 +386,6 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
         { label: "Conformateur Marchés Publics", href: "/accompagnement/marches-publics" },
         { label: "e-Facture UEMOA", href: "/accompagnement/efacture" },
         { label: "Paie Multi-Pays OHADA", href: "/accompagnement/paie-multipayes" },
-        { label: "Cockpit Recouvrement", href: "/accompagnement/recouvrement" },
         { label: "Statut Entreprenant", href: "/accompagnement/entreprenant" },
     ],
     "/nexus": [
@@ -419,7 +414,6 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
     "/dashboard": [
         { label: "Hub des modules", href: "/bi" }, { label: "Exécutif", href: "/dashboard/executive" }, { label: "Associé", href: "/dashboard/partner" },
         { label: "Brief du matin", href: "/dashboard/morning-brief" }, { label: "Confidentiel", href: "/dashboard/confidentiel" },
-        { label: "Robot Relance WhatsApp", href: "/dashboard/relance-whatsapp" },
     ],
     "/management": [
         { label: "Pilotage cabinet", href: "/management/practice" }, { label: "Contrôle de gestion", href: "/management/controlling" }, { label: "Capacité", href: "/management/capacity-planning" },

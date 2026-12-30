@@ -36,7 +36,7 @@ const ACTIONS_RAPIDES: ActionRapide[] = [
   {
     label: "Sas Import Bancaire (MT940 / CBAO / SGBCI)",
     detail: "Normalisation multi-banques, anti-doublon & injection vers Auto-Imputation IA",
-    href: "/banque/import-universel",
+    href: "/comptabilite/releves-bancaires",
     categorie: "Banque & Ingestion",
     icon: Landmark,
   },
@@ -78,7 +78,7 @@ const ACTIONS_RAPIDES: ActionRapide[] = [
   {
     label: "Prévisionnel de Trésorerie 13 Semaines",
     detail: "Cash Forecast glissant : TVA le 15, CNPS, Salaires & Stress-tests",
-    href: "/tresorerie/previsionnel",
+    href: "/analysis/cash-forecast-13s",
     categorie: "Trésorerie & Analyse",
     icon: TrendingUp,
   },
@@ -134,14 +134,14 @@ const ACTIONS_RAPIDES: ActionRapide[] = [
   {
     label: "Relances & Liens Paiement Mobile Money",
     detail: "Relances WhatsApp AUPSRVE & Liens directs Wave / Orange / MTN",
-    href: "/recouvrement/relances-mobile-money",
+    href: "/billing/recouvrement",
     categorie: "Trésorerie & FinTech",
     icon: Smartphone,
   },
   {
     label: "Rapprochement Bancaire Zero-Touch & BRS",
     detail: "Matching 98% commissions Wave/Orange (6318) & Retenue BRS (4472)",
-    href: "/banque/rapprochement-zero-touch",
+    href: "/banking",
     categorie: "Banque & Trésorerie",
     icon: Landmark,
   },
@@ -155,7 +155,7 @@ const ACTIONS_RAPIDES: ActionRapide[] = [
   {
     label: "Rentabilité des Missions & Practice",
     detail: "Temps passés, taux horaire effectif, marges brutes & alertes dérives",
-    href: "/cabinet/rentabilite-missions",
+    href: "/missions/rentabilite-dossiers",
     categorie: "Cabinet & Pilotage",
     icon: Briefcase,
   },

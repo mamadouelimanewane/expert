@@ -105,7 +105,7 @@ export default function KpiDirectionPage() {
           <input type="month" value={mois} onChange={(e) => { setExemple(false); setMois(e.target.value); }} className="text-xs px-3 py-2 rounded-lg bg-slate-800 text-slate-100 border border-slate-700" aria-label="Mois" />
           <button type="button" onClick={() => setExemple(!exemple)} className="text-xs px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">{exemple ? "Revenir aux données du cabinet" : "Voir un exemple"}</button>
           <Link
-            href="/cabinet/rentabilite"
+            href="/missions/rentabilite-dossiers"
             className="text-xs px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
           >
             ← Rentabilité Missions

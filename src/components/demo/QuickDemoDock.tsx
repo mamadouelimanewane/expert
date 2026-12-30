@@ -30,7 +30,7 @@ const DEMO_LINKS = [
     color: "#00f872",
   },
   {
-    href: "/banque/import-universel",
+    href: "/comptabilite/releves-bancaires",
     label: "Import Bancaire MT940",
     tag: "CBAO/SGBCI",
     icon: Landmark,
@@ -72,7 +72,7 @@ const DEMO_LINKS = [
     color: "#38bdf8",
   },
   {
-    href: "/tresorerie/previsionnel",
+    href: "/analysis/cash-forecast-13s",
     label: "Trésorerie 13S",
     tag: "Forecast",
     icon: TrendingUp,
