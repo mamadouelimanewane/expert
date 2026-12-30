@@ -116,7 +116,7 @@ export default function RelevesBancairesPage() {
         </label>
         <label className="flex cursor-pointer items-center justify-center gap-2 self-end rounded-lg border-2 border-dashed border-border px-3 py-2.5 text-sm font-semibold hover:border-primary">
           {lecture ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />}{fichier ? fichier.name : "Choisir le relevé"}
-          <input type="file" accept=".sta,.mt940,.940,.txt,.xml,.xlsx,.xls,.csv" className="hidden" onChange={(e) => e.target.files?.[0] && lireFichier(e.target.files[0])} />
+          <input type="file" accept=".sta,.mt940,.940,.txt,.xml,.xlsx,.xls,.csv,.pdf,.jpg,.jpeg,.png,.webp" className="hidden" onChange={(e) => e.target.files?.[0] && lireFichier(e.target.files[0])} />
         </label>
       </div>
       {!/^52\d{2,6}$/.test(compte) && <p className="text-xs text-[#B45309]">Le compte de banque doit commencer par 52 (classe 5 SYSCOHADA) ; 521100 sera utilisé sinon.</p>}

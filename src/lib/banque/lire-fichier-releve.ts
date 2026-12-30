@@ -1,10 +1,19 @@
 // Lecture d'un relevé bancaire ou mobile money dans le navigateur (camt.053, MT940, Excel, CSV) : le fichier ne quitte pas
-// le poste ; seuls des agrégats peuvent ensuite être envoyés au serveur.
+// le poste ; seuls des agrégats peuvent ensuite être envoyés au serveur. Exception : un PDF ou une photo est transcrit
+// par le serveur, avec contrôle des soldes.
 import * as XLSX from "xlsx";
 import { estCAMT053, estMT940, lireCAMT053, lireMT940, type LigneBanque } from "./releve-bancaire";
 import { detecterColonnes, lireReleve } from "@/lib/mobile-money/releve";
 
 export async function lireFichierReleve(f: File): Promise<{ lignes: LigneBanque[]; rejets: string[] }> {
+  // PDF ou photo : seule exception au traitement local, la transcription passe par le serveur (modèle de vision).
+  if (/\.(pdf|jpe?g|png|webp)$/i.test(f.name) || /^(application\/pdf|image\/)/.test(f.type)) {
+    const form = new FormData(); form.append("fichier", f);
+    const r = await fetch("/api/banque/lire-pdf", { method: "POST", body: form });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error((j as { error?: string }).error || "Lecture du relevé impossible.");
+    return { lignes: (j as { lignes: LigneBanque[] }).lignes, rejets: (j as { rejets: string[] }).rejets };
+  }
   if (/\.(sta|mt940|940|txt|xml)$/i.test(f.name)) {
     const texte = await f.text();
     if (estCAMT053(texte)) { const r = lireCAMT053(texte); return { lignes: r.lignes, rejets: r.rejets }; }

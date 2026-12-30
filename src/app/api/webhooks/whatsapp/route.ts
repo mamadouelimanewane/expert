@@ -1,4 +1,13 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
+import { trouverClientParTelephone } from '@/lib/whatsapp-processor';
+import { deposerPieceWhatsApp, telechargerMediaMeta } from '@/lib/whatsapp-media';
+import { isWhatsAppConfigured, sendWhatsAppMessage } from '@/lib/whatsapp';
+import { lireEtControlerDocument } from '@/lib/ocr/lecture-auto';
+
+async function repondre(telephone: string, texte: string) {
+  if (!isWhatsAppConfigured()) return;
+  try { await sendWhatsAppMessage(telephone, texte); } catch (e) { console.warn('[WhatsApp] Réponse impossible :', e instanceof Error ? e.message : e); }
+}
 import { processIncomingWhatsAppMessage } from '@/lib/whatsapp-processor';
 import { verifierSignatureMeta } from '@/lib/webhook-signature';
 import { tracerWebhook } from '@/lib/webhook-trace';
@@ -28,6 +37,8 @@ type MetaMessage = {
   from?: string;
   type?: string;
   text?: { body?: string };
+  image?: { id?: string; mime_type?: string; caption?: string };
+  document?: { id?: string; mime_type?: string; filename?: string; caption?: string };
 };
 
 type MetaWebhookBody = {
@@ -80,6 +91,31 @@ export async function POST(req: Request) {
 
     if (!senderPhone) {
       return NextResponse.json({ status: "no_messages" });
+    }
+
+    // Photo ou document : la pièce rejoint le dossier du client (comme un dépôt sur le portail), puis est lue.
+    const media = message.type === "image" ? message.image : message.type === "document" ? message.document : undefined;
+    if (media?.id) {
+      const client = await trouverClientParTelephone(senderPhone);
+      if (!client?.cabinetId) return NextResponse.json({ status: "unknown_client" });
+      const fichier = await telechargerMediaMeta(media.id);
+      if ("erreur" in fichier) {
+        console.warn(`[WhatsApp] Pièce non récupérée : ${fichier.erreur}`);
+        await repondre(senderPhone, "📎 Nous n'avons pas pu récupérer votre pièce. Renvoyez-la en photo (JPG, PNG) ou en PDF de moins de 10 Mo, ou déposez-la sur votre portail.");
+        return NextResponse.json({ status: "piece_non_recuperee" });
+      }
+      const nom = (message.document?.filename || `whatsapp.${fichier.mimeType === "application/pdf" ? "pdf" : fichier.mimeType.split("/")[1]}`).slice(0, 200);
+      const depot = await deposerPieceWhatsApp({ cabinetId: client.cabinetId, clientId: client.id, contenu: fichier.contenu, mimeType: fichier.mimeType, nom, legende: media.caption ?? null, telephone: senderPhone });
+      if (!depot) return NextResponse.json({ status: "cabinet_sans_utilisateur" });
+      if (depot.lecture) {
+        const cabinetId = client.cabinetId;
+        after(async () => {
+          try { await lireEtControlerDocument({ documentId: depot.documentId, cabinetId, fichier: fichier.contenu, mimeType: fichier.mimeType, nom, sens: depot.sens, auteur: "pièce reçue par WhatsApp" }); }
+          catch (e) { console.error("Lecture automatique (WhatsApp) impossible:", e); }
+        });
+      }
+      await repondre(senderPhone, "📎 Pièce bien reçue et ajoutée à votre dossier. Votre cabinet la vérifie avant toute écriture.");
+      return NextResponse.json({ status: "piece_deposee", documentId: depot.documentId });
     }
 
     const result = await processIncomingWhatsAppMessage({
