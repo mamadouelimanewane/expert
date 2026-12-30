@@ -16,3 +16,13 @@ describe("pièces WhatsApp et relevés PDF", () => {
     expect(controlerSoldes({ soldeOuverture: null, soldeCloture: 1000, lignes }).controle).toBe(false);
   });
 });
+
+import { exportCSV } from "@/lib/ohada/export-structure";
+describe("export structuré des états", () => {
+  it("produit un CSV point-virgule avec en-tête d'identification et échappement", () => {
+    const l = { code: "AZ", label: "TOTAL ACTIF; IMMOBILISÉ", section: "ACTIF", brutN: 10, amortN: 2, netN: 8, netN1: 5, isTotal: true } as never;
+    const csv = exportCSV({ raisonSociale: "SARL Test", nif: "123", rccm: "", pays: "SN", formeJuridique: "SARL", exercice: 2025, debut: "2025-01-01", fin: "2025-12-31", source: "Balance importée" }, { actif: [l], passif: [], resultat: [] });
+    expect(csv).toContain("non officiel");
+    expect(csv).toContain('BILAN_ACTIF;AZ;"TOTAL ACTIF; IMMOBILISÉ";10;2;8;5;oui');
+  });
+});
