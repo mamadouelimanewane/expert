@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refusSiVerrouille } from "@/lib/audit/verrou";
 import prisma from "@/lib/prisma";
 import { requireWriteAccess } from "@/lib/api-auth";
 import { isObjectId } from "@/lib/tenant-security";
@@ -16,8 +17,9 @@ export async function PATCH(request: Request, { params }: Params) {
   if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Corps JSON invalide." }, { status: 400 });
   const input = body as Record<string, unknown>;
   const action = input.action;
-  const comment = await prisma.auditReviewComment.findFirst({ where: { id, cabinetId: session.cabinetId }, select: { id: true, status: true, assignedToId: true, cabinetId: true } });
+  const comment = await prisma.auditReviewComment.findFirst({ where: { id, cabinetId: session.cabinetId }, select: { id: true, status: true, assignedToId: true, cabinetId: true, missionId: true } });
   if (!comment) return NextResponse.json({ error: "Commentaire de revue introuvable." }, { status: 404 });
+  { const verrou = await refusSiVerrouille(session.cabinetId, comment.missionId); if (verrou) return verrou; }
 
   if (action === "reply") {
     if (comment.status !== "OPEN") return NextResponse.json({ error: "Ce point est résolu. Rouvrez-le avant d'ajouter une réponse." }, { status: 409 });

@@ -337,6 +337,17 @@ export const UNIVERS: Univers[] = [
         ],
       },
       {
+        titre: "Méthode et missions d'assurance",
+        ecrans: [
+          e("/audit/methode", "Méthode d'audit reliée", "Seuils, risques par assertion, programme, feuilles maîtresses, anomalies, budget, revue et signature."),
+          e("/audit/echantillonnage", "Échantillonnage (ISA 530)", "Taille calculée, tirage reproductible, évaluation et extrapolation."),
+          e("/audit/controle-interne", "Contrôle interne et contrôles informatiques", "Processus, cheminements, tests des contrôles, lettre des faiblesses."),
+          e("/audit/autres-missions", "Examen limité, procédures convenues, attestations", "Missions d'assurance autres que l'audit légal."),
+          e("/audit/bailleurs", "Projets financés par les bailleurs", "Budget de la convention, éligibilité des dépenses, état certifié."),
+          e("/audit/audit-interne", "Audit interne externalisé", "Plan pluriannuel fondé sur les risques et suivi des recommandations."),
+        ],
+      },
+      {
         titre: "Contrôles et tests",
         ecrans: [
           e("/audit/score-risque", "Score de risque des écritures", "Les écritures à examiner en priorité."),
@@ -633,6 +644,20 @@ export const UNIVERS: Univers[] = [
           e("/advisory/esg", "Rapport extra-financier"),
           e("/advisory/scoring-esg-brvm", "Notation extra-financière"),
           e("/bi/sustainability", "Indicateurs de durabilité"),
+        ],
+      },
+      {
+        titre: "Missions de conseil récurrentes",
+        ecrans: [
+          e("/conseil/daf", "Direction financière à temps partagé", "Pack mensuel : budget, réel, N-1, écarts commentés, indicateurs."),
+          e("/conseil/recommandations", "Suivi des recommandations", "Plan d'actions partagé avec le client sur son portail."),
+          e("/conseil/diagnostic", "Diagnostic d'entreprise", "Questionnaire, score par domaine, plan d'actions."),
+          e("/conseil/audit-social", "Audit social et conformité RH", "Contrats, registres, paie, cotisations, relations sociales."),
+          e("/conseil/remuneration-dirigeant", "Rémunération du dirigeant et coût d'embauche", "Salaire ou dividendes, coût complet d'un salarié."),
+          e("/conseil/point-mort", "Seuil de rentabilité et prix de vente", "Point mort, marge de sécurité, simulation prix et volume."),
+          e("/conseil/choix-logiciel", "Choix d'un logiciel de gestion", "Cahier des charges pondéré, comparaison, planning."),
+          e("/conseil/retournement", "Restructuration et retournement", "Signaux, passif par créancier, échéancier, orientation."),
+          e("/conseil/lettre-mission", "Lettre de mission de conseil", "Livrables datés et mode d'honoraires."),
         ],
       },
       {

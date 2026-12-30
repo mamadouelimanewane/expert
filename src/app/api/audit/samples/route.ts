@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refusSiVerrouille } from "@/lib/audit/verrou";
 import prisma from "@/lib/prisma";
 import { requireWriteAccess } from "@/lib/api-auth";
 import { isObjectId } from "@/lib/tenant-security";
@@ -14,6 +15,7 @@ export async function GET(request: Request) {
   if (!isObjectId(missionId)) return NextResponse.json({ error: "missionId invalide." }, { status: 400 });
   const mission = await prisma.mission.findFirst({ where: { id: missionId, type: "AUDIT", cabinetId: session.cabinetId }, select: { id: true } });
   if (!mission) return NextResponse.json({ error: "Mission d’audit introuvable." }, { status: 404 });
+  { const verrou = await refusSiVerrouille(session.cabinetId, mission.id); if (verrou) return verrou; }
   const assessment = await prisma.auditEngagementAssessment.findFirst({ where: { missionId, OR: [{ cabinetId: session.cabinetId }, { cabinetId: null }] } });
   const preconditionsBlockers = auditEngagementBlockers(assessment);
   const samples = await prisma.auditSample.findMany({ where: { missionId, cabinetId: session.cabinetId }, orderBy: { createdAt: "desc" } });
@@ -55,6 +57,7 @@ export async function PATCH(request: Request) {
   if (!previous) return NextResponse.json({ error: "Échantillonnage introuvable." }, { status: 404 });
   const mission = await prisma.mission.findFirst({ where: { id: previous.missionId, type: "AUDIT", cabinetId: session.cabinetId }, select: { id: true } });
   if (!mission) return NextResponse.json({ error: "Mission d’audit introuvable." }, { status: 404 });
+  { const verrou = await refusSiVerrouille(session.cabinetId, mission.id); if (verrou) return verrou; }
   const assessment = await prisma.auditEngagementAssessment.findFirst({ where: { missionId: mission.id, OR: [{ cabinetId: session.cabinetId }, { cabinetId: null }] } });
   const blockers = auditEngagementBlockers(assessment);
   if (blockers.length) return NextResponse.json({ error: "Les préalables d’acceptation et d’indépendance doivent être validés avant de modifier ou revoir un test.", blockers }, { status: 409 });

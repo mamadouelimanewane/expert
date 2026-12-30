@@ -13,6 +13,7 @@ import { AssistantPortail, InstallerPortail } from "@/components/portail/Install
 import { enAttente, envoyerPiece, viderFile } from "@/lib/portail/envoi-photo";
 import { TableauBordPortail } from "@/components/portail/TableauBordPortail";
 import { RendezVousPortail } from "@/components/portail/RendezVousPortail";
+import { PlanActionsPortail } from "@/components/portail/PlanActionsPortail";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Portail client par segment (TPE, PME, grande entreprise).
@@ -45,7 +46,7 @@ const dateFr = (d: string) => new Date(d.length === 10 ? `${d}T00:00:00Z` : d).t
 const ACCENT: Record<Segment, string> = { TPE: "#C2410C", PME: "#006B3F", GRANDE_ENTREPRISE: "#1E3A5F" };
 const NOM_SEGMENT: Record<Segment, string> = { TPE: "Espace commerçant", PME: "Espace PME", GRANDE_ENTREPRISE: "Espace entreprise" };
 
-type Onglet = "accueil" | "chiffres" | "pieces" | "demandes" | "factures" | "saisie" | "echeances" | "rdv" | "documents" | "messagerie";
+type Onglet = "accueil" | "chiffres" | "pieces" | "demandes" | "factures" | "saisie" | "echeances" | "rdv" | "actions" | "documents" | "messagerie";
 
 export default function PortailClient() {
   const token = String(useParams()?.token ?? "");
@@ -55,12 +56,14 @@ export default function PortailClient() {
   const [demandesAFaire, setDemandesAFaire] = useState(0);
   const [facturesAPayer, setFacturesAPayer] = useState(0);
   const [rdvVisible, setRdvVisible] = useState(false);
+  const [actionsVisibles, setActionsVisibles] = useState(0);
 
   const charger = useCallback(() => {
     fetch(`/api/portal/${token}`).then((r) => r.json()).then((j) => (j.error ? setErreur(j.error) : setD(j))).catch(() => setErreur("Impossible de charger le portail."));
     fetch(`/api/portal/demandes?token=${encodeURIComponent(token)}`).then((r) => r.json()).then((j) => setDemandesAFaire((j.demandes ?? []).filter((x: { statut: string }) => x.statut === "ENVOYEE" || x.statut === "A_REVOIR").length)).catch(() => {});
     fetch(`/api/portal/factures?token=${encodeURIComponent(token)}`).then((r) => r.json()).then((j) => setFacturesAPayer((j.factures ?? []).filter((x: { status: string }) => x.status !== "PAID").length)).catch(() => {});
     fetch(`/api/portal/rdv?token=${encodeURIComponent(token)}`).then((r) => r.json()).then((j) => setRdvVisible(Boolean(j.actif || j.aVenir?.length))).catch(() => {});
+    fetch(`/api/portal/plan-actions?token=${encodeURIComponent(token)}`).then((r) => r.json()).then((j) => setActionsVisibles((j.actions ?? []).filter((x: { statut: string }) => x.statut !== "MISE_EN_OEUVRE").length || (j.actions?.length ? -1 : 0))).catch(() => {});
   }, [token]);
   useEffect(() => { if (token) charger(); }, [token, charger]);
 
@@ -96,6 +99,7 @@ export default function PortailClient() {
     { id: "saisie", libelle: tpe ? "Mon cahier" : "Saisie", icone: PenLine, visible: m.has("saisie") },
     { id: "echeances", libelle: "Échéances", icone: Calendar, visible: m.has("echeances") },
     { id: "rdv", libelle: "Rendez-vous", icone: CalendarCheck, visible: rdvVisible },
+    { id: "actions", libelle: "Plan d'actions", icone: ListChecks, visible: actionsVisibles !== 0, badge: Math.max(0, actionsVisibles) },
     { id: "documents", libelle: L.documents, icone: FileText, visible: m.has("documents") },
     { id: "messagerie", libelle: "Messages", icone: MessageCircle, visible: m.has("messagerie") },
   ];
@@ -142,6 +146,7 @@ export default function PortailClient() {
         {onglet === "saisie" && <Saisie token={token} tpe={tpe} accent={accent} lignes={client.tpeJournals} rafraichir={charger} />}
         {onglet === "echeances" && <Echeances declarations={client.declarations} />}
         {onglet === "rdv" && <RendezVousPortail token={token} accent={accent} />}
+        {onglet === "actions" && <PlanActionsPortail token={token} accent={accent} />}
         {onglet === "documents" && <Documents documents={client.documents} />}
         {onglet === "messagerie" && <Messagerie token={token} accent={accent} />}
       </main>

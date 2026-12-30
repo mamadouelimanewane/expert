@@ -1,4 +1,4 @@
-export const AUDIT_SAMPLE_METHODS = ["RANDOM", "SYSTEMATIC", "TARGETED"] as const;
+export const AUDIT_SAMPLE_METHODS = ["RANDOM", "SYSTEMATIC", "TARGETED", "MONETARY"] as const;
 export const AUDIT_SAMPLE_CONCLUSIONS = ["NO_EXCEPTION", "EXCEPTION", "INCONCLUSIVE", "PENDING"] as const;
 
 /** Les préparateurs ne valident pas leurs propres travaux; une revue exige une conclusion. */

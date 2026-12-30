@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refusSiVerrouille } from "@/lib/audit/verrou";
 import prisma from "@/lib/prisma";
 import { requireWriteAccess } from "@/lib/api-auth";
 import { isObjectId } from "@/lib/tenant-security";
@@ -65,6 +66,7 @@ export async function POST(request: Request) {
 
   const mission = await prisma.mission.findFirst({ where: { id: missionId, cabinetId: session.cabinetId }, select: { id: true, clientId: true } });
   if (!mission) return NextResponse.json({ error: "Mission introuvable." }, { status: 404 });
+  { const verrou = await refusSiVerrouille(session.cabinetId, mission.id); if (verrou) return verrou; }
   const preuve = await verifierPreuve(referenceType as AuditReviewReferenceType, referenceId, mission.id, mission.clientId, session.cabinetId!);
   if (!preuve) return NextResponse.json({ error: "La preuve ne correspond pas à cette mission ou à son dossier client." }, { status: 404 });
   const currentVersion = "version" in preuve ? preuve.version : preuve.versionAt.toISOString();

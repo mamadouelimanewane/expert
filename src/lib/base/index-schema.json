@@ -2220,5 +2220,85 @@
    "cabinetId"
   ],
   "unique": false
+ },
+ {
+  "collection": "audit_planifications",
+  "champs": [
+   "missionId"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "audit_planifications",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "processus_controles",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "exercice"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "missions_assurance",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "projets_bailleurs",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "plans_audit_interne",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "packs_reporting",
+  "champs": [
+   "cabinetId",
+   "clientId",
+   "exercice"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "diagnostics_entreprise",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "projets_logiciel",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "plans_retournement",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
  }
 ]

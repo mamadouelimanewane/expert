@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { refusSiVerrouille } from "@/lib/audit/verrou";
 import prisma from "@/lib/prisma";
 import { AuditConclusion, AuditItemStatus, type MissionType } from "@prisma/client";
 
@@ -138,6 +139,7 @@ export async function POST(req: Request) {
     const actuelle = await prisma.auditSection.findFirst({ where: { id: String(sectionId), cabinetId: session.cabinetId }, include: { items: true, mission: { select: { type: true, cabinetId: true } } } });
     if (!actuelle) return NextResponse.json({ error: "Section introuvable." }, { status: 404 });
     if (actuelle.mission.cabinetId !== session.cabinetId) return NextResponse.json({ error: "Section introuvable dans ce cabinet." }, { status: 404 });
+    { const verrou = await refusSiVerrouille(session.cabinetId, actuelle.missionId); if (verrou) return verrou; }
     if (actuelle.mission.type === "AUDIT") {
       const assessment = await prisma.auditEngagementAssessment.findFirst({ where: { missionId: actuelle.missionId, OR: [{ cabinetId: session.cabinetId }, { cabinetId: null }] } });
       const blockers = auditEngagementBlockers(assessment);
@@ -183,6 +185,7 @@ export async function PATCH(req: Request) {
     const actuelle = await prisma.auditChecklistItem.findFirst({ where: { id: String(itemId), cabinetId: session.cabinetId }, include: { section: { select: { id: true, name: true, missionId: true, mission: { select: { type: true, cabinetId: true } } } } } });
     if (!actuelle) return NextResponse.json({ error: "Diligence introuvable." }, { status: 404 });
     if (actuelle.section.mission.cabinetId !== session.cabinetId) return NextResponse.json({ error: "Diligence introuvable dans ce cabinet." }, { status: 404 });
+    { const verrou = await refusSiVerrouille(session.cabinetId, actuelle.section.missionId); if (verrou) return verrou; }
     if (actuelle.section.mission.type === "AUDIT") {
       const assessment = await prisma.auditEngagementAssessment.findFirst({ where: { missionId: actuelle.section.missionId, OR: [{ cabinetId: session.cabinetId }, { cabinetId: null }] } });
       const blockers = auditEngagementBlockers(assessment);

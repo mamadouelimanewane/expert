@@ -3533,6 +3533,13 @@ model RecommandationControle {
   echeance       DateTime?
   statut         String    @default("OUVERTE") // OUVERTE | EN_COURS | MISE_EN_OEUVRE | ABANDONNEE
   suivi          String?
+  /// Visible du client sur son portail (plan d'actions du conseil)
+  visiblePortail Boolean   @default(false)
+  priorite       String?   // HAUTE | MOYENNE | BASSE
+  /// Objet à l'origine de la recommandation (diagnostic, mission d'audit interne…)
+  origineId      String?   @db.ObjectId
+  commentaireClient String?
+  majClientLe    DateTime?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -5503,4 +5510,176 @@ model PolitiqueConservation {
 
   @@map("politiques_conservation")
   @@index([cabinetId])
+}
+
+
+// ============================================
+// Audit : méthode ISA, contrôle interne, autres missions d'assurance
+// ============================================
+
+/// Planification et synthèse d'une mission d'audit : seuils (ISA 320), risques par compte et assertion (ISA 315/330),
+/// anomalies relevées (ISA 450), budget d'heures, signatures et verrouillage du dossier (ISA 220/230).
+model AuditPlanification {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId    String?   @db.ObjectId
+  missionId    String    @db.ObjectId
+  exercice     Int
+  seuils       Json?
+  risques      Json?
+  anomalies    Json?
+  budget       Json?
+  signatures   Json?
+  conclusion   Json?
+  verrouilleLe DateTime?
+  verrouilleParId String? @db.ObjectId
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([missionId])
+  @@index([cabinetId])
+  @@map("audit_planifications")
+}
+
+/// Processus du client : description, contrôles clés, cheminement et tests, faiblesses (ISA 265).
+model ProcessusControle {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?  @db.ObjectId
+  clientId    String   @db.ObjectId
+  missionId   String?  @db.ObjectId
+  exercice    Int
+  processus   String
+  description String?
+  controles   Json?
+  faiblesses  Json?
+  creeParId   String?  @db.ObjectId
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([cabinetId, clientId, exercice])
+  @@map("processus_controles")
+}
+
+/// Missions d'assurance et services connexes autres que l'audit légal : examen limité, procédures convenues, attestations.
+model MissionAssurance {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId    String?   @db.ObjectId
+  clientId     String    @db.ObjectId
+  type         String
+  objet        String
+  destinataire String?
+  periodeDebut DateTime?
+  periodeFin   DateTime?
+  procedures   Json?
+  conclusion   String?
+  rapport      String?
+  statut       String    @default("PREPARATION") // PREPARATION | REVUE | EMIS
+  creeParId    String?   @db.ObjectId
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([cabinetId, clientId])
+  @@map("missions_assurance")
+}
+
+/// Projet financé par un bailleur : budget de la convention, dépenses contrôlées, éligibilité.
+model ProjetBailleur {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId  String?   @db.ObjectId
+  clientId   String    @db.ObjectId
+  bailleur   String
+  intitule   String
+  reference  String?
+  devise     String    @default("XOF")
+  debut      DateTime?
+  fin        DateTime?
+  lignes     Json?
+  depenses   Json?
+  statut     String    @default("EN_COURS")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([cabinetId, clientId])
+  @@map("projets_bailleurs")
+}
+
+/// Plan d'audit interne pluriannuel fondé sur les risques (mission externalisée).
+model PlanAuditInterne {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String   @db.ObjectId
+  debut     Int
+  univers   Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([cabinetId, clientId])
+  @@map("plans_audit_interne")
+}
+
+// ============================================
+// Conseil
+// ============================================
+
+/// Pack de reporting mensuel (direction financière à temps partagé) : commentaires des écarts, publication.
+model PackReporting {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId    String?   @db.ObjectId
+  clientId     String    @db.ObjectId
+  exercice     Int
+  mois         Int
+  commentaires Json?
+  statut       String    @default("BROUILLON") // BROUILLON | PUBLIE
+  publieLe     DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([cabinetId, clientId, exercice])
+  @@map("packs_reporting")
+}
+
+/// Diagnostic d'entreprise ou audit social : réponses au questionnaire, synthèse.
+model DiagnosticEntreprise {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String   @db.ObjectId
+  type      String   @default("GENERAL") // GENERAL | SOCIAL
+  reponses  Json?
+  synthese  String?
+  creeParId String?  @db.ObjectId
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([cabinetId, clientId])
+  @@map("diagnostics_entreprise")
+}
+
+/// Choix d'un logiciel de gestion : exigences pondérées, solutions notées, planning de déploiement.
+model ProjetLogiciel {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId  String?  @db.ObjectId
+  clientId   String   @db.ObjectId
+  titre      String
+  exigences  Json?
+  solutions  Json?
+  planning   Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([cabinetId, clientId])
+  @@map("projets_logiciel")
+}
+
+/// Plan de retournement : situation, créanciers et échéancier proposé.
+model PlanRetournement {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?  @db.ObjectId
+  clientId    String   @db.ObjectId
+  exercice    Int
+  situation   Json?
+  creanciers  Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([cabinetId, clientId])
+  @@map("plans_retournement")
 }

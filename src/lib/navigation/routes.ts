@@ -4,7 +4,7 @@
 // FICHIER GÉNÉRÉ — ne pas modifier à la main.
 // Régénérer avec : npm run routes:generate
 //
-// La barre latérale ne peut pas exposer les 471 écrans sans devenir
+// La barre latérale ne peut pas exposer les 486 écrans sans devenir
 // illisible : elle en présente une sélection. Cet inventaire alimente la page
 // « Plan de l'application » (/plan), qui rend chacun d'eux atteignable.
 //
@@ -384,6 +384,18 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
                 "label": "Audit"
             },
             {
+                "href": "/audit/audit-interne",
+                "label": "Audit Interne"
+            },
+            {
+                "href": "/audit/autres-missions",
+                "label": "Autres Missions"
+            },
+            {
+                "href": "/audit/bailleurs",
+                "label": "Bailleurs"
+            },
+            {
                 "href": "/audit/cac-suite",
                 "label": "Cac Suite"
             },
@@ -396,6 +408,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
                 "label": "Controle Etats"
             },
             {
+                "href": "/audit/controle-interne",
+                "label": "Controle Interne"
+            },
+            {
                 "href": "/audit/conventions-reglementees",
                 "label": "Conventions Reglementees"
             },
@@ -406,6 +422,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/audit/dossier-travail",
                 "label": "Dossier Travail"
+            },
+            {
+                "href": "/audit/echantillonnage",
+                "label": "Echantillonnage"
             },
             {
                 "href": "/audit/fixed-assets",
@@ -442,6 +462,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/audit/intelligence",
                 "label": "Intelligence"
+            },
+            {
+                "href": "/audit/methode",
+                "label": "Methode"
             },
             {
                 "href": "/audit/missions",
@@ -1033,8 +1057,32 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
         "nom": "Conseil",
         "pages": [
             {
+                "href": "/conseil/audit-social",
+                "label": "Audit Social"
+            },
+            {
+                "href": "/conseil/choix-logiciel",
+                "label": "Choix Logiciel"
+            },
+            {
                 "href": "/conseil/credits",
                 "label": "Credits"
+            },
+            {
+                "href": "/conseil/daf",
+                "label": "Daf"
+            },
+            {
+                "href": "/conseil/diagnostic",
+                "label": "Diagnostic"
+            },
+            {
+                "href": "/conseil/lettre-mission",
+                "label": "Lettre Mission"
+            },
+            {
+                "href": "/conseil/point-mort",
+                "label": "Point Mort"
             },
             {
                 "href": "/conseil/previsions",
@@ -1043,6 +1091,18 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
             {
                 "href": "/conseil/projets",
                 "label": "Projets"
+            },
+            {
+                "href": "/conseil/recommandations",
+                "label": "Recommandations"
+            },
+            {
+                "href": "/conseil/remuneration-dirigeant",
+                "label": "Remuneration Dirigeant"
+            },
+            {
+                "href": "/conseil/retournement",
+                "label": "Retournement"
             }
         ]
     },
