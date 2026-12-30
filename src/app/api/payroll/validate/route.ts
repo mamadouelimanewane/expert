@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { calculerPaieParametree } from "@/lib/payroll/parametrable";
+import { paramsValides } from "@/lib/payroll/parametrable-serveur";
 import prisma from "@/lib/prisma";
 import { requireWriteAccess } from "@/lib/api-auth";
 import { calculatePayroll, estPaysSupporte, PAYS_SUPPORTES, obtenirReglesPaie } from "@/lib/payroll/engines";
@@ -59,9 +61,11 @@ export async function POST(req: Request) {
         if (client.employees.length !== new Set(ids).size) {
             return NextResponse.json({ error: "Un ou plusieurs salariés sont introuvables pour ce client." }, { status: 404 });
         }
-        if (!estPaysSupporte(client.country)) {
+        // Pays sans moteur intégré : paramètres saisis et validés par le cabinet, sinon refus explicite.
+        const parametres = estPaysSupporte(client.country) ? null : await paramsValides(session.cabinetId, client.country);
+        if (!estPaysSupporte(client.country) && !parametres) {
             return NextResponse.json(
-                { error: `Aucun barème de paie pour « ${client.country} » (disponibles : ${PAYS_SUPPORTES.join(", ")}).` },
+                { error: `Aucun barème de paie pour « ${client.country} » (intégrés : ${PAYS_SUPPORTES.join(", ")}). Saisissez et faites valider les paramètres de ce pays dans Paie › Paramètres par pays.` },
                 { status: 422 }
             );
         }
@@ -84,7 +88,7 @@ export async function POST(req: Request) {
             const gains = lignesMontant(v.gains);
             const bonuses = gains.length ? gains.reduce((t, g) => t + g.montant, 0) : Math.max(0, nombre(v.bonuses));
             const manuelles: RetenueManuelle[] = lignesMontant(v.retenuesManuelles);
-            const r = calculatePayroll(client.country, {
+            const r = parametres ? calculerPaieParametree(parametres, { baseSalary: emp.baseSalary || 0, absencesDays, overtimeHours, bonuses, transportAllowance: emp.transportAllowance || 0, benefitsInKind: emp.avantagesNature || 0, maritalStatus: emp.maritalStatus || "CELIBATAIRE", childrenCount: emp.childrenCount || 0 }) : calculatePayroll(client.country, {
                 baseSalary: emp.baseSalary || 0,
                 absencesDays,
                 overtimeHours,
@@ -104,7 +108,7 @@ export async function POST(req: Request) {
             return { emp, absencesDays, overtimeHours, bonuses, gains, ret, r };
         });
 
-        const reglesPaie = obtenirReglesPaie(client.country);
+        const reglesPaie = parametres ? { version: `Paramètres du cabinet ${parametres.version}`, moteur: "PARAMETRABLE", pays: parametres.pays, sources: parametres.sources } : obtenirReglesPaie(client.country);
         const period = await prisma.payrollPeriod.create({
             data: { cabinetId: session.cabinetId, periodName, mois, status: "VALIDATED", clientId, ruleVersion: reglesPaie?.version ?? null, ruleInfo: reglesPaie ?? undefined },
         });

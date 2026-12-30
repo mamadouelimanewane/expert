@@ -5683,3 +5683,42 @@ model PlanRetournement {
   @@index([cabinetId, clientId])
   @@map("plans_retournement")
 }
+
+/// Paramètres de paie d'un pays saisis par le cabinet (pays sans moteur intégré) : cotisations, barème de l'impôt,
+/// sources. Utilisés pour les bulletins seulement une fois validés par un expert du cabinet.
+model ParametresPaie {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId   String?   @db.ObjectId
+  pays        String
+  version     String
+  statut      String    @default("BROUILLON") // BROUILLON | VALIDE
+  cotisations Json?
+  bareme      Json?
+  options     Json?
+  sources     Json?
+  valideParId String?   @db.ObjectId
+  valideLe    DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([cabinetId, pays])
+  @@map("parametres_paie")
+}
+
+/// Obligation fiscale ou sociale ajoutée par le cabinet pour un pays (en complément du référentiel intégré).
+model ObligationPays {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId     String?  @db.ObjectId
+  pays          String
+  titre         String
+  categorie     String
+  periodicite   String
+  jourEcheance  Int
+  moisEcheance  Int?
+  reference     String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([cabinetId, pays])
+  @@map("obligations_pays")
+}

@@ -204,6 +204,7 @@ export const UNIVERS: Univers[] = [
         ecrans: [
           e("/fiscalite", "Fiscalité et calendrier", "Calculs d'impôts et échéances."),
           e("/fiscalite/obligations", "Obligations fiscales", "Ce que chaque dossier doit déclarer, et quand."),
+          e("/fiscalite/obligations-pays", "Obligations par pays", "Référentiel par pays et ajouts du cabinet, avec leur texte."),
           e("/fiscalite/declaration-tva", "Déclaration de TVA et d'IS", "Projet calculé sur les écritures validées du dossier, enregistré au suivi des déclarations."),
           e("/fiscalite/calendrier-dossier", "Calendrier fiscal du dossier", "Échéances de l'exercice reliées au suivi des déclarations."),
           e("/declarations", "Déclarations", "Suivi des déclarations des dossiers."),
@@ -287,6 +288,7 @@ export const UNIVERS: Univers[] = [
         ecrans: [
           e("/payroll", "Paie", "Bulletins, cotisations et écritures de paie."),
           e("/payroll/cadrage", "Cadrage de la paie", "Rapprocher la paie, les déclarations et la comptabilité."),
+          e("/payroll/parametres-pays", "Paramètres de paie par pays", "Cotisations et barème des pays sans moteur intégré, validés par un expert."),
           e("/payroll/anomaly-detection", "Contrôle de la paie", "Anomalies détectées sur les bulletins."),
           e("/payroll/indemnites", "Indemnités", "Calcul des indemnités de départ."),
           e("/payroll/avances", "Acomptes, prêts et retenues", "Avances et prêts aux salariés, saisies et cessions retenues sur le net."),

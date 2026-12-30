@@ -2300,5 +2300,21 @@
    "clientId"
   ],
   "unique": false
+ },
+ {
+  "collection": "parametres_paie",
+  "champs": [
+   "cabinetId",
+   "pays"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "obligations_pays",
+  "champs": [
+   "cabinetId",
+   "pays"
+  ],
+  "unique": false
  }
 ]
