@@ -2339,5 +2339,19 @@
    "cabinetId"
   ],
   "unique": false
+ },
+ {
+  "collection": "profils_annuaire",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "profils_annuaire",
+  "champs": [
+   "publie"
+  ],
+  "unique": false
  }
 ]

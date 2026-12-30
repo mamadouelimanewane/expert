@@ -205,6 +205,7 @@ export default function CertificatesPage() {
                                                         <QrCode className="w-10 h-10 text-slate-500" />
                                                     </div>
                                                     <p className="text-[10px] text-slate-600 font-mono">{selectedCert.verificationCode}</p>
+                                                    <p className="text-[9px] text-slate-500">Vérifiable sur /verifier-certificat</p>
                                                 </div>
                                                 <div className="text-right">
                                                     <p className="text-[10px] text-slate-500 uppercase mb-1">Date d'émission</p>

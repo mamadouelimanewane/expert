@@ -5743,3 +5743,22 @@ model RatiosAnonymes {
   @@index([cabinetId])
   @@map("ratios_anonymes")
 }
+
+// Annuaire des confrères (adhésion volontaire) : fiche publiée par un cabinet pour la sous-traitance,
+// les missions conjointes ou les remplacements. Visible des seuls cabinets utilisateurs.
+model ProfilAnnuaire {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId    String   @unique @db.ObjectId
+  publie       Boolean  @default(false)
+  nomAffiche   String
+  presentation String   @default("")
+  specialites  String[]
+  pays         String[]
+  villes       String   @default("")
+  recherche    String   @default("") // ce que le cabinet cherche (renfort, correspondant…)
+  contactEmail String
+  majLe        DateTime @default(now()) @updatedAt
+
+  @@index([publie])
+  @@map("profils_annuaire")
+}
