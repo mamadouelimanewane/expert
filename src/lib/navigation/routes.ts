@@ -4,7 +4,7 @@
 // FICHIER GÉNÉRÉ — ne pas modifier à la main.
 // Régénérer avec : npm run routes:generate
 //
-// La barre latérale ne peut pas exposer les 489 écrans sans devenir
+// La barre latérale ne peut pas exposer les 490 écrans sans devenir
 // illisible : elle en présente une sélection. Cet inventaire alimente la page
 // « Plan de l'application » (/plan), qui rend chacun d'eux atteignable.
 //
@@ -609,6 +609,10 @@ export const SECTIONS_NAVIGATION: SectionNavigation[] = [
     {
         "nom": "Cabinet",
         "pages": [
+            {
+                "href": "/cabinet/benchmark-inter-cabinets",
+                "label": "Benchmark Inter Cabinets"
+            },
             {
                 "href": "/cabinet/benchmark-sectoriel",
                 "label": "Benchmark Sectoriel"

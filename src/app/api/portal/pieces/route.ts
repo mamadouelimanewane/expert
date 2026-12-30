@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse, after } from "next/server";
+import { emettreWebhook } from "@/lib/webhooks/emettre";
 import { prismaSystem } from "@/lib/prisma";
 import { portalTokenFromRequest, withPortalClient } from "@/lib/portal-auth";
 import { configEffective } from "@/lib/portail/segments";
@@ -94,6 +95,7 @@ export async function POST(req: NextRequest) {
           }
         });
       }
+      after(() => emettreWebhook(cabinetId, "document.received", { id: document.id, clientId, source: "PORTAIL", type }));
       return NextResponse.json({ ok: true, documentId: document.id, demandeLevee, lecture: lecture ? "EN_COURS" : "MANUELLE" }, { status: 201 });
     });
     return response ?? NextResponse.json({ error: "Portail introuvable ou désactivé." }, { status: 401 });

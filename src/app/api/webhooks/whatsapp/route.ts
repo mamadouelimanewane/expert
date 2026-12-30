@@ -1,5 +1,6 @@
 import { after, NextResponse } from 'next/server';
 import { trouverClientParTelephone } from '@/lib/whatsapp-processor';
+import { emettreWebhook } from '@/lib/webhooks/emettre';
 import { deposerPieceWhatsApp, telechargerMediaMeta } from '@/lib/whatsapp-media';
 import { isWhatsAppConfigured, sendWhatsAppMessage } from '@/lib/whatsapp';
 import { lireEtControlerDocument } from '@/lib/ocr/lecture-auto';
@@ -114,6 +115,8 @@ export async function POST(req: Request) {
           catch (e) { console.error("Lecture automatique (WhatsApp) impossible:", e); }
         });
       }
+      const cabWebhook = client.cabinetId;
+      after(() => emettreWebhook(cabWebhook, "document.received", { id: depot.documentId, clientId: client.id, source: "WHATSAPP", type: fichier.mimeType }));
       await repondre(senderPhone, "📎 Pièce bien reçue et ajoutée à votre dossier. Votre cabinet la vérifie avant toute écriture.");
       return NextResponse.json({ status: "piece_deposee", documentId: depot.documentId });
     }

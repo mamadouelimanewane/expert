@@ -607,6 +607,7 @@ export const UNIVERS: Univers[] = [
           e("/analysis/clients/radar", "Radar des clients"),
           e("/analysis/tiers", "Analyse des tiers"),
           e("/cabinet/benchmark-sectoriel", "Comparaison sectorielle", "Le dossier face aux entreprises du même secteur."),
+          e("/cabinet/benchmark-inter-cabinets", "Référentiel inter-cabinets", "Le dossier face aux dossiers anonymes d'autres cabinets (adhésion volontaire)."),
           e("/benchmarking", "Comparaisons"),
           e("/agents/cfo-storytelling", "Synthèse financière commentée"),
         ],

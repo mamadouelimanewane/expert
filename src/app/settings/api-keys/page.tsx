@@ -238,6 +238,7 @@ export default function ApiKeysPage() {
           <Webhook className="w-5 h-5 text-violet-400" /> Webhooks
         </h2>
 
+        <p className="mb-3 text-xs text-slate-400">Chaque appel est un POST JSON signé : en-têtes <code>X-C360-Event</code>, <code>X-C360-Timestamp</code> et <code>X-C360-Signature</code> = <code>sha256=</code> + HMAC-SHA256(secret, horodatage + &quot;.&quot; + corps). Recalculez la signature et refusez un horodatage de plus de 5 minutes. Délai de réponse : 5 secondes.</p>
         <div className="flex flex-col sm:flex-row items-center gap-3 mb-8">
           <input
             type="url"
@@ -250,6 +251,7 @@ export default function ApiKeysPage() {
             <option value="invoice.created">invoice.created</option>
             <option value="invoice.paid">invoice.paid</option>
             <option value="mission.completed">mission.completed</option>
+            <option value="document.received">document.received</option>
           </select>
           <button onClick={handleAddWebhook} className="px-5 py-3 bg-violet-600 hover:bg-violet-500 text-white rounded-xl font-bold text-xs uppercase tracking-widest transition-all shrink-0 shadow-lg shadow-violet-600/20">
             <Plus className="w-4 h-4" />

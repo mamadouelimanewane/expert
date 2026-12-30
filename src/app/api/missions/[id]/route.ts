@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { after } from "next/server";
+import { emettreWebhook } from "@/lib/webhooks/emettre";
 import { MissionStatus, MissionType } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { AuditService } from "@/lib/audit";
@@ -181,6 +183,10 @@ export async function PATCH(request: Request, { params }: Params) {
             newValue: data,
             details: `Mission « ${actuelle.title} » modifiée par ${session?.name ?? "?"} : ${Object.keys(data).join(", ")}`,
         });
+        if (data.status === "COMPLETED" && actuelle.status !== "COMPLETED") {
+            const cab = session.cabinetId!;
+            after(() => emettreWebhook(cab, "mission.completed", { id, titre: mission.title, type: mission.type, clientId: mission.client?.id ?? null }));
+        }
         return NextResponse.json({ mission });
     } catch (error) {
         if (estIntrouvable(error)) {

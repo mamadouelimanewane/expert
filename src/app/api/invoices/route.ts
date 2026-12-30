@@ -1,4 +1,6 @@
 import { creerFactureAvecNumero } from "@/lib/facturation/numerotation";
+import { after } from "next/server";
+import { emettreWebhook } from "@/lib/webhooks/emettre";
 import { NextResponse } from "next/server";
 
 import { InvoiceStatus, type Prisma } from "@prisma/client";
@@ -114,6 +116,8 @@ export async function POST(request: Request) {
             })),
         }, session.cabinetId!);
 
+        const cab = session.cabinetId!;
+        after(() => emettreWebhook(cab, "invoice.created", { id: invoice.id, numero: (invoice as { invoiceNumber?: string }).invoiceNumber ?? null, clientId: body.clientId, total, statut: "DRAFT" }));
         return NextResponse.json({ invoice }, { status: 201 });
     } catch (error: unknown) {
         console.error("Invoice POST error:", error);
@@ -171,6 +175,10 @@ export async function PATCH(request: Request) {
         });
         const invoice = await prisma.invoice.findFirst({ where: { id, cabinetId: session.cabinetId } });
         if (!invoice) return NextResponse.json({ error: "Facture introuvable dans ce cabinet." }, { status: 404 });
+        if (status === "PAID" && existing.status !== "PAID") {
+            const cab = session.cabinetId!;
+            after(() => emettreWebhook(cab, "invoice.paid", { id: invoice.id, numero: invoice.invoiceNumber, clientId: invoice.clientId, total: invoice.total, payeeLe: invoice.paidDate }));
+        }
 
         return NextResponse.json({ invoice });
     } catch (error: unknown) {

@@ -2316,5 +2316,28 @@
    "pays"
   ],
   "unique": false
+ },
+ {
+  "collection": "ratios_anonymes",
+  "champs": [
+   "empreinte",
+   "exercice"
+  ],
+  "unique": true
+ },
+ {
+  "collection": "ratios_anonymes",
+  "champs": [
+   "secteur",
+   "exercice"
+  ],
+  "unique": false
+ },
+ {
+  "collection": "ratios_anonymes",
+  "champs": [
+   "cabinetId"
+  ],
+  "unique": false
  }
 ]

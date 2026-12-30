@@ -32,6 +32,8 @@ enum SaasStatus {
 /// ses dossiers clients et son abonnement Wave/mobile-money.
 model Cabinet {
   id                  String     @id @default(auto()) @map("_id") @db.ObjectId
+  partageBenchmark    Boolean    @default(false) // adhésion au référentiel anonyme inter-cabinets
+  partageBenchmarkLe  DateTime?
   slug                String     @unique
   nom                 String
   plan                SaasPlan   @default(STARTER)
@@ -5721,4 +5723,23 @@ model ObligationPays {
 
   @@index([cabinetId, pays])
   @@map("obligations_pays")
+}
+
+// Référentiel anonyme inter-cabinets (adhésion volontaire) : ratios d'un dossier, sans nom ni montant exact
+// (chiffre d'affaires en tranche). empreinte = hachage du dossier pour remplacer une contribution antérieure.
+model RatiosAnonymes {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String   @db.ObjectId
+  empreinte String
+  secteur   String
+  pays      String
+  exercice  String
+  trancheCA String
+  ratios    Json
+  majLe     DateTime @default(now())
+
+  @@unique([empreinte, exercice])
+  @@index([secteur, exercice])
+  @@index([cabinetId])
+  @@map("ratios_anonymes")
 }

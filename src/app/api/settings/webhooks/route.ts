@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { AuthService } from "@/lib/auth";
+import { refusDemonstration, requireStaff } from "@/lib/api-auth";
+import { EVENEMENTS_WEBHOOK } from "@/lib/webhooks/emettre";
 import { randomBytes } from "crypto";
 
 // Jamais `secret` dans la liste : il n'est renvoyé qu'une fois, à la
@@ -29,8 +30,10 @@ function analyserUrlWebhook(brut: unknown): { ok: true; url: string } | { ok: fa
 }
 
 export async function GET() {
+  const { session, denied } = await requireStaff(["ADMIN", "EXPERT"]);
+  if (denied) return denied;
   try {
-    const webhooks = await prisma.webhook.findMany({ select: SAFE_SELECT, orderBy: { createdAt: "desc" } });
+    const webhooks = await prisma.webhook.findMany({ where: { cabinetId: session.cabinetId }, select: SAFE_SELECT, orderBy: { createdAt: "desc" } });
     return NextResponse.json({ webhooks });
   } catch (error) {
     console.error("Erreur GET webhooks:", error);
@@ -40,16 +43,19 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await AuthService.getSession();
-    if (!session) {
-      return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
-    }
+    const { session, denied } = await requireStaff(["ADMIN", "EXPERT"]);
+    if (denied) return denied;
+    const demo = refusDemonstration(session);
+    if (demo) return demo;
 
     const body = await request.json();
     const { url, event } = body;
 
     if (!url || !event) {
       return NextResponse.json({ error: "URL et événement requis" }, { status: 400 });
+    }
+    if (!(EVENEMENTS_WEBHOOK as readonly string[]).includes(event)) {
+      return NextResponse.json({ error: `Événement inconnu. Valeurs possibles : ${EVENEMENTS_WEBHOOK.join(", ")}.` }, { status: 400 });
     }
     // Le serveur appellera cette URL avec un secret : sans contrôle, un compte
     // staff pouvait enregistrer http://localhost/… ou une adresse privée et
@@ -62,7 +68,7 @@ export async function POST(request: NextRequest) {
     const secret = randomBytes(24).toString("hex");
 
     const webhook = await prisma.webhook.create({
-      data: { url: controle.url, event, isActive: true, secret, createdById: session.id },
+      data: { cabinetId: session.cabinetId, url: controle.url, event, isActive: true, secret, createdById: session.id },
       select: SAFE_SELECT,
     });
 
@@ -75,10 +81,10 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
-    const session = await AuthService.getSession();
-    if (!session) {
-      return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
-    }
+    const { session, denied } = await requireStaff(["ADMIN", "EXPERT"]);
+    if (denied) return denied;
+    const demo = refusDemonstration(session);
+    if (demo) return demo;
 
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
@@ -86,7 +92,7 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: "id requis" }, { status: 400 });
     }
 
-    await prisma.webhook.delete({ where: { id } });
+    await prisma.webhook.deleteMany({ where: { id, cabinetId: session.cabinetId } });
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Erreur DELETE webhooks:", error);
