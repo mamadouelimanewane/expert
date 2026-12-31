@@ -1,5 +1,7 @@
 "use client";
 
+import { BandeauHorsLigne } from "@/components/hors-ligne/BandeauHorsLigne";
+import { disponible, enLigne, mettreEnFile } from "@/lib/hors-ligne/file-attente";
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { intituleCompte } from "@/lib/compta/plan";
@@ -194,6 +196,12 @@ export default function JournalComptablePage() {
   const enregistrer = async (valider: boolean) => {
     setMessage(null);
     const corps = { clientId, journal, date, piece: piece || null, libelle, etablissementId: etablissementSaisie || null, lignes: lignes.filter((l) => l.compte || l.debit || l.credit).map((l) => ({ ...l, debit: Number(l.debit) || 0, credit: Number(l.credit) || 0 })) };
+    if (!enEdition && !enLigne() && disponible()) {
+      try { await mettreEnFile({ url: "/api/compta/ecritures", corps: { ...corps, documentId }, libelle: libelle || piece || "Écriture" }); }
+      catch (e) { setMessage({ ok: false, texte: e instanceof Error ? e.message : "Saisie hors ligne impossible." }); return; }
+      setMessage({ ok: true, texte: valider ? "Hors ligne : écriture gardée sur ce poste. Elle partira en brouillon au retour du réseau ; validez-la ensuite." : "Hors ligne : brouillon gardé sur ce poste, envoi au retour du réseau." });
+      reinitialiser(); return;
+    }
     const d = enEdition
       ? await appel(`/api/compta/ecritures/${enEdition}`, { method: "PATCH", body: JSON.stringify(corps) })
       : await appel("/api/compta/ecritures", { method: "POST", body: JSON.stringify({ ...corps, valider, documentId }) });
@@ -343,6 +351,7 @@ export default function JournalComptablePage() {
         {(GROUPES_ONGLETS.find((g) => g.onglets.includes(onglet))?.onglets ?? ONGLETS).map((o) => <button key={o} onClick={() => setOnglet(o)} className={`px-3 py-2 text-sm ${onglet === o ? "border-b-2 border-emerald-600 font-semibold text-emerald-700" : "text-slate-600"}`}>{o}</button>)}
       </div>
 
+      <BandeauHorsLigne onSynchro={() => void charger()} />
       {message && <div className={`text-sm rounded px-3 py-2 ${message.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800"}`}>{message.texte}</div>}
       {!clientId && (clientsCharges ? <p className="text-sm text-slate-500">Aucun dossier pour le moment : <Link href="/clients/new" className="font-semibold text-[#0b5e3c] underline">créer un dossier client</Link>.</p> : <LoadingState label="Chargement des dossiers…" />)}
 
