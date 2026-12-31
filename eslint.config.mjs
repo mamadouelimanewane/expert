@@ -16,6 +16,7 @@ const eslintConfig = defineConfig([
     "tmp/**",
     "scripts/**",
     "android/**",
+    "e2e/**",
   ]),
 
   // ── Dette de style rétrogradée en avertissement ─────────────────────────

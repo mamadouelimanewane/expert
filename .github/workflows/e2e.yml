@@ -1,0 +1,41 @@
+name: Parcours de bout en bout
+
+# Lecture seule sur la démonstration : après chaque déploiement réussi (Vercel), chaque nuit et à la demande.
+on:
+  deployment_status:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Adresse à tester (vide = production)"
+        required: false
+
+jobs:
+  parcours:
+    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      E2E_BASE_URL: ${{ github.event.deployment_status.target_url || inputs.url || 'https://expert-pi.vercel.app' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Installer Playwright (hors dépendances du projet)
+        working-directory: e2e
+        run: |
+          npm init -y >/dev/null
+          npm i --no-save @playwright/test@1
+          npx playwright install --with-deps chromium
+      - name: Lancer les parcours
+        working-directory: e2e
+        run: npx playwright test -c playwright.config.ts
+      - name: Rapport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-parcours
+          path: e2e/rapport
+          retention-days: 14
