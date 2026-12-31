@@ -8,6 +8,7 @@ const SOUS_TRAITANTS = [
   ["Anthropic", "Moteur d'intelligence artificielle principal", "[à compléter]"],
   ["DeepSeek", "Moteur d'IA de secours, noms masqués, désactivable par le cabinet", "[à compléter]"],
   ["Upstash", "Limitation du nombre de requêtes (adresses IP)", "[à compléter]"],
+  ["Meta (WhatsApp Business)", "Messages et pièces envoyés par les clients sur WhatsApp, lorsque le cabinet active ce canal", "[à compléter]"],
   ["[Fournisseur de messagerie]", "Envoi et réception des courriels", "[à compléter]"],
   ["Versus et opérateurs de paiement activés", "Paiement en ligne des honoraires et de l'abonnement", "[à compléter]"],
 ];
