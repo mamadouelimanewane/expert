@@ -36,7 +36,7 @@ export async function POST(req: Request) {
   const p = schema.safeParse(await req.json().catch(() => ({})));
   if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message }, { status: 400 });
   if (!(await prisma.client.findFirst({ where: { id: p.data.clientId }, select: { id: true } }))) return NextResponse.json({ error: "Client introuvable." }, { status: 404 });
-  const refus = await refuserSiNonHabilite(p.data.clientId, session, p.data.valider ? "validation" : "saisie") ?? (p.data.valider ? await refuserSiNonHabilite(p.data.clientId, session, "saisie") : null);
+  const refus = await refuserSiNonHabilite(p.data.clientId, session, p.data.valider ? "validation" : "saisie", undefined, p.data.lignes) ?? (p.data.valider ? await refuserSiNonHabilite(p.data.clientId, session, "saisie") : null);
   if (refus) return refus;
   if (p.data.valider && session.role === "ASSISTANT") return NextResponse.json({ error: "La validation revient à un collaborateur, un expert ou un administrateur." }, { status: 403 });
   if (p.data.documentId) {

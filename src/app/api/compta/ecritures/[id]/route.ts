@@ -73,7 +73,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       await tracerHistorique(id, e.clientId, e.cabinetId, "SOUMISSION", session.id, {});
       return NextResponse.json({ ok: true });
     }
-    const r = await refuserSiNonHabilite(e.clientId, session, "validation");
+    const r = await refuserSiNonHabilite(e.clientId, session, "validation", id);
     if (r) return r;
     if (!p.data.motif || p.data.motif.length < 3) return NextResponse.json({ error: "Indiquez le motif du renvoi." }, { status: 400 });
     await prisma.ecritureComptable.update({ where: { id }, data: { soumiseLe: null, motifRenvoi: p.data.motif, renvoyeeLe: new Date() } });
