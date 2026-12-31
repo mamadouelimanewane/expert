@@ -321,6 +321,7 @@ export const UNIVERS: Univers[] = [
           e("/cac", "Commissariat aux comptes", "Les mandats de commissariat."),
           e("/cac/dossiers", "Dossiers annuels des mandats", "Continuité, fraude, risques, estimations, lettres et revue de qualité."),
           e("/cac/qualite", "Gestion de la qualité du cabinet", "Système ISQM 1 : risques, surveillance, déficiences, évaluation annuelle."),
+          e("/cac/dossier-inspection", "Préparer un contrôle de l'Ordre", "Indépendance, formation, acceptation des clients, mandats et ISQM, avec les manques."),
           e("/cac/independance", "Indépendance", "Déclarations annuelles et menaces sur les mandats."),
           e("/secteurs/packs", "Packs sectoriels", "Microfinance, assurance CIMA, coopératives, finance islamique, industries extractives."),
           e("/cac/calendrier", "Calendrier légal des mandats", "États au commissaire, rapports et assemblée d'approbation."),
