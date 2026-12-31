@@ -24,3 +24,24 @@ describe("langues", () => {
     expect(manquants).toEqual([]);
   });
 });
+
+import { readdirSync, readFileSync, statSync } from "fs";
+import { join } from "path";
+import { traduire as tr2 } from "@/lib/i18n/langues";
+describe("en-têtes d'écran traduits", () => {
+  it("chaque texte littéral d'EnTetePage a sa traduction anglaise", () => {
+    const pages: string[] = [];
+    const parcourir = (d: string) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) parcourir(p); else if (n === "page.tsx") pages.push(p); } };
+    parcourir(join(process.cwd(), "src/app"));
+    const manquants: string[] = [];
+    for (const p of pages) {
+      for (const m of readFileSync(p, "utf8").matchAll(/<EnTetePage[^>]*/g)) {
+        for (const a of m[0].matchAll(/(?:surtitre|titre|description)="([^"]+)"/g)) {
+          const t = a[1].replace(/&apos;/g, "'");
+          if (tr2(t, "en") === t && /[a-zéèàç]/i.test(t) && !/^(Audit|Conseil)$/.test(t)) manquants.push(t.slice(0, 60));
+        }
+      }
+    }
+    expect(manquants).toEqual([]);
+  });
+});

@@ -1,5 +1,6 @@
 import { EN_NAVIGATION } from "@/lib/i18n/en-navigation";
 import { COMMUN } from "@/lib/i18n/commun";
+import { EN_PAGES } from "@/lib/i18n/en-pages";
 
 // Langues de l'interface. Le français est la langue de référence : toute chaîne non traduite s'affiche en français,
 // jamais vide. La langue choisie est gardée dans un cookie (lisible côté serveur et côté navigateur).
@@ -9,7 +10,7 @@ export const COOKIE_LANGUE = "c360-langue";
 export const estLangue = (x: unknown): x is Langue => typeof x === "string" && x in LANGUES;
 
 const DICTIONNAIRES: Record<Exclude<Langue, "fr">, Record<string, string>> = {
-  en: { ...EN_NAVIGATION, ...COMMUN.en },
+  en: { ...EN_NAVIGATION, ...EN_PAGES, ...COMMUN.en },
   pt: COMMUN.pt,
   es: COMMUN.es,
 };
