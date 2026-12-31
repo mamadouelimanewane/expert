@@ -86,7 +86,7 @@ export default function TieOutIntegritePage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-6">
         <div>
           <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-cyan-400 font-semibold mb-1">
-            <span>FloQast Standard</span><span>•</span><span>Sceau Cryptographique SYSCOHADA</span>
+            <span>Rapprochement états et grand livre</span><span>•</span><span>Sceau Cryptographique SYSCOHADA</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Contrôle d'intégrité de la liasse après validation</h1>
           <p className="text-sm text-slate-400 mt-1">

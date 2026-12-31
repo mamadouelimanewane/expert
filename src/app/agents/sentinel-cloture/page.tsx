@@ -84,7 +84,7 @@ export default function AgentSentinelCloturePage() {
               AGENT SENTINEL CLÔTURE
             </span>
             <span className="px-3 py-1 text-xs font-semibold rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">
-              CASEWARE & FLOQAST STANDARDS
+              CONTRÔLES DE CLÔTURE SYSCOHADA
             </span>
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-white mt-2">

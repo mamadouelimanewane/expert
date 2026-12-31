@@ -184,7 +184,7 @@ export default function DataCenterPage() {
                     <div className="apix-card">
                         <h3 className="text-xl font-black text-white mb-8 flex items-center gap-3 uppercase tracking-tighter">
                             <RefreshCw className="w-6 h-6 text-primary" />
-                            Connecteurs Directs
+                            Connecteurs envisagés (aucun n&apos;est branché)
                         </h3>
                         <div className="space-y-4">
                             <ConnectorItem name="Pennylane API" />

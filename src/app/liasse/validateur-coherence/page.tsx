@@ -92,7 +92,7 @@ export default function ValidateurCoherenceLiassePage() {
           <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-emerald-400 font-semibold mb-1">
             <span>Contrôle Qualité Liasse SYSCOHADA</span>
             <span>•</span>
-            <span>CaseWare Working Papers Standard</span>
+            <span>Feuilles de travail du dossier</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
             Validateur de Cohérence & Détecteur d&apos;Incohérences

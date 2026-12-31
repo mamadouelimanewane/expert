@@ -17,7 +17,6 @@ import {
   Layers,
   Smartphone,
   Landmark,
-  QrCode,
   TrendingUp,
 } from "lucide-react";
 import { TOUS_LES_ECRANS, type Ecran } from "@/lib/navigation/routes";
@@ -33,181 +32,23 @@ interface ActionRapide {
 }
 
 const ACTIONS_RAPIDES: ActionRapide[] = [
-  {
-    label: "Sas Import Bancaire (MT940 / CBAO / SGBCI)",
-    detail: "Normalisation multi-banques, anti-doublon & injection vers Auto-Imputation IA",
-    href: "/comptabilite/releves-bancaires",
-    categorie: "Banque & Ingestion",
-    icon: Landmark,
-  },
-  {
-    label: "Encaissement QR & Liens Wave / Orange Money",
-    detail: "Génération de liens de règlement factures avec lettrage auto 582/411",
-    href: "/fintech/encaissement-liens",
-    categorie: "FinTech & Encaissements",
-    icon: QrCode,
-  },
-  {
-    label: "Validateur Bloquant DGI & Export XML EDI",
-    detail: "Contrôles inter-états e-Tax Sénégal / e-Impôts CI & export liasse XML",
-    href: "/fiscalite/validateur-edi",
-    categorie: "Fiscalité & EDI",
-    icon: ShieldAlert,
-  },
-  {
-    label: "Copilot Clôture Collaborative 31/12",
-    detail: "Suivi par cycle SYSCOHADA Expert ⇄ Client & relances pièces manquantes",
-    href: "/comptabilite/cloture-collaborative",
-    categorie: "Clôture & Révision",
-    icon: Layers,
-  },
-  {
-    label: "Auto-Imputation Prédictive & Lettrage IA",
-    detail: "Moteur IA SYSCOHADA : ventilation 605/628/631/582 & génération FEC",
-    href: "/comptabilite/auto-imputation",
-    categorie: "IA & Automatisation",
-    icon: Sparkles,
-  },
-  {
-    label: "Rapport Dirigeant Executive Storytelling",
-    detail: "BFR, Cash Runway, Seuil de Rentabilité, CAF & Graphiques dirigeants",
-    href: "/cabinet/rapport-dirigeant",
-    categorie: "Conseil & Pilotage",
-    icon: Briefcase,
-  },
-  {
-    label: "Prévisionnel de Trésorerie 13 Semaines",
-    detail: "Cash Forecast glissant : TVA le 15, CNPS, Salaires & Stress-tests",
-    href: "/analysis/cash-forecast-13s",
-    categorie: "Trésorerie & Analyse",
-    icon: TrendingUp,
-  },
-  {
-    label: "Scanner Forensique Loi de Benford (ISA 240)",
-    detail: "Détection fraudes, écritures de weekend & montants ronds anormaux",
-    href: "/audit/scanner-benford",
-    categorie: "Audit & CAC",
-    icon: ShieldAlert,
-  },
-  {
-    label: "Simulateur Dividendes & Retenue IRCM",
-    detail: "Sénégal 10%, Côte d'Ivoire 15%, Cameroun 16.5% & PV d'AG Ordinaire",
-    href: "/fiscalite/dividendes-ircm",
-    categorie: "Fiscalité",
-    icon: Calculator,
-  },
-  {
-    label: "Paiements Groupés & Salaires Wave / OM",
-    detail: "Bulk Payout salaires et fournisseurs direct depuis le compte 582",
-    href: "/mobile-money/bulk-payout",
-    categorie: "FinTech & Exécution",
-    icon: Smartphone,
-  },
-  {
-    label: "Rapprochement Mobile Money Compte 582",
-    detail: "Wave, Orange Money, MTN MoMo : décompte frais 1% & OD de régularisation",
-    href: "/mobile-money/rapprochement",
-    categorie: "FinTech & Trésorerie",
-    icon: Smartphone,
-  },
-  {
-    label: "Connecteurs Factures & Demande 1-Clic",
-    detail: "Aspiration Senelec, Sonatel, CIE, Total & relances WhatsApp dirigeants",
-    href: "/comptabilite/connecteurs-factures",
-    categorie: "Collecte & Ingestion",
-    icon: Layers,
-  },
-  {
-    label: "Benchmark Sectoriel UEMOA",
-    detail: "Comparatif ratios sectoriels : Marge, DSO, Masse salariale, Endettement",
-    href: "/cabinet/benchmark-sectoriel",
-    categorie: "Conseil & Pilotage",
-    icon: TrendingUp,
-  },
-  {
-    label: "Smart Ingestion & Collecte WhatsApp",
-    detail: "Collecte de pièces, OCR multi-reçus & écritures automatiques",
-    href: "/pieces/smart-ingestion",
-    categorie: "IA & Automatisation",
-    icon: Sparkles,
-  },
-  {
-    label: "Relances & Liens Paiement Mobile Money",
-    detail: "Relances WhatsApp AUPSRVE & Liens directs Wave / Orange / MTN",
-    href: "/billing/recouvrement",
-    categorie: "Trésorerie & FinTech",
-    icon: Smartphone,
-  },
-  {
-    label: "Rapprochement Bancaire Zero-Touch & BRS",
-    detail: "Matching 98% commissions Wave/Orange (6318) & Retenue BRS (4472)",
-    href: "/banking",
-    categorie: "Banque & Trésorerie",
-    icon: Landmark,
-  },
-  {
-    label: "Facturation Électronique DGI & QR Code",
-    detail: "Norme e-MECeF Bénin, F-eDF Côte d'Ivoire & e-Facture Sénégal",
-    href: "/fiscalite/facturation-electronique",
-    categorie: "Fiscalité & E-Invoicing",
-    icon: QrCode,
-  },
-  {
-    label: "Rentabilité des Missions & Practice",
-    detail: "Temps passés, taux horaire effectif, marges brutes & alertes dérives",
-    href: "/missions/rentabilite-dossiers",
-    categorie: "Cabinet & Pilotage",
-    icon: Briefcase,
-  },
-  {
-    label: "Assistant CFO & Stress-Test Trésorerie",
-    detail: "Scénarios chocs impayés, devises USD & Cash Runway (Agicap-style)",
-    href: "/tresorerie/cfo-stress-test",
-    categorie: "Trésorerie & Analyse",
-    icon: TrendingUp,
-  },
-  {
-    label: "Calculateur Prorata TVA & Déductions",
-    detail: "Directive UEMOA N° 02/98/CM - Arrondi supérieur",
-    href: "/fiscalite/prorata-tva",
-    categorie: "Fiscalité",
-    icon: Calculator,
-  },
-  {
-    label: "Retraitement Crédit-Bail (Leasing)",
-    detail: "AUDCIF Art. 37-38 - Emprunt équivalent & Intérêts",
-    href: "/comptabilite/credit-bail",
-    categorie: "Comptabilité",
-    icon: FileSpreadsheet,
-  },
-  {
-    label: "Indemnités de Fin de Carrière (IFC)",
-    detail: "Note 16 SYSCOHADA - Actuariat PUC & Retraite",
-    href: "/comptabilite/indemnites-fin-carriere",
-    categorie: "Social",
-    icon: Users,
-  },
-  {
-    label: "Reconstitution Capitaux Propres (Art. 664)",
-    detail: "Procédure d'Alerte AUSCGIE & Coup d'accordéon",
-    href: "/legal/reconstitution-capitaux-propres",
-    categorie: "Juridique",
-    icon: ShieldAlert,
-  },
-  {
-    label: "Facturation & Honoraires Cabinet",
-    detail: "Émission et suivi des règlements Mobile Money",
-    href: "/billing",
-    categorie: "Pilotage",
-    icon: Briefcase,
-  },
-  {
-    label: "Liasse Fiscale SYSCOHADA",
-    detail: "Bilan, Compte de Résultat, TFT et Notes",
-    href: "/comptabilite/liasse-fiscale",
-    categorie: "Comptabilité",
-    icon: Building,
-  },
+  { label: "Saisie et journal", detail: "Écritures, validation, lettrage, balance", href: "/comptabilite/journal", categorie: "Tenue comptable", icon: FileSpreadsheet },
+  { label: "Importer un relevé bancaire", detail: "CSV, Excel, MT940, CAMT.053, PDF ou photo", href: "/comptabilite/releves-bancaires", categorie: "Banque", icon: Landmark },
+  { label: "Rapprochement bancaire", detail: "Pointage du relevé avec le compte de banque", href: "/comptabilite/rapprochement-bancaire", categorie: "Banque", icon: Landmark },
+  { label: "Pièces à réclamer", detail: "Opérations sans justificatif, relance du client", href: "/comptabilite/pieces-a-reclamer", categorie: "Tenue comptable", icon: Smartphone },
+  { label: "Clôture mensuelle", detail: "Points détectés, contrôles avec preuve, verrou de période", href: "/comptabilite/cloture-mensuelle", categorie: "Clôture", icon: Layers },
+  { label: "Déclaration de TVA", detail: "Préparation de la déclaration du mois", href: "/fiscalite/declaration-tva", categorie: "Fiscalité", icon: Calculator },
+  { label: "Paie du mois", detail: "Bulletins et déclarations sociales", href: "/payroll", categorie: "Paie", icon: Users },
+  { label: "Liasse SYSCOHADA", detail: "Bilan, compte de résultat, TFT et notes", href: "/comptabilite/liasse-fiscale", categorie: "Clôture", icon: Building },
+  { label: "Export de la liasse", detail: "Format de l'administration et export structuré", href: "/comptabilite/export-liasse", categorie: "Clôture", icon: Building },
+  { label: "Factures d'honoraires", detail: "Émission, paiement en ligne, suivi", href: "/billing", categorie: "Honoraires", icon: Briefcase },
+  { label: "Recouvrement", detail: "Balance âgée, relances graduées, promesses de paiement", href: "/billing/recouvrement", categorie: "Honoraires", icon: Briefcase },
+  { label: "Lettres de mission", detail: "Préparation et signature électronique", href: "/lettres-mission", categorie: "Clients", icon: Briefcase },
+  { label: "Dossiers annuels CAC", detail: "Commissariat aux comptes, par mandat et exercice", href: "/cac/dossiers", categorie: "Audit", icon: ShieldAlert },
+  { label: "Trésorerie sur 13 semaines", detail: "Prévision glissante à partir du dossier", href: "/analysis/cash-forecast-13s", categorie: "Conseil", icon: TrendingUp },
+  { label: "Rentabilité du cabinet", detail: "Par dossier et par collaborateur", href: "/missions/rentabilite-dossiers", categorie: "Pilotage", icon: TrendingUp },
+  { label: "Assistant fiscal sourcé", detail: "Réponses qui citent leurs textes", href: "/fiscalite/assistant-source", categorie: "Fiscalité", icon: Sparkles },
+  { label: "Assistant de l'expert", detail: "Questions sur un dossier", href: "/assistant", categorie: "Assistants IA", icon: Sparkles },
 ];
 
 interface CommandPaletteProps {
@@ -375,7 +216,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
             <div>
               <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                Actions Fréquentes &amp; Nouveaux Modules OHADA
+                Écrans les plus utilisés
               </div>
               <div className="space-y-1">
                 {ACTIONS_RAPIDES.map((action, idx) => {

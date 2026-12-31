@@ -64,7 +64,7 @@ export default function CfoStressTestPage() {
             <div className="flex items-center gap-2 mb-2">
               <span className="bg-emerald-100 text-emerald-800 text-xs font-semibold px-2.5 py-0.5 rounded-full flex items-center gap-1">
                 <Sparkles size={12} />
-                CFO Virtuel & Scénarios Agicap
+                Scénarios de trésorerie
               </span>
               <span className="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">
                 Trésorerie Prédictive & Forex USD
