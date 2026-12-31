@@ -1,6 +1,5 @@
 "use client";
 
-import { BandeauExemple } from "@/components/dossier/ChargeurBalance";
 import { useState } from "react";
 import DonneesDemo from "@/components/layout/DonneesDemo";
 import Link from "next/link";
@@ -71,7 +70,6 @@ export default function MobileMoneyRapprochementPage() {
 
     return (
         <div className="min-h-screen bg-[#faf9f6] text-slate-800 pb-16">
-      <BandeauExemple texte="Les opérations affichées sont inventées." lien={{ href: "/comptabilite/rapprochement-bancaire", libelle: "Rapprochement sur un dossier réel" }} />
             <DonneesDemo module="Rapprochement Mobile Money" precision="Les transactions affichées sont des exemples ; le rapprochement réel se fait depuis Banque & Lettrage avec vos relevés Wave / Orange Money." />
             {/* En-tête vert sapin */}
             <div className="bg-[#003d3d] border-b border-emerald-950/40 px-6 py-8">

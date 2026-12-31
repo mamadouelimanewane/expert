@@ -46,12 +46,3 @@ export function ChargeurBalance({ onCharge, actif }: { onCharge: (b: BalanceChar
     </div>
   );
 }
-
-/** Bandeau simple pour un écran de simulation qui ne peut pas (encore) lire un dossier. */
-export function BandeauExemple({ texte, lien }: { texte: string; lien?: { href: string; libelle: string } }) {
-  return (
-    <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-900/20 dark:text-amber-100">
-      <b>Simulation sur un exemple fictif.</b> {texte}{lien && <> <a className="font-semibold underline" href={lien.href}>{lien.libelle}</a></>}
-    </div>
-  );
-}

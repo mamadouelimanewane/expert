@@ -1,6 +1,5 @@
 "use client";
 
-import { BandeauExemple } from "@/components/dossier/ChargeurBalance";
 import { useEffect, useState } from "react";
 import {
     QrCode,
@@ -83,7 +82,6 @@ export default function EncaissementLiensPage() {
 
     return (
         <div className="min-h-screen bg-[#faf9f6] text-slate-800 pb-16">
-      <BandeauExemple texte="Les factures affichées sont inventées." lien={{ href: "/billing", libelle: "Factures d'honoraires réelles" }} />
             {/* En-tête vert sapin */}
             <div className="bg-[#003d3d] border-b border-emerald-950/40 px-6 py-8">
                 <div className="max-w-7xl mx-auto">

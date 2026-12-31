@@ -9,9 +9,13 @@ import { BandeauExemple } from "./BandeauExemple";
 import { BandeauPlateforme } from "./BandeauPlateforme";
 import { BandeauDemonstration } from "./BandeauDemonstration";
 import { FiligraneDemonstration, LienPiege } from "./Filigrane";
-import { CommandPalette } from "./CommandPalette";
-import { OnboardingGuide } from "@/components/onboarding/OnboardingGuide";
-import { NexusCopilot } from "@/components/nexus/NexusCopilot";
+import dynamic from "next/dynamic";
+
+// Chargés à part, après l'affichage de la page : la palette (⌘K) seulement à l'ouverture, l'assistant et le guide
+// d'accueil en arrière-plan. La première page s'affiche plus vite, surtout sur réseau mobile.
+const CommandPalette = dynamic(() => import("./CommandPalette").then((m) => m.CommandPalette), { ssr: false });
+const OnboardingGuide = dynamic(() => import("@/components/onboarding/OnboardingGuide").then((m) => m.OnboardingGuide), { ssr: false });
+const NexusCopilot = dynamic(() => import("@/components/nexus/NexusCopilot").then((m) => m.NexusCopilot), { ssr: false });
 import { ParcoursGuide } from "@/components/univers/ParcoursGuide";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -21,8 +25,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     // Écoute de l'événement global pour ouvrir la Command Palette
     useEffect(() => {
         const handleOpen = () => setIsCommandPaletteOpen(true);
+        // Raccourci ⌘K / Ctrl+K tenu ici : la palette n'est chargée qu'à l'ouverture. Une fois ouverte, elle gère elle-même la touche pour se fermer.
+        const raccourci = (e: KeyboardEvent) => {
+            if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K") && !document.querySelector("[data-palette-ouverte]")) { e.preventDefault(); setIsCommandPaletteOpen(true); }
+        };
         window.addEventListener("open-command-palette", handleOpen);
-        return () => window.removeEventListener("open-command-palette", handleOpen);
+        window.addEventListener("keydown", raccourci);
+        return () => { window.removeEventListener("open-command-palette", handleOpen); window.removeEventListener("keydown", raccourci); };
     }, []);
 
     // Routes that should NOT have the sidebar (Marketing, Login, Landing, Client Portal, Hub)
@@ -37,10 +46,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return (
         <>
             {/* Command Palette Universelle (Ctrl+K / Cmd+K) */}
-            <CommandPalette
-                isOpen={isCommandPaletteOpen}
-                onClose={() => setIsCommandPaletteOpen(false)}
-            />
+            {isCommandPaletteOpen && (
+                <CommandPalette
+                    isOpen={isCommandPaletteOpen}
+                    onClose={() => setIsCommandPaletteOpen(false)}
+                />
+            )}
 
             {/* Le Sidebar, l'assistant flottant et les marges de l'AppShell n'etaient
                 jamais masques a l'impression : toute page utilisant window.print()

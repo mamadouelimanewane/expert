@@ -2,6 +2,8 @@
 // pour qu'aucun chiffre fictif ne soit pris pour une donnée du cabinet (démonstrations, Ordre, clients).
 // DONNEES : jeu de données fictif (factures, missions, balance…) ; SIMULATEUR : valeurs de départ à remplacer.
 export const PAGES_EXEMPLE: Record<string, "DONNEES" | "SIMULATEUR"> = {
+  "/mobile-money/rapprochement": "DONNEES",
+  "/comptabilite/auto-imputation": "DONNEES",
   
   "/cockpit": "DONNEES", "/corporate/consolidation/audcif": "DONNEES",
   "/fiscalite/prix-transfert": "DONNEES", "/liasse/mapping": "DONNEES", "/pieces/smart-ingestion": "DONNEES",
