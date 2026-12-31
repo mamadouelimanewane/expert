@@ -122,7 +122,7 @@ const menuItemsBruts: MenuItem[] = [
 
     { header: "MISSIONS & HONORAIRES" },
     { icon: Briefcase, label: "Missions et tâches", href: "/missions" },
-    { icon: Briefcase, label: "Rentabilité par dossier", href: "/missions/rentabilite-dossiers" },
+    { icon: Briefcase, label: "Rentabilité du cabinet", href: "/missions/rentabilite-dossiers" },
     { icon: Clock, label: "Temps passés", href: "/timesheets" },
     { icon: Radar, label: "Opportunités de missions", href: "/cabinet/opportunites" },
     { icon: Gavel, label: "Appels d'offres", href: "/appels-offres" },

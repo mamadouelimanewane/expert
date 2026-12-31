@@ -337,7 +337,7 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
     "/analysis": [
         { label: "Analyse financière", href: "/analysis/financial" }, { label: "Radar santé", href: "/analysis/financial/health-radar" },
         { label: "Stress test", href: "/analysis/financial/stress-simulator" }, { label: "Prévision de trésorerie", href: "/analysis/cash-forecast" },
-        { label: "Trésorerie prédictive", href: "/analysis/cash-flow-predictive" }, { label: "Rentabilité", href: "/analysis/profitability" },
+        { label: "Trésorerie prédictive", href: "/analysis/cash-flow-predictive" }, { label: "Rentabilité", href: "/missions/rentabilite-dossiers" },
         { label: "Simulateur d'impôt", href: "/analysis/tax-simulator" }, { label: "Tiers", href: "/analysis/tiers" },
         { label: "Radar clients", href: "/analysis/clients/radar" }, { label: "Investigation", href: "/analysis/deep" },
         { label: "War room", href: "/analysis/deep/war-room" }, { label: "Credit insights", href: "/analysis/credit-insights" },
