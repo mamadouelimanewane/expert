@@ -256,7 +256,6 @@ export const UNIVERS: Univers[] = [
           e("/compliance/tax-audit", "Registre des contrôles fiscaux"),
           e("/strategy/radar", "Veille fiscale", "Impact des nouveaux textes sur le portefeuille."),
           e("/fiscalite/assistant-source", "Assistant fiscal sourcé", "Réponses avec références aux textes."),
-          e("/nexus-fiscal", "Assistant fiscal"),
         ],
       },
       {
@@ -794,7 +793,6 @@ export const UNIVERS: Univers[] = [
           e("/assistant/cocounsel", "Assistant juridique et fiscal"),
           e("/collegue-ia", "Collègue IA", "Prépare vos rendez-vous et vos priorités."),
           e("/nexus-go", "Assistant vocal"),
-          e("/nexus/chat", "Conversation"),
           e("/data/nexus-link", "Connexion des données"),
           e("/settings/ai", "Niveau et crédits IA"),
         ],

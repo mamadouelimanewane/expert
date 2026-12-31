@@ -389,8 +389,8 @@ export const SOUS_MENUS: Record<string, EntreeSousMenu[]> = {
         { label: "Statut Entreprenant", href: "/accompagnement/entreprenant" },
     ],
     "/nexus": [
-        { label: "Assistant", href: "/assistant" }, { label: "Chat", href: "/nexus/chat" },
-        { label: "WhatsApp", href: "/nexus/whatsapp" }, { label: "Nexus fiscal", href: "/nexus-fiscal" }, { label: "Rédaction juridique", href: "/legal/drafting" },
+        { label: "Assistant", href: "/assistant" },
+        { label: "WhatsApp", href: "/nexus/whatsapp" }, { label: "Assistant fiscal sourcé", href: "/fiscalite/assistant-source" }, { label: "Rédaction juridique", href: "/legal/drafting" },
     ],
     "/assistant": [
         { label: "Assistant", href: "/assistant" }, { label: "Co-counsel", href: "/assistant/cocounsel" },

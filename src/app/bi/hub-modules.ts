@@ -93,7 +93,7 @@ export const HUB_CATEGORIES: HubCategory[] = [
       { href: "/douanes/simulateur", icon: Ship, label: "Simulateur Douanes", desc: "Droits de douane TEC CEDEAO/CEMAC en temps réel", color: "#06b6d4" },
       { href: "/strategy/zone-franche", icon: Globe, label: "Zones Franches", desc: "Avantages fiscaux UEMOA/CEMAC et demande d'audit", color: "#22d3ee" },
       { href: "/strategy/devises", icon: Coins, label: "Hub Multi-Devises", desc: "Conversion en temps réel USD/EUR/GNF/FCFA", color: "#67e8f9" },
-      { href: "/nexus-fiscal", icon: Landmark, label: "Nexus Fiscal", desc: "Assistant IA spécialisé fiscalité OHADA/UEMOA", color: "#a5f3fc", badge: "IA" },
+      { href: "/fiscalite/assistant-source", icon: Landmark, label: "Nexus Fiscal", desc: "Assistant IA spécialisé fiscalité OHADA/UEMOA", color: "#a5f3fc", badge: "IA" },
       { href: "/fiscalite/validateur-edi", icon: FileCheck, label: "Validateur EDI DGI", desc: "Contrôle bloquant pré-dépôt & export XML e-Tax / e-Impôts", color: "#10b981", badge: "New" },
       { href: "/fiscalite/dividendes-ircm", icon: Coins, label: "Dividendes & IRCM", desc: "Calcul réserve légale, taux IRCM multi-pays & PV d'AG", color: "#ec4899" },
     ]
