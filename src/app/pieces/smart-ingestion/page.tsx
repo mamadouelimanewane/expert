@@ -80,7 +80,7 @@ export default function SmartIngestionPage() {
       id: `pc-${Date.now().toString().slice(-4)}`,
       source: "WHATSAPP",
       nomFichier: nomFichierSimule.trim() || "piece_recue_whatsapp.jpg",
-      tailleKo: Math.floor(Math.random() * 500) + 150,
+      tailleKo: Math.max(1, Math.ceil(texteSimule.length / 1024)),
       dateReception: new Date().toISOString(),
       expediteurTelephone: "+221 77 999 88 77",
       texteOcrDetecte: texteSimule,

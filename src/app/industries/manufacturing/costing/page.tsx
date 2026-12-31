@@ -20,7 +20,7 @@ import {
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-// Mock Data for Product Costing
+
 /** Produit analyse, renvoye par /api/industries/costing. */
 type VentilationCout = {
     category: string;

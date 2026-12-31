@@ -1,5 +1,6 @@
 "use client";
 
+import { BandeauExemple } from "@/components/dossier/ChargeurBalance";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -57,6 +58,7 @@ export default function CfoStressTestPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 p-4 md:p-8">
+      <BandeauExemple texte="Les flux hebdomadaires sont inventés pour montrer la méthode." lien={{ href: "/analysis/cash-forecast-13s", libelle: "Prévision de trésorerie sur les données d'un dossier" }} />
       {/* Header */}
       <div className="max-w-7xl mx-auto mb-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

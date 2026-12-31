@@ -1,5 +1,6 @@
 "use client";
 
+import { ChargeurBalance, type BalanceChargee } from "@/components/dossier/ChargeurBalance";
 import { useState } from "react";
 import {
   FileSpreadsheet,
@@ -39,12 +40,15 @@ const BALANCE_DEMO: LigneBalanceSYSCOHADA[] = [
 
 export default function MappingBalanceLiassePage() {
   const [lignes, setLignes] = useState<LigneBalanceSYSCOHADA[]>(BALANCE_DEMO);
+  const [dossier, setDossier] = useState<BalanceChargee | null>(null);
+  const chargerDossier = (b: BalanceChargee) => { setDossier(b); setLignes(b.lignes.map((l) => ({ compte: l.compte, intitule: l.libelle, soldeDebiteur: l.soldeDebiteur, soldeCrediteur: l.soldeCrediteur }))); };
   const [sectionActive, setSectionActive] = useState<"ACTIF" | "PASSIF" | "CR">("ACTIF");
 
   const liasse = mapperBalanceVersLiasse(lignes);
 
   return (
     <div className="min-h-screen bg-background text-foreground p-6 space-y-6">
+      <ChargeurBalance actif={dossier} onCharge={chargerDossier} />
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-6">
         <div className="flex items-center gap-3">

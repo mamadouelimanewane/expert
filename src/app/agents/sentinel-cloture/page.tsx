@@ -1,5 +1,6 @@
 "use client";
 
+import { ChargeurBalance, type BalanceChargee } from "@/components/dossier/ChargeurBalance";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -23,7 +24,14 @@ const BALANCE_DEMO: CompteBalanceCloture[] = [
 export default function AgentSentinelCloturePage() {
   const [clientNom, setClientNom] = useState("AFRIQUE TRANSIT LOGISTIQUE SA");
   const [exercice, setExercice] = useState(2024);
-  const [comptes] = useState<CompteBalanceCloture[]>(BALANCE_DEMO);
+  const [comptes, setComptes] = useState<CompteBalanceCloture[]>(BALANCE_DEMO);
+  const [dossier, setDossier] = useState<BalanceChargee | null>(null);
+  const chargerDossier = (b: BalanceChargee) => {
+    const c = b.lignes.map((l) => ({ compte: l.compte, libelle: l.libelle, soldeDebiteur_XOF: l.soldeDebiteur, soldeCrediteur_XOF: l.soldeCrediteur }));
+    const ex = Number(b.periode.slice(0, 4));
+    setDossier(b); setComptes(c); setClientNom(b.raisonSociale); setExercice(ex); setOdValidees({});
+    setRapport(executerAuditSentinelCloture(b.raisonSociale, ex, c));
+  };
   const [rapport, setRapport] = useState<RapportSentinelCloture | null>(() => {
     return executerAuditSentinelCloture("AFRIQUE TRANSIT LOGISTIQUE SA", 2024, BALANCE_DEMO);
   });
@@ -60,6 +68,7 @@ export default function AgentSentinelCloturePage() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-10 space-y-8">
+      <ChargeurBalance actif={dossier} onCharge={chargerDossier} />
       {/* En-tête avec retour */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-6">
         <div>

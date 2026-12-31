@@ -41,20 +41,24 @@ export default function BusinessPlanPage() {
         growthRate: 45,
         ebitdaMargin: 15,
         cac: 12000,
-        churn: 5
+        churn: 5,
+        multiple: 8.5,
+        tauxActualisation: 20
     });
 
     // Valuation Logic
     const calculateValuation = () => {
-        // Simple mock calculation for DCF & Multiples
-        const multiple = 8.5; // SaaS multiple
+        // Valeur de sortie = CA de l'année 5 × multiple choisi, actualisée sur 5 ans au taux choisi.
+        // Hypothèses saisies par l'utilisateur : ce n'est pas une évaluation, seulement un ordre de grandeur.
         const revYear5 = projections.revenueYear1 * Math.pow(1 + projections.growthRate / 100, 4);
-        const exitValue = revYear5 * multiple;
-        const postMoney = exitValue / Math.pow(1.2, 5); // 20% discount rate
+        const exitValue = revYear5 * projections.multiple;
+        const postMoney = exitValue / Math.pow(1 + projections.tauxActualisation / 100, 5);
         return {
             preMoney: Math.round(postMoney * 0.8),
             postMoney: Math.round(postMoney),
-            exitValue: Math.round(exitValue)
+            exitValue: Math.round(exitValue),
+            multiple: projections.multiple,
+            taux: projections.tauxActualisation
         };
     };
 
@@ -292,6 +296,18 @@ function FinanceSection({ projections, setProjections }: any) {
                             min={500} max={50000} step={500}
                             onChange={(v: number) => setProjections({ ...projections, cac: v })}
                         />
+                        <InputRange
+                            label="Multiple de chiffre d'affaires à la sortie (x)"
+                            value={projections.multiple}
+                            min={1} max={20} step={0.5}
+                            onChange={(v: number) => setProjections({ ...projections, multiple: v })}
+                        />
+                        <InputRange
+                            label="Taux d'actualisation (%)"
+                            value={projections.tauxActualisation}
+                            min={5} max={40} step={1}
+                            onChange={(v: number) => setProjections({ ...projections, tauxActualisation: v })}
+                        />
                     </div>
                 </div>
             </div>
@@ -377,7 +393,7 @@ function ValuationSection({ valuation }: any) {
                         <Shield className="w-32 h-32 text-primary" />
                     </div>
                     <h3 className="text-2xl font-bold text-white mb-2">Startup Valuation Result</h3>
-                    <p className="text-slate-400 text-sm mb-10">Méthode Combinée : Multiples SaaS (8.5x) + DCF (WACC 18%)</p>
+                    <p className="text-slate-400 text-sm mb-10">Multiple de CA ({valuation.multiple}x) appliqué à l'année 5, actualisé à {valuation.taux} % sur 5 ans. Ordre de grandeur à partir de vos hypothèses, pas une évaluation.</p>
 
                     <div className="space-y-8">
                         <div>
@@ -394,8 +410,8 @@ function ValuationSection({ valuation }: any) {
                                 <p className="text-xl font-bold text-white">{(valuation.exitValue / 1000).toFixed(1)}M $</p>
                             </div>
                             <div>
-                                <p className="text-[10px] text-slate-500 uppercase font-bold tracking-widest mb-1">WACC Appliqué</p>
-                                <p className="text-xl font-bold text-emerald-400">18.5%</p>
+                                <p className="text-[10px] text-slate-500 uppercase font-bold tracking-widest mb-1">Taux d'actualisation</p>
+                                <p className="text-xl font-bold text-emerald-400">{valuation.taux} %</p>
                             </div>
                         </div>
 

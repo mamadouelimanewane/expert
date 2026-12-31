@@ -1,5 +1,6 @@
 "use client";
 
+import { BandeauExemple } from "@/components/dossier/ChargeurBalance";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -108,6 +109,7 @@ export default function RegistreBeneficiairesEffectifsPage() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-10 space-y-8">
+      <BandeauExemple texte="Les actionnaires affichés sont inventés." />
       {/* En-tête */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-6">
         <div>

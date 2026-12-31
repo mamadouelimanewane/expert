@@ -5,7 +5,7 @@ import { Factory, Boxes, PackagePlus, TrendingUp, AlertTriangle, Search, Filter,
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-// Mock Data for Industrial Clients
+
 /** Client industriel, tel que renvoye par /api/industries/portfolio. */
 type ClientIndustriel = {
     id: string;
