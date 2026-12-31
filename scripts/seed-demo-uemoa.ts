@@ -43,7 +43,10 @@ async function main() {
     // 1. Création des Collaborateurs
     console.log('👤 Création des collaborateurs...');
     const users = [];
-    const password = await bcrypt.hash('password123', 10);
+    // Dépôt public : aucun mot de passe dans le code. Il est lu dans l'environnement au moment du lancement.
+    const motDePasse = process.env.SEED_DEMO_PASSWORD;
+    if (!motDePasse || motDePasse.length < 12) throw new Error("Définissez SEED_DEMO_PASSWORD (12 caractères au moins) avant de lancer ce script.");
+    const password = await bcrypt.hash(motDePasse, 10);
 
     for (const expert of EXPERTS) {
         const user = await prisma.user.upsert({
