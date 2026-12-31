@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hors ligne — Cabinet 360</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f6f8f7; color: #1f2937; margin: 0; display: grid; min-height: 100vh; place-items: center; }
+  main { max-width: 30rem; padding: 2rem; background: #fff; border-radius: 1rem; box-shadow: 0 4px 24px rgba(0,0,0,.06); }
+  h1 { font-size: 1.4rem; margin: 0 0 .75rem; color: #0b5e3c; }
+  p { line-height: 1.55; margin: .5rem 0; }
+  button { margin-top: 1rem; background: #0b5e3c; color: #fff; border: 0; border-radius: .5rem; padding: .7rem 1.2rem; font-size: 1rem; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pas de connexion pour le moment</h1>
+  <p>Cette page n'a pas pu être chargée : le réseau semble coupé.</p>
+  <p>Les saisies faites dans un écran déjà ouvert (journal, envoi de pièces du portail) sont gardées sur cet appareil et partiront d'elles-mêmes au retour du réseau.</p>
+  <button type="button" onclick="location.reload()">Réessayer</button>
+</main>
+<script>window.addEventListener("online", function () { location.reload(); });</script>
+</body>
+</html>

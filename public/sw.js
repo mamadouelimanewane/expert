@@ -17,10 +17,13 @@
 //     « réseau d'abord » avec repli sur le cache hors ligne.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const CACHE_NAME = 'cabinet360-v2';
+const CACHE_NAME = 'cabinet360-v3';
 
 /** Ressources publiques, identiques pour tous les utilisateurs. */
-const STATIC_ASSETS = ['/manifest.json'];
+const STATIC_ASSETS = ['/manifest.json', '/media/hors-ligne.html'];
+
+/** Page publique, sans aucune donnée, montrée quand une navigation échoue faute de réseau. */
+const PAGE_HORS_LIGNE = '/media/hors-ligne.html';
 
 /** Extensions considérées comme statiques et sans donnée personnelle. */
 const STATIC_EXTENSIONS = /\.(?:css|js|woff2?|ttf|otf|png|jpe?g|gif|svg|webp|ico)$/i;
@@ -63,6 +66,12 @@ function estMisEnCache(request, url) {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
+
+  // Navigation : toujours le réseau (rien n'est mis en cache) ; si le réseau est coupé, la page publique hors ligne.
+  if (event.request.mode === 'navigate' && url.origin === self.location.origin) {
+    event.respondWith(fetch(event.request).catch(() => caches.match(PAGE_HORS_LIGNE)));
+    return;
+  }
 
   if (!estMisEnCache(event.request, url)) {
     // Rien à faire : la requête part au réseau, sans interception.
