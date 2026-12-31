@@ -16,7 +16,14 @@ export default function SupportPage() {
   const [envoi, setEnvoi] = useState(false);
   const charger = useCallback(async () => { const r = await fetch("/api/support"); const j = await r.json().catch(() => ({})); if (r.ok) setL(j); else setMsg(j.error ?? "Erreur."); }, []);
   const ouvrir = useCallback(async (id: string) => { const r = await fetch(`/api/support/${id}`); if (r.ok) setOuvert(await r.json()); }, []);
-  useEffect(() => { void charger(); const id = new URLSearchParams(window.location.search).get("ticket"); if (id) void ouvrir(id); }, [charger, ouvrir]);
+  useEffect(() => {
+    void charger();
+    const q = new URLSearchParams(window.location.search);
+    const id = q.get("ticket");
+    if (id) void ouvrir(id);
+    const ecran = q.get("ecran");
+    if (ecran && !ecran.startsWith("/aide")) setF((x) => ({ ...x, sujet: x.sujet || `Écran « ${(q.get("titre") || ecran).slice(0, 80)} »`, texte: x.texte || `Écran concerné : ${ecran.slice(0, 200)}\n\nCe que j'ai fait :\n\nCe qui s'est passé :\n` }));
+  }, [charger, ouvrir]);
   const poster = async (url: string, corps: object) => { setEnvoi(true); const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) }); const j = await r.json().catch(() => ({})); setEnvoi(false); setMsg(r.ok ? j.message : j.error ?? "Erreur."); return r.ok; };
   const dt = (s: string) => new Date(s).toLocaleString("fr-FR");
   return (

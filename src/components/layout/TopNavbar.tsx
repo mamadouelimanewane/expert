@@ -149,6 +149,15 @@ export function TopNavbar({ onOpenCommandPalette }: TopNavbarProps) {
           </kbd>
         </button>
 
+        {/* Aide contextuelle : la demande d'assistance part avec l'écran concerné. */}
+        <Link
+          href={`/aide/support?ecran=${encodeURIComponent(pathname)}&titre=${encodeURIComponent(pageTitreFormatte || pathname)}`}
+          className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground text-xs transition"
+          title="Signaler un problème ou poser une question sur cet écran"
+        >
+          <span aria-hidden>?</span><span className="hidden lg:inline">Aide</span>
+        </Link>
+
         {/* Bouton Quick Actions (+ Nouveau) */}
         <div className="relative">
           <button

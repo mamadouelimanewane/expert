@@ -94,6 +94,9 @@ export async function controleCloisonnement(debutMs = Date.now()) {
   const cabinets = new Set((await db.collection("Cabinet").find({}, { projection: { _id: 1 } }).toArray()).map((c) => String(c._id)));
   const anomalies: { modele: string; type: string; nombre: number }[] = [];
   const nonVerifies: string[] = [];
+  // Champ cabinetId facultatif : ces documents sont aujourd'hui lisibles, mais deviendront invisibles (ou orphelins)
+  // une fois le cloisonnement strict activé. Ils sont listés pour être rattachés AVANT la bascule.
+  const aRattacher: { modele: string; nombre: number }[] = [];
   const modeles = Prisma.dmmf.datamodel.models.filter((m) => m.fields.some((f) => f.name === "cabinetId"));
   const clients = modeles.find((m) => m.name === "Client")?.dbName ?? "Client";
   for (const m of modeles) {
@@ -104,6 +107,9 @@ export async function controleCloisonnement(debutMs = Date.now()) {
       if (champCabinet.isRequired) {
         const sans = await col.countDocuments({ $or: [{ cabinetId: null }, { cabinetId: { $exists: false } }] }, { maxTimeMS: 15_000 });
         if (sans) anomalies.push({ modele: m.name, type: "sans cabinet", nombre: sans });
+      } else {
+        const sans = await col.countDocuments({ $or: [{ cabinetId: null }, { cabinetId: { $exists: false } }] }, { maxTimeMS: 15_000 });
+        if (sans) aRattacher.push({ modele: m.name, nombre: sans });
       }
       const distincts = await col.distinct("cabinetId", {}, { maxTimeMS: 15_000 });
       const orphelins = distincts.filter((v) => v && !cabinets.has(String(v)));
@@ -127,9 +133,10 @@ export async function controleCloisonnement(debutMs = Date.now()) {
   const resume = anomalies.length
     ? `${anomalies.reduce((t, a) => t + a.nombre, 0)} document(s) mal rattaché(s) dans ${new Set(anomalies.map((a) => a.modele)).size} modèle(s).`
     : `${modeles.length - nonVerifies.length} modèles vérifiés, aucun document mal rattaché${nonVerifies.length ? ` (${nonVerifies.length} non vérifiés : délai)` : ""}.`;
-  await prismaSystem.controlePlateforme.create({ data: { type: "CLOISONNEMENT", statut, resume, details: { anomalies, nonVerifies } as Prisma.InputJsonValue } });
+  const avantBascule = aRattacher.length ? ` Avant la bascule : ${aRattacher.reduce((t, a) => t + a.nombre, 0)} document(s) sans cabinet dans ${aRattacher.length} modèle(s) à rattacher ou supprimer.` : " Prêt pour la bascule : aucun document sans cabinet.";
+  await prismaSystem.controlePlateforme.create({ data: { type: "CLOISONNEMENT", statut, resume: resume + avantBascule, details: { anomalies, nonVerifies, aRattacher } as Prisma.InputJsonValue } });
   if (anomalies.length) await ouvrirAlerte({ type: "CLOISONNEMENT", gravite: "CRITIQUE", cle: `CLOIS:${jour(new Date())}`, message: `Contrôle du cloisonnement : ${resume} Détail dans l'onglet Sécurité.` });
-  return { statut, resume, anomalies, nonVerifies };
+  return { statut, resume, anomalies, nonVerifies, aRattacher };
 }
 
 /** Comptes actifs sans connexion depuis 90 jours (revue des accès). */
