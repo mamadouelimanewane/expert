@@ -10,6 +10,7 @@ import { AuditService } from "@/lib/audit";
 import { AuthService } from "@/lib/auth";
 import { TodayWorkspace } from "@/components/dashboard/TodayWorkspace";
 import { SignauxPortefeuille } from "@/components/dashboard/SignauxPortefeuille";
+import { MiseEnRoute } from "@/components/dashboard/MiseEnRoute";
 import { LayoutGrid, ArrowRight } from "lucide-react";
 import { prismaSystem } from "@/lib/prisma";
 
@@ -102,6 +103,12 @@ export default async function BusinessIntelligencePage() {
           </Link>
         ))}
       </div>
+
+      {cid && (
+        <Suspense fallback={null}>
+          <MiseEnRoute cabinetId={cid} />
+        </Suspense>
+      )}
 
       {cid && (
         <Suspense fallback={<div className="h-24 animate-pulse rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900" />}>
