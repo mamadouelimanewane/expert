@@ -165,7 +165,7 @@ export default function MobileMoneyRapprochementPage() {
                             </div>
                         </div>
                         <button
-                            onClick={() => alert("OD exportée dans le grand livre.")}
+                            onClick={() => alert("Simulation : aucune écriture n'a été passée. Saisissez l'OD dans le journal comptable pour l'enregistrer.")}
                             className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm"
                         >
                             Intégrer en compta

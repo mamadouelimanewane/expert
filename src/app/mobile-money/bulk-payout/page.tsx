@@ -156,7 +156,7 @@ export default function BulkPayoutPage() {
                             </div>
                         </div>
                         <button
-                            onClick={() => alert("Bordereau de paiement certifié téléchargé.")}
+                            onClick={() => alert("Simulation : aucun bordereau n'est produit et aucun paiement n'est envoyé. Les paiements groupés se font depuis l'espace de votre banque ou de votre opérateur.")}
                             className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm"
                         >
                             Télécharger Bordereau

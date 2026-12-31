@@ -269,7 +269,7 @@ export default function AutoImputationPage() {
                             </div>
                         </div>
                         <button
-                            onClick={() => alert("Téléchargement du fichier FEC OHADA (format tabulé conforme DGI/UEMOA)")}
+                            onClick={() => { window.location.href = "/comptabilite/journal"; }} title="Le fichier des écritures du dossier s'exporte depuis le journal comptable"
                             className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm"
                         >
                             Télécharger .txt
