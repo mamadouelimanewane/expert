@@ -85,7 +85,7 @@ export const SECTION_PAR_PREFIXE: [string, string][] = [
     ["/payroll", "FISCALITÉ, PAIE & SOCIAL"], ["/fiscalite", "FISCALITÉ, PAIE & SOCIAL"], ["/declarations", "FISCALITÉ, PAIE & SOCIAL"], ["/nexus-fiscal", "FISCALITÉ, PAIE & SOCIAL"],
     ["/ohada-library", "FISCALITÉ, PAIE & SOCIAL"], ["/library", "FISCALITÉ, PAIE & SOCIAL"],
     // Audit & commissariat aux comptes
-    ["/cac", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/aupcap", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/conformite", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/audit-forensique", "AUDIT & COMMISSARIAT AUX COMPTES"],
+    ["/cac", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/secteurs", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/verifier-certificat", "PILOTAGE DU CABINET"], ["/aupcap", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/conformite", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/audit-forensique", "AUDIT & COMMISSARIAT AUX COMPTES"],
     ["/audit-legal", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/inventaire", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/compliance", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/qualite-cabinet", "AUDIT & COMMISSARIAT AUX COMPTES"],
     ["/kyc", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/expert-judiciaire", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/legal", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/corporate/audit-assurance", "AUDIT & COMMISSARIAT AUX COMPTES"],
     ["/corporate/legal-archive", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/audit/circularisation", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/audit/rapport-cac", "AUDIT & COMMISSARIAT AUX COMPTES"], ["/audit/dossier-complet", "AUDIT & COMMISSARIAT AUX COMPTES"],

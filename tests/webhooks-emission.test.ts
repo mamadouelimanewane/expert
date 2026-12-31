@@ -23,3 +23,18 @@ describe("référentiel anonyme", () => {
     expect(normSecteur("  Bâtiment ")).toBe("batiment");
   });
 });
+
+import { avancement, PACKS } from "@/lib/secteurs/packs";
+describe("packs sectoriels", () => {
+  it("identifiants uniques et aucun taux chiffré", () => {
+    for (const p of PACKS) {
+      const ids = p.points.map((x) => x.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const pt of p.points) expect(pt.libelle).not.toMatch(/\d+\s?%/);
+    }
+  });
+  it("compte l'avancement", () => {
+    const p = PACKS[0];
+    expect(avancement(p, { [p.points[0].id]: { reponse: "NON" } })).toEqual({ faits: 1, total: p.points.length, anomalies: 1 });
+  });
+});

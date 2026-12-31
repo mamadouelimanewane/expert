@@ -5762,3 +5762,20 @@ model ProfilAnnuaire {
   @@index([publie])
   @@map("profils_annuaire")
 }
+
+/// Revue d'un dossier avec un pack sectoriel (microfinance, assurance CIMA, coopérative, finance islamique, extractif).
+model RevuePackSectoriel {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cabinetId String?  @db.ObjectId
+  clientId  String   @db.ObjectId
+  pack      String
+  exercice  Int
+  reponses  Json?
+  synthese  String?
+  creeParId String?  @db.ObjectId
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([cabinetId, clientId])
+  @@map("revues_pack_sectoriel")
+}

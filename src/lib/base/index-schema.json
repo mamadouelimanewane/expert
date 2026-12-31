@@ -2353,5 +2353,13 @@
    "publie"
   ],
   "unique": false
+ },
+ {
+  "collection": "revues_pack_sectoriel",
+  "champs": [
+   "cabinetId",
+   "clientId"
+  ],
+  "unique": false
  }
 ]

@@ -1,6 +1,6 @@
 // Traduction anglaise de la navigation (menu, univers, écrans). Clé : libellé français exact.
 export const EN_NAVIGATION: Record<string, string> = {
-  "Référentiel inter-cabinets": "Cross-firm benchmark", "Annuaire des confrères": "Peer firm directory", "Vérifier une attestation": "Verify a certificate", "AGENTS IA": "AI AGENTS", "API et intégrations": "API and integrations", "AUDIT & COMMISSARIAT AUX COMPTES": "AUDIT & STATUTORY AUDIT", "Abonnement": "Subscription", "Abonnés TPE": "Micro-business subscribers",
+  "Référentiel inter-cabinets": "Cross-firm benchmark", "Packs sectoriels": "Sector packs", "Annuaire des confrères": "Peer firm directory", "Vérifier une attestation": "Verify a certificate", "AGENTS IA": "AI AGENTS", "API et intégrations": "API and integrations", "AUDIT & COMMISSARIAT AUX COMPTES": "AUDIT & STATUTORY AUDIT", "Abonnement": "Subscription", "Abonnés TPE": "Micro-business subscribers",
   "Académie Cabinet 360": "Cabinet 360 Academy", "Accompagnement au financement": "Financing support", "Accompagnement des entreprises": "Business support", "Accueil des clients": "Client onboarding",
   "Accueil des nouveaux clients": "New client onboarding", "Accueillir un nouveau client": "Onboard a new client", "Accès au portail": "Portal access", "Acomptes, prêts et retenues": "Advances, loans and deductions",
   "Activité en direct": "Live activity", "Affacturage": "Factoring", "Agenda": "Calendar", "Agenda partagé": "Shared calendar", "Agent analyste": "Analyst agent", "Agent de clôture mensuelle": "Month-end close agent",
